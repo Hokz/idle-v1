@@ -11,11 +11,12 @@ import { MONSTERS } from '../data/monsters.js';
 import { HUNTS, huntById } from '../data/hunts.js';
 import { seedToRng, range, pickWeighted } from './rng.js';
 import { ITEMS } from '../data/items.js';
+import { SHOP_SELLS, shopPrice } from '../data/shop.js';
 import * as Items from './items.js';
 
-export { equipProblem, bagUsed } from './items.js';
+export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 export const MAX_FRAME_MS = B.MAX_FRAME_MS;
 
 // ---------------------------------------------------------------------------
@@ -49,7 +50,9 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     gold: 0,
     inventory: [], // [{ id, count }]
     equipment: Items.emptyEquipment(),
-    settings: { autoEquip: true },
+    settings: { ...B.DEFAULT_SETTINGS },
+    potionMs: 0,
+    lastDeath: null, // { t, by, xpLost, goldLost }
     session: newSession(),
     log: [],
     fx: [],
@@ -58,7 +61,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
 }
 
 function newSession() {
-  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0 };
+  // gold: earned (coins + sales); spent: potions drunk (at shop price) + equipment bought
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0 };
 }
 
 // --- Bag and equipment actions (each returns a new state; problems go to the log)
@@ -92,6 +96,110 @@ export function setAutoEquip(state, on) {
   return s;
 }
 
+// --- Shop and potions (M3)
+
+export function buy(state, itemId, count = 1) {
+  const s = structuredClone(state);
+  const price = shopPrice(itemId);
+  const it = ITEMS[itemId];
+  const n = Math.floor(count);
+  if (price === null || n < 1) {
+    log(s, 'info', 'A loja não vende isso.');
+    return s;
+  }
+  if (s.gold < price * n) {
+    log(s, 'info', `Gold insuficiente para ${n}x ${it.name}.`);
+    return s;
+  }
+  if (!Items.addItem(s, itemId, n)) {
+    log(s, 'info', 'Mochila cheia.');
+    return s;
+  }
+  s.gold -= price * n;
+  if (it.kind !== 'potion') s.session.spent += price * n;
+  log(s, 'shop', `Você comprou ${n}x ${it.name} por ${price * n} gold.`);
+  if (it.kind === 'equipment' && s.settings.autoEquip) autoEquip(s);
+  return s;
+}
+
+export function sell(state, itemId, count = Infinity) {
+  const s = structuredClone(state);
+  const it = ITEMS[itemId];
+  const n = Math.min(Math.floor(count), Items.countOf(s, itemId));
+  if (!it || !(it.value > 0)) {
+    log(s, 'info', 'A loja não compra isso.');
+    return s;
+  }
+  if (n < 1 || !Items.removeItem(s, itemId, n)) return s;
+  s.gold += it.value * n;
+  s.session.gold += it.value * n;
+  log(s, 'shop', `Você vendeu ${n}x ${it.name} por ${it.value * n} gold.`);
+  return s;
+}
+
+export function usePotion(state, itemId) {
+  const s = structuredClone(state);
+  if (s.phase === 'dead') return s;
+  const r = Items.drink(s, itemId);
+  if (typeof r === 'string') log(s, 'info', `Não deu para usar ${ITEMS[itemId]?.name ?? itemId}: ${r}.`);
+  else potionUsed(s, itemId, r);
+  return s;
+}
+
+// Changes one setting; numbers are kept inside SETTING_LIMITS.
+export function setSetting(state, key, value) {
+  const s = structuredClone(state);
+  if (!(key in B.DEFAULT_SETTINGS)) throw new Error(`unknown setting: ${key}`);
+  if (typeof B.DEFAULT_SETTINGS[key] === 'boolean') s.settings[key] = Boolean(value);
+  else {
+    const [lo, hi] = B.SETTING_LIMITS[key];
+    const v = Number(value);
+    s.settings[key] = Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : B.DEFAULT_SETTINGS[key]));
+    if (key === 'refill') s.settings[key] = Math.round(s.settings[key]);
+  }
+  if (key === 'autoEquip' && s.settings.autoEquip) autoEquip(s);
+  if (key === 'refill') refill(s);
+  return s;
+}
+
+function potionUsed(s, id, gain) {
+  s.session.potions++;
+  s.session.spent += shopPrice(id) ?? 0;
+  fx(s, ITEMS[id].restores === 'hp' ? 'heal' : 'mana', gain);
+  log(s, 'potion', `Você usou ${ITEMS[id].name} (+${gain} ${ITEMS[id].restores === 'hp' ? 'HP' : 'mana'}).`);
+}
+
+// In combat: drinks the best potion when HP or mana fall below the settings.
+function autoPotion(s, voc) {
+  if (s.potionMs > 0) return;
+  const p = s.player;
+  const bag = s.inventory.map((e) => e.id);
+  let id = null;
+  if (p.hp < s.settings.potionHp * Items.maxHpOf(s)) id = Items.bestPotion(s, 'hp', bag);
+  if (!id && voc.usesMana && p.mana < s.settings.potionMana * Items.maxManaOf(s)) id = Items.bestPotion(s, 'mana', bag);
+  if (!id) return;
+  const r = Items.drink(s, id);
+  if (typeof r !== 'string') potionUsed(s, id, r);
+}
+
+// Buys up to `refill` of the best potion of each kind used by the vocation,
+// when that potion has run out and there is gold for it.
+function refill(s) {
+  const n = s.settings.refill;
+  if (!n) return;
+  const voc = VOCATIONS[s.player.vocation];
+  const shopIds = SHOP_SELLS.map((x) => x.id);
+  for (const kind of voc.usesMana ? ['hp', 'mana'] : ['hp']) {
+    const id = Items.bestPotion(s, kind, shopIds);
+    if (!id || Items.countOf(s, id) > 0) continue;
+    const price = shopPrice(id);
+    const k = Math.min(n, Math.floor(s.gold / price));
+    if (k < 1 || !Items.addItem(s, id, k)) continue;
+    s.gold -= price * k;
+    log(s, 'shop', `Reabastecido: ${k}x ${ITEMS[id].name} por ${price * k} gold.`);
+  }
+}
+
 function autoEquip(s) {
   for (const id of Items.equipBest(s)) log(s, 'equip', `Você equipou ${ITEMS[id].name}.`);
 }
@@ -117,6 +225,7 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
   if (!ignoreLevel && !isUnlocked(s, hunt)) throw new Error(`hunt ${huntId} needs level ${hunt.minLevel}`);
   s.huntId = huntId;
   s.monster = null;
+  refill(s);
   if (s.phase !== 'dead') {
     s.phase = 'respawn';
     s.timerMs = 0;
@@ -150,6 +259,7 @@ function tick(s) {
   s.timeMs += B.TICK_MS;
   s.session.timeMs += B.TICK_MS;
   s.playerAttackMs = Math.max(0, s.playerAttackMs - B.TICK_MS);
+  s.potionMs = Math.max(0, s.potionMs - B.TICK_MS);
 
   switch (s.phase) {
     case 'city':
@@ -160,6 +270,7 @@ function tick(s) {
       if (s.timerMs <= 0) {
         p.hp = Items.maxHpOf(s);
         p.mana = Items.maxManaOf(s);
+        refill(s);
         if (s.huntId) {
           s.phase = 'respawn';
           s.timerMs = 0;
@@ -223,6 +334,7 @@ function fight(s, voc) {
   const p = s.player;
   const mon = s.monster;
   const m = MONSTERS[mon.id];
+  autoPotion(s, voc);
 
   // Player first when both are ready on the same tick.
   if (s.playerAttackMs <= 0) {
@@ -299,6 +411,7 @@ function kill(s, voc, m) {
   }
   takeLoot(s, m);
   if (leveled && s.settings.autoEquip) autoEquip(s);
+  refill(s);
 }
 
 function takeLoot(s, m) {
@@ -312,6 +425,13 @@ function takeLoot(s, m) {
       goldGain += it.coinValue * count;
       continue;
     }
+    if (it.kind === 'loot' && s.settings.autoSell) {
+      goldGain += it.value * count;
+      s.gold += it.value * count;
+      kept.push({ id, count, sold: true });
+      s.session.items += count;
+      continue;
+    }
     if (Items.addItem(s, id, count)) {
       kept.push({ id, count });
       s.session.items += count;
@@ -319,7 +439,7 @@ function takeLoot(s, m) {
   }
   s.session.gold += goldGain;
   if (!goldGain && !kept.length) return;
-  const parts = [...(goldGain ? [`${goldGain} gold`] : []), ...kept.map(({ id, count }) => (count > 1 ? `${count}x ${ITEMS[id].name}` : ITEMS[id].name))];
+  const parts = [...(goldGain ? [`${goldGain} gold`] : []), ...kept.map(({ id, count, sold }) => (count > 1 ? `${count}x ${ITEMS[id].name}` : ITEMS[id].name) + (sold ? ' (vendido)' : ''))];
   log(s, 'loot', `Loot de ${m.name}: ${parts.join(', ')}.`);
   fx(s, 'loot', goldGain, kept);
   if (kept.some(({ id }) => ITEMS[id].kind === 'equipment') && s.settings.autoEquip) autoEquip(s);
@@ -332,10 +452,13 @@ function die(s, voc, m) {
   p.hp = 0;
   s.session.xp -= loss;
   s.session.deaths++;
+  const goldLost = Math.floor(s.gold * B.DEATH_GOLD_LOSS);
+  s.gold -= goldLost;
+  s.lastDeath = { t: s.timeMs, by: m.name, xpLost: loss, goldLost };
   s.monster = null;
   s.phase = 'dead';
   s.timerMs = B.DEATH_RETURN_MS;
-  log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP. Voltando à cidade.`);
+  log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP e ${goldLost} gold. Voltando à cidade.`);
 }
 
 function train(s, voc, skill, amount) {
@@ -382,6 +505,11 @@ export function view(state) {
     maxMana: Items.maxManaOf(state),
     combat: combatStats(state),
     bag: { used: Items.bagUsed(state), size: B.BAG_SLOTS },
+    potions: ['hp', 'mana'].map((kind) => {
+      const id = Items.bestPotion(state, kind, state.inventory.map((e) => e.id));
+      return { kind, id, count: id ? Items.countOf(state, id) : 0 };
+    }),
+    potionReady: state.potionMs <= 0,
     xpLevelStart: from,
     xpNextLevel: to,
     xpProgress: (p.xp - from) / (to - from),
@@ -397,6 +525,7 @@ export function view(state) {
       xpPerHour: hours > 0 ? state.session.xp / hours : 0,
       killsPerHour: hours > 0 ? state.session.kills / hours : 0,
       goldPerHour: hours > 0 ? state.session.gold / hours : 0,
+      profitPerHour: hours > 0 ? (state.session.gold - state.session.spent) / hours : 0,
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
     status: statusText(state),
