@@ -48,6 +48,15 @@ Arma de duas mãos tira o escudo. "Equipar automaticamente" (ligado por padrão)
 A mochila tem 40 espaços: itens iguais empilham, moedas e gemas não ocupam espaço, e com a mochila cheia um
 item de tipo novo fica no chão. Gold e loot ficam guardados com o valor para a loja do M3.
 
+## Loja, poções e morte (M3)
+
+A loja (`src/data/shop.js`) funciona a qualquer momento: vende as 6 poções e o equipamento básico (tiers de
+Rats e Rotworms) e compra qualquer item pelo valor dele. Poções curam uma fração do HP ou da mana máximos,
+com 2 s de espera, e são usadas sozinhas no combate abaixo dos limites ajustáveis (padrão 50% de vida e 40% de
+mana), sempre a melhor que o level e a vocação permitem. Quando uma poção acaba, o jogo compra até N de novo
+(padrão 20) se houver gold. O loot de criatura e as gemas são vendidos na hora (dá para desligar). Ao morrer
+você perde 5% do XP do level e 10% do gold carregado; itens e equipamento ficam.
+
 `tools/simulate.mjs` roda o motor sem UI e imprime XP/h, kills/h e mortes/h de cada vocação em cada hunt, no
 level mínimo, com o equipamento que as hunts anteriores dão (`tools/expected-gear.mjs`; `--sem-equipamento`
 mostra sem nada), também gold/h e itens/h, e depois confere as metas de balanceamento (3 a 6 ataques por kill na hunt do level, 10 min sem
@@ -61,7 +70,7 @@ serve.mjs            servidor estático (0.0.0.0)
 index.html           o jogo (M1)
 gallery.html         galeria e conferência de sprites do M0
 src/engine/          simulação pura (sem DOM, sem relógio): engine.js, items.js, rng.js
-src/data/            balance.js, vocations.js, monsters.js, hunts.js, items.js
+src/data/            balance.js, vocations.js, monsters.js, hunts.js, items.js, shop.js
 src/ui/              renderização e eventos (game.js é a tela do jogo)
 src/save/            persistência e migrações
 src/assets/          contrato do catálogo (catalog.mjs): assetKey -> visual, estados, versões
