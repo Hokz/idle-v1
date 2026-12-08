@@ -2,6 +2,8 @@
 // every game rule lives in src/engine/ and src/data/.
 import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, usePotion, setSetting, potionProblem } from '../engine/engine.js';
 import { SHOP_SELLS } from '../data/shop.js';
+import { challengeBoss, offline, OFFLINE_SUMMARY_MS, OFFLINE_MAX_MS } from '../engine/engine.js';
+import { serialize, deserialize, SAVE_KEY } from '../save/save.js';
 import { ITEMS, SLOTS, SLOT_NAMES } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -76,6 +78,7 @@ function showCreate() {
   const start = () => {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     state = createCharacter({ name: name.value, vocation: chosen, seed });
+    save();
     showGame();
   };
   app.replaceChildren(el('section', { class: 'panel create' },
@@ -90,8 +93,8 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'log'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', log: 'Log' };
+const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'log', 'game'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', log: 'Log', game: 'Jogo' };
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -179,7 +182,8 @@ function draw() {
     paint(ui.monCanvas);
   }
   ui.monster.classList.toggle('empty', !mon);
-  ui.monName.textContent = mon ? mon.name : '';
+  ui.monName.textContent = mon ? (mon.boss ? `Chefe ${mon.name}` : mon.name) : '';
+  ui.monster.classList.toggle('boss', Boolean(mon?.boss));
   ui.monFill.style.width = mon ? pct(mon.hp / mon.maxHp) : '0%';
 
   for (const f of state.fx) {
@@ -212,15 +216,22 @@ function draw() {
 function drawTab(force, vw = view(state)) {
   ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   let key;
-  if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}`;
+  if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [Math.ceil(vw.boss.readyInMs / 60000), vw.boss.fighting, vw.boss.kills, state.phase === 'dead']}`;
+  else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.inventory, state.gold, state.settings, state.player.level, ui.sel])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
 
-  if (tab === 'hunts') {
-    ui.tabBody.replaceChildren(el('div', { class: 'hunts' }, vw.hunts.map((h) => {
+  if (tab === 'game') {
+    drawGameTab();
+  } else if (tab === 'hunts') {
+    const b = vw.boss;
+    const bossCard = b ? el('div', { class: 'boss-card' }, spriteCanvas(b.assetKey, 3),
+      el('div', {}, el('b', {}, `Chefe: ${b.name}`), el('small', {}, b.fighting ? 'lutando agora' : b.readyInMs > 0 ? `desafio disponível em ${Math.ceil(b.readyInMs / 60000)} min` : 'pode ser desafiado', ` · derrotado ${b.kills}x`)),
+      el('button', { type: 'button', disabled: b.fighting || b.readyInMs > 0 || state.phase === 'dead', onclick: () => act(challengeBoss(state)) }, 'Desafiar')) : null;
+    show(bossCard, el('div', { class: 'hunts' }, vw.hunts.map((h) => {
       const def = HUNTS.find((x) => x.id === h.id);
       const icons = el('div', { class: 'icons' }, def.monsters.map((m) => spriteCanvas(MONSTERS[m.id].assetKey, 2)));
       return el('button', {
@@ -228,6 +239,7 @@ function drawTab(force, vw = view(state)) {
         onclick: () => { state = selectHunt(state, h.id); draw(); },
       }, el('div', {}, el('b', {}, h.name), el('small', {}, h.unlocked ? `level ${h.minLevel}+` : `bloqueada: precisa de level ${h.minLevel}`)), icons);
     })));
+    return;
   } else if (tab === 'skills') {
     ui.tabBody.replaceChildren(el('div', { class: 'skills' }, vw.skills.map((sk) =>
       el('div', { class: 'skill' },
@@ -404,8 +416,10 @@ function drawShop() {
 
 function frame(now) {
   if (state && ui.who) {
-    const dt = lastFrame ? Math.min(now - lastFrame, MAX_FRAME_MS) : 0;
-    state = step(state, dt * speed);
+    const dt = lastFrame ? now - lastFrame : 0;
+    // a long gap (tab in background, phone asleep) is offline time
+    if (dt > MAX_FRAME_MS) runOffline(dt);
+    else state = step(state, dt * speed);
     draw();
   }
   lastFrame = now;
@@ -417,5 +431,98 @@ setInterval(() => {
   for (const cv of document.querySelectorAll('canvas.sprite[data-key]')) if (cv.dataset.key) paint(cv);
 }, 500);
 
-showCreate();
+// ---------------------------------------------------------------------------
+// Save, offline and the Jogo tab
+
+let lastSave = 0;
+function save() {
+  if (!state) return;
+  lastSave = Date.now();
+  try {
+    localStorage.setItem(SAVE_KEY, serialize(state, lastSave));
+  } catch {
+    ui.gameMsg = 'Não foi possível salvar neste navegador.';
+  }
+}
+
+function runOffline(ms) {
+  const r = offline(state, ms);
+  state = r.state;
+  if (ms >= OFFLINE_SUMMARY_MS) showSummary(r.summary);
+  save();
+}
+
+function showSummary(sm) {
+  const h = (ms) => clock(ms).replace(/s$/, 's');
+  const rows = [
+    ['Tempo fora', h(sm.elapsedMs) + (sm.capped ? ` (contam só ${h(OFFLINE_MAX_MS)})` : '')],
+    ['Level', sm.levelTo > sm.levelFrom ? `${sm.levelFrom} → ${sm.levelTo}` : String(sm.levelTo)],
+    ['XP', `${sm.xp >= 0 ? '+' : ''}${fmt(sm.xp)}`],
+    ['Kills', fmt(sm.kills)], ['Chefes', fmt(sm.bosses)], ['Mortes', fmt(sm.deaths)],
+    ['Gold', `${sm.gold >= 0 ? '+' : ''}${fmt(sm.gold)}`], ['Itens', fmt(sm.items)], ['Poções usadas', fmt(sm.potions)],
+  ];
+  const box = el('div', { class: 'modal' }, el('div', { class: 'panel' },
+    el('div', { class: 'modal-head' }, spriteCanvas('ui.icon_offline', 2), el('b', {}, 'Enquanto você estava fora')),
+    el('dl', { class: 'summary' }, rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
+    el('button', { type: 'button', onclick: () => box.remove() }, 'Continuar')));
+  document.body.append(box);
+}
+
+function drawGameTab() {
+  const ago = lastSave ? Math.round((Date.now() - lastSave) / 1000) : null;
+  const area = el('textarea', { class: 'save-text', rows: 4, placeholder: 'Cole aqui um save exportado' });
+  show(
+    el('h3', {}, 'Save'),
+    el('p', { class: 'note' }, `O jogo salva sozinho neste navegador a cada 10 s e ao fechar. ${ago === null ? '' : `Último save há ${ago} s.`} Ao voltar, o tempo fora conta como offline (até ${clock(OFFLINE_MAX_MS)}).`),
+    el('div', { class: 'row' },
+      el('button', { type: 'button', onclick: () => { save(); area.value = serialize(state, lastSave); area.select(); navigator.clipboard?.writeText(area.value).catch(() => {}); ui.gameMsg = 'Save copiado. Guarde o texto para levar para outro aparelho.'; drawTab(true); } }, 'Exportar'),
+      el('button', { type: 'button', onclick: () => {
+        try {
+          const r = deserialize(area.value);
+          state = r.state;
+          save();
+          ui.gameMsg = 'Save importado.';
+          showGame();
+        } catch (e) {
+          ui.gameMsg = `Não deu para importar: ${e.message}.`;
+          drawTab(true);
+        }
+      } }, 'Importar')),
+    area,
+    ui.gameMsg ? el('p', { class: 'note' }, ui.gameMsg) : null,
+    el('h3', {}, 'Recomeçar'),
+    el('button', { type: 'button', class: 'danger', onclick: () => {
+      if (!confirm('Apagar este personagem e começar outro? Isto não tem volta.')) return;
+      localStorage.removeItem(SAVE_KEY);
+      state = null;
+      ui.who = null;
+      showCreate();
+    } }, 'Novo personagem'));
+}
+
+setInterval(save, 10000);
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+function boot() {
+  let text = null;
+  try {
+    text = localStorage.getItem(SAVE_KEY);
+  } catch {
+    text = null;
+  }
+  if (!text) return showCreate();
+  try {
+    const r = deserialize(text);
+    state = r.state;
+    showGame();
+    const away = r.savedAt ? Date.now() - r.savedAt : 0;
+    if (away > 0) runOffline(away);
+  } catch (e) {
+    showCreate();
+    app.prepend(el('p', { class: 'panel note' }, `O save deste navegador não pôde ser lido (${e.message}). Comece um novo personagem.`));
+  }
+}
+
+boot();
 requestAnimationFrame(frame);

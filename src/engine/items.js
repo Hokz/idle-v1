@@ -162,7 +162,8 @@ export function rollLoot(s, monster) {
     if (nextFloat(s) >= l.chance) continue;
     const min = l.min ?? 1, max = l.max ?? 1;
     const count = min + Math.floor(nextFloat(s) * (max - min + 1));
-    if (count > 0) got.push({ id: l.id, count });
+    const id = l.oneOf ? l.oneOf[Math.floor(nextFloat(s) * l.oneOf.length)] : l.id;
+    if (count > 0) got.push({ id, count });
   }
   return got;
 }

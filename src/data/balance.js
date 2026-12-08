@@ -144,3 +144,9 @@ export const DEATH_GOLD_LOSS = 0.1; // of the gold carried
 // Default player settings (adjustable on screen)
 export const DEFAULT_SETTINGS = { autoEquip: true, autoSell: true, potionHp: 0.5, potionMana: 0.4, refill: 20 };
 export const SETTING_LIMITS = { potionHp: [0, 0.95], potionMana: [0, 0.95], refill: [0, 200] };
+
+// --- Offline (M4) -------------------------------------------------------------
+// Time away is simulated with the same rules, up to this much.
+export const OFFLINE_MAX_MS = 12 * 3600 * 1000;
+// Below this, coming back just continues (no summary).
+export const OFFLINE_SUMMARY_MS = 60 * 1000;

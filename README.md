@@ -57,6 +57,19 @@ mana), sempre a melhor que o level e a vocação permitem. Quando uma poção ac
 (padrão 20) se houver gold. O loot de criatura e as gemas são vendidos na hora (dá para desligar). Ao morrer
 você perde 5% do XP do level e 10% do gold carregado; itens e equipamento ficam.
 
+## Chefes, save e offline (M4)
+
+Cada hunt tem um chefe (`src/data/bosses.js`: Rat King, Worm Mother, Cyclops Chief, Elder Wyrm, Spider Queen,
+Archdemon) com atributos derivados dos monstros da hunt. Ele aparece sozinho de vez em quando (0,4% por monstro)
+ou pelo botão "Desafiar" na aba Hunts, uma vez a cada 20 min de jogo por hunt. Derrotar um chefe dá muito XP,
+gold, um item do tier da hunt garantido e uma chance de item do tier seguinte.
+
+O jogo salva sozinho no navegador (`localStorage`, chave `idle-v1.save`) a cada 10 s e ao fechar a aba.
+`src/save/save.js` guarda o estado do motor como está e migra saves antigos (versões 1 a 3) para a atual.
+Na aba Jogo dá para exportar o save como texto, importar em outro aparelho e começar um personagem novo.
+Ao voltar (ou quando a aba fica parada mais de 10 s), o tempo fora é simulado com as mesmas regras, até 12 h,
+e aparece um resumo com level, XP, kills, chefes, mortes, gold e itens.
+
 `tools/simulate.mjs` roda o motor sem UI e imprime XP/h, kills/h e mortes/h de cada vocação em cada hunt, no
 level mínimo, com o equipamento que as hunts anteriores dão (`tools/expected-gear.mjs`; `--sem-equipamento`
 mostra sem nada), também gold/h e itens/h, e depois confere as metas de balanceamento (3 a 6 ataques por kill na hunt do level, 10 min sem
@@ -70,9 +83,9 @@ serve.mjs            servidor estático (0.0.0.0)
 index.html           o jogo (M1)
 gallery.html         galeria e conferência de sprites do M0
 src/engine/          simulação pura (sem DOM, sem relógio): engine.js, items.js, rng.js
-src/data/            balance.js, vocations.js, monsters.js, hunts.js, items.js, shop.js
+src/data/            balance.js, vocations.js, monsters.js, hunts.js, items.js, shop.js, bosses.js
 src/ui/              renderização e eventos (game.js é a tela do jogo)
-src/save/            persistência e migrações
+src/save/            save.js: formato do save e migrações
 src/assets/          contrato do catálogo (catalog.mjs): assetKey -> visual, estados, versões
 src/map/             formato de mapa gi.map (mapfile.mjs); fora da V1, usado só na galeria
 assets/sprites/      PNGs DawnLike + sprites.json

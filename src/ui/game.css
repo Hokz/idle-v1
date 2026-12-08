@@ -116,3 +116,20 @@ button.on { background: #5a4f2a; border-color: #ffcf6b88; }
 .num { width: 4.5rem; font: inherit; padding: .25rem; border-radius: 6px; border: 1px solid #fff3; background: #1b1a22; color: var(--text); }
 .log .shop { color: #ffd166; } .log .potion { color: #7be08a; }
 .log > li { display: block; font-weight: normal; padding: 2px 0; }
+
+/* M4: bosses, offline summary, game tab */
+.tabs { flex-wrap: wrap; }
+.tabs button { flex: 1 1 22%; }
+.boss-card { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem; align-items: center; padding: .5rem; margin-bottom: .5rem; background: #2c1f24; border: 1px solid #ff6b6b55; border-radius: 6px; }
+.boss-card small { display: block; color: var(--muted); font-size: 11px; }
+.fighter.boss .mname { color: #ff8a8a; }
+.fighter.boss .track .fill { background: #e0457b; }
+.modal { position: fixed; inset: 0; background: #0009; display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 10; }
+.modal .panel { width: min(360px, 100%); display: grid; gap: .6rem; }
+.modal-head { display: flex; gap: .5rem; align-items: center; }
+.summary { display: grid; grid-template-columns: 1fr auto; gap: .2rem .75rem; margin: 0; }
+.summary dt { color: var(--muted); } .summary dd { margin: 0; font-weight: 600; text-align: right; }
+.save-text { width: 100%; font: 11px monospace; background: #1b1a22; color: var(--text); border: 1px solid #fff3; border-radius: 6px; margin-top: .4rem; }
+.row { display: flex; gap: .4rem; }
+button.danger { background: #5a2a2a; }
+.log .boss { color: #ff8a8a; font-weight: 600; }
