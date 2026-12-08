@@ -1,0 +1,146 @@
+// M2: loot, bag, equipment rules and equipment in combat.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as B from '../src/data/balance.js';
+import { ITEMS, SLOTS } from '../src/data/items.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { VOCATIONS } from '../src/data/vocations.js';
+import { createCharacter, selectHunt, step, equip, unequip, discard, setAutoEquip, combatStats, view } from '../src/engine/engine.js';
+import { addItem, rollLoot, countOf, bagUsed } from '../src/engine/items.js';
+import { resolve } from '../src/assets/catalog.mjs';
+import { loadCatalog } from './helpers.mjs';
+
+const MIN = 60000;
+const char = (vocation = 'knight', level = 8, seed = 1) => createCharacter({ name: 'Teste', vocation, level, seed });
+const withItems = (s, ...ids) => {
+  const c = structuredClone(s);
+  for (const id of ids) addItem(c, id);
+  return c;
+};
+
+test('every item points to an existing assetKey that resolves; equipment has a valid slot', async () => {
+  const cat = await loadCatalog();
+  for (const it of Object.values(ITEMS)) {
+    assert.ok(cat.assets[it.assetKey], `${it.id}: ${it.assetKey} missing`);
+    assert.equal(resolve(cat, it.assetKey).status, 'ok', it.assetKey);
+    if (it.kind === 'equipment') {
+      assert.ok(SLOTS.includes(it.slot), `${it.id} slot`);
+      for (const v of it.vocations ?? []) assert.ok(VOCATIONS[v], `${it.id} vocation ${v}`);
+    }
+  }
+});
+
+test('loot tables point to existing items with chances in (0, 1]', () => {
+  for (const m of Object.values(MONSTERS)) {
+    assert.ok(m.loot?.length, `${m.id} has no loot`);
+    for (const l of m.loot) {
+      assert.ok(ITEMS[l.id], `${m.id}: ${l.id}`);
+      assert.ok(l.chance > 0 && l.chance <= 1, `${m.id}: ${l.id} chance`);
+      assert.ok(l.min <= l.max, `${m.id}: ${l.id} min/max`);
+    }
+  }
+});
+
+test('loot is deterministic with the seed and drop rates follow the chances', () => {
+  const a = step(selectHunt(char('knight', 8, 11), 'rats'), 20 * MIN);
+  const b = step(selectHunt(char('knight', 8, 11), 'rats'), 20 * MIN);
+  assert.deepEqual([a.gold, a.inventory, a.equipment], [b.gold, b.inventory, b.equipment]);
+  // many rolls of the Rat table
+  const s = { rng: 12345 };
+  const n = 20000;
+  let cheese = 0, gold = 0;
+  for (let i = 0; i < n; i++) {
+    for (const { id, count } of rollLoot(s, MONSTERS.rat)) {
+      if (id === 'cheese') cheese += count;
+      if (id === 'gold_coin') gold += count;
+    }
+  }
+  assert.ok(Math.abs(cheese / n - 0.3) < 0.02, `cheese rate ${cheese / n}`);
+  assert.ok(Math.abs(gold / n - 2) < 0.1, `gold per rat ${gold / n}`);
+});
+
+test('kills give gold and loot; the session counts them', () => {
+  const s = step(selectHunt(char(), 'rats'), 10 * MIN);
+  assert.ok(s.gold > 0);
+  assert.equal(s.session.gold, s.gold);
+  assert.ok(countOf(s, 'cheese') > 0);
+  assert.ok(s.log.some((l) => l.kind === 'loot') || s.session.items > 0);
+});
+
+test('equip rules: vocation, level, bag', () => {
+  let s = withItems(char('knight', 15), 'sword', 'bow', 'morning_star', 'wand_spark');
+  s = setAutoEquip(s, false);
+  assert.equal(equip(s, 'bow').equipment.weapon, null, 'paladin weapon on a knight');
+  assert.equal(equip(s, 'wand_spark').equipment.weapon, null);
+  assert.equal(equip(s, 'morning_star').equipment.weapon, null, 'level 60 item at level 15');
+  assert.equal(equip(s, 'leather_armor').equipment.armor, null, 'not in the bag');
+  const e = equip(s, 'sword');
+  assert.equal(e.equipment.weapon, 'sword');
+  assert.equal(countOf(e, 'sword'), 0);
+  const u = unequip(e, 'weapon');
+  assert.equal(u.equipment.weapon, null);
+  assert.equal(countOf(u, 'sword'), 1);
+});
+
+test('two-handed weapon takes the shield off, and a shield takes it off', () => {
+  let s = setAutoEquip(withItems(char('paladin', 15), 'spear', 'wooden_shield', 'bow'), false);
+  s = equip(equip(s, 'spear'), 'wooden_shield');
+  assert.deepEqual([s.equipment.weapon, s.equipment.shield], ['spear', 'wooden_shield']);
+  s = equip(s, 'bow');
+  assert.deepEqual([s.equipment.weapon, s.equipment.shield], ['bow', null]);
+  assert.equal(countOf(s, 'wooden_shield'), 1);
+  assert.equal(countOf(s, 'spear'), 1);
+  s = equip(s, 'wooden_shield');
+  assert.deepEqual([s.equipment.weapon, s.equipment.shield], [null, 'wooden_shield']);
+  assert.equal(countOf(s, 'bow'), 1);
+});
+
+test('auto-equip wears the best usable items and can be turned off', () => {
+  let s = withItems(char('knight', 15), 'dagger', 'sword', 'leather_armor', 'chain_armor', 'wooden_shield', 'red_robe');
+  s = setAutoEquip(s, true);
+  assert.equal(s.equipment.weapon, 'sword');
+  assert.equal(s.equipment.armor, 'chain_armor');
+  assert.equal(s.equipment.shield, 'wooden_shield');
+  assert.equal(countOf(s, 'red_robe'), 1, 'mage robe stays in the bag');
+  // turned off: a better item stays in the bag
+  let off = setAutoEquip(char('knight', 15), false);
+  off = withItems(off, 'sword');
+  off = step(selectHunt(off, 'rats'), MIN);
+  assert.equal(off.equipment.weapon, null);
+});
+
+test('stacks share one bag slot; coins and gems take none; a full bag drops new kinds', () => {
+  let s = char();
+  addItem(s, 'cheese', 3);
+  addItem(s, 'cheese', 2);
+  addItem(s, 'small_ruby');
+  addItem(s, 'platinum_coin', 2);
+  assert.equal(countOf(s, 'cheese'), 5);
+  assert.equal(bagUsed(s), 1);
+  assert.equal(s.gold, 200);
+  const kinds = Object.values(ITEMS).filter((i) => i.kind !== 'coin' && !i.free).map((i) => i.id);
+  for (const id of kinds.slice(0, B.BAG_SLOTS)) addItem(s, id);
+  assert.equal(bagUsed(s), B.BAG_SLOTS);
+  assert.equal(addItem(s, kinds[B.BAG_SLOTS]), 0, 'new kind does not fit');
+  assert.ok(addItem(s, 'cheese') > 0, 'a stack still grows');
+  s = discard(s, 'cheese');
+  assert.equal(countOf(s, 'cheese'), 0);
+});
+
+test('equipment changes damage, damage taken and max HP/mana', () => {
+  const naked = setAutoEquip(char('knight', 30), false);
+  const geared = equip(equip(equip(withItems(naked, 'longsword', 'plate_armor', 'bone_amulet'), 'longsword'), 'plate_armor'), 'bone_amulet');
+  const a = combatStats(naked), b = combatStats(geared);
+  assert.ok(Math.abs(b.maxHit / a.maxHit - B.weaponFactor(25)) < 1e-9);
+  assert.ok(Math.abs(b.reduction - a.reduction - 8 * B.ARMOR_PER_POINT) < 1e-9);
+  assert.equal(b.maxHp, Math.round(a.maxHp * 1.05));
+  const mage = equip(withItems(setAutoEquip(char('sorcerer', 30), false), 'blue_robe'), 'blue_robe');
+  assert.equal(view(mage).maxMana, Math.round(B.maxMana(VOCATIONS.sorcerer, 30) * 1.1));
+});
+
+test('state with bag and equipment stays plain JSON', () => {
+  const s = step(selectHunt(char('druid', 8, 4), 'rats'), 15 * MIN);
+  const copy = JSON.parse(JSON.stringify(s));
+  assert.deepEqual(copy, s);
+  assert.deepEqual(step(copy, MIN), step(s, MIN));
+});
