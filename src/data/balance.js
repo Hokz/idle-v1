@@ -106,3 +106,34 @@ export function shieldReduction(shielding) {
 export function regenPerSecond(voc, maxHpValue, maxManaValue) {
   return { hp: voc.regen.hp * maxHpValue, mana: voc.regen.mana * maxManaValue };
 }
+
+// --- Equipment and loot (M2) -----------------------------------------------
+export const BAG_SLOTS = 40; // stacks of the same item take one slot; coins and gems take none
+export const ARMOR_PER_POINT = 0.005; // armor and shield defense: 0.5% less damage per point
+export const REDUCTION_CAP = 0.6; // shielding + armor together
+
+// Damage taken is reduced by shielding and by worn armor.
+export function damageReduction(shielding, armor) {
+  return Math.min(REDUCTION_CAP, shielding * SHIELD_PER_POINT + armor * ARMOR_PER_POINT);
+}
+
+// Weapon attack is a % on top of the vocation damage.
+export function weaponFactor(attack) {
+  return 1 + attack / 100;
+}
+
+export function maxHpWithGear(voc, level, hpPct) {
+  return Math.round(maxHp(voc, level) * (1 + hpPct / 100));
+}
+
+export function maxManaWithGear(voc, level, manaPct) {
+  return Math.round(maxMana(voc, level) * (1 + manaPct / 100));
+}
+
+// How good an item is for a vocation; auto-equip keeps the highest score.
+export function itemScore(item, voc) {
+  if (!item) return 0;
+  const b = item.bonus ?? {};
+  return (item.attack ?? 0) + 2 * ((item.armor ?? 0) + (item.defense ?? 0)) + 3 * (b.skill ?? 0) +
+    (b.hpPct ?? 0) + (voc.usesMana ? (b.manaPct ?? 0) : 0);
+}
