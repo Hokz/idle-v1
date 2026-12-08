@@ -1,0 +1,113 @@
+// M3: shop, potions, refill, auto-sell and death.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as B from '../src/data/balance.js';
+import { ITEMS } from '../src/data/items.js';
+import { SHOP_SELLS, shopPrice } from '../src/data/shop.js';
+import { createCharacter, selectHunt, step, buy, sell, usePotion, setSetting, view } from '../src/engine/engine.js';
+import { addItem, countOf } from '../src/engine/items.js';
+
+const MIN = 60000;
+const char = (vocation = 'knight', level = 8, seed = 1) => createCharacter({ name: 'Teste', vocation, level, seed });
+const rich = (s, gold = 100000) => Object.assign(structuredClone(s), { gold });
+
+test('shop sells only existing items, all potions, and basic gear only', () => {
+  for (const { id, price } of SHOP_SELLS) {
+    assert.ok(ITEMS[id], id);
+    assert.ok(price > 0, id);
+    if (ITEMS[id].kind === 'equipment') assert.ok(ITEMS[id].tier <= 1, `${id} is not basic gear`);
+  }
+  for (const it of Object.values(ITEMS)) if (it.kind === 'potion') assert.ok(shopPrice(it.id), `${it.id} not sold`);
+});
+
+test('buy takes gold and never leaves it negative', () => {
+  let s = rich(char(), 120);
+  s = buy(s, 'health_potion', 2);
+  assert.equal(s.gold, 20);
+  assert.equal(countOf(s, 'health_potion'), 2);
+  const t = buy(s, 'health_potion', 1);
+  assert.equal(t.gold, 20, 'not enough gold');
+  assert.equal(countOf(t, 'health_potion'), 2);
+  assert.equal(buy(s, 'demon_horn').gold, 20, 'not for sale');
+});
+
+test('sell gives the item value; potions and equipped items are not sold', () => {
+  let s = char();
+  addItem(s, 'dragon_scale', 3);
+  s = sell(s, 'dragon_scale', 2);
+  assert.equal(s.gold, 2 * ITEMS.dragon_scale.value);
+  assert.equal(countOf(s, 'dragon_scale'), 1);
+  addItem(s, 'health_potion', 1);
+  assert.equal(sell(s, 'health_potion').gold, s.gold);
+  addItem(s, 'sword');
+  s = setSetting(s, 'autoEquip', true);
+  assert.equal(s.equipment.weapon, null, 'sword needs level 15');
+});
+
+test('potions heal their share of the max, respect the cooldown and the level', () => {
+  let s = char('knight', 60);
+  addItem(s, 'strong_health_potion', 3);
+  addItem(s, 'great_health_potion', 1);
+  s.player.hp = 100;
+  const max = view(s).maxHp;
+  s = usePotion(s, 'strong_health_potion');
+  assert.equal(s.player.hp, 100 + Math.round(max * ITEMS.strong_health_potion.healPct));
+  assert.equal(countOf(s, 'strong_health_potion'), 2);
+  const again = usePotion(s, 'strong_health_potion');
+  assert.equal(countOf(again, 'strong_health_potion'), 2, 'cooldown');
+  const later = usePotion(step(s, B.POTION_COOLDOWN_MS), 'great_health_potion');
+  assert.equal(countOf(later, 'great_health_potion'), 1, 'great health needs level 80');
+  const mage = usePotion(Object.assign(char('sorcerer', 60), {}), 'strong_health_potion');
+  assert.ok(mage.log.at(-1).text.includes('Knight'), 'strong health is for knights and paladins');
+});
+
+test('in combat the best allowed potion is drunk below the HP setting', () => {
+  let s = rich(char('knight', 15));
+  s = buy(buy(s, 'health_potion', 5), 'strong_health_potion', 5);
+  s = setSetting(s, 'potionHp', 0.95);
+  s = step(selectHunt(s, 'rotworms'), 30000);
+  assert.ok(countOf(s, 'health_potion') < 5, 'used health potions');
+  assert.equal(countOf(s, 'strong_health_potion'), 5, 'strong needs level 50');
+  assert.ok(s.session.potions > 0);
+});
+
+test('refill buys up to N of the best potion when it runs out', () => {
+  let s = setSetting(rich(char('sorcerer', 15), 10000), 'refill', 7);
+  assert.equal(countOf(s, 'health_potion'), 7);
+  assert.equal(countOf(s, 'mana_potion'), 7);
+  assert.equal(s.gold, 10000 - 7 * 50 - 7 * 56);
+  let poor = setSetting(Object.assign(char('knight'), { gold: 120 }), 'refill', 20);
+  assert.equal(countOf(poor, 'health_potion'), 2, 'only what the gold pays');
+  poor = setSetting(char('knight'), 'refill', 0);
+  assert.equal(countOf(poor, 'health_potion'), 0);
+});
+
+test('auto-sell turns creature loot into gold; off keeps it in the bag', () => {
+  const on = step(selectHunt(setSetting(char('knight', 8, 3), 'refill', 0), 'rats'), 10 * MIN);
+  assert.equal(countOf(on, 'cheese'), 0);
+  const off = step(selectHunt(setSetting(setSetting(char('knight', 8, 3), 'refill', 0), 'autoSell', false), 'rats'), 10 * MIN);
+  assert.ok(countOf(off, 'cheese') > 0);
+  assert.ok(on.gold > off.gold);
+});
+
+test('death takes 10% of the gold carried and keeps items; lastDeath tells what was lost', () => {
+  let s = setSetting(char('knight', 15, 2), 'refill', 0);
+  s.gold = 1000;
+  s.player.xp += 1000; // mid-level, so the XP loss is not clamped to 0
+  addItem(s, 'dragon_scale', 2);
+  s = selectHunt(s, 'demons', { ignoreLevel: true });
+  for (let i = 0; i < 300 && !s.session.deaths; i++) s = step(s, 1000);
+  assert.equal(s.session.deaths, 1);
+  assert.equal(s.gold, 900);
+  assert.equal(countOf(s, 'dragon_scale'), 2);
+  assert.equal(s.lastDeath.goldLost, 100);
+  assert.ok(s.lastDeath.xpLost > 0);
+  assert.ok(s.lastDeath.by);
+});
+
+test('settings are clamped and unknown ones refused', () => {
+  const s = char();
+  assert.equal(setSetting(s, 'potionHp', 5).settings.potionHp, 0.95);
+  assert.equal(setSetting(s, 'refill', -3).settings.refill, 0);
+  assert.throws(() => setSetting(s, 'hack', 1));
+});
