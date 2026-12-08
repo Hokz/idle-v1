@@ -5,3 +5,5 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - O autor do DawnLike pede que o sprite "Platino" (Reptile0, linha 12) apareça escondido no jogo,
   como easter egg. Não é exigência da licença.
 - Sprites maiores (32x32) para bosses, ou um efeito de escala/brilho para diferenciá-los dos monstros comuns.
+- Mapa fica fora da V1 (decisão do M1): `src/map/`, `assets/maps/demo.json` e o mapa de teste continuam no repo
+  e aparecem só em `gallery.html` (ferramenta de conferência do render-check). O jogo não usa mapa.

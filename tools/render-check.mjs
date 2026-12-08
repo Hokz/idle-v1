@@ -1,4 +1,4 @@
-// Opens the real entry point (index.html) in headless Chrome/Edge, runs the
+// Opens the real entry point (gallery.html) in headless Chrome/Edge, runs the
 // in-page self-check (?selfcheck=1) and saves its result and a screenshot.
 // Zero dependencies: needs only an installed Chrome, Chromium or Edge.
 // Usage: node tools/render-check.mjs [--out tests/out] [--browser PATH]
@@ -33,7 +33,7 @@ function findBrowser() {
 const port = 8000 + Math.floor(Math.random() * 900);
 const server = spawn(process.execPath, [join(root, 'serve.mjs'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((ok) => server.stdout.once('data', ok));
-const url = `http://localhost:${port}/index.html?selfcheck=1`;
+const url = `http://localhost:${port}/gallery.html?selfcheck=1`;
 const browser = findBrowser();
 const common = ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--virtual-time-budget=20000', '--run-all-compositor-stages-before-draw'];
 let code = 1;
@@ -44,7 +44,7 @@ try {
   const text = m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   const result = JSON.parse(text);
   const assetsHash = createHash('sha256').update(readFileSync(join(root, 'assets/catalog/game-assets.json'))).digest('hex');
-  const report = { entryPoint: 'index.html', browser: browser.split(/[\\/]/).pop(), gameAssetsSha256: assetsHash, ...result };
+  const report = { entryPoint: 'gallery.html', browser: browser.split(/[\\/]/).pop(), gameAssetsSha256: assetsHash, ...result };
   writeFileSync(join(outDir, 'render-check.json'), JSON.stringify(report, null, 1) + '\n');
   execFileSync(browser, [...common, '--window-size=1100,1500', `--screenshot=${join(outDir, 'render-check.png')}`, url], { stdio: 'ignore' });
   console.log(`self-check: ${result.ok ? 'OK' : 'FAILED'} (${result.total} checks, ${result.failed.length} failed); ` +
