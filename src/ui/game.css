@@ -74,3 +74,25 @@ button.on { background: #5a4f2a; border-color: #ffcf6b88; }
   #app.playing .top, #app.playing .arena { grid-column: 1; }
   #app.playing .side { grid-column: 2; grid-row: 1 / span 4; }
 }
+
+/* M2: loot, equipment, bag */
+.session { grid-template-columns: repeat(5, 1fr); }
+.tabs button { padding: .45rem .2rem; font-size: 13px; }
+.float.loot { color: #ffd166; font-size: 13px; display: flex; gap: 2px; align-items: center; top: -6px; white-space: nowrap; animation-duration: 1.6s; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; justify-items: center; margin: .5rem 0; }
+.slot-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.slot-wrap small { color: var(--muted); font-size: 10px; }
+.bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: .3rem; justify-items: center; margin: .5rem 0; }
+.slot { position: relative; padding: 0; width: 50px; height: 50px; background: none; border: 2px solid transparent; border-radius: 4px; }
+.slot.on { border-color: #ffcf6b; }
+.slot canvas { position: absolute; left: 1px; top: 1px; }
+.slot .count { position: absolute; right: 2px; bottom: 0; font-size: 11px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+.bag-head { display: flex; gap: .5rem; align-items: center; }
+.bag-head span { margin-left: auto; color: var(--muted); font-size: 12px; }
+.details { display: grid; gap: .2rem; padding: .5rem; background: #1f1d27; border-radius: 6px; }
+.details small { color: var(--muted); }
+.details .bad { color: #e08a6a; }
+.details .cmp { color: #9ed0ff; }
+.details .row { display: flex; gap: .4rem; margin-top: .3rem; }
+.auto { display: flex; gap: .4rem; align-items: center; font-size: 13px; }
+.log .loot { color: #ffd166; } .log .equip { color: #c9b6ff; }

@@ -1,6 +1,7 @@
 // M1 game screen. Only draws the state and forwards clicks to the engine:
 // every game rule lives in src/engine/ and src/data/.
-import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS } from '../engine/engine.js';
+import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem } from '../engine/engine.js';
+import { ITEMS, SLOTS, SLOT_NAMES } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNTS } from '../data/hunts.js';
@@ -88,6 +89,8 @@ function showCreate() {
 // Game screen
 
 const ui = {};
+const TABS = ['hunts', 'equip', 'bag', 'skills', 'log'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', skills: 'Skills', log: 'Log' };
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -122,9 +125,8 @@ function showGame() {
     el('div', { class: 'speed' }, 'velocidade (teste):', ui.speedBtns,
       el('button', { type: 'button', title: 'Zera o painel de sessão', onclick: () => { state = resetSession(state); } }, 'zerar')));
 
-  ui.tabBtns = ['hunts', 'skills', 'log'].map((t) => el('button', { type: 'button', onclick: () => { tab = t; drawTab(true); } },
-    { hunts: 'Hunts', skills: 'Skills', log: 'Log' }[t]));
-  ui.tabBtns.forEach((b, i) => (b.dataset.tab = ['hunts', 'skills', 'log'][i]));
+  ui.tabBtns = TABS.map((t) => el('button', { type: 'button', onclick: () => { tab = t; ui.sel = null; drawTab(true); } }, TAB_NAMES[t]));
+  ui.tabBtns.forEach((b, i) => (b.dataset.tab = TABS[i]));
   ui.tabBody = el('div');
   const side = el('section', { class: 'panel side' }, el('div', { class: 'tabs' }, ui.tabBtns), ui.tabBody);
 
@@ -166,6 +168,14 @@ function draw() {
 
   for (const f of state.fx) {
     if (f.id <= ui.lastFx) continue;
+    if (f.on === 'loot') {
+      const n = el('div', { class: 'float loot' }, f.amount ? `+${f.amount} gold` : '',
+        (f.items ?? []).map(({ id }) => spriteCanvas(ITEMS[id].assetKey, 2)));
+      n.addEventListener('animationend', () => n.remove());
+      n.style.marginLeft = `${((f.id * 53) % 60) - 30}px`;
+      ui.monster.append(n);
+      continue;
+    }
     const target = f.on === 'monster' ? ui.monster : ui.player;
     const n = el('div', { class: `float on-${f.on}${f.amount ? '' : ' zero'}` }, f.amount ? `-${f.amount}` : '0');
     n.style.marginLeft = `${((f.id * 37) % 40) - 20}px`;
@@ -176,7 +186,7 @@ function draw() {
 
   const s = vw.session;
   ui.session.replaceChildren(
-    ...[[fmt(s.xpPerHour), 'XP/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
+    ...[[fmt(s.xpPerHour), 'XP/h'], [fmt(s.goldPerHour), 'gold/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
       .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))));
   drawTab(false, vw);
 }
@@ -187,6 +197,7 @@ function drawTab(force, vw = view(state)) {
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
+  else if (tab === 'equip' || tab === 'bag') key = `${tab}${JSON.stringify([state.equipment, state.inventory, state.gold, state.settings, state.player.level, ui.sel])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
@@ -206,10 +217,105 @@ function drawTab(force, vw = view(state)) {
         el('b', {}, SKILL_NAMES[sk.id]), el('b', {}, String(sk.value)),
         el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(sk.progress)}` })),
         el('small', {}, `${pct(sk.progress)} para o próximo (${fmt(sk.tries)} / ${fmt(sk.need)}${sk.id === 'magic' ? ' de mana gasta' : ''})`)))));
+  } else if (tab === 'equip') {
+    drawEquip(vw);
+  } else if (tab === 'bag') {
+    drawBag(vw);
   } else {
     ui.tabBody.replaceChildren(el('ul', { class: 'log' }, [...state.log].reverse().map((l) =>
       el('li', { class: l.kind }, el('span', { class: 't' }, clock(l.t)), l.text))));
   }
+}
+
+// ---------------------------------------------------------------------------
+// Equipment and bag
+
+function act(next) {
+  state = next;
+  drawTab(true);
+  draw();
+}
+
+// A slot frame with an item drawn on top (or empty).
+function slotCell(itemId, { count, label, selected, onclick } = {}) {
+  const frame = spriteCanvas('ui.slot_frame', 3);
+  const cell = el('button', { type: 'button', class: `slot${selected ? ' on' : ''}`, title: itemId ? ITEMS[itemId].name : label ?? '', onclick }, frame);
+  if (itemId) cell.append(Object.assign(spriteCanvas(ITEMS[itemId].assetKey, 3), { className: 'sprite item' }));
+  if (count > 1) cell.append(el('span', { class: 'count' }, String(count)));
+  return cell;
+}
+
+function statText(it) {
+  const b = it.bonus ?? {};
+  return [
+    it.attack ? `+${it.attack}% dano` : null,
+    it.armor ? `armadura ${it.armor}` : null,
+    it.defense ? `defesa ${it.defense}` : null,
+    b.skill ? `+${b.skill} skill` : null,
+    b.hpPct ? `+${b.hpPct}% HP` : null,
+    b.manaPct ? `+${b.manaPct}% mana` : null,
+    it.twoHanded ? 'duas mãos' : null,
+  ].filter(Boolean).join(' · ');
+}
+
+// "+12 ataque, -2 armadura" against what is worn on the same slot.
+function compareText(it) {
+  const cur = state.equipment[it.slot] ? ITEMS[state.equipment[it.slot]] : {};
+  const val = (x, k) => (k === 'def' ? (x.armor ?? 0) + (x.defense ?? 0) : k in (x.bonus ?? {}) ? x.bonus[k] : (x[k] ?? 0));
+  const names = { attack: '% dano', def: ' armadura', skill: ' skill', hpPct: '% HP', manaPct: '% mana' };
+  const parts = Object.entries(names).map(([k, n]) => [val(it, k) - val(cur, k), n]).filter(([d]) => d)
+    .map(([d, n]) => `${d > 0 ? '+' : ''}${d}${n}`);
+  const extra = it.twoHanded && state.equipment.shield ? ' (tira o escudo)' : '';
+  return (parts.length ? parts.join(', ') : 'igual ao que você usa') + extra;
+}
+
+function details(id, buttons, { compare = true } = {}) {
+  const it = ITEMS[id];
+  const problem = it.kind === 'equipment' ? equipProblem(state, id) : null;
+  return el('div', { class: 'details' },
+    el('b', {}, it.name),
+    el('small', {}, [statText(it), it.kind === 'equipment' ? `level ${it.level}` : null, `vale ${fmt(it.value)} gold`].filter(Boolean).join(' · ')),
+    problem ? el('small', { class: 'bad' }, `Não pode usar: ${problem}`) : null,
+    compare && it.kind === 'equipment' && !problem ? el('small', { class: 'cmp' }, `Comparado ao atual: ${compareText(it)}`) : null,
+    el('div', { class: 'row' }, buttons));
+}
+
+function show(...children) {
+  ui.tabBody.replaceChildren(...children.filter(Boolean));
+}
+
+function drawEquip(vw) {
+  const c = vw.combat;
+  const auto = el('input', { type: 'checkbox', onchange: (e) => act(setAutoEquip(state, e.target.checked)) });
+  auto.checked = state.settings.autoEquip;
+  const sel = ui.sel?.from === 'slot' ? ui.sel.slot : null;
+  const grid = el('div', { class: 'slots' }, SLOTS.map((slot) => el('div', { class: 'slot-wrap' },
+    slotCell(state.equipment[slot], { selected: sel === slot, onclick: () => { ui.sel = state.equipment[slot] ? { from: 'slot', slot } : null; drawTab(true); } }),
+    el('small', {}, SLOT_NAMES[slot]))));
+  const id = sel && state.equipment[sel];
+  show(
+    el('label', { class: 'auto' }, auto, ' Equipar automaticamente o que for melhor'),
+    grid,
+    el('p', { class: 'note' }, `Dano +${c.attack}% · armadura ${c.armor} · dano recebido -${(c.reduction * 100).toFixed(1)}% (com shielding)` +
+      (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
+    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false }) : null);
+}
+
+function drawBag(vw) {
+  const sel = ui.sel?.from === 'bag' ? ui.sel.id : null;
+  const grid = el('div', { class: 'bag' }, state.inventory.map((e) =>
+    slotCell(e.id, { count: e.count, selected: sel === e.id, onclick: () => { ui.sel = { from: 'bag', id: e.id }; drawTab(true); } })));
+  const id = sel && state.inventory.some((e) => e.id === sel) ? sel : null;
+  const it = id && ITEMS[id];
+  const buttons = it ? [
+    it.kind === 'equipment' ? el('button', { type: 'button', disabled: Boolean(equipProblem(state, id)), onclick: () => { ui.sel = null; act(equip(state, id)); } }, 'Equipar') : null,
+    el('button', { type: 'button', onclick: () => { ui.sel = null; act(discard(state, id)); } }, 'Jogar fora'),
+  ] : [];
+  show(
+    el('div', { class: 'bag-head' }, spriteCanvas('item.gold_coin', 2), el('b', {}, `${fmt(state.gold)} gold`),
+      el('span', {}, `Mochila ${vw.bag.used}/${vw.bag.size}`)),
+    state.inventory.length ? grid : el('p', { class: 'note' }, 'A mochila está vazia. O loot aparece aqui.'),
+    it ? details(id, buttons) : el('p', { class: 'note' }, 'Gold, platinum e gemas não ocupam espaço. A venda chega no M3.'));
 }
 
 // ---------------------------------------------------------------------------
