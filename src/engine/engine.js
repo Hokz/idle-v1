@@ -25,6 +25,8 @@ export function creature(id) {
   return MONSTERS[id] ?? BOSSES[id];
 }
 export const MAX_FRAME_MS = B.MAX_FRAME_MS;
+export const OFFLINE_SUMMARY_MS = B.OFFLINE_SUMMARY_MS;
+export const OFFLINE_MAX_MS = B.OFFLINE_MAX_MS;
 
 // ---------------------------------------------------------------------------
 // Creation and actions
