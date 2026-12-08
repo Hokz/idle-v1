@@ -1,4 +1,4 @@
-// Pure simulation. No DOM, no Date.now(), no Math.random(): the only inputs are
+// Pure simulation. No DOM, no wall clock, no unseeded randomness: the only inputs are
 // the state and the elapsed time, and the state is plain JSON.
 //
 //   step(state, dtMs) -> new state      (fixed 100 ms ticks, leftover kept in accMs)
