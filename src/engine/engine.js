@@ -12,6 +12,7 @@ import { HUNTS, huntById } from '../data/hunts.js';
 import { seedToRng, range, pickWeighted } from './rng.js';
 
 export const STATE_VERSION = 1;
+export const MAX_FRAME_MS = B.MAX_FRAME_MS;
 
 // ---------------------------------------------------------------------------
 // Creation and actions
@@ -127,7 +128,7 @@ function tick(s) {
       if (s.timerMs <= 0) {
         if (needsRest(s, voc)) {
           s.phase = 'resting';
-          log(s, 'info', 'Você para para descansar.');
+          log(s, 'info', 'Você para e descansa.');
         } else spawn(s);
       }
       break;
@@ -303,7 +304,18 @@ export function view(state) {
       killsPerHour: hours > 0 ? state.session.kills / hours : 0,
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
+    status: statusText(state),
   };
+}
+
+function statusText(state) {
+  switch (state.phase) {
+    case 'city': return 'Na cidade. Escolha uma hunt.';
+    case 'dead': return `Você morreu. Voltando à hunt em ${Math.ceil(state.timerMs / 1000)} s.`;
+    case 'resting': return 'Descansando para recuperar HP e mana.';
+    case 'respawn': return 'Procurando o próximo monstro...';
+    default: return `Caçando em ${huntById(state.huntId)?.name ?? ''}.`;
+  }
 }
 
 function pick(o, keys) {
