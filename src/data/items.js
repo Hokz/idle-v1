@@ -21,6 +21,9 @@ const KP = ['knight', 'paladin'], MAGES = ['sorcerer', 'druid'];
 function gear(id, name, slot, tier, stats, vocations = null) {
   return { id, name, assetKey: `item.${id}`, kind: 'equipment', slot, tier, level: TIER_LEVEL[tier], value: TIER_VALUE[tier], vocations, ...stats };
 }
+function potion(id, name, restores, healPct, level, vocations) {
+  return { id, name, assetKey: `item.${id}`, kind: 'potion', restores, healPct, level, vocations, value: 0 };
+}
 function loot(id, name, value, extra = {}) {
   return { id, name, assetKey: `item.${id}`, kind: 'loot', value, ...extra };
 }
@@ -90,6 +93,14 @@ const LIST = [
   gear('bone_amulet', 'Bone Amulet', 'amulet', 1, { bonus: { hpPct: 5 } }),
   gear('flame_amulet', 'Flame Amulet', 'amulet', 3, { armor: 2, bonus: { hpPct: 8 } }),
   gear('sky_amulet', 'Sky Amulet', 'amulet', 5, { armor: 3, bonus: { hpPct: 12 } }),
+  // --- potions: restore healPct of the maximum HP or mana (M3). The shop sells
+  // them (shop.js) and does not buy them back (value 0).
+  potion('health_potion', 'Health Potion', 'hp', 0.1, 8, null),
+  potion('strong_health_potion', 'Strong Health Potion', 'hp', 0.14, 50, KP),
+  potion('great_health_potion', 'Great Health Potion', 'hp', 0.18, 80, K),
+  potion('mana_potion', 'Mana Potion', 'mana', 0.12, 8, null),
+  potion('strong_mana_potion', 'Strong Mana Potion', 'mana', 0.16, 50, ['paladin', 'sorcerer', 'druid']),
+  potion('great_mana_potion', 'Great Mana Potion', 'mana', 0.2, 80, MAGES),
   // --- coins (go straight into the gold count)
   loot('gold_coin', 'Gold Coin', 1, { kind: 'coin', coinValue: 1 }),
   loot('platinum_coin', 'Platinum Coin', 100, { kind: 'coin', coinValue: 100 }),
