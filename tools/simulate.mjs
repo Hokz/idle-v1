@@ -19,9 +19,11 @@ const SEEDS = opt('--seeds', 5);
 const NAKED = args.includes('--sem-equipamento');
 const MIN = 60000;
 
-function at(voc, level, huntId, seed) {
+function at(voc, level, huntId, seed, { potions = true } = {}) {
   const c = createCharacter({ name: 'sim', vocation: voc, seed, level });
   const s = NAKED ? c : expectedGear(c);
+  if (potions && !NAKED) s.gold = 1e7; // money for potions (refilled when they run out)
+  else s.settings.refill = 0;
   return selectHunt(s, huntId, { ignoreLevel: true });
 }
 
@@ -37,7 +39,7 @@ function firstDeath(s, ms) {
 const fmt = (n) => Math.round(n).toLocaleString('pt-BR');
 const vocs = Object.keys(VOCATIONS);
 
-console.log(`XP_RATE ${XP_RATE}. Taxas por hora medidas nos primeiros ${MINUTES} min de cada hunt, no level mínimo, ${NAKED ? 'sem equipamento' : 'com o equipamento das hunts anteriores'}, seed 1\n`);
+console.log(`XP_RATE ${XP_RATE}. Taxas por hora medidas nos primeiros ${MINUTES} min de cada hunt, no level mínimo, ${NAKED ? 'sem equipamento' : 'com o equipamento das hunts anteriores e poções'}, seed 1\n`);
 const rows = [];
 for (const h of HUNTS) {
   for (const v of vocs) {
@@ -46,7 +48,8 @@ for (const h of HUNTS) {
       hunt: `${h.name} (${h.minLevel})`, voc: VOCATIONS[v].name,
       'XP/h': fmt(s.session.xp / HOURS), 'kills/h': fmt(s.session.kills / HOURS), 'mortes/h': (s.session.deaths / HOURS).toFixed(1),
       'ataques/kill': (s.session.attacks / Math.max(1, s.session.kills)).toFixed(1),
-      'gold/h': fmt(s.session.gold / HOURS), 'itens/h': fmt(s.session.items / HOURS),
+      'gold/h': fmt(s.session.gold / HOURS), 'poções/h': fmt(s.session.potions / HOURS),
+      'lucro/h': fmt((s.session.gold - s.session.spent) / HOURS),
       'level ao fim': s.player.level,
     });
   }
@@ -74,10 +77,10 @@ for (const [i, h] of HUNTS.entries()) {
     if (up) {
       let slowest = 0;
       for (const seed of seeds) {
-        const d = firstDeath(at(v, h.minLevel, up.id, seed), 5 * MIN);
+        const d = firstDeath(at(v, h.minLevel, up.id, seed, { potions: false }), 5 * MIN);
         slowest = Math.max(slowest, d ?? Infinity);
       }
-      goals.push({ meta: '2 hunts acima: morrer < 1 min', hunt: `${up.name} no lvl ${h.minLevel}`, voc: VOCATIONS[v].name, valor: Number.isFinite(slowest) ? `${(slowest / 1000).toFixed(0)} s` : 'não morreu', ok: slowest < MIN });
+      goals.push({ meta: '2 hunts acima, sem poções: morrer < 1 min', hunt: `${up.name} no lvl ${h.minLevel}`, voc: VOCATIONS[v].name, valor: Number.isFinite(slowest) ? `${(slowest / 1000).toFixed(0)} s` : 'não morreu', ok: slowest < MIN });
     }
   }
 }
