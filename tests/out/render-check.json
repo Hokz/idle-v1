@@ -180,8 +180,8 @@
    "note": "Visual antigo do M0. Reprovado pelo usuário para o M0 final em 2026-12-08; usado só como prévia identificada até haver substituição aprovada."
   },
   "load": {
-   "requested": "http://localhost:8441/assets/sprites/carrion_worm.png",
-   "loaded": "http://localhost:8441/assets/sprites/carrion_worm.png",
+   "requested": "http://localhost:8322/assets/sprites/carrion_worm.png",
+   "loaded": "http://localhost:8322/assets/sprites/carrion_worm.png",
    "naturalWidth": 32,
    "naturalHeight": 16,
    "fallback": false
