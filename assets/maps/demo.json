@@ -1,0 +1,382 @@
+{
+ "format": "gi.map",
+ "version": "1.0",
+ "width": 8,
+ "height": 6,
+ "layers": [
+  "ground",
+  "objects",
+  "creatures"
+ ],
+ "name": "Mapa de teste do catálogo",
+ "placements": [
+  {
+   "x": 0,
+   "y": 0,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 6,
+   "y": 2,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 7,
+   "y": 2,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 5,
+   "y": 3,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 6,
+   "y": 3,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 0,
+   "y": 4,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 1,
+   "y": 4,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 3,
+   "y": 4,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 4,
+   "y": 4,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 5,
+   "y": 4,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 6,
+   "y": 4,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 7,
+   "y": 4,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 0,
+   "y": 5,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 1,
+   "y": 5,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 2,
+   "y": 5,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 3,
+   "y": 5,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 4,
+   "y": 5,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 5,
+   "y": 5,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "sand"
+  },
+  {
+   "x": 6,
+   "y": 5,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 7,
+   "y": 5,
+   "layer": "ground",
+   "key": "tile.floor",
+   "variant": "grass"
+  },
+  {
+   "x": 6,
+   "y": 4,
+   "layer": "objects",
+   "key": "object.boulder"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "layer": "creatures",
+   "key": "creature.carrion_worm"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "layer": "creatures",
+   "key": "creature.rotworm"
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "layer": "creatures",
+   "key": "creature.rat",
+   "facing": "east"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "layer": "creatures",
+   "key": "creature.rat",
+   "facing": "west"
+  }
+ ]
+}

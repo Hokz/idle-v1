@@ -4,6 +4,9 @@
 const BASE = new URL('../../assets/sprites/', import.meta.url);
 let manifest = { tile: 16, sprites: {} };
 const images = new Map();
+// What the browser actually did for each id: requested URL, loaded URL,
+// natural size, and whether the placeholder fallback was used.
+const loads = new Map();
 
 export async function loadSprites() {
   try {
@@ -17,9 +20,17 @@ export async function loadSprites() {
       ([id, s]) =>
         new Promise((resolve) => {
           const img = new Image();
-          img.onload = () => { images.set(id, img); resolve(); };
-          img.onerror = resolve;
-          img.src = new URL(s.file, BASE).href;
+          const requested = new URL(s.file, BASE).href;
+          img.onload = () => {
+            images.set(id, img);
+            loads.set(id, { requested, loaded: img.currentSrc || img.src, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, fallback: false });
+            resolve();
+          };
+          img.onerror = () => {
+            loads.set(id, { requested, loaded: null, naturalWidth: 0, naturalHeight: 0, fallback: true });
+            resolve();
+          };
+          img.src = requested;
         }),
     ),
   );
@@ -32,6 +43,20 @@ export function spriteIds() {
 
 export function spriteInfo(id) {
   return manifest.sprites[id];
+}
+
+// Load result for `id`. A sprite missing from the manifest is a fallback too.
+export function spriteLoadInfo(id) {
+  return loads.get(id) ?? { requested: null, loaded: null, naturalWidth: 0, naturalHeight: 0, fallback: true };
+}
+
+export function artInfo() {
+  return manifest.art ?? null;
+}
+
+// Finds a sprite id by its stable assetKey (the same key the game and editors use).
+export function spriteIdForKey(assetKey) {
+  return Object.keys(manifest.sprites).find((id) => manifest.sprites[id].assetKey === assetKey) ?? null;
 }
 
 function colorFor(id) {
@@ -52,6 +77,7 @@ export function spriteEl(id, scale = 3) {
     ph.style.background = colorFor(id);
     ph.textContent = id;
     ph.title = `${id} (sprite faltando)`;
+    ph.dataset.fallback = 'true';
     return ph;
   }
   const cv = document.createElement('canvas');
@@ -63,6 +89,7 @@ export function spriteEl(id, scale = 3) {
   cv.dataset.sprite = id;
   cv.dataset.frames = s.frames;
   cv.title = id;
+  cv.dataset.fallback = 'false';
   drawFrame(cv, 0);
   return cv;
 }

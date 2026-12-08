@@ -1,6 +1,15 @@
 {
- "$comment": "Sprite selection: id -> DawnLike sheet cell (16x16). Characters have 2 animation frames (sheet0/sheet1). Read only by tools/export-sprites.mjs.",
+ "$comment": "Sprite selection: id -> DawnLike sheet cell (16x16). Characters have 2 animation frames (sheet0/sheet1). Optional per entry: assetKey, name and ref (reference ids from the Global-Idle_Assets catalog). The exporter copies them into sprites.json, so regenerating keeps the links. Read only by tools/export-sprites.mjs.",
  "tile": 16,
+ "art": {
+  "pack": "dawnlike",
+  "origin": "DawnLike 16x16 Universal Rogue-like tileset v1.81 (DragonDePlatino, palette DawnBringer)",
+  "url": "https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181",
+  "license": "CC-BY-SA-3.0",
+  "approvedByUser": false,
+  "status": "old-rejected",
+  "note": "Visual antigo do M0. Reprovado pelo usuário para o M0 final em 2026-12-08; usado só como prévia identificada até haver substituição aprovada."
+ },
  "groups": {
   "outfits": {
    "knight": {
@@ -54,6 +63,15 @@
     "frames": 2
    },
    "carrion_worm": {
+    "assetKey": "creature.carrion_worm",
+    "name": "Carrion Worm",
+    "ref": {
+     "record": "creature:251",
+     "appearance": "outfit:192",
+     "association": "verified",
+     "catalogVersion": "08a10535e8e5daf6",
+     "evidence": "staticdata creature 251 outfit.lookType=192 -> outfit appearance 192"
+    },
     "sheet": "Characters/Pest",
     "col": 3,
     "row": 3,
@@ -99,6 +117,12 @@
     "sheet": "Characters/Reptile",
     "col": 3,
     "row": 3,
+    "frames": 2
+   },
+   "elder_wyrm": {
+    "sheet": "Characters/Reptile",
+    "col": 3,
+    "row": 1,
     "frames": 2
    },
    "giant_spider": {
@@ -575,6 +599,20 @@
     "sheet": "Items/Tool",
     "col": 1,
     "row": 1
+   }
+  },
+  "tiles": {
+   "grass": {
+    "sheet": "Objects/Floor",
+    "col": 8,
+    "row": 7,
+    "frames": 1
+   },
+   "sand": {
+    "sheet": "Objects/Floor",
+    "col": 1,
+    "row": 16,
+    "frames": 1
    }
   }
  }

@@ -14,6 +14,7 @@ if (!src) {
 }
 const map = JSON.parse(readFileSync(join(root, 'tools/sprite-map.json'), 'utf8'));
 const T = map.tile;
+const art = map.art ?? { pack: 'dawnlike', approvedByUser: false, status: 'unknown' };
 const outDir = join(root, 'assets/sprites');
 mkdirSync(outDir, { recursive: true });
 for (const f of readdirSync(outDir)) if (f.endsWith('.png')) rmSync(join(outDir, f));
@@ -39,10 +40,28 @@ for (const [group, entries] of Object.entries(map.groups)) {
     if (!opaque) problems.push(`${id}: empty cell ${e.sheet} (${e.col},${e.row})`);
     const file = `${id}.png`;
     writeFileSync(join(outDir, file), encodePng(strip));
-    sprites[id] = { file, width: T, height: T, frames, group };
+    // short-id fields first: every existing consumer of sprites.json keeps working
+    const rec = { file, width: T, height: T, frames, group };
+    // links to the reference catalog are copied from sprite-map.json, so a
+    // regeneration never drops them
+    if (e.assetKey) rec.assetKey = e.assetKey;
+    if (e.name) rec.name = e.name;
+    if (e.ref) rec.reference = { ...e.ref };
+    rec.visual = {
+      pack: art.pack,
+      approvedByUser: art.approvedByUser,
+      status: art.status,
+      sourceFiles: Array.from({ length: frames }, (_, f) => `${frames > 1 ? `${e.sheet}${f}` : e.sheet}.png`),
+      sourceCell: { col: e.col, row: e.row, size: T },
+      file,
+      native: { width: T, height: T },
+      frames: Array.from({ length: frames }, (_, f) => ({ x: f * T, y: 0, w: T, h: T })),
+    };
+    sprites[id] = rec;
   }
 }
-writeFileSync(join(outDir, 'sprites.json'), JSON.stringify({ tile: T, sprites }, null, 1) + '\n');
+const { groups: _g, $comment: _c, ...artInfo } = { ...map };
+writeFileSync(join(outDir, 'sprites.json'), JSON.stringify({ tile: T, art: artInfo.art, sprites }, null, 1) + '\n');
 console.log(`exported ${Object.keys(sprites).length} sprites to assets/sprites/`);
 if (problems.length) {
   console.error(problems.join('\n'));

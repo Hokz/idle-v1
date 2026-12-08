@@ -1,0 +1,25 @@
+{
+ "format": "gi.pack",
+ "version": "1.0",
+ "id": "gi-original",
+ "tile": 16,
+ "provenance": {
+  "origin": "Original Global Idle art drawn from code by tools/make-original-art.mjs",
+  "author": "Global Idle project",
+  "license": "Project-owned original art; same terms as this repository",
+  "permission": "free to use in the game and the editors"
+ },
+ "sprites": {
+  "boulder": {
+   "file": "boulder.png",
+   "width": 32,
+   "height": 32,
+   "frames": 1,
+   "origin": {
+    "x": 16,
+    "y": 16
+   },
+   "facing": "west"
+  }
+ }
+}

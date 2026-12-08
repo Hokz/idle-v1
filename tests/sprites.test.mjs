@@ -22,7 +22,7 @@ test('every listed PNG exists, is transparent RGBA and matches width*frames x he
     let transparent = 0, opaque = 0;
     for (let i = 3; i < img.data.length; i += 4) img.data[i] ? opaque++ : transparent++;
     assert.ok(opaque > 0, `${id} is empty`);
-    if (!id.startsWith('slot_')) assert.ok(transparent > 0, `${id} has no transparent background`);
+    if (!id.startsWith('slot_') && s.group !== 'tiles') assert.ok(transparent > 0, `${id} has no transparent background`);
   }
 });
 
@@ -38,7 +38,7 @@ test('required sets: 4 outfits, 2-3 monsters + 1 boss per hunt', () => {
     rats: ['rat', 'cave_rat', 'rat_king'],
     worms: ['worm', 'carrion_worm', 'worm_mother'],
     cyclops: ['cyclops', 'cyclops_brute', 'cyclops_chief'],
-    dragons: ['dragon_hatchling', 'dragon', 'dragon_lord'],
+    dragons: ['dragon_hatchling', 'dragon', 'dragon_lord', 'elder_wyrm'],
     spiders: ['giant_spider', 'poison_spider', 'spider_queen'],
     demons: ['demon', 'fire_imp', 'archdemon'],
   };
@@ -50,4 +50,31 @@ test('PNG encoder/decoder round-trips pixels exactly', () => {
   const img = decodePng(readFileSync(new URL('rat.png', dir)));
   const again = decodePng(encodePng(crop(img, 0, 0, img.width, img.height)));
   assert.deepEqual(again, img);
+});
+
+test('links in sprite-map.json survive into sprites.json (assetKey, name, reference ids)', () => {
+  for (const entries of Object.values(map.groups)) {
+    for (const [id, e] of Object.entries(entries)) {
+      const s = manifest.sprites[id];
+      assert.equal(s.assetKey, e.assetKey, `${id}.assetKey`);
+      assert.equal(s.name, e.name, `${id}.name`);
+      assert.deepEqual(s.reference, e.ref, `${id}.reference`);
+      // visual location is recorded apart from the reference
+      assert.equal(s.visual.file, s.file);
+      assert.deepEqual(s.visual.native, { width: s.width, height: s.height });
+      assert.equal(s.visual.frames.length, s.frames);
+      s.visual.frames.forEach((f, i) => assert.deepEqual(f, { x: i * s.width, y: 0, w: s.width, h: s.height }));
+      assert.equal(s.visual.approvedByUser, false, `${id}: DawnLike is not approved for the final M0`);
+    }
+  }
+});
+
+test('control case: Carrion Worm keeps creature:251 -> outfit:192 and its old DawnLike strip', () => {
+  const s = manifest.sprites.carrion_worm;
+  assert.equal(s.assetKey, 'creature.carrion_worm');
+  assert.deepEqual([s.reference.record, s.reference.appearance, s.reference.association], ['creature:251', 'outfit:192', 'verified']);
+  assert.deepEqual(s.visual.sourceFiles, ['Characters/Pest0.png', 'Characters/Pest1.png']);
+  assert.deepEqual(s.visual.sourceCell, { col: 3, row: 3, size: 16 });
+  const img = decodePng(readFileSync(new URL(s.file, dir)));
+  assert.deepEqual([img.width, img.height], [32, 16]);
 });
