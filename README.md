@@ -42,7 +42,10 @@ tests/               testes em Node
 
 ## Sprites
 
-`assets/sprites/sprites.json` mapeia `id -> { file, width, height, frames, group }`.
+`assets/sprites/sprites.json` mapeia `id -> { file, width, height, frames, group }` e, quando a entrada de
+`tools/sprite-map.json` tem vínculo, também `assetKey`, `name`, `reference` (IDs do catálogo de referência) e
+`visual` (pacote, arquivos de origem, célula, arquivo, retângulo de cada frame, dimensões nativas e se você aprovou).
+O exportador copia esses vínculos a cada regeneração.
 Cada PNG é uma tira horizontal com `frames` quadros de `width x height` (16x16). Sprite que não existe
 vira um placeholder colorido com o nome. A UI desenha com `image-rendering: pixelated` em escala inteira.
 

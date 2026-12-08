@@ -1,6 +1,7 @@
 // M0 sprite gallery: every exported sprite by group, plus placeholder samples.
 import { loadSprites, spriteEl, spriteInfo, spriteIds, startAnimation } from './sprites.js';
 import { renderCatalogSections, selfCheck } from './catalog-view.js';
+import { renderProof, proofData } from './proof-view.js';
 
 const GROUP_NAMES = { outfits: 'Outfits', monsters: 'Monstros e bosses', items: 'Itens', ui: 'Ícones de UI', tiles: 'Pisos' };
 const PLACEHOLDER_SAMPLES = ['missing_example', 'boss_sem_sprite'];
@@ -30,7 +31,9 @@ async function render() {
     sec.append(h, grid);
     root.append(sec);
   }
-  return renderCatalogSections(root, scale);
+  const out = await renderCatalogSections(root, scale);
+  renderProof(root);
+  return out;
 }
 
 await loadSprites();
@@ -42,7 +45,16 @@ if (new URLSearchParams(location.search).has('selfcheck')) {
   const out = document.createElement('pre');
   out.id = 'selfcheck';
   try {
-    out.textContent = JSON.stringify(await selfCheck(cat, map));
+    const result = await selfCheck(cat, map);
+    const proof = proofData();
+    const els = [...document.querySelectorAll('#proof [data-scale]')].map((e) => ({
+      scale: Number(e.dataset.scale), tag: e.tagName.toLowerCase(), fallback: e.dataset.fallback === 'true',
+      cssWidth: e.style.width, cssHeight: e.style.height, canvas: e.tagName === 'CANVAS' ? `${e.width}x${e.height}` : null,
+      rendering: getComputedStyle(e).imageRendering,
+    }));
+    result.proof = { ...proof, elements: els };
+    result.ok = result.ok && proof.states.imageLoaded && els.length === 2 && els.every((e) => !e.fallback);
+    out.textContent = JSON.stringify(result);
   } catch (e) {
     out.textContent = JSON.stringify({ ok: false, error: String(e?.stack ?? e) });
   }

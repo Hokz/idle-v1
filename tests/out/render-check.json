@@ -125,5 +125,91 @@
  "removed": [
   "boss.dragons"
  ],
- "mapIssues": []
+ "mapIssues": [],
+ "proof": {
+  "assetKey": "creature.carrion_worm",
+  "shortId": "carrion_worm",
+  "name": "Carrion Worm",
+  "reference": {
+   "record": "creature:251",
+   "appearance": "outfit:192",
+   "association": "verified",
+   "catalogVersion": "08a10535e8e5daf6",
+   "evidence": "staticdata creature 251 outfit.lookType=192 -> outfit appearance 192"
+  },
+  "visual": {
+   "pack": "dawnlike",
+   "approvedByUser": false,
+   "status": "old-rejected",
+   "sourceFiles": [
+    "Characters/Pest0.png",
+    "Characters/Pest1.png"
+   ],
+   "sourceCell": {
+    "col": 3,
+    "row": 3,
+    "size": 16
+   },
+   "file": "carrion_worm.png",
+   "native": {
+    "width": 16,
+    "height": 16
+   },
+   "frames": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    {
+     "x": 16,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    }
+   ]
+  },
+  "art": {
+   "pack": "dawnlike",
+   "origin": "DawnLike 16x16 Universal Rogue-like tileset v1.81 (DragonDePlatino, palette DawnBringer)",
+   "url": "https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181",
+   "license": "CC-BY-SA-3.0",
+   "approvedByUser": false,
+   "status": "old-rejected",
+   "note": "Visual antigo do M0. Reprovado pelo usuário para o M0 final em 2026-12-08; usado só como prévia identificada até haver substituição aprovada."
+  },
+  "load": {
+   "requested": "http://localhost:8314/assets/sprites/carrion_worm.png",
+   "loaded": "http://localhost:8314/assets/sprites/carrion_worm.png",
+   "naturalWidth": 32,
+   "naturalHeight": 16,
+   "fallback": false
+  },
+  "states": {
+   "associationVerified": true,
+   "imageLoaded": true,
+   "visualApprovedByUser": false
+  },
+  "elements": [
+   {
+    "scale": 1,
+    "tag": "canvas",
+    "fallback": false,
+    "cssWidth": "16px",
+    "cssHeight": "16px",
+    "canvas": "16x16",
+    "rendering": "pixelated"
+   },
+   {
+    "scale": 4,
+    "tag": "canvas",
+    "fallback": false,
+    "cssWidth": "64px",
+    "cssHeight": "64px",
+    "canvas": "16x16",
+    "rendering": "pixelated"
+   }
+  ]
+ }
 }

@@ -51,3 +51,30 @@ test('PNG encoder/decoder round-trips pixels exactly', () => {
   const again = decodePng(encodePng(crop(img, 0, 0, img.width, img.height)));
   assert.deepEqual(again, img);
 });
+
+test('links in sprite-map.json survive into sprites.json (assetKey, name, reference ids)', () => {
+  for (const entries of Object.values(map.groups)) {
+    for (const [id, e] of Object.entries(entries)) {
+      const s = manifest.sprites[id];
+      assert.equal(s.assetKey, e.assetKey, `${id}.assetKey`);
+      assert.equal(s.name, e.name, `${id}.name`);
+      assert.deepEqual(s.reference, e.ref, `${id}.reference`);
+      // visual location is recorded apart from the reference
+      assert.equal(s.visual.file, s.file);
+      assert.deepEqual(s.visual.native, { width: s.width, height: s.height });
+      assert.equal(s.visual.frames.length, s.frames);
+      s.visual.frames.forEach((f, i) => assert.deepEqual(f, { x: i * s.width, y: 0, w: s.width, h: s.height }));
+      assert.equal(s.visual.approvedByUser, false, `${id}: DawnLike is not approved for the final M0`);
+    }
+  }
+});
+
+test('control case: Carrion Worm keeps creature:251 -> outfit:192 and its old DawnLike strip', () => {
+  const s = manifest.sprites.carrion_worm;
+  assert.equal(s.assetKey, 'creature.carrion_worm');
+  assert.deepEqual([s.reference.record, s.reference.appearance, s.reference.association], ['creature:251', 'outfit:192', 'verified']);
+  assert.deepEqual(s.visual.sourceFiles, ['Characters/Pest0.png', 'Characters/Pest1.png']);
+  assert.deepEqual(s.visual.sourceCell, { col: 3, row: 3, size: 16 });
+  const img = decodePng(readFileSync(new URL(s.file, dir)));
+  assert.deepEqual([img.width, img.height], [32, 16]);
+});

@@ -50,6 +50,11 @@ try {
   console.log(`self-check: ${result.ok ? 'OK' : 'FAILED'} (${result.total} checks, ${result.failed.length} failed); ` +
     `render-validated ${result.renderValidated.length}, visual pending ${result.visualPending.length}`);
   for (const f of result.failed) console.log('  FAIL', JSON.stringify(f));
+  if (result.proof) {
+    const p = result.proof;
+    console.log(`proof ${p.assetKey}: loaded ${p.load.loaded} (${p.load.naturalWidth}x${p.load.naturalHeight}), fallback=${p.load.fallback}, ` +
+      `association verified=${p.states.associationVerified}, image loaded=${p.states.imageLoaded}, approved by user=${p.states.visualApprovedByUser}`);
+  }
   code = result.ok ? 0 : 1;
 } finally {
   server.kill();

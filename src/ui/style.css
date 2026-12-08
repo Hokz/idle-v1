@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--text); }
 a { color: #8fc1ff; }
-.sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+.sprite { image-rendering: crisp-edges; image-rendering: pixelated; display: block; }
 .sprite.placeholder {
   display: flex; align-items: center; justify-content: center; text-align: center;
   font-size: 9px; line-height: 1; overflow: hidden; word-break: break-all;
@@ -19,3 +19,11 @@ a { color: #8fc1ff; }
 .map { margin: .25rem 0; outline: 1px solid #fff3; }
 .note { color: var(--muted); font-size: 12px; margin: .25rem 0 1rem; }
 #selfcheck { white-space: pre-wrap; font-size: 11px; padding: 1rem; color: var(--muted); }
+#proof { margin: .5rem 0 1rem; padding: .75rem 1rem; background: var(--panel); border-radius: 8px; }
+#proof .old-visual { color: #ffcf6b; font-weight: 600; margin: .25rem 0 .5rem; }
+.proof-pics { display: flex; gap: 1rem; align-items: flex-end; }
+.proof-pics figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.proof-pics figcaption { font-size: 11px; color: var(--muted); }
+.proof-data { display: grid; grid-template-columns: max-content 1fr; gap: .15rem .75rem; font-size: 12px; margin: .75rem 0 0; }
+.proof-data dt { color: var(--muted); }
+.proof-data dd { margin: 0; word-break: break-all; }

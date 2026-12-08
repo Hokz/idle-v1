@@ -1,789 +1,3880 @@
 {
  "tile": 16,
+ "art": {
+  "pack": "dawnlike",
+  "origin": "DawnLike 16x16 Universal Rogue-like tileset v1.81 (DragonDePlatino, palette DawnBringer)",
+  "url": "https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181",
+  "license": "CC-BY-SA-3.0",
+  "approvedByUser": false,
+  "status": "old-rejected",
+  "note": "Visual antigo do M0. Reprovado pelo usuário para o M0 final em 2026-12-08; usado só como prévia identificada até haver substituição aprovada."
+ },
  "sprites": {
   "knight": {
    "file": "knight.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "outfits"
+   "group": "outfits",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Player0.png",
+     "Characters/Player1.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 3,
+     "size": 16
+    },
+    "file": "knight.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "paladin": {
    "file": "paladin.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "outfits"
+   "group": "outfits",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Player0.png",
+     "Characters/Player1.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 3,
+     "size": 16
+    },
+    "file": "paladin.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "sorcerer": {
    "file": "sorcerer.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "outfits"
+   "group": "outfits",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Player0.png",
+     "Characters/Player1.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 3,
+     "size": 16
+    },
+    "file": "sorcerer.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "druid": {
    "file": "druid.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "outfits"
+   "group": "outfits",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Player0.png",
+     "Characters/Player1.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 7,
+     "size": 16
+    },
+    "file": "druid.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "rat": {
    "file": "rat.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Rodent0.png",
+     "Characters/Rodent1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "rat.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "cave_rat": {
    "file": "cave_rat.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Rodent0.png",
+     "Characters/Rodent1.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 1,
+     "size": 16
+    },
+    "file": "cave_rat.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "rat_king": {
    "file": "rat_king.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Rodent0.png",
+     "Characters/Rodent1.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 1,
+     "size": 16
+    },
+    "file": "rat_king.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "worm": {
    "file": "worm.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 3,
+     "size": 16
+    },
+    "file": "worm.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "carrion_worm": {
    "file": "carrion_worm.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "assetKey": "creature.carrion_worm",
+   "name": "Carrion Worm",
+   "reference": {
+    "record": "creature:251",
+    "appearance": "outfit:192",
+    "association": "verified",
+    "catalogVersion": "08a10535e8e5daf6",
+    "evidence": "staticdata creature 251 outfit.lookType=192 -> outfit appearance 192"
+   },
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 3,
+     "size": 16
+    },
+    "file": "carrion_worm.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "worm_mother": {
    "file": "worm_mother.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 3,
+     "size": 16
+    },
+    "file": "worm_mother.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "cyclops": {
    "file": "cyclops.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Humanoid0.png",
+     "Characters/Humanoid1.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 1,
+     "size": 16
+    },
+    "file": "cyclops.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "cyclops_brute": {
    "file": "cyclops_brute.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Humanoid0.png",
+     "Characters/Humanoid1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "cyclops_brute.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "cyclops_chief": {
    "file": "cyclops_chief.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Humanoid0.png",
+     "Characters/Humanoid1.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 0,
+     "size": 16
+    },
+    "file": "cyclops_chief.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "dragon_hatchling": {
    "file": "dragon_hatchling.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Reptile0.png",
+     "Characters/Reptile1.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 0,
+     "size": 16
+    },
+    "file": "dragon_hatchling.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "dragon": {
    "file": "dragon.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Reptile0.png",
+     "Characters/Reptile1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 3,
+     "size": 16
+    },
+    "file": "dragon.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "dragon_lord": {
    "file": "dragon_lord.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Reptile0.png",
+     "Characters/Reptile1.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 3,
+     "size": 16
+    },
+    "file": "dragon_lord.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "elder_wyrm": {
    "file": "elder_wyrm.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Reptile0.png",
+     "Characters/Reptile1.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 1,
+     "size": 16
+    },
+    "file": "elder_wyrm.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "giant_spider": {
    "file": "giant_spider.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 4,
+     "size": 16
+    },
+    "file": "giant_spider.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "poison_spider": {
    "file": "poison_spider.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 4,
+     "size": 16
+    },
+    "file": "poison_spider.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "spider_queen": {
    "file": "spider_queen.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 2,
+     "size": 16
+    },
+    "file": "spider_queen.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "demon": {
    "file": "demon.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Demon0.png",
+     "Characters/Demon1.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 1,
+     "size": 16
+    },
+    "file": "demon.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "fire_imp": {
    "file": "fire_imp.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Demon0.png",
+     "Characters/Demon1.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 4,
+     "size": 16
+    },
+    "file": "fire_imp.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "archdemon": {
    "file": "archdemon.png",
    "width": 16,
    "height": 16,
    "frames": 2,
-   "group": "monsters"
+   "group": "monsters",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Demon0.png",
+     "Characters/Demon1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "archdemon.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "dagger": {
    "file": "dagger.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/ShortWep.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "dagger.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "short_sword": {
    "file": "short_sword.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/MedWep.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "short_sword.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "sword": {
    "file": "sword.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/MedWep.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 0,
+     "size": 16
+    },
+    "file": "sword.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "axe": {
    "file": "axe.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/MedWep.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "axe.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "battle_axe": {
    "file": "battle_axe.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/MedWep.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 1,
+     "size": 16
+    },
+    "file": "battle_axe.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "mace": {
    "file": "mace.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/ShortWep.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 4,
+     "size": 16
+    },
+    "file": "mace.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "morning_star": {
    "file": "morning_star.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/ShortWep.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 4,
+     "size": 16
+    },
+    "file": "morning_star.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "longsword": {
    "file": "longsword.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/LongWep.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "longsword.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "giant_sword": {
    "file": "giant_sword.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/LongWep.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 1,
+     "size": 16
+    },
+    "file": "giant_sword.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "dark_blade": {
    "file": "dark_blade.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/LongWep.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 1,
+     "size": 16
+    },
+    "file": "dark_blade.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "spear": {
    "file": "spear.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/LongWep.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 0,
+     "size": 16
+    },
+    "file": "spear.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "bow": {
    "file": "bow.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/LongWep.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "bow.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "elven_bow": {
    "file": "elven_bow.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/LongWep.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 0,
+     "size": 16
+    },
+    "file": "elven_bow.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "crossbow": {
    "file": "crossbow.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/LongWep.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 0,
+     "size": 16
+    },
+    "file": "crossbow.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "royal_trident": {
    "file": "royal_trident.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/LongWep.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 0,
+     "size": 16
+    },
+    "file": "royal_trident.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "wand_spark": {
    "file": "wand_spark.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Wand.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "wand_spark.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "wand_flame": {
    "file": "wand_flame.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Wand.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 0,
+     "size": 16
+    },
+    "file": "wand_flame.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "wand_inferno": {
    "file": "wand_inferno.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Wand.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 0,
+     "size": 16
+    },
+    "file": "wand_inferno.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "rod_moss": {
    "file": "rod_moss.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Wand.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 0,
+     "size": 16
+    },
+    "file": "rod_moss.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "rod_frost": {
    "file": "rod_frost.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Wand.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "rod_frost.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "rod_thorn": {
    "file": "rod_thorn.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Wand.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 4,
+     "size": 16
+    },
+    "file": "rod_thorn.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "wooden_shield": {
    "file": "wooden_shield.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Shield.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "wooden_shield.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "leaf_shield": {
    "file": "leaf_shield.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Shield.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 0,
+     "size": 16
+    },
+    "file": "leaf_shield.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "brass_shield": {
    "file": "brass_shield.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Shield.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 0,
+     "size": 16
+    },
+    "file": "brass_shield.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "target_shield": {
    "file": "target_shield.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Shield.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 0,
+     "size": 16
+    },
+    "file": "target_shield.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "steel_shield": {
    "file": "steel_shield.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Shield.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 0,
+     "size": 16
+    },
+    "file": "steel_shield.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "round_shield": {
    "file": "round_shield.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Shield.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 0,
+     "size": 16
+    },
+    "file": "round_shield.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "crystal_shield": {
    "file": "crystal_shield.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Shield.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 0,
+     "size": 16
+    },
+    "file": "crystal_shield.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "leather_cap": {
    "file": "leather_cap.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Hat.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "leather_cap.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "iron_helmet": {
    "file": "iron_helmet.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Hat.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 1,
+     "size": 16
+    },
+    "file": "iron_helmet.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "knight_helmet": {
    "file": "knight_helmet.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Hat.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 0,
+     "size": 16
+    },
+    "file": "knight_helmet.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "crested_helmet": {
    "file": "crested_helmet.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Hat.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 0,
+     "size": 16
+    },
+    "file": "crested_helmet.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "steel_helmet": {
    "file": "steel_helmet.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Hat.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 0,
+     "size": 16
+    },
+    "file": "steel_helmet.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "wizard_hat": {
    "file": "wizard_hat.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Hat.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 2,
+     "size": 16
+    },
+    "file": "wizard_hat.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "leather_armor": {
    "file": "leather_armor.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 7,
+     "size": 16
+    },
+    "file": "leather_armor.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "chain_armor": {
    "file": "chain_armor.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 7,
+     "size": 16
+    },
+    "file": "chain_armor.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "plate_armor": {
    "file": "plate_armor.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 6,
+     "size": 16
+    },
+    "file": "plate_armor.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "knight_armor": {
    "file": "knight_armor.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 6,
+     "size": 16
+    },
+    "file": "knight_armor.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "red_robe": {
    "file": "red_robe.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 7,
+     "size": 16
+    },
+    "file": "red_robe.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "blue_robe": {
    "file": "blue_robe.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 7,
+     "size": 16
+    },
+    "file": "blue_robe.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "crystal_plate": {
    "file": "crystal_plate.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 6,
+     "size": 16
+    },
+    "file": "crystal_plate.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "leather_legs": {
    "file": "leather_legs.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 4,
+     "size": 16
+    },
+    "file": "leather_legs.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "chain_legs": {
    "file": "chain_legs.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 4,
+     "size": 16
+    },
+    "file": "chain_legs.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "plate_legs": {
    "file": "plate_legs.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 4,
+     "size": 16
+    },
+    "file": "plate_legs.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "mage_legs": {
    "file": "mage_legs.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Armor.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 4,
+     "size": 16
+    },
+    "file": "mage_legs.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "leather_boots": {
    "file": "leather_boots.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Boot.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "leather_boots.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "steel_boots": {
    "file": "steel_boots.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Boot.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 0,
+     "size": 16
+    },
+    "file": "steel_boots.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "swift_boots": {
    "file": "swift_boots.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Boot.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 0,
+     "size": 16
+    },
+    "file": "swift_boots.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "bone_amulet": {
    "file": "bone_amulet.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Amulet.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "bone_amulet.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "sky_amulet": {
    "file": "sky_amulet.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Amulet.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 0,
+     "size": 16
+    },
+    "file": "sky_amulet.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "flame_amulet": {
    "file": "flame_amulet.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Amulet.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 1,
+     "size": 16
+    },
+    "file": "flame_amulet.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "copper_ring": {
    "file": "copper_ring.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Ring.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "copper_ring.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "gem_ring": {
    "file": "gem_ring.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Ring.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 0,
+     "size": 16
+    },
+    "file": "gem_ring.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "moon_ring": {
    "file": "moon_ring.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Ring.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 0,
+     "size": 16
+    },
+    "file": "moon_ring.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "emerald_ring": {
    "file": "emerald_ring.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Ring.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 1,
+     "size": 16
+    },
+    "file": "emerald_ring.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "health_potion": {
    "file": "health_potion.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Potion.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "health_potion.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "strong_health_potion": {
    "file": "strong_health_potion.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Potion.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 4,
+     "size": 16
+    },
+    "file": "strong_health_potion.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "great_health_potion": {
    "file": "great_health_potion.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Potion.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 4,
+     "size": 16
+    },
+    "file": "great_health_potion.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "mana_potion": {
    "file": "mana_potion.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Potion.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 0,
+     "size": 16
+    },
+    "file": "mana_potion.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "strong_mana_potion": {
    "file": "strong_mana_potion.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Potion.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 0,
+     "size": 16
+    },
+    "file": "strong_mana_potion.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "great_mana_potion": {
    "file": "great_mana_potion.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Potion.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 2,
+     "size": 16
+    },
+    "file": "great_mana_potion.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "gold_coin": {
    "file": "gold_coin.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Money.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "gold_coin.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "platinum_coin": {
    "file": "platinum_coin.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Money.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 0,
+     "size": 16
+    },
+    "file": "platinum_coin.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "cheese": {
    "file": "cheese.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Food.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 5,
+     "size": 16
+    },
+    "file": "cheese.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "meat": {
    "file": "meat.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Flesh.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 0,
+     "size": 16
+    },
+    "file": "meat.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "ham": {
    "file": "ham.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Flesh.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 0,
+     "size": 16
+    },
+    "file": "ham.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "worm_bait": {
    "file": "worm_bait.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Flesh.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 1,
+     "size": 16
+    },
+    "file": "worm_bait.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "dragon_scale": {
    "file": "dragon_scale.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Money.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 4,
+     "size": 16
+    },
+    "file": "dragon_scale.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "spider_silk": {
    "file": "spider_silk.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Flesh.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 1,
+     "size": 16
+    },
+    "file": "spider_silk.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "demon_horn": {
    "file": "demon_horn.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Flesh.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 8,
+     "size": 16
+    },
+    "file": "demon_horn.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "small_diamond": {
    "file": "small_diamond.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Money.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 4,
+     "size": 16
+    },
+    "file": "small_diamond.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "small_ruby": {
    "file": "small_ruby.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Money.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 4,
+     "size": 16
+    },
+    "file": "small_ruby.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "small_emerald": {
    "file": "small_emerald.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "items"
+   "group": "items",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Money.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 7,
+     "size": 16
+    },
+    "file": "small_emerald.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_hp": {
    "file": "icon_hp.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "icon_hp.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_mana": {
    "file": "icon_mana.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 3,
+     "size": 16
+    },
+    "file": "icon_mana.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_stamina": {
    "file": "icon_stamina.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 2,
+     "size": 16
+    },
+    "file": "icon_stamina.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_death": {
    "file": "icon_death.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 11,
+     "row": 3,
+     "size": 16
+    },
+    "file": "icon_death.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_offline": {
    "file": "icon_offline.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 10,
+     "row": 4,
+     "size": 16
+    },
+    "file": "icon_offline.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_ok": {
    "file": "icon_ok.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 10,
+     "row": 2,
+     "size": 16
+    },
+    "file": "icon_ok.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_cancel": {
    "file": "icon_cancel.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 11,
+     "row": 2,
+     "size": 16
+    },
+    "file": "icon_cancel.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_levelup": {
    "file": "icon_levelup.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 1,
+     "size": 16
+    },
+    "file": "icon_levelup.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "slot_frame": {
    "file": "slot_frame.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "GUI/GUI0.png"
+    ],
+    "sourceCell": {
+     "col": 8,
+     "row": 7,
+     "size": 16
+    },
+    "file": "slot_frame.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_hunts": {
    "file": "icon_hunts.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/MedWep.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 0,
+     "size": 16
+    },
+    "file": "icon_hunts.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_bag": {
    "file": "icon_bag.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Chest0.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 2,
+     "size": 16
+    },
+    "file": "icon_bag.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_shop": {
    "file": "icon_shop.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Money.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 0,
+     "size": 16
+    },
+    "file": "icon_shop.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_skills": {
    "file": "icon_skills.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Book.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 5,
+     "size": 16
+    },
+    "file": "icon_skills.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "icon_config": {
    "file": "icon_config.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "ui"
+   "group": "ui",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Items/Tool.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 1,
+     "size": 16
+    },
+    "file": "icon_config.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "grass": {
    "file": "grass.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "tiles"
+   "group": "tiles",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Objects/Floor.png"
+    ],
+    "sourceCell": {
+     "col": 8,
+     "row": 7,
+     "size": 16
+    },
+    "file": "grass.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   },
   "sand": {
    "file": "sand.png",
    "width": 16,
    "height": 16,
    "frames": 1,
-   "group": "tiles"
+   "group": "tiles",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Objects/Floor.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 16,
+     "size": 16
+    },
+    "file": "sand.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
   }
  }
 }
