@@ -41,7 +41,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Boss proposto no M0; a escolha final está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "boss.cyclops_chief": {
    "kind": "boss",
@@ -59,13 +59,21 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Boss proposto no M0; a escolha final está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "boss.dragons": {
+   "removed": true,
+   "replacedBy": "boss.elder_wyrm",
+   "note": "Marcador da hunt de dragões, substituído pelo Elder Wyrm em 2026-12-08."
+  },
+  "boss.elder_wyrm": {
    "kind": "boss",
-   "name": "Boss da hunt de dragões",
-   "visual": null,
-   "visualStatus": "pending",
+   "name": "Elder Wyrm",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "elder_wyrm"
+   },
+   "visualStatus": "available",
    "world": {
     "collision": "unknown",
     "blocksProjectiles": "unknown",
@@ -74,7 +82,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "pendingReason": "O M0 não tem boss próprio para a hunt de dragões (dragon_lord é criatura comum). Depende da sua escolha."
+   "note": "Boss da hunt de dragões, escolhido em 2026-12-08 (conjunto A)."
   },
   "boss.rat_king": {
    "kind": "boss",
@@ -92,7 +100,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Boss proposto no M0; a escolha final está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "boss.spider_queen": {
    "kind": "boss",
@@ -110,7 +118,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Boss proposto no M0; a escolha final está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "boss.worm_mother": {
    "kind": "boss",
@@ -128,7 +136,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Boss proposto no M0; a escolha final está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "creature.carrion_worm": {
    "kind": "creature",
@@ -184,8 +192,11 @@
   "creature.cyclops_drone": {
    "kind": "creature",
    "name": "Cyclops Drone",
-   "visual": null,
-   "visualStatus": "pending",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "cyclops_brute"
+   },
+   "visualStatus": "available",
    "world": {
     "collision": "unknown",
     "blocksProjectiles": "unknown",
@@ -194,11 +205,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "pendingReason": "Sem visual escolhido. O M0 desenhou 'cyclops_brute' para esta hunt; usar esse sprite depende da sua decisão.",
-   "candidateVisual": {
-    "pack": "dawnlike",
-    "sprite": "cyclops_brute"
-   }
+   "note": "Visual do M0 'cyclops_brute', escolhido em 2026-12-08 (conjunto A)."
   },
   "creature.demon": {
    "kind": "creature",
@@ -340,8 +347,11 @@
   "creature.rotworm": {
    "kind": "creature",
    "name": "Rotworm",
-   "visual": null,
-   "visualStatus": "pending",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "worm"
+   },
+   "visualStatus": "available",
    "world": {
     "collision": "unknown",
     "blocksProjectiles": "unknown",
@@ -350,11 +360,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "pendingReason": "Sem visual escolhido. O M0 desenhou 'worm' para esta hunt; usar esse sprite depende da sua decisão.",
-   "candidateVisual": {
-    "pack": "dawnlike",
-    "sprite": "worm"
-   }
+   "note": "Visual do M0 'worm', escolhido em 2026-12-08 (conjunto A)."
   },
   "item.axe": {
    "kind": "item",
@@ -1630,7 +1636,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Visual do M0; a escolha final das vocações está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "outfit.knight": {
    "kind": "outfit",
@@ -1648,7 +1654,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Visual do M0; a escolha final das vocações está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "outfit.paladin": {
    "kind": "outfit",
@@ -1666,7 +1672,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Visual do M0; a escolha final das vocações está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "outfit.sorcerer": {
    "kind": "outfit",
@@ -1684,7 +1690,7 @@
     "interaction": "unknown",
     "rulesSource": null
    },
-   "note": "Visual do M0; a escolha final das vocações está em decisão."
+   "note": "Escolhido em 2026-12-08 (conjunto A)."
   },
   "tile.floor": {
    "kind": "tile",

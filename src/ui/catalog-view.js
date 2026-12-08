@@ -29,7 +29,8 @@ async function verifyDraw(cat, ref, { cols, rows, tx, ty, scale }) {
   cv.width = cols * tile * scale; cv.height = rows * tile * scale;
   const ctx = cv.getContext('2d');
   const res = await drawRef(ctx, cat, ref, { tx, ty, scale });
-  if (res.status !== 'ok') return { key: ref.key, variant: ref.variant, status: res.status, ok: res.status === 'visual-pending' };
+  // pending visuals and retired keys must draw a placeholder, not fail
+  if (res.status !== 'ok') return { key: ref.key, variant: ref.variant, status: res.status, ok: ['visual-pending', 'removed'].includes(res.status) };
   const src = pixelsOf(res.image, res.image.naturalWidth, res.image.naturalHeight);
   const fb = { width: cv.width, height: cv.height, data: new Uint8ClampedArray(cv.width * cv.height * 4) };
   blit(fb, src, res.placement);
@@ -87,7 +88,7 @@ export async function renderCatalogSections(root, scale) {
   await drawMap(mcv.getContext('2d'), cat, map, { scale });
   const note = document.createElement('p');
   note.className = 'note';
-  note.textContent = 'Rato em (2,3) virado para leste e em (4,3) para oeste; pedra 2x2 ancorada em (6,4); Rotworm sem visual aparece como pendente.';
+  note.textContent = 'Rato em (2,3) virado para leste e em (4,3) para oeste; pedra 2x2 ancorada em (6,4); Carrion Worm em (1,1) e Rotworm em (4,1).';
   msec.append(mh, mcv, note);
   root.prepend(msec, sec);
   return { cat, map, issues };
@@ -123,5 +124,6 @@ export async function selfCheck(cat, map) {
   const failed = checks.filter((c) => !c.ok);
   const rendered = [...new Set(checks.filter((c) => c.kind === 'entry' && c.status === 'ok' && c.ok).map((c) => c.key + (c.variant ? `#${c.variant}` : '')))].sort();
   const pending = [...new Set(checks.filter((c) => c.kind === 'entry' && c.status === 'visual-pending').map((c) => c.key))].sort();
-  return { ok: failed.length === 0, total: checks.length, failed, renderValidated: rendered, visualPending: pending, mapIssues: checkMap(map, cat) };
+  const removed = [...new Set(checks.filter((c) => c.kind === 'entry' && c.status === 'removed').map((c) => c.key))].sort();
+  return { ok: failed.length === 0, total: checks.length, failed, renderValidated: rendered, visualPending: pending, removed, mapIssues: checkMap(map, cat) };
 }

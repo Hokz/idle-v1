@@ -40,7 +40,7 @@ test('the game bundle holds no client data: no source ids, no client files', () 
 
 test('world rules are separate from visuals and stay unknown without an approved source', () => {
   for (const [k, e] of Object.entries(raw().assets)) {
-    if (e.kind === 'ui') continue;
+    if (e.kind === 'ui' || e.removed) continue;
     assert.ok(e.world, `${k}: world block`);
     assert.equal(e.world.rulesSource, null, k);
     for (const f of ['collision', 'blocksProjectiles', 'speed', 'stackable', 'interaction']) assert.equal(e.world[f], 'unknown', `${k}.${f}`);
@@ -51,9 +51,11 @@ test('resolve: ok, visual pending, unknown key, removed key, removed variant', a
   const cat = await loadCatalog();
   assert.equal(resolve(cat, 'creature.rat').status, 'ok');
   assert.equal(resolve(cat, { key: 'tile.floor', variant: 'sand' }).status, 'ok');
-  const pend = resolve(cat, 'creature.rotworm');
+  cat.assets['creature.no_art_yet'] = { kind: 'creature', visual: null, visualStatus: 'pending', pendingReason: 'sem arte' };
+  const pend = resolve(cat, 'creature.no_art_yet');
   assert.equal(pend.status, 'visual-pending');
-  assert.match(pend.reason, /worm/);
+  assert.equal(pend.reason, 'sem arte');
+  assert.deepEqual(resolve(cat, 'boss.dragons'), { status: 'removed', key: 'boss.dragons', replacedBy: 'boss.elder_wyrm' });
   assert.equal(resolve(cat, 'creature.does_not_exist').status, 'unknown-key');
   assert.equal(resolve(cat, { key: 'tile.floor', variant: 'lava' }).status, 'variant-removed');
   cat.assets['item.old_sword'] = { removed: true, replacedBy: 'item.sword' };

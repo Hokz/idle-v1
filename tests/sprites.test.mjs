@@ -38,7 +38,7 @@ test('required sets: 4 outfits, 2-3 monsters + 1 boss per hunt', () => {
     rats: ['rat', 'cave_rat', 'rat_king'],
     worms: ['worm', 'carrion_worm', 'worm_mother'],
     cyclops: ['cyclops', 'cyclops_brute', 'cyclops_chief'],
-    dragons: ['dragon_hatchling', 'dragon', 'dragon_lord'],
+    dragons: ['dragon_hatchling', 'dragon', 'dragon_lord', 'elder_wyrm'],
     spiders: ['giant_spider', 'poison_spider', 'spider_queen'],
     demons: ['demon', 'fire_imp', 'archdemon'],
   };

@@ -1,19 +1,21 @@
 {
  "entryPoint": "index.html",
  "browser": "google-chrome",
- "gameAssetsSha256": "18fc2702d46c35c05379a35008105b252c92836b94276ed0c2777287ac91c45f",
+ "gameAssetsSha256": "199c77fd3951e0121065bf463eafde5ad194026e28487aff88070a529f044a16",
  "ok": true,
- "total": 232,
+ "total": 234,
  "failed": [],
  "renderValidated": [
   "boss.archdemon",
   "boss.cyclops_chief",
+  "boss.elder_wyrm",
   "boss.rat_king",
   "boss.spider_queen",
   "boss.worm_mother",
   "creature.carrion_worm",
   "creature.cave_rat",
   "creature.cyclops",
+  "creature.cyclops_drone",
   "creature.demon",
   "creature.dragon",
   "creature.dragon_hatchling",
@@ -22,6 +24,7 @@
   "creature.giant_spider",
   "creature.poison_spider",
   "creature.rat",
+  "creature.rotworm",
   "item.axe",
   "item.battle_axe",
   "item.blue_robe",
@@ -118,19 +121,9 @@
   "ui.icon_stamina",
   "ui.slot_frame"
  ],
- "visualPending": [
-  "boss.dragons",
-  "creature.cyclops_drone",
-  "creature.rotworm"
+ "visualPending": [],
+ "removed": [
+  "boss.dragons"
  ],
- "mapIssues": [
-  {
-   "index": 50,
-   "x": 4,
-   "y": 1,
-   "layer": "creatures",
-   "key": "creature.rotworm",
-   "status": "visual-pending"
-  }
- ]
+ "mapIssues": []
 }

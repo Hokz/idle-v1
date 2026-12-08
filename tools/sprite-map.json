@@ -101,6 +101,12 @@
     "row": 3,
     "frames": 2
    },
+   "elder_wyrm": {
+    "sheet": "Characters/Reptile",
+    "col": 3,
+    "row": 1,
+    "frames": 2
+   },
    "giant_spider": {
     "sheet": "Characters/Pest",
     "col": 1,

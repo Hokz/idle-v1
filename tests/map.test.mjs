@@ -66,13 +66,14 @@ test('broken references are reported and saved back unchanged', async () => {
   const cat = await loadCatalog();
   cat.assets['item.old_sword'] = { removed: true, replacedBy: 'item.sword' };
   delete cat.assets['tile.floor'].variants.sand;
+  cat.assets['creature.no_art_yet'] = { kind: 'creature', visual: null, visualStatus: 'pending' };
   const original = JSON.stringify({
     format: 'gi.map', version: '1.0', width: 4, height: 4, layers: ['ground', 'objects', 'creatures'], editorNote: 'kept',
     placements: [
       { x: 0, y: 0, layer: 'ground', key: 'tile.floor', variant: 'sand' },
       { x: 1, y: 0, layer: 'objects', key: 'item.old_sword' },
       { x: 2, y: 0, layer: 'creatures', key: 'creature.ghost_of_nothing', facing: 'east', customTag: 7 },
-      { x: 3, y: 0, layer: 'creatures', key: 'creature.rotworm' },
+      { x: 3, y: 0, layer: 'creatures', key: 'creature.no_art_yet' },
       { x: 3, y: 3, layer: 'creatures', key: 'creature.rat' },
     ],
   }, null, 1) + '\n';
@@ -82,7 +83,7 @@ test('broken references are reported and saved back unchanged', async () => {
     ['tile.floor', 'variant-removed'],
     ['item.old_sword', 'removed'],
     ['creature.ghost_of_nothing', 'unknown-key'],
-    ['creature.rotworm', 'visual-pending'],
+    ['creature.no_art_yet', 'visual-pending'],
   ]);
   assert.equal(issues[1].replacedBy, 'item.sword');
   const saved = serializeMap(map);
@@ -95,8 +96,8 @@ test('maps of another major version are refused', () => {
   assert.equal(parseMap({ format: 'gi.map', version: '1.4', width: 1, height: 1, placements: [] }).version, '1.4');
 });
 
-test('the demo map used by the page resolves except for the pending Rotworm', async () => {
+test('the demo map used by the page resolves completely', async () => {
   const cat = await loadCatalog();
   const map = parseMap(readFileSync(new URL('../assets/maps/demo.json', import.meta.url), 'utf8'));
-  assert.deepEqual(checkMap(map, cat).map((i) => [i.key, i.status]), [['creature.rotworm', 'visual-pending']]);
+  assert.deepEqual(checkMap(map, cat), []);
 });

@@ -113,6 +113,13 @@
    "frames": 2,
    "group": "monsters"
   },
+  "elder_wyrm": {
+   "file": "elder_wyrm.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
   "giant_spider": {
    "file": "giant_spider.png",
    "width": 16,
