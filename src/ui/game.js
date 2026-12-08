@@ -1,6 +1,7 @@
 // M1 game screen. Only draws the state and forwards clicks to the engine:
 // every game rule lives in src/engine/ and src/data/.
-import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem } from '../engine/engine.js';
+import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, usePotion, setSetting, potionProblem } from '../engine/engine.js';
+import { SHOP_SELLS } from '../data/shop.js';
 import { ITEMS, SLOTS, SLOT_NAMES } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -89,8 +90,8 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'skills', 'log'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', skills: 'Skills', log: 'Log' };
+const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'log'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', log: 'Log' };
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -109,7 +110,8 @@ function showGame() {
   ui.who = el('div', { class: 'who' });
   const top = el('section', { class: 'panel top' },
     spriteCanvas(v.assetKey, 3), ui.who,
-    el('div', { class: 'bars' }, ui.hp.root, ui.mana.root, ui.xp.root));
+    el('div', { class: 'bars' }, ui.hp.root, ui.mana.root, ui.xp.root),
+    ui.potions = el('div', { class: 'potions' }));
 
   ui.status = el('div', { class: 'status' });
   ui.player = el('div', { class: 'fighter' }, spriteCanvas(v.assetKey, 5, 'east'), el('div', { class: 'mname' }, state.player.name));
@@ -117,7 +119,8 @@ function showGame() {
   ui.monName = el('div', { class: 'mname' });
   ui.monFill = el('div', { class: 'fill' });
   ui.monster = el('div', { class: 'fighter empty' }, ui.monCanvas, ui.monName, el('div', { class: 'track' }, ui.monFill));
-  const arena = el('section', { class: 'panel arena' }, ui.status, ui.player, ui.monster);
+  ui.death = el('div', { class: 'death hidden' });
+  const arena = el('section', { class: 'panel arena' }, ui.status, ui.player, ui.monster, ui.death);
 
   ui.session = el('div', { class: 'session' });
   ui.speedBtns = [1, 5, 20].map((x) => el('button', { type: 'button', onclick: () => { speed = x; drawSpeed(); } }, `${x}x`));
@@ -156,6 +159,19 @@ function draw() {
   setBar(ui.xp, vw.xpProgress, 1, `${pct(vw.xpProgress)} · faltam ${fmt(vw.xpNextLevel - p.xp)} XP`);
 
   ui.status.textContent = vw.status;
+  drawPotions(vw);
+  const dead = state.phase === 'dead' && state.lastDeath;
+  ui.death.classList.toggle('hidden', !dead);
+  if (dead) {
+    const d = state.lastDeath;
+    const key = `${d.t}|${vw.deadSeconds}`;
+    if (ui.death.dataset.key !== key) {
+      ui.death.dataset.key = key;
+      ui.death.replaceChildren(spriteCanvas('ui.icon_death', 3), el('b', {}, `Morto por ${d.by}`),
+        el('small', {}, `Perdeu ${fmt(d.xpLost)} XP e ${fmt(d.goldLost)} gold. Itens e equipamento ficam com você.`),
+        el('small', {}, `Volta para a hunt em ${vw.deadSeconds} s.`));
+    }
+  }
   const mon = vw.monster;
   const key = mon?.assetKey ?? '';
   if (ui.monCanvas.dataset.key !== key) {
@@ -177,7 +193,8 @@ function draw() {
       continue;
     }
     const target = f.on === 'monster' ? ui.monster : ui.player;
-    const n = el('div', { class: `float on-${f.on}${f.amount ? '' : ' zero'}` }, f.amount ? `-${f.amount}` : '0');
+    const heal = f.on === 'heal' || f.on === 'mana';
+    const n = el('div', { class: `float on-${f.on}${f.amount ? '' : ' zero'}` }, heal ? `+${f.amount}` : f.amount ? `-${f.amount}` : '0');
     n.style.marginLeft = `${((f.id * 37) % 40) - 20}px`;
     n.addEventListener('animationend', () => n.remove());
     target.append(n);
@@ -186,7 +203,7 @@ function draw() {
 
   const s = vw.session;
   ui.session.replaceChildren(
-    ...[[fmt(s.xpPerHour), 'XP/h'], [fmt(s.goldPerHour), 'gold/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
+    ...[[fmt(s.xpPerHour), 'XP/h'], [fmt(s.profitPerHour), 'lucro/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
       .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))));
   drawTab(false, vw);
 }
@@ -197,7 +214,7 @@ function drawTab(force, vw = view(state)) {
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
-  else if (tab === 'equip' || tab === 'bag') key = `${tab}${JSON.stringify([state.equipment, state.inventory, state.gold, state.settings, state.player.level, ui.sel])}`;
+  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.inventory, state.gold, state.settings, state.player.level, ui.sel])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
@@ -221,6 +238,8 @@ function drawTab(force, vw = view(state)) {
     drawEquip(vw);
   } else if (tab === 'bag') {
     drawBag(vw);
+  } else if (tab === 'shop') {
+    drawShop(vw);
   } else {
     ui.tabBody.replaceChildren(el('ul', { class: 'log' }, [...state.log].reverse().map((l) =>
       el('li', { class: l.kind }, el('span', { class: 't' }, clock(l.t)), l.text))));
@@ -286,7 +305,7 @@ function show(...children) {
 
 function drawEquip(vw) {
   const c = vw.combat;
-  const auto = el('input', { type: 'checkbox', onchange: (e) => act(setAutoEquip(state, e.target.checked)) });
+  const auto = el('input', { type: 'checkbox', onchange: (e) => act(setSetting(state, 'autoEquip', e.target.checked)) });
   auto.checked = state.settings.autoEquip;
   const sel = ui.sel?.from === 'slot' ? ui.sel.slot : null;
   const grid = el('div', { class: 'slots' }, SLOTS.map((slot) => el('div', { class: 'slot-wrap' },
@@ -316,6 +335,68 @@ function drawBag(vw) {
       el('span', {}, `Mochila ${vw.bag.used}/${vw.bag.size}`)),
     state.inventory.length ? grid : el('p', { class: 'note' }, 'A mochila está vazia. O loot aparece aqui.'),
     it ? details(id, buttons) : el('p', { class: 'note' }, 'Gold, platinum e gemas não ocupam espaço. A venda chega no M3.'));
+}
+
+// ---------------------------------------------------------------------------
+// Potions bar and shop
+
+function drawPotions(vw) {
+  const key = JSON.stringify([vw.potions, vw.potionReady]);
+  if (ui.potions.dataset.key === key) return;
+  ui.potions.dataset.key = key;
+  ui.potions.replaceChildren(...vw.potions.filter((p) => p.kind === 'hp' || vw.vocation.usesMana).map((p) => {
+    const label = p.kind === 'hp' ? 'vida' : 'mana';
+    if (!p.id) return el('span', { class: 'potion empty' }, `sem poção de ${label}`);
+    return el('button', { type: 'button', class: 'potion', disabled: !vw.potionReady, title: `Usar ${ITEMS[p.id].name}`, onclick: () => act(usePotion(state, p.id)) },
+      spriteCanvas(ITEMS[p.id].assetKey, 2), `${p.count}`);
+  }));
+}
+
+function numberInput(value, { min, max, stepBy, onchange }) {
+  const i = el('input', { type: 'number', min, max, step: stepBy, class: 'num', onchange: (e) => onchange(e.target.value) });
+  i.value = value;
+  return i;
+}
+
+function drawShop() {
+  const st = state.settings;
+  // items for other vocations are hidden
+  const buyRows = SHOP_SELLS.filter(({ id }) => !ITEMS[id].vocations || ITEMS[id].vocations.includes(state.player.vocation)).map(({ id, price }) => {
+    const it = ITEMS[id];
+    const problem = it.kind === 'potion' ? potionProblem(state, id) : equipProblem(state, id);
+    return el('div', { class: 'shop-row' }, spriteCanvas(it.assetKey, 2),
+      el('div', {}, el('b', {}, it.name), el('small', {}, [it.kind === 'potion' ? `${it.restores === 'hp' ? 'vida' : 'mana'} +${Math.round(it.healPct * 100)}%` : statText(it), problem ? `(${problem})` : null].filter(Boolean).join(' '))),
+      el('span', { class: 'price' }, `${fmt(price)}`),
+      el('button', { type: 'button', disabled: state.gold < price, onclick: () => act(buy(state, id, 1)) }, '+1'),
+      el('button', { type: 'button', disabled: state.gold < price * 10, onclick: () => act(buy(state, id, 10)) }, '+10'));
+  });
+  const sellable = state.inventory.filter((e) => ITEMS[e.id].value > 0);
+  const lootIds = sellable.filter((e) => ITEMS[e.id].kind === 'loot');
+  const sellRows = sellable.map((e) => {
+    const it = ITEMS[e.id];
+    return el('div', { class: 'shop-row' }, spriteCanvas(it.assetKey, 2),
+      el('div', {}, el('b', {}, `${e.count}x ${it.name}`), el('small', {}, `${fmt(it.value)} gold cada`)),
+      el('span', { class: 'price' }, fmt(it.value * e.count)),
+      el('button', { type: 'button', onclick: () => act(sell(state, e.id, 1)) }, '1'),
+      el('button', { type: 'button', onclick: () => act(sell(state, e.id)) }, 'Tudo'));
+  });
+  const toggle = (key, text) => {
+    const c = el('input', { type: 'checkbox', onchange: (e) => act(setSetting(state, key, e.target.checked)) });
+    c.checked = st[key];
+    return el('label', { class: 'auto' }, c, ` ${text}`);
+  };
+  show(
+    el('div', { class: 'bag-head' }, spriteCanvas('item.gold_coin', 2), el('b', {}, `${fmt(state.gold)} gold`), el('span', {}, 'A loja funciona a qualquer momento')),
+    el('h3', {}, 'Comprar'), el('div', { class: 'shop' }, buyRows),
+    el('h3', {}, 'Vender'),
+    sellRows.length ? el('div', { class: 'shop' }, sellRows) : el('p', { class: 'note' }, 'Nada para vender. Poções e o que você está usando não entram aqui.'),
+    lootIds.length > 1 ? el('button', { type: 'button', onclick: () => { let n = state; for (const e of lootIds) n = sell(n, e.id); act(n); } }, 'Vender todo o loot de criatura') : null,
+    el('h3', {}, 'Ajustes'),
+    el('div', { class: 'settings' },
+      el('label', {}, 'Poção de vida abaixo de (% do HP) ', numberInput(Math.round(st.potionHp * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act(setSetting(state, 'potionHp', v / 100)) })),
+      el('label', {}, 'Poção de mana abaixo de (% da mana) ', numberInput(Math.round(st.potionMana * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act(setSetting(state, 'potionMana', v / 100)) })),
+      el('label', {}, 'Reabastecer até (0 desliga) ', numberInput(st.refill, { min: 0, max: 200, stepBy: 5, onchange: (v) => act(setSetting(state, 'refill', v)) })),
+      toggle('autoSell', 'Vender loot de criatura e gemas automaticamente')));
 }
 
 // ---------------------------------------------------------------------------
