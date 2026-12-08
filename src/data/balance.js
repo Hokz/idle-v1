@@ -137,3 +137,10 @@ export function itemScore(item, voc) {
   return (item.attack ?? 0) + 2 * ((item.armor ?? 0) + (item.defense ?? 0)) + 3 * (b.skill ?? 0) +
     (b.hpPct ?? 0) + (voc.usesMana ? (b.manaPct ?? 0) : 0);
 }
+
+// --- Shop, potions and death (M3) ------------------------------------------
+export const POTION_COOLDOWN_MS = 2000;
+export const DEATH_GOLD_LOSS = 0.1; // of the gold carried
+// Default player settings (adjustable on screen)
+export const DEFAULT_SETTINGS = { autoEquip: true, autoSell: true, potionHp: 0.5, potionMana: 0.4, refill: 20 };
+export const SETTING_LIMITS = { potionHp: [0, 0.95], potionMana: [0, 0.95], refill: [0, 200] };

@@ -12,3 +12,5 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Raridade e atributos aleatórios nos itens (M2 usa atributos fixos).
 - Efeito da comida (cheese, ham, meat): hoje é só loot para vender.
 - Perder itens ao morrer: fica para o M3, junto com o resto das regras de morte.
+- Perda de itens na morte no estilo do Tibia, com bênção ou amuleto na loja para proteger (M3 tira só XP e 10% do gold).
+- Meta "duas hunts acima morre em menos de 1 min" vale sem poções: com poções e gold o personagem aguenta mais, mas gasta poções sem lucro. As hunts acima do level ficam bloqueadas na tela de qualquer forma.

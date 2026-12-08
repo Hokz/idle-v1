@@ -1,0 +1,20 @@
+// The shop: what it sells and for how much. It buys any item with value > 0
+// for its value (items.js). Usable at any moment (idle game).
+import { ITEMS, tierGear } from './items.js';
+
+export const GEAR_PRICE_FACTOR = 3; // the shop sells equipment for 3x what it pays
+
+export const SHOP_SELLS = [
+  { id: 'health_potion', price: 50 },
+  { id: 'strong_health_potion', price: 100 },
+  { id: 'great_health_potion', price: 190 },
+  { id: 'mana_potion', price: 56 },
+  { id: 'strong_mana_potion', price: 108 },
+  { id: 'great_mana_potion', price: 144 },
+  // basic equipment only (Rats and Rotworms tiers); the rest comes from loot
+  ...[...tierGear(0), ...tierGear(1)].map((id) => ({ id, price: ITEMS[id].value * GEAR_PRICE_FACTOR })),
+];
+
+export function shopPrice(id) {
+  return SHOP_SELLS.find((x) => x.id === id)?.price ?? null;
+}

@@ -166,3 +166,42 @@ export function rollLoot(s, monster) {
   }
   return got;
 }
+
+// --- Potions (M3) ------------------------------------------------------------
+
+export function potionProblem(s, id) {
+  const it = ITEMS[id];
+  if (!it || it.kind !== 'potion') return 'não é poção';
+  if (it.vocations && !it.vocations.includes(s.player.vocation)) return `só para ${it.vocations.map((v) => VOCATIONS[v].name).join(', ')}`;
+  if (s.player.level < it.level) return `precisa de level ${it.level}`;
+  return null;
+}
+
+// Best potion of a kind (hp | mana) this character can drink, among `ids`.
+export function bestPotion(s, restores, ids) {
+  return ids
+    .filter((id) => ITEMS[id]?.kind === 'potion' && ITEMS[id].restores === restores && !potionProblem(s, id))
+    .sort((a, b) => ITEMS[b].healPct - ITEMS[a].healPct)[0] ?? null;
+}
+
+// Drinks one potion from the bag. Returns the amount restored, or an error text.
+export function drink(s, id) {
+  const problem = potionProblem(s, id);
+  if (problem) return problem;
+  if (countOf(s, id) < 1) return 'não está na mochila';
+  if (s.potionMs > 0) return 'espere a poção anterior';
+  const it = ITEMS[id];
+  removeItem(s, id);
+  s.potionMs = B.POTION_COOLDOWN_MS;
+  const p = s.player;
+  if (it.restores === 'hp') {
+    const max = maxHpOf(s);
+    const gain = Math.min(max - p.hp, Math.round(max * it.healPct));
+    p.hp += gain;
+    return gain;
+  }
+  const max = maxManaOf(s);
+  const gain = Math.min(max - p.mana, Math.round(max * it.healPct));
+  p.mana += gain;
+  return gain;
+}

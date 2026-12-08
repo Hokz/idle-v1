@@ -96,3 +96,23 @@ button.on { background: #5a4f2a; border-color: #ffcf6b88; }
 .details .row { display: flex; gap: .4rem; margin-top: .3rem; }
 .auto { display: flex; gap: .4rem; align-items: center; font-size: 13px; }
 .log .loot { color: #ffd166; } .log .equip { color: #c9b6ff; }
+
+/* M3: potions, shop, death */
+.potions { grid-column: 1 / -1; display: flex; gap: .4rem; }
+.potion { display: flex; align-items: center; gap: .25rem; padding: .2rem .5rem; font-weight: 600; }
+.potion.empty { color: var(--muted); font-size: 12px; }
+.float.on-heal { color: #7be08a; } .float.on-mana { color: #8fb6ff; }
+.death { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; background: #1b1a22e6; border-radius: 8px; text-align: center; padding: 1rem; }
+.death small { color: var(--muted); }
+.hidden { display: none; }
+.side h3 { font-size: 13px; margin: .75rem 0 .35rem; color: var(--muted); }
+.shop { display: grid; gap: .3rem; }
+.shop-row { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: .4rem; align-items: center; }
+.shop-row small { display: block; color: var(--muted); font-size: 11px; }
+.shop-row .price { color: #ffd166; font-variant-numeric: tabular-nums; font-size: 12px; }
+.shop-row button { padding: .3rem .5rem; }
+.settings { display: grid; gap: .4rem; font-size: 13px; }
+.settings label { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.num { width: 4.5rem; font: inherit; padding: .25rem; border-radius: 6px; border: 1px solid #fff3; background: #1b1a22; color: var(--text); }
+.log .shop { color: #ffd166; } .log .potion { color: #7be08a; }
+.log > li { display: block; font-weight: normal; padding: 2px 0; }

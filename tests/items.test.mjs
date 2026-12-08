@@ -5,7 +5,7 @@ import * as B from '../src/data/balance.js';
 import { ITEMS, SLOTS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { VOCATIONS } from '../src/data/vocations.js';
-import { createCharacter, selectHunt, step, equip, unequip, discard, setAutoEquip, combatStats, view } from '../src/engine/engine.js';
+import { createCharacter, selectHunt, step, equip, unequip, discard, setAutoEquip, setSetting, combatStats, view } from '../src/engine/engine.js';
 import { addItem, rollLoot, countOf, bagUsed } from '../src/engine/items.js';
 import { resolve } from '../src/assets/catalog.mjs';
 import { loadCatalog } from './helpers.mjs';
@@ -60,7 +60,7 @@ test('loot is deterministic with the seed and drop rates follow the chances', ()
 });
 
 test('kills give gold and loot; the session counts them', () => {
-  const s = step(selectHunt(char(), 'rats'), 10 * MIN);
+  const s = step(selectHunt(setSetting(setSetting(char(), 'autoSell', false), 'refill', 0), 'rats'), 10 * MIN);
   assert.ok(s.gold > 0);
   assert.equal(s.session.gold, s.gold);
   assert.ok(countOf(s, 'cheese') > 0);
