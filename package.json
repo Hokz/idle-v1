@@ -2,12 +2,13 @@
   "name": "idle-v1",
   "private": true,
   "type": "module",
-  "description": "RPG idle single-player de navegador. Zero depend\u00eancias.",
+  "description": "RPG idle single-player de navegador. Zero dependências.",
   "scripts": {
     "start": "node serve.mjs",
     "test": "node --test",
     "sprites": "node tools/export-sprites.mjs",
     "art": "node tools/make-original-art.mjs",
-    "render-check": "node tools/render-check.mjs"
+    "render-check": "node tools/render-check.mjs",
+    "simulate": "node tools/simulate.mjs"
   }
 }

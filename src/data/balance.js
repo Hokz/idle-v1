@@ -1,0 +1,108 @@
+// Every formula and constant of the game. The engine reads only from here and
+// from the other data files, so balancing never touches src/engine/.
+
+export const TICK_MS = 100;
+export const XP_RATE = 34;
+
+// Combat cadence
+export const ATTACK_INTERVAL_MS = 2000; // player and monster
+export const MONSTER_FIRST_ATTACK_MS = 1000; // after the monster appears
+export const RESPAWN_MS = 1000; // next monster after a kill
+export const DEATH_RETURN_MS = 10000; // back to the same hunt after dying
+export const DEATH_XP_LOSS = 0.05; // of the XP span of the current level
+
+// Auto-rest between monsters (no potions in M1)
+export const REST_BELOW = 0.7; // start resting below 70% HP (or mana, for mana users)
+export const REST_UNTIL = 0.9; // resume at 90%
+
+// Character
+export const START_LEVEL = 8;
+export const START_HP = 185;
+export const START_MANA = 90;
+export const START_SKILL = { melee: 10, distance: 10, shielding: 10, magic: 0 };
+
+// Log and effects kept in the state
+export const LOG_LINES = 50;
+export const FX_KEPT = 20;
+
+// The UI simulates at most this much per frame (tab in background). Offline is M4.
+export const MAX_FRAME_MS = 10000;
+
+// --- Experience -------------------------------------------------------------
+// Total XP to reach level L: (50/3) * (L^3 - 6L^2 + 17L - 12)
+export function xpForLevel(L) {
+  return Math.round((50 / 3) * (L ** 3 - 6 * L ** 2 + 17 * L - 12));
+}
+
+export function levelForXp(xp) {
+  let L = 1;
+  while (xpForLevel(L + 1) <= xp) L++;
+  return L;
+}
+
+export function maxHp(voc, level) {
+  return START_HP + (level - START_LEVEL) * voc.hpPerLevel;
+}
+
+export function maxMana(voc, level) {
+  return START_MANA + (level - START_LEVEL) * voc.manaPerLevel;
+}
+
+// XP lost on death: 5% of what the current level needs, never below the level start.
+export function deathXpLoss(level, xp) {
+  const span = xpForLevel(level + 1) - xpForLevel(level);
+  const loss = Math.floor(span * DEATH_XP_LOSS);
+  return Math.min(loss, xp - xpForLevel(level));
+}
+
+// --- Skills -----------------------------------------------------------------
+// Tries needed to go from `value` to `value + 1`. Weapon skills and shielding
+// count attacks; magic level counts mana spent.
+export const SKILL_RATE = 3;
+export const SKILL_BASE = { melee: 50, distance: 30, shielding: 100, magic: 1600 };
+export const SKILL_OFFSET = { melee: 10, distance: 10, shielding: 10, magic: 0 };
+
+export function skillTriesFor(voc, skill, value) {
+  const mult = voc.skillMultiplier[skill];
+  return Math.ceil((SKILL_BASE[skill] * mult ** (value - SKILL_OFFSET[skill])) / SKILL_RATE);
+}
+
+// Skill a character created directly at `level` starts with (used to test and
+// simulate higher hunts; a new player always starts at level 8).
+export function typicalSkill(voc, skill, level) {
+  const gain = voc.typicalSkillPerLevel[skill] ?? 0;
+  return Math.round(START_SKILL[skill] + (level - START_LEVEL) * gain);
+}
+
+// --- Damage -----------------------------------------------------------------
+// Player hit: attack of the vocation, grows with level^LEVEL_EXP and with the
+// vocation skill. Rolled between MIN_ROLL*max and max, then the target's armor
+// takes off a random amount between armor/2 and armor.
+export const LEVEL_EXP = 2;
+export const SKILL_DAMAGE = 0.02; // +2% per skill point above the start value
+export const MIN_ROLL = 0.5;
+export const NO_MANA_FACTOR = 0.3; // mana users with no mana: weak hit, no magic training
+
+export function playerMaxHit(voc, level, skillValue) {
+  const lv = (level / START_LEVEL) ** LEVEL_EXP;
+  const sk = 1 + SKILL_DAMAGE * (skillValue - START_SKILL[voc.skill]);
+  return voc.attack * lv * sk;
+}
+
+// Mana spent per attack by mana users: a fraction of the maximum mana.
+export function manaCost(voc, level) {
+  return voc.usesMana ? Math.max(1, Math.round(voc.manaCost * maxMana(voc, level))) : 0;
+}
+
+// Monster hit: rolled between 0 and maxHit, minus shielding (a percentage).
+export const SHIELD_PER_POINT = 0.004; // 0.4% less damage per shielding point
+export const SHIELD_CAP = 0.5;
+
+export function shieldReduction(shielding) {
+  return Math.min(SHIELD_CAP, shielding * SHIELD_PER_POINT);
+}
+
+// --- Regeneration (out of combat), fraction of the maximum per second --------
+export function regenPerSecond(voc, maxHpValue, maxManaValue) {
+  return { hp: voc.regen.hp * maxHpValue, mana: voc.regen.mana * maxManaValue };
+}
