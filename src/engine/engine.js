@@ -12,11 +12,18 @@ import { HUNTS, huntById } from '../data/hunts.js';
 import { seedToRng, range, pickWeighted } from './rng.js';
 import { ITEMS } from '../data/items.js';
 import { SHOP_SELLS, shopPrice } from '../data/shop.js';
+import { BOSSES, bossOfHunt, BOSS_SPAWN_CHANCE, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
+import { nextFloat } from './rng.js';
 import * as Items from './items.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
+
+// Monster or boss by id.
+export function creature(id) {
+  return MONSTERS[id] ?? BOSSES[id];
+}
 export const MAX_FRAME_MS = B.MAX_FRAME_MS;
 
 // ---------------------------------------------------------------------------
@@ -53,6 +60,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     settings: { ...B.DEFAULT_SETTINGS },
     potionMs: 0,
     lastDeath: null, // { t, by, xpLost, goldLost }
+    bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
+    bossKills: {}, // bossId -> count
     session: newSession(),
     log: [],
     fx: [],
@@ -62,7 +71,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
 
 function newSession() {
   // gold: earned (coins + sales); spent: potions drunk (at shop price) + equipment bought
-  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0 };
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0 };
 }
 
 // --- Bag and equipment actions (each returns a new state; problems go to the log)
@@ -323,17 +332,54 @@ function rested(s, voc) {
 
 function spawn(s) {
   const hunt = huntById(s.huntId);
-  const pick = pickWeighted(s, hunt.monsters);
-  const m = MONSTERS[pick.id];
+  const boss = bossOfHunt(hunt.id);
+  if (boss && nextFloat(s) < BOSS_SPAWN_CHANCE) return spawnCreature(s, boss);
+  spawnCreature(s, MONSTERS[pickWeighted(s, hunt.monsters).id]);
+}
+
+function spawnCreature(s, m) {
   s.monster = { id: m.id, hp: m.hp, maxHp: m.hp, attackMs: B.MONSTER_FIRST_ATTACK_MS };
   s.phase = 'fighting';
-  log(s, 'info', `${m.name} aparece.`);
+  log(s, m.boss ? 'boss' : 'info', m.boss ? `O chefe ${m.name} apareceu!` : `${m.name} aparece.`);
+}
+
+// Calls the boss of the current hunt now (leaves the current monster).
+// Available once every CHALLENGE_COOLDOWN_MS of game time per hunt.
+export function challengeBoss(state) {
+  const s = structuredClone(state);
+  const boss = s.huntId && bossOfHunt(s.huntId);
+  if (!boss || s.phase === 'dead') return s;
+  if ((s.bossReadyAt[s.huntId] ?? 0) > s.timeMs) {
+    log(s, 'info', `${boss.name} ainda não pode ser desafiado.`);
+    return s;
+  }
+  s.bossReadyAt[s.huntId] = s.timeMs + CHALLENGE_COOLDOWN_MS;
+  spawnCreature(s, boss);
+  return s;
+}
+
+// Time away from the game, simulated with the same rules (capped).
+// Returns the new state and what changed.
+export function offline(state, elapsedMs) {
+  const ms = Math.max(0, Math.min(elapsedMs, B.OFFLINE_MAX_MS));
+  const before = state;
+  const s = step(state, ms);
+  const d = (k) => s.session[k] - before.session[k];
+  return {
+    state: s,
+    summary: {
+      elapsedMs, simulatedMs: ms, capped: elapsedMs > B.OFFLINE_MAX_MS,
+      levelFrom: before.player.level, levelTo: s.player.level,
+      xp: s.player.xp - before.player.xp, kills: d('kills'), deaths: d('deaths'), bosses: d('bosses'),
+      gold: s.gold - before.gold, items: d('items'), potions: d('potions'),
+    },
+  };
 }
 
 function fight(s, voc) {
   const p = s.player;
   const mon = s.monster;
-  const m = MONSTERS[mon.id];
+  const m = creature(mon.id);
   autoPotion(s, voc);
 
   // Player first when both are ready on the same tick.
@@ -396,10 +442,14 @@ function kill(s, voc, m) {
   p.xp += gain;
   s.session.xp += gain;
   s.session.kills++;
+  if (m.boss) {
+    s.session.bosses++;
+    s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
+  }
   s.monster = null;
   s.phase = 'respawn';
   s.timerMs = B.RESPAWN_MS;
-  log(s, 'kill', `Você matou ${m.name} e ganhou ${gain} de XP.`);
+  log(s, m.boss ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : 'matou'} ${m.name} e ganhou ${gain} de XP.`);
   let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
     const before = [Items.maxHpOf(s), Items.maxManaOf(s)];
@@ -498,7 +548,8 @@ export function view(state) {
   const from = B.xpForLevel(p.level);
   const to = B.xpForLevel(p.level + 1);
   const hours = state.session.timeMs / 3600000;
-  const mon = state.monster ? { ...state.monster, ...pick(MONSTERS[state.monster.id], ['name', 'assetKey']) } : null;
+  const mon = state.monster ? { ...state.monster, ...pick(creature(state.monster.id), ['name', 'assetKey', 'boss']) } : null;
+  const boss = state.huntId ? bossOfHunt(state.huntId) : null;
   return {
     vocation: voc,
     maxHp: Items.maxHpOf(state),
@@ -526,6 +577,11 @@ export function view(state) {
       killsPerHour: hours > 0 ? state.session.kills / hours : 0,
       goldPerHour: hours > 0 ? state.session.gold / hours : 0,
       profitPerHour: hours > 0 ? (state.session.gold - state.session.spent) / hours : 0,
+    },
+    boss: boss && {
+      id: boss.id, name: boss.name, assetKey: boss.assetKey, kills: state.bossKills[boss.id] ?? 0,
+      readyInMs: Math.max(0, (state.bossReadyAt[state.huntId] ?? 0) - state.timeMs),
+      fighting: state.monster?.id === boss.id,
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
     status: statusText(state),
