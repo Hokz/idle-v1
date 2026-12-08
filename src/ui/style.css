@@ -1,0 +1,18 @@
+:root { color-scheme: dark; --bg: #1b1a22; --panel: #272531; --text: #e8e4d8; --muted: #9a958a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+a { color: #8fc1ff; }
+.sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+.sprite.placeholder {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 9px; line-height: 1; overflow: hidden; word-break: break-all;
+  color: #fff; border: 1px dashed #fff8; padding: 1px;
+}
+.m0-head { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .75rem 1rem; background: var(--panel); position: sticky; top: 0; }
+.m0-head h1 { font-size: 1.1rem; margin: 0; }
+#gallery { padding: .5rem 1rem; }
+#gallery h2 { font-size: 1rem; color: var(--muted); }
+.grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+.grid figure { margin: 0; padding: .4rem; background: var(--panel); border-radius: 6px; display: flex; flex-direction: column; align-items: center; min-width: 76px; }
+.grid figcaption { font-size: 11px; color: var(--muted); margin-top: .25rem; }
+.credits { padding: 1rem; color: var(--muted); font-size: 12px; }

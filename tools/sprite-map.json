@@ -1,0 +1,581 @@
+{
+ "$comment": "Sprite selection: id -> DawnLike sheet cell (16x16). Characters have 2 animation frames (sheet0/sheet1). Read only by tools/export-sprites.mjs.",
+ "tile": 16,
+ "groups": {
+  "outfits": {
+   "knight": {
+    "sheet": "Characters/Player",
+    "col": 1,
+    "row": 3,
+    "frames": 2
+   },
+   "paladin": {
+    "sheet": "Characters/Player",
+    "col": 2,
+    "row": 3,
+    "frames": 2
+   },
+   "sorcerer": {
+    "sheet": "Characters/Player",
+    "col": 7,
+    "row": 3,
+    "frames": 2
+   },
+   "druid": {
+    "sheet": "Characters/Player",
+    "col": 6,
+    "row": 7,
+    "frames": 2
+   }
+  },
+  "monsters": {
+   "rat": {
+    "sheet": "Characters/Rodent",
+    "col": 0,
+    "row": 1,
+    "frames": 2
+   },
+   "cave_rat": {
+    "sheet": "Characters/Rodent",
+    "col": 1,
+    "row": 1,
+    "frames": 2
+   },
+   "rat_king": {
+    "sheet": "Characters/Rodent",
+    "col": 3,
+    "row": 1,
+    "frames": 2
+   },
+   "worm": {
+    "sheet": "Characters/Pest",
+    "col": 0,
+    "row": 3,
+    "frames": 2
+   },
+   "carrion_worm": {
+    "sheet": "Characters/Pest",
+    "col": 3,
+    "row": 3,
+    "frames": 2
+   },
+   "worm_mother": {
+    "sheet": "Characters/Pest",
+    "col": 4,
+    "row": 3,
+    "frames": 2
+   },
+   "cyclops": {
+    "sheet": "Characters/Humanoid",
+    "col": 1,
+    "row": 1,
+    "frames": 2
+   },
+   "cyclops_brute": {
+    "sheet": "Characters/Humanoid",
+    "col": 0,
+    "row": 1,
+    "frames": 2
+   },
+   "cyclops_chief": {
+    "sheet": "Characters/Humanoid",
+    "col": 4,
+    "row": 0,
+    "frames": 2
+   },
+   "dragon_hatchling": {
+    "sheet": "Characters/Reptile",
+    "col": 2,
+    "row": 0,
+    "frames": 2
+   },
+   "dragon": {
+    "sheet": "Characters/Reptile",
+    "col": 0,
+    "row": 3,
+    "frames": 2
+   },
+   "dragon_lord": {
+    "sheet": "Characters/Reptile",
+    "col": 3,
+    "row": 3,
+    "frames": 2
+   },
+   "giant_spider": {
+    "sheet": "Characters/Pest",
+    "col": 1,
+    "row": 4,
+    "frames": 2
+   },
+   "poison_spider": {
+    "sheet": "Characters/Pest",
+    "col": 0,
+    "row": 4,
+    "frames": 2
+   },
+   "spider_queen": {
+    "sheet": "Characters/Pest",
+    "col": 5,
+    "row": 2,
+    "frames": 2
+   },
+   "demon": {
+    "sheet": "Characters/Demon",
+    "col": 3,
+    "row": 1,
+    "frames": 2
+   },
+   "fire_imp": {
+    "sheet": "Characters/Demon",
+    "col": 1,
+    "row": 4,
+    "frames": 2
+   },
+   "archdemon": {
+    "sheet": "Characters/Demon",
+    "col": 0,
+    "row": 1,
+    "frames": 2
+   }
+  },
+  "items": {
+   "dagger": {
+    "sheet": "Items/ShortWep",
+    "col": 0,
+    "row": 0
+   },
+   "short_sword": {
+    "sheet": "Items/MedWep",
+    "col": 0,
+    "row": 0
+   },
+   "sword": {
+    "sheet": "Items/MedWep",
+    "col": 2,
+    "row": 0
+   },
+   "axe": {
+    "sheet": "Items/MedWep",
+    "col": 0,
+    "row": 1
+   },
+   "battle_axe": {
+    "sheet": "Items/MedWep",
+    "col": 1,
+    "row": 1
+   },
+   "mace": {
+    "sheet": "Items/ShortWep",
+    "col": 0,
+    "row": 4
+   },
+   "morning_star": {
+    "sheet": "Items/ShortWep",
+    "col": 1,
+    "row": 4
+   },
+   "longsword": {
+    "sheet": "Items/LongWep",
+    "col": 0,
+    "row": 1
+   },
+   "giant_sword": {
+    "sheet": "Items/LongWep",
+    "col": 3,
+    "row": 1
+   },
+   "dark_blade": {
+    "sheet": "Items/LongWep",
+    "col": 1,
+    "row": 1
+   },
+   "spear": {
+    "sheet": "Items/LongWep",
+    "col": 5,
+    "row": 0
+   },
+   "bow": {
+    "sheet": "Items/LongWep",
+    "col": 0,
+    "row": 0
+   },
+   "elven_bow": {
+    "sheet": "Items/LongWep",
+    "col": 1,
+    "row": 0
+   },
+   "crossbow": {
+    "sheet": "Items/LongWep",
+    "col": 2,
+    "row": 0
+   },
+   "royal_trident": {
+    "sheet": "Items/LongWep",
+    "col": 6,
+    "row": 0
+   },
+   "wand_spark": {
+    "sheet": "Items/Wand",
+    "col": 0,
+    "row": 0
+   },
+   "wand_flame": {
+    "sheet": "Items/Wand",
+    "col": 3,
+    "row": 0
+   },
+   "wand_inferno": {
+    "sheet": "Items/Wand",
+    "col": 5,
+    "row": 0
+   },
+   "rod_moss": {
+    "sheet": "Items/Wand",
+    "col": 4,
+    "row": 0
+   },
+   "rod_frost": {
+    "sheet": "Items/Wand",
+    "col": 0,
+    "row": 1
+   },
+   "rod_thorn": {
+    "sheet": "Items/Wand",
+    "col": 2,
+    "row": 4
+   },
+   "wooden_shield": {
+    "sheet": "Items/Shield",
+    "col": 0,
+    "row": 0
+   },
+   "leaf_shield": {
+    "sheet": "Items/Shield",
+    "col": 1,
+    "row": 0
+   },
+   "brass_shield": {
+    "sheet": "Items/Shield",
+    "col": 2,
+    "row": 0
+   },
+   "target_shield": {
+    "sheet": "Items/Shield",
+    "col": 3,
+    "row": 0
+   },
+   "steel_shield": {
+    "sheet": "Items/Shield",
+    "col": 4,
+    "row": 0
+   },
+   "round_shield": {
+    "sheet": "Items/Shield",
+    "col": 5,
+    "row": 0
+   },
+   "crystal_shield": {
+    "sheet": "Items/Shield",
+    "col": 6,
+    "row": 0
+   },
+   "leather_cap": {
+    "sheet": "Items/Hat",
+    "col": 0,
+    "row": 1
+   },
+   "iron_helmet": {
+    "sheet": "Items/Hat",
+    "col": 1,
+    "row": 1
+   },
+   "knight_helmet": {
+    "sheet": "Items/Hat",
+    "col": 2,
+    "row": 0
+   },
+   "crested_helmet": {
+    "sheet": "Items/Hat",
+    "col": 4,
+    "row": 0
+   },
+   "steel_helmet": {
+    "sheet": "Items/Hat",
+    "col": 5,
+    "row": 0
+   },
+   "wizard_hat": {
+    "sheet": "Items/Hat",
+    "col": 1,
+    "row": 2
+   },
+   "leather_armor": {
+    "sheet": "Items/Armor",
+    "col": 0,
+    "row": 7
+   },
+   "chain_armor": {
+    "sheet": "Items/Armor",
+    "col": 1,
+    "row": 7
+   },
+   "plate_armor": {
+    "sheet": "Items/Armor",
+    "col": 4,
+    "row": 6
+   },
+   "knight_armor": {
+    "sheet": "Items/Armor",
+    "col": 6,
+    "row": 6
+   },
+   "red_robe": {
+    "sheet": "Items/Armor",
+    "col": 7,
+    "row": 7
+   },
+   "blue_robe": {
+    "sheet": "Items/Armor",
+    "col": 3,
+    "row": 7
+   },
+   "crystal_plate": {
+    "sheet": "Items/Armor",
+    "col": 7,
+    "row": 6
+   },
+   "leather_legs": {
+    "sheet": "Items/Armor",
+    "col": 6,
+    "row": 4
+   },
+   "chain_legs": {
+    "sheet": "Items/Armor",
+    "col": 5,
+    "row": 4
+   },
+   "plate_legs": {
+    "sheet": "Items/Armor",
+    "col": 3,
+    "row": 4
+   },
+   "mage_legs": {
+    "sheet": "Items/Armor",
+    "col": 2,
+    "row": 4
+   },
+   "leather_boots": {
+    "sheet": "Items/Boot",
+    "col": 0,
+    "row": 0
+   },
+   "steel_boots": {
+    "sheet": "Items/Boot",
+    "col": 1,
+    "row": 0
+   },
+   "swift_boots": {
+    "sheet": "Items/Boot",
+    "col": 7,
+    "row": 0
+   },
+   "bone_amulet": {
+    "sheet": "Items/Amulet",
+    "col": 0,
+    "row": 0
+   },
+   "sky_amulet": {
+    "sheet": "Items/Amulet",
+    "col": 6,
+    "row": 0
+   },
+   "flame_amulet": {
+    "sheet": "Items/Amulet",
+    "col": 4,
+    "row": 1
+   },
+   "copper_ring": {
+    "sheet": "Items/Ring",
+    "col": 0,
+    "row": 0
+   },
+   "gem_ring": {
+    "sheet": "Items/Ring",
+    "col": 2,
+    "row": 0
+   },
+   "moon_ring": {
+    "sheet": "Items/Ring",
+    "col": 4,
+    "row": 0
+   },
+   "emerald_ring": {
+    "sheet": "Items/Ring",
+    "col": 3,
+    "row": 1
+   },
+   "health_potion": {
+    "sheet": "Items/Potion",
+    "col": 0,
+    "row": 0
+   },
+   "strong_health_potion": {
+    "sheet": "Items/Potion",
+    "col": 6,
+    "row": 4
+   },
+   "great_health_potion": {
+    "sheet": "Items/Potion",
+    "col": 7,
+    "row": 4
+   },
+   "mana_potion": {
+    "sheet": "Items/Potion",
+    "col": 7,
+    "row": 0
+   },
+   "strong_mana_potion": {
+    "sheet": "Items/Potion",
+    "col": 6,
+    "row": 0
+   },
+   "great_mana_potion": {
+    "sheet": "Items/Potion",
+    "col": 5,
+    "row": 2
+   },
+   "gold_coin": {
+    "sheet": "Items/Money",
+    "col": 0,
+    "row": 0
+   },
+   "platinum_coin": {
+    "sheet": "Items/Money",
+    "col": 3,
+    "row": 0
+   },
+   "cheese": {
+    "sheet": "Items/Food",
+    "col": 0,
+    "row": 5
+   },
+   "meat": {
+    "sheet": "Items/Flesh",
+    "col": 3,
+    "row": 0
+   },
+   "ham": {
+    "sheet": "Items/Flesh",
+    "col": 7,
+    "row": 0
+   },
+   "worm_bait": {
+    "sheet": "Items/Flesh",
+    "col": 4,
+    "row": 1
+   },
+   "dragon_scale": {
+    "sheet": "Items/Money",
+    "col": 5,
+    "row": 4
+   },
+   "spider_silk": {
+    "sheet": "Items/Flesh",
+    "col": 1,
+    "row": 1
+   },
+   "demon_horn": {
+    "sheet": "Items/Flesh",
+    "col": 4,
+    "row": 8
+   },
+   "small_diamond": {
+    "sheet": "Items/Money",
+    "col": 2,
+    "row": 4
+   },
+   "small_ruby": {
+    "sheet": "Items/Money",
+    "col": 1,
+    "row": 4
+   },
+   "small_emerald": {
+    "sheet": "Items/Money",
+    "col": 5,
+    "row": 7
+   }
+  },
+  "ui": {
+   "icon_hp": {
+    "sheet": "GUI/GUI0",
+    "col": 0,
+    "row": 1
+   },
+   "icon_mana": {
+    "sheet": "GUI/GUI0",
+    "col": 0,
+    "row": 3
+   },
+   "icon_stamina": {
+    "sheet": "GUI/GUI0",
+    "col": 0,
+    "row": 2
+   },
+   "icon_death": {
+    "sheet": "GUI/GUI0",
+    "col": 11,
+    "row": 3
+   },
+   "icon_offline": {
+    "sheet": "GUI/GUI0",
+    "col": 10,
+    "row": 4
+   },
+   "icon_ok": {
+    "sheet": "GUI/GUI0",
+    "col": 10,
+    "row": 2
+   },
+   "icon_cancel": {
+    "sheet": "GUI/GUI0",
+    "col": 11,
+    "row": 2
+   },
+   "icon_levelup": {
+    "sheet": "GUI/GUI0",
+    "col": 5,
+    "row": 1
+   },
+   "slot_frame": {
+    "sheet": "GUI/GUI0",
+    "col": 8,
+    "row": 7
+   },
+   "icon_hunts": {
+    "sheet": "Items/MedWep",
+    "col": 2,
+    "row": 0
+   },
+   "icon_bag": {
+    "sheet": "Items/Chest0",
+    "col": 0,
+    "row": 2
+   },
+   "icon_shop": {
+    "sheet": "Items/Money",
+    "col": 0,
+    "row": 0
+   },
+   "icon_skills": {
+    "sheet": "Items/Book",
+    "col": 0,
+    "row": 5
+   },
+   "icon_config": {
+    "sheet": "Items/Tool",
+    "col": 1,
+    "row": 1
+   }
+  }
+ }
+}

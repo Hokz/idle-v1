@@ -1,0 +1,768 @@
+{
+ "tile": 16,
+ "sprites": {
+  "knight": {
+   "file": "knight.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "outfits"
+  },
+  "paladin": {
+   "file": "paladin.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "outfits"
+  },
+  "sorcerer": {
+   "file": "sorcerer.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "outfits"
+  },
+  "druid": {
+   "file": "druid.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "outfits"
+  },
+  "rat": {
+   "file": "rat.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "cave_rat": {
+   "file": "cave_rat.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "rat_king": {
+   "file": "rat_king.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "worm": {
+   "file": "worm.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "carrion_worm": {
+   "file": "carrion_worm.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "worm_mother": {
+   "file": "worm_mother.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "cyclops": {
+   "file": "cyclops.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "cyclops_brute": {
+   "file": "cyclops_brute.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "cyclops_chief": {
+   "file": "cyclops_chief.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "dragon_hatchling": {
+   "file": "dragon_hatchling.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "dragon": {
+   "file": "dragon.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "dragon_lord": {
+   "file": "dragon_lord.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "giant_spider": {
+   "file": "giant_spider.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "poison_spider": {
+   "file": "poison_spider.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "spider_queen": {
+   "file": "spider_queen.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "demon": {
+   "file": "demon.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "fire_imp": {
+   "file": "fire_imp.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "archdemon": {
+   "file": "archdemon.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters"
+  },
+  "dagger": {
+   "file": "dagger.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "short_sword": {
+   "file": "short_sword.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "sword": {
+   "file": "sword.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "axe": {
+   "file": "axe.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "battle_axe": {
+   "file": "battle_axe.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "mace": {
+   "file": "mace.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "morning_star": {
+   "file": "morning_star.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "longsword": {
+   "file": "longsword.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "giant_sword": {
+   "file": "giant_sword.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "dark_blade": {
+   "file": "dark_blade.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "spear": {
+   "file": "spear.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "bow": {
+   "file": "bow.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "elven_bow": {
+   "file": "elven_bow.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "crossbow": {
+   "file": "crossbow.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "royal_trident": {
+   "file": "royal_trident.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "wand_spark": {
+   "file": "wand_spark.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "wand_flame": {
+   "file": "wand_flame.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "wand_inferno": {
+   "file": "wand_inferno.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "rod_moss": {
+   "file": "rod_moss.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "rod_frost": {
+   "file": "rod_frost.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "rod_thorn": {
+   "file": "rod_thorn.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "wooden_shield": {
+   "file": "wooden_shield.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "leaf_shield": {
+   "file": "leaf_shield.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "brass_shield": {
+   "file": "brass_shield.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "target_shield": {
+   "file": "target_shield.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "steel_shield": {
+   "file": "steel_shield.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "round_shield": {
+   "file": "round_shield.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "crystal_shield": {
+   "file": "crystal_shield.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "leather_cap": {
+   "file": "leather_cap.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "iron_helmet": {
+   "file": "iron_helmet.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "knight_helmet": {
+   "file": "knight_helmet.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "crested_helmet": {
+   "file": "crested_helmet.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "steel_helmet": {
+   "file": "steel_helmet.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "wizard_hat": {
+   "file": "wizard_hat.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "leather_armor": {
+   "file": "leather_armor.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "chain_armor": {
+   "file": "chain_armor.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "plate_armor": {
+   "file": "plate_armor.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "knight_armor": {
+   "file": "knight_armor.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "red_robe": {
+   "file": "red_robe.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "blue_robe": {
+   "file": "blue_robe.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "crystal_plate": {
+   "file": "crystal_plate.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "leather_legs": {
+   "file": "leather_legs.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "chain_legs": {
+   "file": "chain_legs.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "plate_legs": {
+   "file": "plate_legs.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "mage_legs": {
+   "file": "mage_legs.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "leather_boots": {
+   "file": "leather_boots.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "steel_boots": {
+   "file": "steel_boots.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "swift_boots": {
+   "file": "swift_boots.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "bone_amulet": {
+   "file": "bone_amulet.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "sky_amulet": {
+   "file": "sky_amulet.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "flame_amulet": {
+   "file": "flame_amulet.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "copper_ring": {
+   "file": "copper_ring.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "gem_ring": {
+   "file": "gem_ring.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "moon_ring": {
+   "file": "moon_ring.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "emerald_ring": {
+   "file": "emerald_ring.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "health_potion": {
+   "file": "health_potion.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "strong_health_potion": {
+   "file": "strong_health_potion.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "great_health_potion": {
+   "file": "great_health_potion.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "mana_potion": {
+   "file": "mana_potion.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "strong_mana_potion": {
+   "file": "strong_mana_potion.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "great_mana_potion": {
+   "file": "great_mana_potion.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "gold_coin": {
+   "file": "gold_coin.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "platinum_coin": {
+   "file": "platinum_coin.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "cheese": {
+   "file": "cheese.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "meat": {
+   "file": "meat.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "ham": {
+   "file": "ham.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "worm_bait": {
+   "file": "worm_bait.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "dragon_scale": {
+   "file": "dragon_scale.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "spider_silk": {
+   "file": "spider_silk.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "demon_horn": {
+   "file": "demon_horn.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "small_diamond": {
+   "file": "small_diamond.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "small_ruby": {
+   "file": "small_ruby.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "small_emerald": {
+   "file": "small_emerald.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "items"
+  },
+  "icon_hp": {
+   "file": "icon_hp.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_mana": {
+   "file": "icon_mana.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_stamina": {
+   "file": "icon_stamina.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_death": {
+   "file": "icon_death.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_offline": {
+   "file": "icon_offline.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_ok": {
+   "file": "icon_ok.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_cancel": {
+   "file": "icon_cancel.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_levelup": {
+   "file": "icon_levelup.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "slot_frame": {
+   "file": "slot_frame.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_hunts": {
+   "file": "icon_hunts.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_bag": {
+   "file": "icon_bag.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_shop": {
+   "file": "icon_shop.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_skills": {
+   "file": "icon_skills.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  },
+  "icon_config": {
+   "file": "icon_config.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "ui"
+  }
+ }
+}
