@@ -1,0 +1,1849 @@
+{
+ "format": "gi.game-assets",
+ "version": "1.0",
+ "$comment": "Game bundle: only the V1 entries. assetKey -> visual. Source (client) ids live in Global-Idle_Assets/catalog/asset-keys.json, never here.",
+ "packs": {
+  "dawnlike": {
+   "manifest": "../sprites/sprites.json",
+   "provenance": {
+    "origin": "DawnLike 16x16 Universal Rogue-like tileset v1.81",
+    "url": "https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181",
+    "author": "DragonDePlatino (art), DawnBringer (palette)",
+    "license": "CC-BY-SA-3.0",
+    "permission": "use and adaptation allowed with attribution and share-alike",
+    "credits": "../sprites/CREDITS.md"
+   }
+  },
+  "gi-original": {
+   "manifest": "../packs/gi-original/pack.json",
+   "provenance": {
+    "origin": "Original Global Idle art drawn from code (tools/make-original-art.mjs)",
+    "author": "Global Idle project",
+    "license": "project-owned",
+    "permission": "free to use in the game and editors"
+   }
+  }
+ },
+ "assets": {
+  "boss.archdemon": {
+   "kind": "boss",
+   "name": "Archdemon",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "archdemon"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Boss proposto no M0; a escolha final está em decisão."
+  },
+  "boss.cyclops_chief": {
+   "kind": "boss",
+   "name": "Cyclops Chief",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "cyclops_chief"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Boss proposto no M0; a escolha final está em decisão."
+  },
+  "boss.dragons": {
+   "kind": "boss",
+   "name": "Boss da hunt de dragões",
+   "visual": null,
+   "visualStatus": "pending",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "pendingReason": "O M0 não tem boss próprio para a hunt de dragões (dragon_lord é criatura comum). Depende da sua escolha."
+  },
+  "boss.rat_king": {
+   "kind": "boss",
+   "name": "Rat King",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "rat_king"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Boss proposto no M0; a escolha final está em decisão."
+  },
+  "boss.spider_queen": {
+   "kind": "boss",
+   "name": "Spider Queen",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "spider_queen"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Boss proposto no M0; a escolha final está em decisão."
+  },
+  "boss.worm_mother": {
+   "kind": "boss",
+   "name": "Worm Mother",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "worm_mother"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Boss proposto no M0; a escolha final está em decisão."
+  },
+  "creature.carrion_worm": {
+   "kind": "creature",
+   "name": "Carrion Worm",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "carrion_worm"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.cave_rat": {
+   "kind": "creature",
+   "name": "Cave Rat",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "cave_rat"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.cyclops": {
+   "kind": "creature",
+   "name": "Cyclops",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "cyclops"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.cyclops_drone": {
+   "kind": "creature",
+   "name": "Cyclops Drone",
+   "visual": null,
+   "visualStatus": "pending",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "pendingReason": "Sem visual escolhido. O M0 desenhou 'cyclops_brute' para esta hunt; usar esse sprite depende da sua decisão.",
+   "candidateVisual": {
+    "pack": "dawnlike",
+    "sprite": "cyclops_brute"
+   }
+  },
+  "creature.demon": {
+   "kind": "creature",
+   "name": "Demon",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "demon"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.dragon": {
+   "kind": "creature",
+   "name": "Dragon",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "dragon"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.dragon_hatchling": {
+   "kind": "creature",
+   "name": "Dragon Hatchling",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "dragon_hatchling"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.dragon_lord": {
+   "kind": "creature",
+   "name": "Dragon Lord",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "dragon_lord"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.fire_imp": {
+   "kind": "creature",
+   "name": "Fire Imp",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "fire_imp"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.giant_spider": {
+   "kind": "creature",
+   "name": "Giant Spider",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "giant_spider"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.poison_spider": {
+   "kind": "creature",
+   "name": "Poison Spider",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "poison_spider"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.rat": {
+   "kind": "creature",
+   "name": "Rat",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "rat",
+    "facing": "west"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "creature.rotworm": {
+   "kind": "creature",
+   "name": "Rotworm",
+   "visual": null,
+   "visualStatus": "pending",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "pendingReason": "Sem visual escolhido. O M0 desenhou 'worm' para esta hunt; usar esse sprite depende da sua decisão.",
+   "candidateVisual": {
+    "pack": "dawnlike",
+    "sprite": "worm"
+   }
+  },
+  "item.axe": {
+   "kind": "item",
+   "name": "Axe",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "axe"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.battle_axe": {
+   "kind": "item",
+   "name": "Battle Axe",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "battle_axe"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.blue_robe": {
+   "kind": "item",
+   "name": "Blue Robe",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "blue_robe"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.bone_amulet": {
+   "kind": "item",
+   "name": "Bone Amulet",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "bone_amulet"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.bow": {
+   "kind": "item",
+   "name": "Bow",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "bow"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.brass_shield": {
+   "kind": "item",
+   "name": "Brass Shield",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "brass_shield"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.chain_armor": {
+   "kind": "item",
+   "name": "Chain Armor",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "chain_armor"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.chain_legs": {
+   "kind": "item",
+   "name": "Chain Legs",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "chain_legs"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.cheese": {
+   "kind": "item",
+   "name": "Cheese",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "cheese"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.copper_ring": {
+   "kind": "item",
+   "name": "Copper Ring",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "copper_ring"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.crested_helmet": {
+   "kind": "item",
+   "name": "Crested Helmet",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "crested_helmet"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.crossbow": {
+   "kind": "item",
+   "name": "Crossbow",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "crossbow"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.crystal_plate": {
+   "kind": "item",
+   "name": "Crystal Plate",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "crystal_plate"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.crystal_shield": {
+   "kind": "item",
+   "name": "Crystal Shield",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "crystal_shield"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.dagger": {
+   "kind": "item",
+   "name": "Dagger",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "dagger"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.dark_blade": {
+   "kind": "item",
+   "name": "Dark Blade",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "dark_blade"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.demon_horn": {
+   "kind": "item",
+   "name": "Demon Horn",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "demon_horn"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.dragon_scale": {
+   "kind": "item",
+   "name": "Dragon Scale",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "dragon_scale"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.elven_bow": {
+   "kind": "item",
+   "name": "Elven Bow",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "elven_bow"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.emerald_ring": {
+   "kind": "item",
+   "name": "Emerald Ring",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "emerald_ring"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.flame_amulet": {
+   "kind": "item",
+   "name": "Flame Amulet",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "flame_amulet"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.gem_ring": {
+   "kind": "item",
+   "name": "Gem Ring",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "gem_ring"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.giant_sword": {
+   "kind": "item",
+   "name": "Giant Sword",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "giant_sword"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.gold_coin": {
+   "kind": "item",
+   "name": "Gold Coin",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "gold_coin"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.great_health_potion": {
+   "kind": "item",
+   "name": "Great Health Potion",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "great_health_potion"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.great_mana_potion": {
+   "kind": "item",
+   "name": "Great Mana Potion",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "great_mana_potion"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.ham": {
+   "kind": "item",
+   "name": "Ham",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "ham"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.health_potion": {
+   "kind": "item",
+   "name": "Health Potion",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "health_potion"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.iron_helmet": {
+   "kind": "item",
+   "name": "Iron Helmet",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "iron_helmet"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.knight_armor": {
+   "kind": "item",
+   "name": "Knight Armor",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "knight_armor"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.knight_helmet": {
+   "kind": "item",
+   "name": "Knight Helmet",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "knight_helmet"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.leaf_shield": {
+   "kind": "item",
+   "name": "Leaf Shield",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "leaf_shield"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.leather_armor": {
+   "kind": "item",
+   "name": "Leather Armor",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "leather_armor"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.leather_boots": {
+   "kind": "item",
+   "name": "Leather Boots",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "leather_boots"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.leather_cap": {
+   "kind": "item",
+   "name": "Leather Cap",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "leather_cap"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.leather_legs": {
+   "kind": "item",
+   "name": "Leather Legs",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "leather_legs"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.longsword": {
+   "kind": "item",
+   "name": "Longsword",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "longsword"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.mace": {
+   "kind": "item",
+   "name": "Mace",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "mace"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.mage_legs": {
+   "kind": "item",
+   "name": "Mage Legs",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "mage_legs"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.mana_potion": {
+   "kind": "item",
+   "name": "Mana Potion",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "mana_potion"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.meat": {
+   "kind": "item",
+   "name": "Meat",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "meat"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.moon_ring": {
+   "kind": "item",
+   "name": "Moon Ring",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "moon_ring"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.morning_star": {
+   "kind": "item",
+   "name": "Morning Star",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "morning_star"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.plate_armor": {
+   "kind": "item",
+   "name": "Plate Armor",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "plate_armor"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.plate_legs": {
+   "kind": "item",
+   "name": "Plate Legs",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "plate_legs"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.platinum_coin": {
+   "kind": "item",
+   "name": "Platinum Coin",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "platinum_coin"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.red_robe": {
+   "kind": "item",
+   "name": "Red Robe",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "red_robe"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.rod_frost": {
+   "kind": "item",
+   "name": "Rod Frost",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "rod_frost"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.rod_moss": {
+   "kind": "item",
+   "name": "Rod Moss",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "rod_moss"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.rod_thorn": {
+   "kind": "item",
+   "name": "Rod Thorn",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "rod_thorn"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.round_shield": {
+   "kind": "item",
+   "name": "Round Shield",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "round_shield"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.royal_trident": {
+   "kind": "item",
+   "name": "Royal Trident",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "royal_trident"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.short_sword": {
+   "kind": "item",
+   "name": "Short Sword",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "short_sword"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.sky_amulet": {
+   "kind": "item",
+   "name": "Sky Amulet",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "sky_amulet"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.small_diamond": {
+   "kind": "item",
+   "name": "Small Diamond",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "small_diamond"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.small_emerald": {
+   "kind": "item",
+   "name": "Small Emerald",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "small_emerald"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.small_ruby": {
+   "kind": "item",
+   "name": "Small Ruby",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "small_ruby"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.spear": {
+   "kind": "item",
+   "name": "Spear",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "spear"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.spider_silk": {
+   "kind": "item",
+   "name": "Spider Silk",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "spider_silk"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.steel_boots": {
+   "kind": "item",
+   "name": "Steel Boots",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "steel_boots"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.steel_helmet": {
+   "kind": "item",
+   "name": "Steel Helmet",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "steel_helmet"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.steel_shield": {
+   "kind": "item",
+   "name": "Steel Shield",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "steel_shield"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.strong_health_potion": {
+   "kind": "item",
+   "name": "Strong Health Potion",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "strong_health_potion"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.strong_mana_potion": {
+   "kind": "item",
+   "name": "Strong Mana Potion",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "strong_mana_potion"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.swift_boots": {
+   "kind": "item",
+   "name": "Swift Boots",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "swift_boots"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.sword": {
+   "kind": "item",
+   "name": "Sword",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "sword"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.target_shield": {
+   "kind": "item",
+   "name": "Target Shield",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "target_shield"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.wand_flame": {
+   "kind": "item",
+   "name": "Wand Flame",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wand_flame"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.wand_inferno": {
+   "kind": "item",
+   "name": "Wand Inferno",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wand_inferno"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.wand_spark": {
+   "kind": "item",
+   "name": "Wand Spark",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wand_spark"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.wizard_hat": {
+   "kind": "item",
+   "name": "Wizard Hat",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wizard_hat"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.wooden_shield": {
+   "kind": "item",
+   "name": "Wooden Shield",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wooden_shield"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.worm_bait": {
+   "kind": "item",
+   "name": "Worm Bait",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "worm_bait"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "object.boulder": {
+   "kind": "object",
+   "name": "Boulder",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "boulder"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "outfit.druid": {
+   "kind": "outfit",
+   "name": "Druid",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "druid"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Visual do M0; a escolha final das vocações está em decisão."
+  },
+  "outfit.knight": {
+   "kind": "outfit",
+   "name": "Knight",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "knight"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Visual do M0; a escolha final das vocações está em decisão."
+  },
+  "outfit.paladin": {
+   "kind": "outfit",
+   "name": "Paladin",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "paladin"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Visual do M0; a escolha final das vocações está em decisão."
+  },
+  "outfit.sorcerer": {
+   "kind": "outfit",
+   "name": "Sorcerer",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "sorcerer"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Visual do M0; a escolha final das vocações está em decisão."
+  },
+  "tile.floor": {
+   "kind": "tile",
+   "name": "Floor",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "grass"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "variants": {
+    "grass": {
+     "visual": {
+      "pack": "dawnlike",
+      "sprite": "grass"
+     },
+     "visualStatus": "available"
+    },
+    "sand": {
+     "visual": {
+      "pack": "dawnlike",
+      "sprite": "sand"
+     },
+     "visualStatus": "available"
+    }
+   }
+  },
+  "ui.icon_bag": {
+   "kind": "ui",
+   "name": "Icon Bag",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_bag"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_cancel": {
+   "kind": "ui",
+   "name": "Icon Cancel",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_cancel"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_config": {
+   "kind": "ui",
+   "name": "Icon Config",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_config"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_death": {
+   "kind": "ui",
+   "name": "Icon Death",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_death"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_hp": {
+   "kind": "ui",
+   "name": "Icon Hp",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_hp"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_hunts": {
+   "kind": "ui",
+   "name": "Icon Hunts",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_hunts"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_levelup": {
+   "kind": "ui",
+   "name": "Icon Levelup",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_levelup"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_mana": {
+   "kind": "ui",
+   "name": "Icon Mana",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_mana"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_offline": {
+   "kind": "ui",
+   "name": "Icon Offline",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_offline"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_ok": {
+   "kind": "ui",
+   "name": "Icon Ok",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_ok"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_shop": {
+   "kind": "ui",
+   "name": "Icon Shop",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_shop"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_skills": {
+   "kind": "ui",
+   "name": "Icon Skills",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_skills"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_stamina": {
+   "kind": "ui",
+   "name": "Icon Stamina",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "icon_stamina"
+   },
+   "visualStatus": "available"
+  },
+  "ui.slot_frame": {
+   "kind": "ui",
+   "name": "Slot Frame",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "slot_frame"
+   },
+   "visualStatus": "available"
+  }
+ }
+}

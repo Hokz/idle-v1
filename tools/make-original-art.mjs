@@ -1,0 +1,97 @@
+// Draws the original Global Idle art pack (assets/packs/gi-original/) from code.
+// Deterministic: same code -> same PNG bytes. No third-party or client art is used.
+// Usage: node tools/make-original-art.mjs
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { blank, encodePng } from './png.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = join(root, 'assets/packs/gi-original');
+mkdirSync(outDir, { recursive: true });
+
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255];
+const PAL = {
+  outline: hex('#1d1b26'),
+  shadow: hex('#3b3747'),
+  dark: hex('#565068'),
+  mid: hex('#7a7590'),
+  light: hex('#a29db4'),
+  shine: hex('#d0cbe0'),
+  moss: hex('#4f7a34'),
+  mossLight: hex('#7fae4c'),
+};
+
+function set(img, x, y, c) {
+  if (x < 0 || y < 0 || x >= img.width || y >= img.height) return;
+  img.data.set(c, (y * img.width + x) * 4);
+}
+const opaque = (img, x, y) => x >= 0 && y >= 0 && x < img.width && y < img.height && img.data[(y * img.width + x) * 4 + 3] > 0;
+
+// Boulder: 32x32 (2x2 cells), deliberately asymmetric (big mass on the left,
+// moss on the right, light from the top-left) so direction and anchoring can be checked.
+function boulder() {
+  const W = 32, H = 32;
+  const img = blank(W, H);
+  const blobs = [
+    { cx: 13, cy: 20, r: 11.5 },
+    { cx: 21, cy: 15, r: 8.5 },
+    { cx: 24, cy: 23, r: 7 },
+  ];
+  const inside = (x, y) => y <= 30 && blobs.some((b) => (x - b.cx) ** 2 + ((y - b.cy) * 1.1) ** 2 <= b.r * b.r);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!inside(x + 0.5, y + 0.5)) continue;
+      // light from top-left: brighter toward (6, 6)
+      const d = Math.hypot(x - 8, y - 8) / 30;
+      const n = ((x * 7 + y * 13) % 5) / 40; // fixed dithering, no randomness
+      const v = d + n;
+      const c = v < 0.32 ? PAL.shine : v < 0.5 ? PAL.light : v < 0.68 ? PAL.mid : v < 0.86 ? PAL.dark : PAL.shadow;
+      set(img, x, y, c);
+    }
+  }
+  // cracks
+  for (const [x, y] of [[12, 14], [13, 15], [13, 16], [14, 17], [15, 17], [20, 20], [21, 21], [21, 22]]) set(img, x, y, PAL.shadow);
+  // moss on the right shoulder only
+  for (let y = 8; y < 16; y++) {
+    for (let x = 22; x < 30; x++) {
+      if (opaque(img, x, y) && (x + y * 3) % 4 !== 0) set(img, x, y, (x + y) % 3 ? PAL.moss : PAL.mossLight);
+    }
+  }
+  // 1px outline around the silhouette
+  const sil = Uint8Array.from({ length: W * H }, (_, i) => img.data[i * 4 + 3] > 0);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!sil[y * W + x]) continue;
+      const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+        const nx = x + dx, ny = y + dy;
+        return nx < 0 || ny < 0 || nx >= W || ny >= H || !sil[ny * W + nx];
+      });
+      if (edge) set(img, x, y, PAL.outline);
+    }
+  }
+  return img;
+}
+
+const sprites = {};
+const b = boulder();
+writeFileSync(join(outDir, 'boulder.png'), encodePng(b));
+// origin = pixel of the image that sits on the top-left corner of the anchor tile.
+// Bottom-right anchoring: the boulder covers its tile and the tiles up/left of it.
+sprites.boulder = { file: 'boulder.png', width: 32, height: 32, frames: 1, origin: { x: 16, y: 16 }, facing: 'west' };
+
+const pack = {
+  format: 'gi.pack',
+  version: '1.0',
+  id: 'gi-original',
+  tile: 16,
+  provenance: {
+    origin: 'Original Global Idle art drawn from code by tools/make-original-art.mjs',
+    author: 'Global Idle project',
+    license: 'Project-owned original art; same terms as this repository',
+    permission: 'free to use in the game and the editors',
+  },
+  sprites,
+};
+writeFileSync(join(outDir, 'pack.json'), JSON.stringify(pack, null, 1) + '\n');
+console.log(`wrote ${Object.keys(sprites).length} sprite(s) to assets/packs/gi-original/`);

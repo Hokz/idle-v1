@@ -763,6 +763,20 @@
    "height": 16,
    "frames": 1,
    "group": "ui"
+  },
+  "grass": {
+   "file": "grass.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "tiles"
+  },
+  "sand": {
+   "file": "sand.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "group": "tiles"
   }
  }
 }

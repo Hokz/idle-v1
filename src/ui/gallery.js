@@ -1,13 +1,14 @@
 // M0 sprite gallery: every exported sprite by group, plus placeholder samples.
 import { loadSprites, spriteEl, spriteInfo, spriteIds, startAnimation } from './sprites.js';
+import { renderCatalogSections, selfCheck } from './catalog-view.js';
 
-const GROUP_NAMES = { outfits: 'Outfits', monsters: 'Monstros e bosses', items: 'Itens', ui: 'Ícones de UI' };
+const GROUP_NAMES = { outfits: 'Outfits', monsters: 'Monstros e bosses', items: 'Itens', ui: 'Ícones de UI', tiles: 'Pisos' };
 const PLACEHOLDER_SAMPLES = ['missing_example', 'boss_sem_sprite'];
 
 const root = document.getElementById('gallery');
 const scaleSel = document.getElementById('scale');
 
-function render() {
+async function render() {
   const scale = Number(scaleSel.value);
   root.replaceChildren();
   const groups = {};
@@ -29,9 +30,22 @@ function render() {
     sec.append(h, grid);
     root.append(sec);
   }
+  return renderCatalogSections(root, scale);
 }
 
 await loadSprites();
-render();
+const { cat, map } = await render();
 scaleSel.addEventListener('change', render);
 startAnimation();
+
+if (new URLSearchParams(location.search).has('selfcheck')) {
+  const out = document.createElement('pre');
+  out.id = 'selfcheck';
+  try {
+    out.textContent = JSON.stringify(await selfCheck(cat, map));
+  } catch (e) {
+    out.textContent = JSON.stringify({ ok: false, error: String(e?.stack ?? e) });
+  }
+  document.body.append(out);
+  document.body.dataset.selfcheck = 'done';
+}

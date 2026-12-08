@@ -22,7 +22,7 @@ test('every listed PNG exists, is transparent RGBA and matches width*frames x he
     let transparent = 0, opaque = 0;
     for (let i = 3; i < img.data.length; i += 4) img.data[i] ? opaque++ : transparent++;
     assert.ok(opaque > 0, `${id} is empty`);
-    if (!id.startsWith('slot_')) assert.ok(transparent > 0, `${id} has no transparent background`);
+    if (!id.startsWith('slot_') && s.group !== 'tiles') assert.ok(transparent > 0, `${id} has no transparent background`);
   }
 });
 

@@ -576,6 +576,20 @@
     "col": 1,
     "row": 1
    }
+  },
+  "tiles": {
+   "grass": {
+    "sheet": "Objects/Floor",
+    "col": 8,
+    "row": 7,
+    "frames": 1
+   },
+   "sand": {
+    "sheet": "Objects/Floor",
+    "col": 1,
+    "row": 16,
+    "frames": 1
+   }
   }
  }
 }
