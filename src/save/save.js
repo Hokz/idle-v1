@@ -1,0 +1,61 @@
+// Save format and migrations. Pure module: the UI decides where the text goes
+// (localStorage) and passes the real time; nothing here reads a clock.
+//
+//   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
+import { STATE_VERSION } from '../engine/engine.js';
+import { emptyEquipment } from '../engine/items.js';
+import { DEFAULT_SETTINGS } from '../data/balance.js';
+
+export const SAVE_FORMAT = 'idle-v1.save';
+export const SAVE_KEY = 'idle-v1.save';
+
+export function serialize(state, savedAt) {
+  return JSON.stringify({ format: SAVE_FORMAT, version: state.version, savedAt, state });
+}
+
+// Returns { state, savedAt } or throws with a readable message.
+export function deserialize(text) {
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch {
+    throw new Error('save ilegível (não é JSON)');
+  }
+  if (!doc || doc.format !== SAVE_FORMAT || typeof doc.state !== 'object') throw new Error('isto não é um save do Idle V1');
+  if (doc.state.version > STATE_VERSION) throw new Error(`save de uma versão mais nova do jogo (${doc.state.version})`);
+  return { state: migrate(doc.state), savedAt: Number(doc.savedAt) || null };
+}
+
+// Brings an old state up to STATE_VERSION, one version at a time.
+const MIGRATIONS = {
+  // M1 -> M2: bag, equipment, gold
+  1: (s) => {
+    s.gold = 0;
+    s.inventory = [];
+    s.equipment = emptyEquipment();
+    s.settings = { autoEquip: true };
+    Object.assign(s.session, { gold: 0, items: 0 });
+  },
+  // M2 -> M3: shop, potions, death record
+  2: (s) => {
+    s.settings = { ...DEFAULT_SETTINGS, ...s.settings };
+    s.potionMs = 0;
+    s.lastDeath = null;
+    Object.assign(s.session, { spent: 0, potions: 0 });
+  },
+  // M3 -> M4: bosses
+  3: (s) => {
+    s.bossReadyAt = {};
+    s.bossKills = {};
+    s.session.bosses = 0;
+  },
+};
+
+export function migrate(state) {
+  const s = structuredClone(state);
+  while (s.version < STATE_VERSION) {
+    MIGRATIONS[s.version](s);
+    s.version++;
+  }
+  return s;
+}
