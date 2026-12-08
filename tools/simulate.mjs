@@ -1,11 +1,12 @@
 // Balance check: runs the real engine (no UI) and prints, for each vocation in
 // each hunt at the hunt's minimum level, XP/h, kills/h and deaths/h, then the
-// M1 balance goals.  Usage: node tools/simulate.mjs [--minutes 10] [--seeds 5]
+// M1 balance goals.  Usage: node tools/simulate.mjs [--minutes 10] [--seeds 5] [--sem-equipamento]
 //
 // The rates come from the first --minutes of play converted to per hour: the
 // character levels up while it hunts, so a full hour would no longer be "at the
 // minimum level".
 import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
+import { expectedGear } from './expected-gear.mjs';
 import { VOCATIONS } from '../src/data/vocations.js';
 import { HUNTS } from '../src/data/hunts.js';
 import { XP_RATE } from '../src/data/balance.js';
@@ -15,10 +16,13 @@ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? Number(args[i
 const MINUTES = opt('--minutes', 10);
 const HOURS = MINUTES / 60;
 const SEEDS = opt('--seeds', 5);
+const NAKED = args.includes('--sem-equipamento');
 const MIN = 60000;
 
 function at(voc, level, huntId, seed) {
-  return selectHunt(createCharacter({ name: 'sim', vocation: voc, seed, level }), huntId, { ignoreLevel: true });
+  const c = createCharacter({ name: 'sim', vocation: voc, seed, level });
+  const s = NAKED ? c : expectedGear(c);
+  return selectHunt(s, huntId, { ignoreLevel: true });
 }
 
 // Runs until `ms` or the first death, in 1 s steps. Returns the time of the first death or null.
@@ -33,7 +37,7 @@ function firstDeath(s, ms) {
 const fmt = (n) => Math.round(n).toLocaleString('pt-BR');
 const vocs = Object.keys(VOCATIONS);
 
-console.log(`XP_RATE ${XP_RATE}. Taxas por hora medidas nos primeiros ${MINUTES} min de cada hunt, no level mínimo, seed 1\n`);
+console.log(`XP_RATE ${XP_RATE}. Taxas por hora medidas nos primeiros ${MINUTES} min de cada hunt, no level mínimo, ${NAKED ? 'sem equipamento' : 'com o equipamento das hunts anteriores'}, seed 1\n`);
 const rows = [];
 for (const h of HUNTS) {
   for (const v of vocs) {
@@ -42,6 +46,7 @@ for (const h of HUNTS) {
       hunt: `${h.name} (${h.minLevel})`, voc: VOCATIONS[v].name,
       'XP/h': fmt(s.session.xp / HOURS), 'kills/h': fmt(s.session.kills / HOURS), 'mortes/h': (s.session.deaths / HOURS).toFixed(1),
       'ataques/kill': (s.session.attacks / Math.max(1, s.session.kills)).toFixed(1),
+      'gold/h': fmt(s.session.gold / HOURS), 'itens/h': fmt(s.session.items / HOURS),
       'level ao fim': s.player.level,
     });
   }

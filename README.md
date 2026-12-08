@@ -38,8 +38,19 @@ level) e volta à mesma hunt depois de 10 s com HP cheio. Skills sobem com o uso
   sempre apontando para uma assetKey do catálogo.
 - `src/ui/game.js`: só chama `step` com o tempo real e desenha o estado. Os botões 1x/5x/20x são para teste.
 
+## Loot e equipamento (M2)
+
+Cada monstro tem uma tabela de loot em `src/data/monsters.js` (gold, itens da criatura, gemas e o equipamento
+do tier da hunt). Os itens ficam em `src/data/items.js`: 8 slots (capacete, amuleto, armadura, arma, escudo,
+calça, bota, anel), atributos fixos, vocações permitidas e level mínimo. Armas dão % de dano sobre o dano da
+vocação; armadura e escudo tiram 0,5% do dano recebido por ponto; anéis e amuletos dão skill, HP ou mana.
+Arma de duas mãos tira o escudo. "Equipar automaticamente" (ligado por padrão) veste o melhor item usável.
+A mochila tem 40 espaços: itens iguais empilham, moedas e gemas não ocupam espaço, e com a mochila cheia um
+item de tipo novo fica no chão. Gold e loot ficam guardados com o valor para a loja do M3.
+
 `tools/simulate.mjs` roda o motor sem UI e imprime XP/h, kills/h e mortes/h de cada vocação em cada hunt, no
-level mínimo, e depois confere as metas de balanceamento (3 a 6 ataques por kill na hunt do level, 10 min sem
+level mínimo, com o equipamento que as hunts anteriores dão (`tools/expected-gear.mjs`; `--sem-equipamento`
+mostra sem nada), também gold/h e itens/h, e depois confere as metas de balanceamento (3 a 6 ataques por kill na hunt do level, 10 min sem
 morrer nela, morte em menos de 1 min duas hunts acima, level 8 a 30 em cerca de 30 min).
 
 ## Estrutura
@@ -49,8 +60,8 @@ index.html
 serve.mjs            servidor estático (0.0.0.0)
 index.html           o jogo (M1)
 gallery.html         galeria e conferência de sprites do M0
-src/engine/          simulação pura (sem DOM, sem relógio): engine.js, rng.js
-src/data/            balance.js, vocations.js, monsters.js, hunts.js
+src/engine/          simulação pura (sem DOM, sem relógio): engine.js, items.js, rng.js
+src/data/            balance.js, vocations.js, monsters.js, hunts.js, items.js
 src/ui/              renderização e eventos (game.js é a tela do jogo)
 src/save/            persistência e migrações
 src/assets/          contrato do catálogo (catalog.mjs): assetKey -> visual, estados, versões

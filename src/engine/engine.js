@@ -10,8 +10,12 @@ import { VOCATIONS } from '../data/vocations.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNTS, huntById } from '../data/hunts.js';
 import { seedToRng, range, pickWeighted } from './rng.js';
+import { ITEMS } from '../data/items.js';
+import * as Items from './items.js';
 
-export const STATE_VERSION = 1;
+export { equipProblem, bagUsed } from './items.js';
+
+export const STATE_VERSION = 2;
 export const MAX_FRAME_MS = B.MAX_FRAME_MS;
 
 // ---------------------------------------------------------------------------
@@ -42,11 +46,54 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     timerMs: 0,
     playerAttackMs: 0,
     monster: null,
-    session: { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0 },
+    gold: 0,
+    inventory: [], // [{ id, count }]
+    equipment: Items.emptyEquipment(),
+    settings: { autoEquip: true },
+    session: newSession(),
     log: [],
     fx: [],
     fxSeq: 0,
   };
+}
+
+function newSession() {
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0 };
+}
+
+// --- Bag and equipment actions (each returns a new state; problems go to the log)
+
+export function equip(state, itemId) {
+  const s = structuredClone(state);
+  const err = Items.equipItem(s, itemId);
+  log(s, err ? 'info' : 'equip', err ? `Não deu para equipar ${ITEMS[itemId]?.name ?? itemId}: ${err}.` : `Você equipou ${ITEMS[itemId].name}.`);
+  return s;
+}
+
+export function unequip(state, slot) {
+  const s = structuredClone(state);
+  const id = s.equipment[slot];
+  const err = Items.unequipItem(s, slot);
+  log(s, err ? 'info' : 'equip', err ? `Não deu para tirar: ${err}.` : `Você tirou ${ITEMS[id].name}.`);
+  return s;
+}
+
+export function discard(state, itemId, count = Infinity) {
+  const s = structuredClone(state);
+  const n = Math.min(count, Items.countOf(s, itemId));
+  if (n > 0 && Items.removeItem(s, itemId, n)) log(s, 'info', `Você jogou fora ${n}x ${ITEMS[itemId].name}.`);
+  return s;
+}
+
+export function setAutoEquip(state, on) {
+  const s = structuredClone(state);
+  s.settings.autoEquip = Boolean(on);
+  if (s.settings.autoEquip) autoEquip(s);
+  return s;
+}
+
+function autoEquip(s) {
+  for (const id of Items.equipBest(s)) log(s, 'equip', `Você equipou ${ITEMS[id].name}.`);
 }
 
 export function isUnlocked(state, hunt) {
@@ -80,7 +127,7 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
 
 export function resetSession(state) {
   const s = structuredClone(state);
-  s.session = { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0 };
+  s.session = newSession();
   return s;
 }
 
@@ -111,8 +158,8 @@ function tick(s) {
     case 'dead':
       s.timerMs -= B.TICK_MS;
       if (s.timerMs <= 0) {
-        p.hp = B.maxHp(voc, p.level);
-        p.mana = B.maxMana(voc, p.level);
+        p.hp = Items.maxHpOf(s);
+        p.mana = Items.maxManaOf(s);
         if (s.huntId) {
           s.phase = 'respawn';
           s.timerMs = 0;
@@ -144,8 +191,8 @@ function tick(s) {
 
 function regen(s, voc) {
   const p = s.player;
-  const mh = B.maxHp(voc, p.level);
-  const mm = B.maxMana(voc, p.level);
+  const mh = Items.maxHpOf(s);
+  const mm = Items.maxManaOf(s);
   const r = B.regenPerSecond(voc, mh, mm);
   p.hp = Math.min(mh, p.hp + (r.hp * B.TICK_MS) / 1000);
   p.mana = Math.min(mm, p.mana + (r.mana * B.TICK_MS) / 1000);
@@ -153,14 +200,14 @@ function regen(s, voc) {
 
 function needsRest(s, voc) {
   const p = s.player;
-  if (p.hp < B.REST_BELOW * B.maxHp(voc, p.level)) return true;
-  return voc.usesMana && p.mana < B.REST_BELOW * B.maxMana(voc, p.level);
+  if (p.hp < B.REST_BELOW * Items.maxHpOf(s)) return true;
+  return voc.usesMana && p.mana < B.REST_BELOW * Items.maxManaOf(s);
 }
 
 function rested(s, voc) {
   const p = s.player;
-  if (p.hp < B.REST_UNTIL * B.maxHp(voc, p.level)) return false;
-  return !voc.usesMana || p.mana >= B.REST_UNTIL * B.maxMana(voc, p.level);
+  if (p.hp < B.REST_UNTIL * Items.maxHpOf(s)) return false;
+  return !voc.usesMana || p.mana >= B.REST_UNTIL * Items.maxManaOf(s);
 }
 
 function spawn(s) {
@@ -190,7 +237,7 @@ function fight(s, voc) {
         spent = cost;
       } else factor = B.NO_MANA_FACTOR;
     }
-    const max = B.playerMaxHit(voc, p.level, p.skills[voc.skill].value) * factor;
+    const max = playerMaxHit(s) * factor;
     const raw = range(s, B.MIN_ROLL * max, max);
     const dmg = Math.max(0, Math.round(raw - range(s, m.armor / 2, m.armor)));
     mon.hp -= dmg;
@@ -206,13 +253,29 @@ function fight(s, voc) {
   if (mon.attackMs <= 0) {
     mon.attackMs += B.ATTACK_INTERVAL_MS;
     const raw = range(s, 0, m.maxHit);
-    const dmg = Math.round(raw * (1 - B.shieldReduction(p.skills.shielding.value)));
+    const dmg = Math.round(raw * (1 - reduction(s)));
     p.hp -= dmg;
     fx(s, 'player', dmg);
     log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você.` : `${m.name} erra o ataque.`);
     if (dmg > 0) train(s, voc, 'shielding', 1);
     if (p.hp <= 0) die(s, voc, m);
   }
+}
+
+// Current max hit of the player and damage reduction, with equipment.
+function playerMaxHit(s) {
+  const p = s.player;
+  const voc = VOCATIONS[p.vocation];
+  const g = Items.gearStats(s);
+  return B.playerMaxHit(voc, p.level, p.skills[voc.skill].value + g.skill) * B.weaponFactor(g.attack);
+}
+
+function reduction(s) {
+  return B.damageReduction(s.player.skills.shielding.value, Items.gearStats(s).armor);
+}
+
+export function combatStats(state) {
+  return { maxHit: playerMaxHit(state), reduction: reduction(state), maxHp: Items.maxHpOf(state), maxMana: Items.maxManaOf(state), ...Items.gearStats(state) };
 }
 
 function kill(s, voc, m) {
@@ -225,12 +288,41 @@ function kill(s, voc, m) {
   s.phase = 'respawn';
   s.timerMs = B.RESPAWN_MS;
   log(s, 'kill', `Você matou ${m.name} e ganhou ${gain} de XP.`);
+  let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
+    const before = [Items.maxHpOf(s), Items.maxManaOf(s)];
     p.level++;
-    p.hp += voc.hpPerLevel;
-    p.mana += voc.manaPerLevel;
+    p.hp += Items.maxHpOf(s) - before[0];
+    p.mana += Items.maxManaOf(s) - before[1];
+    leveled = true;
     log(s, 'level', `Você subiu para o level ${p.level}!`);
   }
+  takeLoot(s, m);
+  if (leveled && s.settings.autoEquip) autoEquip(s);
+}
+
+function takeLoot(s, m) {
+  const got = Items.rollLoot(s, m);
+  const kept = [];
+  let goldGain = 0;
+  for (const { id, count } of got) {
+    const it = ITEMS[id];
+    if (it.kind === 'coin') {
+      Items.addItem(s, id, count);
+      goldGain += it.coinValue * count;
+      continue;
+    }
+    if (Items.addItem(s, id, count)) {
+      kept.push({ id, count });
+      s.session.items += count;
+    } else log(s, 'info', `Mochila cheia: ${it.name} ficou no chão.`);
+  }
+  s.session.gold += goldGain;
+  if (!goldGain && !kept.length) return;
+  const parts = [...(goldGain ? [`${goldGain} gold`] : []), ...kept.map(({ id, count }) => (count > 1 ? `${count}x ${ITEMS[id].name}` : ITEMS[id].name))];
+  log(s, 'loot', `Loot de ${m.name}: ${parts.join(', ')}.`);
+  fx(s, 'loot', goldGain, kept);
+  if (kept.some(({ id }) => ITEMS[id].kind === 'equipment') && s.settings.autoEquip) autoEquip(s);
 }
 
 function die(s, voc, m) {
@@ -269,8 +361,8 @@ function log(s, kind, text) {
   if (s.log.length > B.LOG_LINES) s.log.splice(0, s.log.length - B.LOG_LINES);
 }
 
-function fx(s, on, amount) {
-  s.fx.push({ id: ++s.fxSeq, t: s.timeMs, on, amount });
+function fx(s, on, amount, items) {
+  s.fx.push({ id: ++s.fxSeq, t: s.timeMs, on, amount, ...(items ? { items } : {}) });
   if (s.fx.length > B.FX_KEPT) s.fx.splice(0, s.fx.length - B.FX_KEPT);
 }
 
@@ -286,8 +378,10 @@ export function view(state) {
   const mon = state.monster ? { ...state.monster, ...pick(MONSTERS[state.monster.id], ['name', 'assetKey']) } : null;
   return {
     vocation: voc,
-    maxHp: B.maxHp(voc, p.level),
-    maxMana: B.maxMana(voc, p.level),
+    maxHp: Items.maxHpOf(state),
+    maxMana: Items.maxManaOf(state),
+    combat: combatStats(state),
+    bag: { used: Items.bagUsed(state), size: B.BAG_SLOTS },
     xpLevelStart: from,
     xpNextLevel: to,
     xpProgress: (p.xp - from) / (to - from),
@@ -302,6 +396,7 @@ export function view(state) {
       ...state.session,
       xpPerHour: hours > 0 ? state.session.xp / hours : 0,
       killsPerHour: hours > 0 ? state.session.kills / hours : 0,
+      goldPerHour: hours > 0 ? state.session.gold / hours : 0,
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
     status: statusText(state),
