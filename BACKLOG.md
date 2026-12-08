@@ -9,3 +9,6 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
   e aparecem só em `gallery.html` (ferramenta de conferência do render-check). O jogo não usa mapa.
 - Aviso de descanso automático configurável pelo jogador (limiar de HP/mana), hoje fixo em balance.js.
 - Magias de cura para Knight e Paladin usarem a mana (hoje sem uso no M1; poções e magias entram no M3).
+- Raridade e atributos aleatórios nos itens (M2 usa atributos fixos).
+- Efeito da comida (cheese, ham, meat): hoje é só loot para vender.
+- Perder itens ao morrer: fica para o M3, junto com o resto das regras de morte.
