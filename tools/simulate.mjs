@@ -5,7 +5,8 @@
 // The rates come from the first --minutes of play converted to per hour: the
 // character levels up while it hunts, so a full hour would no longer be "at the
 // minimum level".
-import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
+import { createCharacter, selectHunt, step, challengeBoss } from '../src/engine/engine.js';
+import { bossOfHunt } from '../src/data/bosses.js';
 import { expectedGear } from './expected-gear.mjs';
 import { VOCATIONS } from '../src/data/vocations.js';
 import { HUNTS } from '../src/data/hunts.js';
@@ -102,6 +103,26 @@ for (const v of vocs) {
   const min = total / seeds.length / MIN;
   goals.push({ meta: 'level 8 a 30 em ~30 min', hunt: 'melhor liberada', voc: VOCATIONS[v].name, valor: `${min.toFixed(0)} min`, ok: min >= 20 && min <= 40 });
 }
+// Bosses: challenge the boss of the hunt at its minimum level (gear + potions)
+const bossRows = [];
+for (const h of HUNTS) {
+  const b = bossOfHunt(h.id);
+  for (const v of vocs) {
+    let wins = 0, time = 0;
+    for (const seed of seeds) {
+      let s = challengeBoss(at(v, h.minLevel, h.id, seed));
+      let t = 0;
+      while (t < 5 * MIN && s.session.deaths === 0 && !(s.bossKills[b.id] > 0)) { s = step(s, 1000); t += 1000; }
+      if (s.bossKills[b.id] > 0) { wins++; time += t; }
+    }
+    bossRows.push({ chefe: `${b.name} (${h.name} ${h.minLevel})`, voc: VOCATIONS[v].name, vitórias: `${wins}/${seeds.length}`, 'tempo médio': wins ? `${Math.round(time / wins / 1000)} s` : '-' });
+  }
+}
+console.log(`\nChefes no level mínimo da hunt, com equipamento e poções (${SEEDS} seeds)`);
+console.table(bossRows);
+const bossWins = bossRows.map((r) => Number(r.vitórias.split('/')[0]) / seeds.length);
+goals.push({ meta: 'chefe vencível no level mínimo (≥ 60% das vezes)', hunt: 'todas', voc: 'todas', valor: `pior: ${Math.round(Math.min(...bossWins) * 100)}%`, ok: Math.min(...bossWins) >= 0.6 });
+
 console.log(`\nMetas (${SEEDS} seeds)`);
 console.table(goals.map((g) => ({ ...g, ok: g.ok ? 'OK' : 'FALHA' })));
 const fails = goals.filter((g) => !g.ok).length;
