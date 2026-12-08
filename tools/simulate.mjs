@@ -1,0 +1,101 @@
+// Balance check: runs the real engine (no UI) and prints, for each vocation in
+// each hunt at the hunt's minimum level, XP/h, kills/h and deaths/h, then the
+// M1 balance goals.  Usage: node tools/simulate.mjs [--minutes 10] [--seeds 5]
+//
+// The rates come from the first --minutes of play converted to per hour: the
+// character levels up while it hunts, so a full hour would no longer be "at the
+// minimum level".
+import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
+import { VOCATIONS } from '../src/data/vocations.js';
+import { HUNTS } from '../src/data/hunts.js';
+import { XP_RATE } from '../src/data/balance.js';
+
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? Number(args[i + 1]) : d; };
+const MINUTES = opt('--minutes', 10);
+const HOURS = MINUTES / 60;
+const SEEDS = opt('--seeds', 5);
+const MIN = 60000;
+
+function at(voc, level, huntId, seed) {
+  return selectHunt(createCharacter({ name: 'sim', vocation: voc, seed, level }), huntId, { ignoreLevel: true });
+}
+
+// Runs until `ms` or the first death, in 1 s steps. Returns the time of the first death or null.
+function firstDeath(s, ms) {
+  for (let t = 0; t < ms; t += 1000) {
+    s = step(s, 1000);
+    if (s.session.deaths > 0) return t + 1000;
+  }
+  return null;
+}
+
+const fmt = (n) => Math.round(n).toLocaleString('pt-BR');
+const vocs = Object.keys(VOCATIONS);
+
+console.log(`XP_RATE ${XP_RATE}. Taxas por hora medidas nos primeiros ${MINUTES} min de cada hunt, no level mínimo, seed 1\n`);
+const rows = [];
+for (const h of HUNTS) {
+  for (const v of vocs) {
+    const s = step(at(v, h.minLevel, h.id, 1), HOURS * 3600000);
+    rows.push({
+      hunt: `${h.name} (${h.minLevel})`, voc: VOCATIONS[v].name,
+      'XP/h': fmt(s.session.xp / HOURS), 'kills/h': fmt(s.session.kills / HOURS), 'mortes/h': (s.session.deaths / HOURS).toFixed(1),
+      'ataques/kill': (s.session.attacks / Math.max(1, s.session.kills)).toFixed(1),
+      'level ao fim': s.player.level,
+    });
+  }
+}
+console.table(rows);
+
+// --- Goals ---------------------------------------------------------------
+const goals = [];
+const seeds = Array.from({ length: SEEDS }, (_, i) => i + 1);
+for (const [i, h] of HUNTS.entries()) {
+  for (const v of vocs) {
+    // own hunt: 3-6 attacks per kill, no death in 10 min (every seed)
+    let attacks = 0, kills = 0, worst = null;
+    for (const seed of seeds) {
+      let s = at(v, h.minLevel, h.id, seed);
+      const d = firstDeath(s, 10 * MIN);
+      if (d !== null) worst = worst === null ? d : Math.min(worst, d);
+      s = step(at(v, h.minLevel, h.id, seed), 2 * MIN);
+      attacks += s.session.attacks; kills += s.session.kills;
+    }
+    const apk = attacks / Math.max(1, kills);
+    goals.push({ meta: 'na hunt do level: 3-6 ataques/kill (2 min)', hunt: h.name, voc: VOCATIONS[v].name, valor: apk.toFixed(1), ok: apk >= 3 && apk <= 6 });
+    goals.push({ meta: 'na hunt do level: 10 min sem morrer', hunt: h.name, voc: VOCATIONS[v].name, valor: worst === null ? 'sem mortes' : `morreu em ${(worst / 1000).toFixed(0)} s`, ok: worst === null });
+    const up = HUNTS[i + 2];
+    if (up) {
+      let slowest = 0;
+      for (const seed of seeds) {
+        const d = firstDeath(at(v, h.minLevel, up.id, seed), 5 * MIN);
+        slowest = Math.max(slowest, d ?? Infinity);
+      }
+      goals.push({ meta: '2 hunts acima: morrer < 1 min', hunt: `${up.name} no lvl ${h.minLevel}`, voc: VOCATIONS[v].name, valor: Number.isFinite(slowest) ? `${(slowest / 1000).toFixed(0)} s` : 'não morreu', ok: slowest < MIN });
+    }
+  }
+}
+
+// 8 -> 30: always the highest unlocked hunt
+for (const v of vocs) {
+  let total = 0;
+  for (const seed of seeds) {
+    let s = createCharacter({ name: 'sim', vocation: v, seed });
+    let t = 0;
+    while (s.player.level < 30 && t < 4 * 3600000) {
+      const best = [...HUNTS].reverse().find((h) => h.minLevel <= s.player.level);
+      if (best.id !== s.huntId) s = selectHunt(s, best.id);
+      s = step(s, 10000);
+      t += 10000;
+    }
+    total += t;
+  }
+  const min = total / seeds.length / MIN;
+  goals.push({ meta: 'level 8 a 30 em ~30 min', hunt: 'melhor liberada', voc: VOCATIONS[v].name, valor: `${min.toFixed(0)} min`, ok: min >= 20 && min <= 40 });
+}
+console.log(`\nMetas (${SEEDS} seeds)`);
+console.table(goals.map((g) => ({ ...g, ok: g.ok ? 'OK' : 'FALHA' })));
+const fails = goals.filter((g) => !g.ok).length;
+console.log(fails ? `${fails} meta(s) falhando` : 'Todas as metas passam');
+process.exitCode = 0;
