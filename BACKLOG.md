@@ -14,3 +14,6 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Perder itens ao morrer: fica para o M3, junto com o resto das regras de morte.
 - Perda de itens na morte no estilo do Tibia, com bênção ou amuleto na loja para proteger (M3 tira só XP e 10% do gold).
 - Meta "duas hunts acima morre em menos de 1 min" vale sem poções: com poções e gold o personagem aguenta mais, mas gasta poções sem lucro. As hunts acima do level ficam bloqueadas na tela de qualquer forma.
+- Trocar de hunt sozinho quando o level libera uma melhor (hoje o personagem fica na hunt escolhida, inclusive offline).
+- Stamina e eficiência menor no offline (ícones ui.icon_stamina e ui.icon_offline já existem); hoje o offline rende 100% até 12 h.
+- Chefes com ataques especiais e sprites maiores; hoje usam as mesmas regras de combate dos monstros.
