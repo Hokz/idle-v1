@@ -11,32 +11,55 @@ Precisa só do Node (18 ou mais novo).
 node serve.mjs        # ou: npm start
 ```
 
-Abra `http://localhost:8080`. O servidor também imprime o endereço da rede local
+Abra `http://localhost:8080` para jogar. A galeria de sprites do M0 fica em `http://localhost:8080/gallery.html`. O servidor também imprime o endereço da rede local
 (`http://192.168.x.x:8080`) para abrir no celular conectado ao mesmo Wi-Fi.
 No Windows, na primeira vez o firewall pode pedir permissão para o Node: aceite em "redes privadas".
 
 ## Testes
 
 ```bash
-node --test           # ou: npm test
+node --test                  # ou: npm test
+node tools/simulate.mjs      # ou: npm run simulate (balanceamento, ver abaixo)
 ```
+
+## Jogo (M1: motor, combate e XP)
+
+Na primeira vez você escolhe nome e vocação (Knight, Paladin, Sorcerer, Druid). O personagem começa no level 8
+e luta sozinho na hunt escolhida: um monstro por vez, ataque a cada 2 s dos dois lados, próximo monstro 1 s
+depois de cada kill. Entre um monstro e outro ele descansa se o HP (ou a mana, para Sorcerer e Druid) estiver
+abaixo de 70%, até 90%. Ao morrer volta à cidade, perde 5% do XP que o level atual exige (sem nunca cair de
+level) e volta à mesma hunt depois de 10 s com HP cheio. Skills sobem com o uso: melee, distance, magic level
+(mana gasta) e shielding (dano recebido). Ainda não há save: recarregar a página começa de novo.
+
+- `src/engine/engine.js`: `step(state, dtMs)` com tick fixo de 100 ms; `createCharacter`, `selectHunt`, `view`.
+  O estado é JSON puro e guarda a seed do RNG (`src/engine/rng.js`): mesma seed e mesmo tempo dão o mesmo estado.
+- `src/data/balance.js`: todas as fórmulas e constantes (curva de XP, `XP_RATE`, dano, skills, regeneração, morte).
+- `src/data/vocations.js`, `monsters.js`, `hunts.js`: um monstro ou uma hunt nova é só uma entrada nova ali,
+  sempre apontando para uma assetKey do catálogo.
+- `src/ui/game.js`: só chama `step` com o tempo real e desenha o estado. Os botões 1x/5x/20x são para teste.
+
+`tools/simulate.mjs` roda o motor sem UI e imprime XP/h, kills/h e mortes/h de cada vocação em cada hunt, no
+level mínimo, e depois confere as metas de balanceamento (3 a 6 ataques por kill na hunt do level, 10 min sem
+morrer nela, morte em menos de 1 min duas hunts acima, level 8 a 30 em cerca de 30 min).
 
 ## Estrutura
 
 ```
 index.html
 serve.mjs            servidor estático (0.0.0.0)
-src/engine/          simulação pura (sem DOM, sem Date.now())
-src/data/            vocações, monstros, itens, hunts, balance
-src/ui/              renderização e eventos
+index.html           o jogo (M1)
+gallery.html         galeria e conferência de sprites do M0
+src/engine/          simulação pura (sem DOM, sem relógio): engine.js, rng.js
+src/data/            balance.js, vocations.js, monsters.js, hunts.js
+src/ui/              renderização e eventos (game.js é a tela do jogo)
 src/save/            persistência e migrações
 src/assets/          contrato do catálogo (catalog.mjs): assetKey -> visual, estados, versões
-src/map/             formato de mapa gi.map (mapfile.mjs)
+src/map/             formato de mapa gi.map (mapfile.mjs); fora da V1, usado só na galeria
 assets/sprites/      PNGs DawnLike + sprites.json
 assets/packs/        arte original (gi-original)
 assets/catalog/      game-assets.json: os assets da V1 por assetKey
 assets/maps/         mapas (demo.json)
-tools/               exportador de sprites (png.mjs, export-sprites.mjs, sprite-map.json)
+tools/               exportador de sprites, render-check e simulate.mjs
 tests/               testes em Node
 ```
 
@@ -60,9 +83,10 @@ mapas salvos não mudam. O contrato completo está em `Hokz/Global-Idle_Assets` 
 
 ```bash
 node --test                    # inclui contrato, mapa (ida e volta, arquivo movido, referência quebrada) e geometria
-node tools/render-check.mjs    # abre o index.html no Chrome/Edge headless, confere os pixels e salva tests/out/
+node tools/render-check.mjs    # abre o gallery.html no Chrome/Edge headless, confere os pixels e salva tests/out/
 node tools/make-original-art.mjs   # regera a arte original (assets/packs/gi-original/)
 ```
 
-O `index.html` mostra o mapa de teste e todas as chaves da V1; abra com `?selfcheck=1` para ver o resultado da conferência.
+O `gallery.html` mostra o mapa de teste e todas as chaves da V1; abra com `?selfcheck=1` para ver o resultado da conferência.
+O jogo não usa mapa na V1 (ver BACKLOG.md).
 Nenhum arquivo do cliente entra neste repositório (um teste garante isso).

@@ -7,3 +7,5 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Sprites maiores (32x32) para bosses, ou um efeito de escala/brilho para diferenciá-los dos monstros comuns.
 - Mapa fica fora da V1 (decisão do M1): `src/map/`, `assets/maps/demo.json` e o mapa de teste continuam no repo
   e aparecem só em `gallery.html` (ferramenta de conferência do render-check). O jogo não usa mapa.
+- Aviso de descanso automático configurável pelo jogador (limiar de HP/mana), hoje fixo em balance.js.
+- Magias de cura para Knight e Paladin usarem a mana (hoje sem uso no M1; poções e magias entram no M3).
