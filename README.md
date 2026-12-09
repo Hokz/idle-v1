@@ -139,3 +139,4 @@ Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprite
 `"fit": true` e um mapa `"assets": { "<assetKey>": "<sprite>" }`) e os PNGs ao lado. Ao abrir o jogo por
 `node serve.mjs`, essas assetKeys passam a usar a arte local e o resto continua com a arte do repositório.
 A pasta `local-sprites/` está no `.gitignore`: nunca faça commit nem publique o que estiver nela.
+Detalhes e o controle de cada sprite: [docs/sprites-locais.md](docs/sprites-locais.md).
