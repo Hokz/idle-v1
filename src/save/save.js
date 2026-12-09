@@ -8,6 +8,7 @@ import { STARTER_WEAPON } from '../data/weapons.js';
 import { emptyEquipment, emptyEquipmentTier } from '../engine/items.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
+import { newHotbar } from '../engine/hotbar.js';
 import { DEFAULT_SETTINGS } from '../data/balance.js';
 
 export const SAVE_FORMAT = 'idle-v1.save';
@@ -130,6 +131,11 @@ const MIGRATIONS = {
     for (const k of ['club', 'sword', 'axe']) sk[k] ??= melee ? { ...melee } : { value: 10, tries: 0 };
     for (const k of ['fist', 'distance', 'shielding']) sk[k] ??= { value: 10, tries: 0 };
     sk.magic ??= { value: 0, tries: 0 };
+  },
+  // M14.6 -> M15: hotkey bar. Everyone starts with the default bar (the same
+  // spells and potions the automatic use picked before); it fills on the first tick.
+  15: (s) => {
+    s.hotbar = newHotbar();
   },
 };
 

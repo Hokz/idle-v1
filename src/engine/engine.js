@@ -22,12 +22,14 @@ import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS, FIENDISH_
 import * as Spells from './spells.js';
 import * as W from '../data/weapons.js';
 import * as Combat from './combat.js';
-import { ELEMENT_NAMES } from '../data/spells.js';
+import { ELEMENT_NAMES, SPELLS } from '../data/spells.js';
+import * as Hotbar from './hotbar.js';
+import { HOTBAR_SIZE, HOTBAR_KEYS } from '../data/hotbar.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 15;
+export const STATE_VERSION = 16;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -46,7 +48,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
   if (!voc) throw new Error(`unknown vocation: ${vocation}`);
   const skills = {};
   for (const sk of Object.keys(voc.skillMultiplier)) skills[sk] = { value: B.typicalSkill(voc, sk, level), tries: 0 };
-  return {
+  const s = {
     version: STATE_VERSION,
     seed: String(seed),
     rng: seedToRng(seed),
@@ -81,6 +83,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     forge: newForge(), // { dust, dustLimit } (M10)
     avatarUntil: 0, // Transcendence avatar ends at this timeMs (M10.4)
     spells: Spells.newSpellState(), // cooldowns of spells and groups (M12)
+    hotbar: null, // hotkey bar (M15), built below
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
     potionMs: 0,
@@ -92,6 +95,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     fx: [],
     fxSeq: 0,
   };
+  Hotbar.refreshDefault(s, spendsMana(voc));
+  return s;
 }
 
 function newRoom(n) {
@@ -208,36 +213,26 @@ function potionUsed(s, id, gain) {
   log(s, 'potion', `Você usou ${ITEMS[id].name} (+${gain} ${ITEMS[id].restores === 'hp' ? 'HP' : 'mana'}).`);
 }
 
-// In combat: drinks the best potion when HP or mana fall below the settings.
 // Mages pay mana per attack; with spells on, every vocation spends mana (M12).
 export function spendsMana(voc) {
   return voc.usesMana || Spells.spellsOn();
 }
 
-function autoPotion(s, voc) {
-  if (s.potionMs > 0) return;
-  const p = s.player;
-  const bag = s.inventory.map((e) => e.id);
-  let id = null;
-  if (p.hp < s.settings.potionHp * Items.maxHpOf(s)) id = Items.bestPotion(s, 'hp', bag);
-  if (!id && spendsMana(voc) && p.mana < s.settings.potionMana * Items.maxManaOf(s)) id = Items.bestPotion(s, 'mana', bag);
-  if (!id) return;
-  const r = Items.drink(s, id);
-  if (typeof r !== 'string') potionUsed(s, id, r);
-}
-
-// Tops the best potion of each kind used by the vocation back up to `refill`,
-// as far as the gold goes (after each kill, on arrival and on settings change).
+// Tops every potion on the hotkey bar back up to `refill` (M15; before, the best
+// potion of each kind), as far as the gold goes (after each kill, on arrival and
+// on settings change). Only potions the shop sells and the character can drink.
 function refill(s) {
   const n = s.settings.refill;
   if (!n) return;
   const voc = VOCATIONS[s.player.vocation];
-  const shopIds = SHOP_SELLS.map((x) => x.id);
-  for (const kind of spendsMana(voc) ? ['hp', 'mana'] : ['hp']) {
-    const id = Items.bestPotion(s, kind, shopIds);
-    const have = id ? Items.countOf(s, id) : 0;
-    if (!id || have >= n) continue;
+  Hotbar.refreshDefault(s, spendsMana(voc));
+  const ids = [...new Set(s.hotbar.slots.filter((e) => e?.kind === 'potion').map((e) => e.id))];
+  for (const id of ids) {
     const price = shopPrice(id);
+    if (!price || Items.potionProblem(s, id)) continue;
+    if (ITEMS[id].restores === 'mana' && !spendsMana(voc)) continue;
+    const have = Items.countOf(s, id);
+    if (have >= n) continue;
     const k = Math.min(n - have, Math.floor(s.gold / price));
     if (k < 1 || !Items.addItem(s, id, k)) continue;
     s.gold -= price * k;
@@ -318,6 +313,7 @@ function tick(s) {
   s.session.timeMs += B.TICK_MS;
   s.playerAttackMs = Math.max(0, s.playerAttackMs - B.TICK_MS);
   s.potionMs = Math.max(0, s.potionMs - B.TICK_MS);
+  Hotbar.refreshDefault(s, spendsMana(voc)); // new spells and potions on the default bar (M15)
 
   switch (s.phase) {
     case 'city':
@@ -684,13 +680,12 @@ function fight(s, voc) {
   const p = s.player;
   const mon = s.monster;
   const m = creature(mon.id);
-  autoPotion(s, voc);
   // Momentum and Transcendence are checked every 2 s of combat (M10.4)
   const tierFx = TierFx.onCombatTick(s, B.TICK_MS);
   if (tierFx.includes('transcendence')) log(s, 'level', `Transcendence: você assume a forma de Avatar por ${TRANSCENDENCE_MS / 1000} s.`);
   if (tierFx.includes('momentum') && Spells.momentum(s, MOMENTUM_COOLDOWN_MS)) log(s, 'level', `Momentum: as magias voltam ${MOMENTUM_COOLDOWN_MS / 1000} s mais cedo.`);
-  // spells (M12): healing first, then attack; a kill by spell ends this tick
-  if (castSpells(s, voc)) return;
+  // potions and spells through the hotkey bar (M15); a kill by spell ends this tick
+  if (autoHotbar(s, voc)) return;
 
   // Player first when both are ready on the same tick.
   if (s.playerAttackMs <= 0 && basicAttack(s, voc, mon)) return kill(s, voc, m);
@@ -700,27 +695,63 @@ function fight(s, voc) {
   for (const c of s.creatures) if (c.contact && monsterTurn(s, voc, c, creature(c.id))) return;
 }
 
-// Spells (M12). Healing and attack have their own groups, so both can go in the
-// same tick. Returns true if the creature being fought died.
-function castSpells(s, voc) {
-  if (!Spells.spellsOn()) return false;
+// Spells (M12) and potions (M3), through the hotkey bar (M15): the bar is read
+// from the first slot to the last, and each slot that is on automatic and ready
+// is used (src/data/hotbar.js). Healing spells, attack spells and potions have
+// their own cooldowns, so one of each can go in the same tick. Returns true if
+// the creature being fought died.
+function autoHotbar(s, voc) {
   const p = s.player;
-  const heal = Spells.pickHeal(s);
-  if (heal) {
-    const [a, b] = Spells.spellRange(s, heal);
-    p.mana -= heal.mana;
-    Spells.startCooldowns(s, heal);
-    const before = p.hp;
-    p.hp = Math.min(Items.maxHpOf(s), p.hp + Combat.normal(s, Math.round(a), Math.round(b)));
-    fx(s, 'heal', Math.round(p.hp - before));
-    log(s, 'heal', `Você usa ${heal.name} (${heal.words}) e recupera ${Math.round(p.hp - before)} de vida.`);
-    s.session.heals = (s.session.heals ?? 0) + 1;
-    train(s, voc, 'magic', heal.mana);
-  }
   const foes = [s.monster, ...s.creatures].filter(Boolean);
-  const pick = Spells.pickAttack(s, foes, expectedDamage);
-  if (!pick) return false;
-  const sp = pick.spell;
+  let healed = false, attacked = false;
+  for (const e of s.hotbar.slots) {
+    if (!e || !e.auto) continue;
+    if (e.kind === 'potion') {
+      if (s.potionMs > 0 || Hotbar.slotProblem(s, e)) continue;
+      const it = ITEMS[e.id];
+      const low = it.restores === 'hp' ? p.hp < s.settings.potionHp * Items.maxHpOf(s)
+        : spendsMana(voc) && p.mana < s.settings.potionMana * Items.maxManaOf(s);
+      if (!low) continue;
+      const r = Items.drink(s, e.id);
+      if (typeof r !== 'string') potionUsed(s, e.id, r);
+      continue;
+    }
+    if (!Spells.spellsOn()) continue;
+    const sp = SPELLS[e.id];
+    if (Spells.spellOff(sp) || Spells.spellProblem(s, sp) || Spells.readyAt(s, sp) > s.timeMs) continue;
+    if (sp.group === 'healing') {
+      if (healed || p.hp >= Spells.healBelow() * Items.maxHpOf(s)) continue;
+      castHeal(s, voc, sp);
+      healed = true;
+    } else {
+      if (attacked || !foes.length) continue;
+      if (p.mana - sp.mana < Spells.manaReserve(s)) continue;
+      const pick = Spells.spellTargets(s, sp, foes);
+      if (!pick.hits.length) continue;
+      attacked = true;
+      if (castAttack(s, voc, sp, pick)) return true;
+    }
+  }
+  return false;
+}
+
+function castHeal(s, voc, heal) {
+  const p = s.player;
+  const [a, b] = Spells.spellRange(s, heal);
+  p.mana -= heal.mana;
+  Spells.startCooldowns(s, heal);
+  const before = p.hp;
+  p.hp = Math.min(Items.maxHpOf(s), p.hp + Combat.normal(s, Math.round(a), Math.round(b)));
+  fx(s, 'heal', Math.round(p.hp - before));
+  log(s, 'heal', `Você usa ${heal.name} (${heal.words}) e recupera ${Math.round(p.hp - before)} de vida.`);
+  s.session.heals = (s.session.heals ?? 0) + 1;
+  train(s, voc, 'magic', heal.mana);
+}
+
+// `pick` = { cells, hits } (Spells.spellTargets). Returns true if the creature
+// being fought died.
+function castAttack(s, voc, sp, pick) {
+  const p = s.player;
   p.mana -= sp.mana;
   Spells.startCooldowns(s, sp);
   s.session.spells = (s.session.spells ?? 0) + 1;
@@ -752,6 +783,65 @@ function castSpells(s, voc) {
     return true;
   }
   return false;
+}
+
+// --- Hotkey bar: the player's own use and editing (M15) -------------------------
+
+// The player presses slot i (click or F1..F12). Same cooldowns as the automatic
+// use; no HP/mana limits (the player decides). Problems go to the log.
+export function useHotkey(state, i) {
+  const s = structuredClone(state);
+  const voc = VOCATIONS[s.player.vocation];
+  const e = s.hotbar?.slots[i];
+  if (!e || s.phase === 'dead') return s;
+  const say = (text) => { log(s, 'info', text); s.hotbar.msg = { t: s.timeMs, text }; return s; };
+  const name = e.kind === 'potion' ? ITEMS[e.id].name : SPELLS[e.id].name;
+  const problem = Hotbar.slotProblem(s, e);
+  if (problem) return say(`${name}: ${problem}.`);
+  const left = Hotbar.slotCooldown(s, e, B.POTION_COOLDOWN_MS).leftMs;
+  if (left > 0) return say(`${name}: espere ${Math.ceil(left / 1000)} s.`);
+  if (e.kind === 'potion') {
+    const r = Items.drink(s, e.id);
+    if (typeof r === 'string') return say(`${name}: ${r}.`);
+    potionUsed(s, e.id, r);
+    return s;
+  }
+  const sp = SPELLS[e.id];
+  if (sp.group === 'healing') {
+    castHeal(s, voc, sp);
+    return s;
+  }
+  const foes = s.phase === 'fighting' ? [s.monster, ...s.creatures].filter(Boolean) : [];
+  const pick = foes.length ? Spells.spellTargets(s, sp, foes) : { hits: [] };
+  if (!pick.hits.length) return say(`${name}: nenhuma criatura ${foes.length ? 'na área' : 'para atacar'}.`);
+  castAttack(s, voc, sp, pick);
+  return s;
+}
+
+function editHotbar(state, fn) {
+  const s = structuredClone(state);
+  s.hotbar ??= Hotbar.newHotbar();
+  const err = fn(s);
+  if (err) log(s, 'info', `Barra de atalhos: ${err}.`);
+  return s;
+}
+export const setHotkey = (state, i, entry) => editHotbar(state, (s) => Hotbar.setSlot(s, i, entry));
+export const moveHotkey = (state, from, to) => editHotbar(state, (s) => Hotbar.moveSlot(s, from, to));
+export const setHotkeyAuto = (state, i, on) => editHotbar(state, (s) => Hotbar.setAuto(s, i, on));
+export const resetHotbar = (state) => editHotbar(state, (s) => { Hotbar.resetDefault(s, spendsMana(VOCATIONS[s.player.vocation])); });
+
+// For the screen: each slot with its cooldown and what blocks it.
+export function hotbarView(state) {
+  const s = state;
+  const slots = (s.hotbar?.slots ?? Array(HOTBAR_SIZE).fill(null)).map((e, i) => {
+    if (!e) return { i, key: HOTBAR_KEYS[i], empty: true };
+    const cd = Hotbar.slotCooldown(s, e, B.POTION_COOLDOWN_MS);
+    const base = { i, key: HOTBAR_KEYS[i], kind: e.kind, id: e.id, auto: e.auto, ...cd, problem: Hotbar.slotProblem(s, e) };
+    if (e.kind === 'potion') return { ...base, name: ITEMS[e.id].name, assetKey: ITEMS[e.id].assetKey, restores: ITEMS[e.id].restores, count: Items.countOf(s, e.id) };
+    const sp = SPELLS[e.id];
+    return { ...base, name: sp.name, words: sp.words, mana: sp.mana, group: sp.group, element: sp.element, target: sp.target, area: sp.area ?? null, level: sp.level };
+  });
+  return { custom: Boolean(s.hotbar?.custom), slots, msg: s.hotbar?.msg && s.timeMs - s.hotbar.msg.t < 4000 ? s.hotbar.msg.text : null, choices: Hotbar.choices(s) };
 }
 
 // One creature's attack timer; returns true if the character died.
