@@ -1,6 +1,9 @@
 // M1 game screen. Only draws the state and forwards clicks to the engine:
 // every game rule lives in src/engine/ and src/data/.
-import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, usePotion, setSetting, potionProblem, itemName } from '../engine/engine.js';
+import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, setSetting, potionProblem, itemName, useHotkey, setHotkey, moveHotkey, setHotkeyAuto, resetHotbar, hotbarView } from '../engine/engine.js';
+import { spellIconUrl } from './spell-icons.js';
+import { HOTBAR_KEYS } from '../data/hotbar.js';
+import { SPELLS } from '../data/spells.js';
 import {
   forgeView, fusionQuote, fuse, transferQuote, transfer, convergenceFusionQuote, convergenceFuse,
   convergenceTransferQuote, convergenceTransfer, convertDustToSlivers, convertSliversToCore, raiseDustLimit,
@@ -140,14 +143,18 @@ function showGame() {
   ui.who = el('div', { class: 'who' });
   const top = el('section', { class: 'panel top' },
     spriteCanvas(v.assetKey, 3), ui.who,
-    el('div', { class: 'bars' }, ui.hp.root, ui.mana.root, ui.xp.root),
-    ui.potions = el('div', { class: 'potions' }));
+    el('div', { class: 'bars' }, ui.hp.root, ui.mana.root, ui.xp.root));
 
   ui.status = el('div', { class: 'status' });
   ui.death = el('div', { class: 'death hidden' });
   ui.map = createMapView(cat);
   ui.lastTarget = null;
-  const arena = el('section', { class: 'panel arena' }, ui.status, el('div', { class: 'world' }, ui.map.canvas), ui.death);
+  ui.hotbar = el('div', { class: 'hotbar' });
+  ui.hotbarMsg = el('div', { class: 'hotbar-msg' });
+  ui.hotbarEdit = el('div', { class: 'hotbar-edit hidden' });
+  ui.hotbarKey = '';
+  const arena = el('section', { class: 'panel arena' }, ui.status, el('div', { class: 'world' }, ui.map.canvas), ui.death,
+    ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
 
   ui.session = el('div', { class: 'session' });
   ui.speedBtns = [1, 5, 20].map((x) => el('button', { type: 'button', onclick: () => { speed = x; drawSpeed(); } }, `${x}x`));
@@ -186,7 +193,7 @@ function draw() {
   setBar(ui.xp, vw.xpProgress, 1, `${pct(vw.xpProgress)} · faltam ${fmt(vw.xpNextLevel - p.xp)} XP`);
 
   ui.status.textContent = vw.status;
-  drawPotions(vw);
+  drawHotbar();
   const dead = state.phase === 'dead' && state.lastDeath;
   ui.death.classList.toggle('hidden', !dead);
   if (dead) {
@@ -298,16 +305,121 @@ function drawTab(force, vw = view(state)) {
 
 function drawSpells() {
   const list = spellsView(state);
-  const rule = el('p', { class: 'note' }, `Uso automático: cura abaixo de ${pct(SPELL_HEAL_BELOW)} de vida com a cura mais forte pronta; ataque com a magia de maior dano somando a área, guardando ${pct(SPELL_MANA_RESERVE)} da mana para cura. Tudo ajustável na aba Ajustes.`);
+  const rule = el('p', { class: 'note' }, `Uso automático pela barra de atalhos: o personagem percorre a barra do primeiro ao último atalho e usa o que estiver pronto. Cura abaixo de ${pct(SPELL_HEAL_BELOW)} de vida; ataque só com criatura na área e guardando ${pct(SPELL_MANA_RESERVE)} da mana para cura. Magia fora da barra não é usada sozinha. Limites na aba Ajustes.`);
   ui.tabBody.replaceChildren(rule, el('div', { class: 'spells' }, list.map((x) => {
     const status = !x.on ? 'desligada em Ajustes' : x.problem ? x.problem : x.waitMs > 0 ? `pronta em ${Math.ceil(x.waitMs / 1000)} s` : 'pronta';
     const groups = [GROUP_NAMES[x.group], x.secondary ? GROUP_NAMES[x.secondary] : null].filter(Boolean).join(' + ');
+    const onBar = state.hotbar?.slots.findIndex((e) => e?.kind === 'spell' && e.id === x.id) ?? -1;
     return el('div', { class: `spell${x.problem || !x.on ? ' locked' : ''}` },
-      el('b', {}, x.name), el('small', { class: 'words' }, x.words),
+      el('img', { class: 'spell-icon', src: spellIconUrl(x.id), alt: '', width: 32, height: 32 }),
+      el('b', {}, x.name, onBar >= 0 ? el('span', { class: 'onbar' }, ` ${HOTBAR_KEYS[onBar]}`) : null), el('small', { class: 'words' }, x.words),
       el('small', {}, `level ${x.level} · ${x.mana} mana · ${x.group === 'healing' ? 'cura' : 'dano'} ${fmt(x.min)}–${fmt(x.max)} (${ELEMENT_NAMES[x.element]}) · ${x.cooldownMs / 1000} s · ${groups}`),
       el('small', { class: 'status' }, status));
   })));
 }
+
+// ---------------------------------------------------------------------------
+// Hotkey bar (M15): 12 slots under the map. Click or F1..F12 uses a slot; the
+// character also goes through it on its own (order = priority). "editar" (or a
+// right click on a slot) opens the editor: pick what goes on a slot, move it,
+// turn its automatic use on or off; on a computer slots can be dragged.
+
+function hotbarEntryIcon(x) {
+  if (x.kind === 'potion') return Object.assign(spriteCanvas(x.assetKey, 2), { className: 'sprite hk-icon' });
+  return el('img', { class: 'hk-icon', src: spellIconUrl(x.id), alt: '', draggable: 'false' });
+}
+
+function slotTitle(x) {
+  if (x.empty) return `${x.key}: vazio`;
+  const what = x.kind === 'potion' ? `${x.name} (${x.count} na mochila)` : `${x.name} (${x.words}) · ${x.mana} mana`;
+  const auto = x.auto ? 'uso automático ligado' : 'só manual';
+  return `${x.key}: ${what} · ${auto}${x.problem ? ` · ${x.problem}` : ''}`;
+}
+
+function drawHotbar() {
+  const hv = hotbarView(state);
+  const editing = ui.hotbarSel !== undefined && ui.hotbarSel !== null;
+  const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto]), ui.hotbarSel, hv.custom]);
+  if (key !== ui.hotbarKey) {
+    ui.hotbarKey = key;
+    ui.hotbarSlots = hv.slots.map((x) => {
+      const b = el('button', { type: 'button', class: `hk${x.empty ? ' empty' : ''}${x.auto ? ' auto' : ''}${ui.hotbarSel === x.i ? ' sel' : ''}`, draggable: editing ? 'true' : 'false' });
+      b.onclick = () => { if (editing) { ui.hotbarSel = x.i; drawHotbar(); } else act(useHotkey(state, x.i)); };
+      b.oncontextmenu = (e) => { e.preventDefault(); ui.hotbarSel = x.i; drawHotbar(); };
+      b.ondragstart = (e) => e.dataTransfer.setData('text/plain', String(x.i));
+      b.ondragover = (e) => e.preventDefault();
+      b.ondrop = (e) => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isInteger(from) && from !== x.i) { ui.hotbarSel = x.i; act(moveHotkey(state, from, x.i)); } };
+      if (!x.empty) b.append(hotbarEntryIcon(x));
+      const cd = el('span', { class: 'cd' });
+      const secs = el('span', { class: 'secs' });
+      const count = el('span', { class: 'count' });
+      b.append(cd, secs, count, el('span', { class: 'key' }, x.key));
+      return { b, cd, secs, count, last: '' };
+    });
+    const head = el('div', { class: 'hotbar-head' },
+      el('small', {}, hv.custom ? 'Barra de atalhos (sua ordem = prioridade)' : 'Barra de atalhos (padrão automático)'),
+      el('button', { type: 'button', class: `mini${editing ? ' on' : ''}`, onclick: () => { ui.hotbarSel = editing ? null : 0; drawHotbar(); } }, editing ? 'fechar' : 'editar'));
+    ui.hotbar.replaceChildren(head, el('div', { class: 'hk-row' }, ui.hotbarSlots.map((s) => s.b)));
+    drawHotbarEditor(hv);
+  }
+  // every frame: cooldown sweep, seconds left, counts, blocked slots
+  hv.slots.forEach((x, i) => {
+    const s = ui.hotbarSlots[i];
+    const secs = x.leftMs > 0 ? Math.ceil(x.leftMs / 1000) : 0;
+    const frac = x.totalMs > 0 ? x.leftMs / x.totalMs : 0;
+    const k = `${secs}|${frac.toFixed(2)}|${x.count ?? ''}|${x.problem ?? ''}`;
+    if (k === s.last) return;
+    s.last = k;
+    s.cd.style.background = frac > 0 ? `conic-gradient(#000a ${(frac * 360).toFixed(0)}deg, transparent 0)` : 'none';
+    s.secs.textContent = secs > 0 ? String(secs) : '';
+    s.count.textContent = x.kind === 'potion' ? String(x.count) : '';
+    s.b.classList.toggle('blocked', !x.empty && Boolean(x.problem));
+    s.b.title = slotTitle(x);
+  });
+  const msg = hv.msg ?? '';
+  if (ui.hotbarMsg.textContent !== msg) ui.hotbarMsg.textContent = msg;
+}
+
+function drawHotbarEditor(hv) {
+  const i = ui.hotbarSel;
+  ui.hotbarEdit.classList.toggle('hidden', i === null || i === undefined);
+  if (i === null || i === undefined) return;
+  const x = hv.slots[i];
+  const pick = (entry) => act(setHotkey(state, i, entry));
+  const lvl = state.player.level;
+  const spells = hv.choices.spells.map((id) => {
+    const sp = SPELLS[id];
+    const on = x.kind === 'spell' && x.id === id;
+    return el('button', { type: 'button', class: `hk-pick${on ? ' on' : ''}${sp.level > lvl ? ' locked' : ''}`, title: `${sp.name} (${sp.words}) · level ${sp.level} · ${sp.mana} mana`, onclick: () => pick({ kind: 'spell', id, auto: x.auto ?? true }) },
+      el('img', { src: spellIconUrl(id), alt: '', width: 24, height: 24 }), el('span', {}, sp.name));
+  });
+  const potions = hv.choices.potions.map((id) => {
+    const it = ITEMS[id];
+    const on = x.kind === 'potion' && x.id === id;
+    return el('button', { type: 'button', class: `hk-pick${on ? ' on' : ''}${potionProblem(state, id) ? ' locked' : ''}`, title: `${it.name} · level ${it.level}`, onclick: () => pick({ kind: 'potion', id, auto: x.auto ?? true }) },
+      spriteCanvas(it.assetKey, 1.5), el('span', {}, it.name));
+  });
+  ui.hotbarEdit.replaceChildren(
+    el('div', { class: 'hk-edit-head' },
+      el('b', {}, `${x.key}: ${x.empty ? 'vazio' : x.name}`),
+      el('button', { type: 'button', class: 'mini', disabled: i === 0, title: 'Sobe a prioridade', onclick: () => { ui.hotbarSel = i - 1; act(moveHotkey(state, i, i - 1)); } }, '◀'),
+      el('button', { type: 'button', class: 'mini', disabled: i === HOTBAR_KEYS.length - 1, title: 'Desce a prioridade', onclick: () => { ui.hotbarSel = i + 1; act(moveHotkey(state, i, i + 1)); } }, '▶'),
+      x.empty ? null : checkbox('automático', x.auto, (on) => act(setHotkeyAuto(state, i, on))),
+      x.empty ? null : el('button', { type: 'button', class: 'mini', onclick: () => pick(null) }, 'limpar'),
+      el('button', { type: 'button', class: 'mini', title: 'Volta para a barra que o jogo monta sozinho', onclick: () => act(resetHotbar(state)) }, 'restaurar padrão')),
+    el('small', { class: 'note' }, 'Toque num atalho para escolher o que vai nele. No computador dá para arrastar os atalhos. A ordem da barra é a prioridade do uso automático.'),
+    el('h4', {}, 'Magias'), el('div', { class: 'hk-picks' }, spells),
+    el('h4', {}, 'Poções'), el('div', { class: 'hk-picks' }, potions));
+}
+
+addEventListener('keydown', (e) => {
+  if (!state || !ui.hotbar || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  const i = HOTBAR_KEYS.indexOf(e.key);
+  if (i < 0) return;
+  e.preventDefault();
+  act(useHotkey(state, i));
+});
 
 // ---------------------------------------------------------------------------
 // Equipment and bag
@@ -453,18 +565,6 @@ function drawBag(vw) {
 
 // ---------------------------------------------------------------------------
 // Potions bar and shop
-
-function drawPotions(vw) {
-  const key = JSON.stringify([vw.potions, vw.potionReady]);
-  if (ui.potions.dataset.key === key) return;
-  ui.potions.dataset.key = key;
-  ui.potions.replaceChildren(...vw.potions.filter((p) => p.kind === 'hp' || spendsMana(vw.vocation)).map((p) => {
-    const label = p.kind === 'hp' ? 'vida' : 'mana';
-    if (!p.id) return el('span', { class: 'potion empty' }, `sem poção de ${label}`);
-    return el('button', { type: 'button', class: 'potion', disabled: !vw.potionReady, title: `Usar ${ITEMS[p.id].name}`, onclick: () => act(usePotion(state, p.id)) },
-      spriteCanvas(ITEMS[p.id].assetKey, 2), `${p.count}`);
-  }));
-}
 
 function numberInput(value, { min, max, stepBy, onchange }) {
   const i = el('input', { type: 'number', min, max, step: stepBy, class: 'num', onchange: (e) => onchange(e.target.value) });

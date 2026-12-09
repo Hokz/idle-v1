@@ -180,3 +180,36 @@ button.danger { background: #5a2a2a; }
 .spell.locked { opacity: .55; }
 .log .heal { color: #8fe08f; }
 .details .tierfx { color: #ffd27a; }
+
+/* M15: hotkey bar under the map (12 slots, cooldown sweep and seconds left) */
+.hotbar { margin-top: .4rem; }
+.hotbar-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .25rem; }
+.hotbar-head small { color: var(--muted); font-size: 11px; }
+button.mini { padding: .15rem .45rem; font-size: 12px; }
+.hk-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.hk { position: relative; padding: 0; aspect-ratio: 1; min-width: 0; max-width: 46px; width: 100%; background: #15141b; border: 1px solid #ffffff2a; border-radius: 4px; overflow: hidden; touch-action: manipulation; }
+.hk.auto { border-color: #ffcf6b99; }
+.hk.sel { outline: 2px solid #ffcf6b; outline-offset: 0; }
+.hk.empty { background: #15141b88; }
+.hk .hk-icon { position: absolute; inset: 2px; width: calc(100% - 4px) !important; height: calc(100% - 4px) !important; image-rendering: pixelated; }
+.hk.blocked .hk-icon { filter: grayscale(1) brightness(.55); }
+.hk .cd { position: absolute; inset: 0; pointer-events: none; }
+.hk .secs { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: clamp(11px, 3.2vw, 16px); color: #fff; text-shadow: 0 0 3px #000, 0 1px 2px #000; pointer-events: none; }
+.hk .key { position: absolute; left: 2px; top: 0; font-size: 8px; color: #ffffffb0; text-shadow: 0 1px 1px #000; pointer-events: none; }
+.hk .count { position: absolute; right: 2px; bottom: 0; font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.hotbar-msg { min-height: 1.1em; font-size: 11px; color: #e8b4b4; margin-top: .15rem; }
+.hotbar-edit { margin-top: .3rem; padding: .5rem; background: #1f1d27; border-radius: 6px; display: grid; gap: .35rem; }
+.hotbar-edit h4 { margin: .2rem 0 0; font-size: 12px; color: var(--muted); }
+.hk-edit-head { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.hk-edit-head b { margin-right: auto; }
+.hk-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .25rem; max-height: 220px; overflow-y: auto; }
+.hk-pick { display: flex; align-items: center; gap: .35rem; padding: .2rem .35rem; font-size: 12px; text-align: left; }
+.hk-pick.locked { opacity: .55; }
+.hk-pick canvas, .hk-pick img { width: 24px; height: 24px; flex: none; }
+.spell { grid-template-columns: 36px 1fr auto; }
+.spell-icon { grid-column: 1; grid-row: 1 / span 3; width: 32px; height: 32px; }
+.spell b { grid-column: 2; grid-row: 1; }
+.spell .words { grid-column: 3; }
+.spell small { grid-column: 2 / -1; }
+.onbar { color: #ffcf6b; font-size: 11px; font-weight: 600; }
+.hotbar-edit.hidden { display: none; }

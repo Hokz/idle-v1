@@ -48,6 +48,11 @@ export function readyAt(s, sp) {
   return Math.max(st.cd[sp.id] ?? 0, st.groups[sp.group] ?? 0, sp.secondary ? st.groups[sp.secondary] ?? 0 : 0);
 }
 
+// Limits of the automatic use (Ajustes), for the hotkey bar (M15).
+export const healBelow = () => C.SPELL_HEAL_BELOW;
+export const manaReserve = (s) => C.SPELL_MANA_RESERVE * Items.maxManaOf(s);
+export const spellOff = (sp) => C.SPELL_ON[sp.id] === 0;
+
 function usable(s, sp) {
   return C.SPELL_ON[sp.id] !== 0 && !spellProblem(s, sp) && readyAt(s, sp) <= s.timeMs;
 }
