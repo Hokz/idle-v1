@@ -50,6 +50,7 @@ test('the door stays shut until the room is cleared, then the character walks in
   s = until(s, (t) => t.room.n === 2);
   assert.ok(s.pos.x >= roomStart(2));
   assert.deepEqual([s.room.killed, s.room.cleared], [0, false]);
+  assert.equal(s.creatures.length, B.roomCreatures(2), 'the next room is already full');
   assert.ok(s.log.some((l) => l.text === `Sala 2 de ${ROOMS}.`));
 });
 

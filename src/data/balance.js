@@ -10,22 +10,22 @@ export const MONSTER_FIRST_ATTACK_MS = 1000; // after the monster appears
 
 // Map (M8): a grid of SQM like Tibia. Everyone moves one SQM per step and
 // attacks from any of the 8 SQM around the target. Creatures appear on the
-// right side of the room (roomAlive at once, below), wander on their own and
-// come for the character within AGGRO_SQM.
+// room when the character enters it (below), wander on their own and come for
+// the character within AGGRO_SQM, at most MAX_ATTACKERS at once.
 export const PLAYER_STEP_MS = 250; // per SQM (diagonal steps take DIAGONAL_FACTOR times longer)
 export const CREATURE_STEP_MS = 550;
 export const DIAGONAL_FACTOR = 1.5;
-export const SPAWN_EVERY_MS = 1800;
 export const AGGRO_SQM = 4;
 export const WANDER_MIN_MS = 700; // pause between wandering steps
 export const WANDER_MAX_MS = 2200;
 export const JOIN_FIRST_ATTACK_MS = 2000; // a creature that joins a fight already going on
-// Rooms (M9): each room has more creatures, more of them at once and stronger
-// ones; the next room opens only when every creature of this one is dead, and
+// Rooms (M9): each room has more creatures, already standing in it when the
+// character comes in, and stronger ones; the next room opens only when every creature of this one is dead, and
 // the boss of the hunt appears after the last room. Later rooms also make the
 // creatures tougher (roomHp, which also raises their XP) and hit harder (roomHit).
-export const roomCreatures = (n) => 3 + n; // 4 in room 1 .. 13 in room 10
-export const roomAlive = () => 2; // at the same time, the one being fought included (3 is too much for mages)
+export const roomCreatures = (n) => 1 + 2 * n; // all in the room when the character comes in: 3, 5, 7 ... 21
+export const MAX_ATTACKERS = 2; // creatures coming for the character at once, the target included (3 is too much for mages)
+export const ROOM_SAFE_SQM = 5; // no creature this close to the room's entrance when it fills up
 export const roomHp = (n) => 1 + 0.08 * Math.max(0, n - 3); // HP and XP: +8% per room after room 3 (x1.56 in room 10)
 export const roomHit = (n) => 1 + 0.02 * Math.max(0, n - 3); // max hit: +2% per room after room 3 (x1.14 in room 10)
 export const ROOM_WAIT_SQM = 6; // where the character waits for the room's creatures (from its left wall)

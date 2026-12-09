@@ -19,7 +19,7 @@ import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } fr
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 8;
+export const STATE_VERSION = 9;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -306,6 +306,10 @@ function tick(s) {
       break;
     case 'walking':
       regen(s, voc);
+      if (s.room.refill) { // an old save (M9) in the middle of a room: start it again, full
+        enterMap(s, s.room.n);
+        break;
+      }
       if (s.room.restartMs > 0) {
         s.room.restartMs -= B.TICK_MS;
         if (s.room.restartMs <= 0) {
@@ -349,7 +353,25 @@ function enterMap(s, n = 1, { keep = false } = {}) {
     s.room.cleared = true;
     s.room.spawned = s.room.killed = old.killed;
     if (old.boss) spawnBoss(s);
+  } else populate(s);
+}
+
+// Every creature of the room is already in it when the character comes in,
+// spread over the room away from the entrance.
+function populate(s) {
+  const r = s.room;
+  const hunt = huntById(s.huntId);
+  if (!hunt) return;
+  const spots = [];
+  for (let x = roomStart(r.n) + B.ROOM_SAFE_SQM; x < doorX(r.n); x++) for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) spots.push([x, y]);
+  const total = B.roomCreatures(r.n);
+  for (let i = 0; i < total && spots.length; i++) {
+    const [x, y] = spots.splice(Math.floor(nextFloat(s) * spots.length), 1)[0];
+    const m = MONSTERS[pickWeighted(s, hunt.monsters).id];
+    const hp = Math.round(m.hp * B.roomHp(r.n));
+    s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: r.n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: false });
   }
+  r.spawned = s.creatures.length;
 }
 
 // Highest door that is open: every door behind the character, and the one of
@@ -452,7 +474,11 @@ function walk(s) {
   // with nobody to fight: wait in the middle of the room (the creatures come in
   // from its right side), and go through the door once it opens
   const tx = s.room.cleared && s.room.n < ROOMS ? s.pos.x + 3 : Math.min(s.pos.x + 3, roomStart(s.room.n) + B.ROOM_WAIT_SQM);
-  if (!st && !(near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1) && tx > s.pos.x) st = stepToward(s, s.pos, tx, START.y, null);
+  if (!st && !(near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1)) {
+    // through the open door: find the way around the trees to the next room
+    if (s.room.cleared && s.room.n < ROOMS) st = pathStep(s, s.pos, roomStart(s.room.n + 1) + 1, START.y, null);
+    if (!st && tx > s.pos.x) st = stepToward(s, s.pos, tx, START.y, null);
+  }
   if (!st) return;
   const e = { x: s.pos.x, y: s.pos.y };
   startStep(e, st[0], st[1], B.PLAYER_STEP_MS);
@@ -466,6 +492,7 @@ function enterRoom(s, n) {
   s.room = newRoom(n);
   s.creatures = [];
   s.spawnMs = 0;
+  populate(s);
   log(s, 'info', `Sala ${n} de ${ROOMS}.`);
   banner(s, `Sala ${n} de ${ROOMS}`);
 }
@@ -493,25 +520,17 @@ function engage(s, c) {
 // Spawning at the right edge and the creatures' own movement. `aggro` is false
 // while the character rests: creatures keep wandering but do not come for it.
 function creaturesTick(s, aggro) {
-  const onMap = s.creatures.length + (s.monster ? 1 : 0);
   // a boss fight is one on one: no new creatures, and the others keep away
   const bossFight = Boolean(s.monster && creature(s.monster.id).boss) || s.creatures.some((c) => creature(c.id).boss);
   const r = s.room;
-  s.spawnMs -= B.TICK_MS;
-  if (s.spawnMs <= 0) {
-    // the room's creatures come in from its right side, a few at a time
-    if (!r.cleared && !bossFight && r.spawned < B.roomCreatures(r.n) && onMap < B.roomAlive(r.n)) {
-      const m = MONSTERS[pickWeighted(s, huntById(s.huntId).monsters).id];
-      if (spawnCreature(s, m, { lvl: r.n })) r.spawned++;
-    }
-    s.spawnMs = B.SPAWN_EVERY_MS;
-  }
+  // at most MAX_ATTACKERS come for the character at once; the others wait their turn
+  let engaged = (s.monster ? 1 : 0) + s.creatures.filter((c) => c.chase).length;
   const left = roomStart(r.n), right = doorX(r.n) - 1;
   for (const c of s.creatures) {
     advance(c);
     const hunts = aggro && (!bossFight || creature(c.id).boss);
     const d = cheb(c.x, c.y, s.pos.x, s.pos.y);
-    if (hunts && d <= B.AGGRO_SQM) c.chase = true;
+    if (hunts && d <= B.AGGRO_SQM && !c.chase && (engaged < B.MAX_ATTACKERS || creature(c.id).boss)) { c.chase = true; engaged++; }
     const touching = hunts && c.chase && d <= 1 && !c.move && !s.move;
     if (touching && !c.contact) {
       c.contact = true;
@@ -652,7 +671,12 @@ function fight(s, voc) {
 
   // the target and every other creature already next to the character attack
   if (monsterTurn(s, voc, mon, m)) return;
-  for (const c of s.creatures) if (c.contact && monsterTurn(s, voc, c, creature(c.id))) return;
+  let n = 1;
+  for (const c of s.creatures) {
+    if (!c.contact || n >= B.MAX_ATTACKERS) continue;
+    n++;
+    if (monsterTurn(s, voc, c, creature(c.id))) return;
+  }
 }
 
 // One creature's attack timer; returns true if the character died.
