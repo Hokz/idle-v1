@@ -121,6 +121,16 @@ const MIGRATIONS = {
     s.equipment.weapon = STARTER_WEAPON[voc] ?? null;
     s.equipmentTier.weapon = 0;
   },
+  // M14.3 -> M14.4: separate skills [WIKI]. The old melee skill goes to sword,
+  // axe and club (it trained with any of them); every vocation gets every skill.
+  14: (s) => {
+    const sk = s.player.skills;
+    const melee = sk.melee;
+    delete sk.melee;
+    for (const k of ['club', 'sword', 'axe']) sk[k] ??= melee ? { ...melee } : { value: 10, tries: 0 };
+    for (const k of ['fist', 'distance', 'shielding']) sk[k] ??= { value: 10, tries: 0 };
+    sk.magic ??= { value: 0, tries: 0 };
+  },
 };
 
 export function migrate(state) {

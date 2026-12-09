@@ -39,16 +39,16 @@ export const AMMO = {
 // weapons without a Tibia namesake take the level of their `ref`.
 export const WEAPONS = {
   // knight (melee)
-  dagger: { type: 'melee', level: 0, attack: 8, defense: 6 },
-  short_sword: { type: 'melee', level: 0, attack: 11, defense: 11 },
-  sword: { type: 'melee', level: 0, attack: 14, defense: 12, extraDefense: 1 },
-  axe: { type: 'melee', level: 0, attack: 12, defense: 6 },
-  mace: { type: 'melee', level: 0, attack: 16, defense: 11 },
-  longsword: { type: 'melee', level: 0, attack: 17, defense: 14 },
-  battle_axe: { type: 'melee', level: 0, attack: 25, defense: 10 },
-  morning_star: { type: 'melee', level: 0, attack: 25, defense: 11 },
-  giant_sword: { type: 'melee', level: 55, attack: 46, defense: 22 },
-  dark_blade: { type: 'melee', level: 120, attack: 50, defense: 29, extraDefense: 2, ref: 'umbral blade' },
+  dagger: { type: 'melee', skill: 'sword', level: 0, attack: 8, defense: 6 },
+  short_sword: { type: 'melee', skill: 'sword', level: 0, attack: 11, defense: 11 },
+  sword: { type: 'melee', skill: 'sword', level: 0, attack: 14, defense: 12, extraDefense: 1 },
+  axe: { type: 'melee', skill: 'axe', level: 0, attack: 12, defense: 6 },
+  mace: { type: 'melee', skill: 'club', level: 0, attack: 16, defense: 11 },
+  longsword: { type: 'melee', skill: 'sword', level: 0, attack: 17, defense: 14 },
+  battle_axe: { type: 'melee', skill: 'axe', level: 0, attack: 25, defense: 10 },
+  morning_star: { type: 'melee', skill: 'club', level: 0, attack: 25, defense: 11 },
+  giant_sword: { type: 'melee', skill: 'sword', level: 55, attack: 46, defense: 22 },
+  dark_blade: { type: 'melee', skill: 'sword', level: 120, attack: 50, defense: 29, extraDefense: 2, ref: 'umbral blade' },
   // paladin (distance). Throwing weapons: their own attack and hit chance.
   // Bows: attack of the bow (0 for the old ones) + the ammunition, hit chance of
   // the ammunition + the bow's bonus.
@@ -72,6 +72,15 @@ export const WEAPONS = {
 // send_first_items.lua: wand of vortex, snakebite rod, spear; the knight's steel
 // axe does not exist here, so the closest weapon of the game).
 export const STARTER_WEAPON = { knight: 'short_sword', paladin: 'spear', sorcerer: 'wand_vortex', druid: 'snakebite_rod' };
+
+// The skill a weapon trains and hits with [CANARY Player::getWeaponSkill]:
+// sword/axe/club by the weapon, distance, fist without a weapon; wands use magic.
+export function weaponSkill(w) {
+  if (w.fist) return 'fist';
+  if (w.type === 'distance') return 'distance';
+  if (w.type === 'wand') return 'magic';
+  return w.skill ?? 'sword';
+}
 
 // Combat data of the weapon worn (null = fists).
 export function weaponOf(itemId) {

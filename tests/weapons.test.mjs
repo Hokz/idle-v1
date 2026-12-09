@@ -33,7 +33,7 @@ test('melee [WIKI]: level 100, skill 80, W 40 -> average 164; range B .. 2*avg -
   const r = C.meleeRange(100, 80, { attack: 40 });
   assert.deepEqual([r.avg, r.min, r.max], [164, 20, 308]);
   const s = wear(char('knight', 100), 'longsword');
-  s.player.skills.melee.value = 80;
+  s.player.skills.sword.value = 80; // longsword is a sword [CANARY items.xml]
   assert.equal(basicAttackRange(s).avg, 20 + Math.floor(Math.floor(1.2 * 17) * 84 / 28));
 });
 
@@ -110,11 +110,16 @@ test('distance misses follow the hit chance', () => {
   assert.ok(miss > 0.1 && miss < 0.6, `miss rate ${miss} (wiki table, throwing cap 75%)`);
 });
 
-test('melee trains the melee skill; fists and wands do not train', () => {
-  const k = step(selectHunt(char('knight', 20), 'rats'), 5 * MIN);
-  assert.ok(k.player.skills.melee.value > 10 || k.player.skills.melee.tries > 0);
+test('each weapon trains its own skill [WIKI]; fists train fist; wands do not train', () => {
+  const k = step(selectHunt(wear(char('knight', 20), 'mace'), 'rats'), 5 * MIN);
+  const kc = k.player.skills.club;
+  assert.ok(kc.value > 13 || kc.tries > 0, 'mace trains club');
+  assert.equal(k.player.skills.sword.tries, 0);
+  assert.equal(k.player.skills.axe.tries, 0);
   const f = step(selectHunt(wear(char('knight', 20), null), 'rats'), 2 * MIN);
-  assert.equal(f.player.skills.melee.tries, 0);
+  assert.ok(f.player.skills.fist.value > 10 || f.player.skills.fist.tries > 0, 'fists train fist');
+  const m = step(selectHunt(char('sorcerer', 20), 'rats'), 2 * MIN);
+  assert.equal(m.player.skills.distance.tries + m.player.skills.fist.tries, 0);
 });
 
 test('new characters start with the Tibia starting weapon of their vocation', () => {

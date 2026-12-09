@@ -39,3 +39,9 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 ## M14.3 crítico (bloco 3 de 4)
 - Crítico base para todos [WIKI]: 5% de chance, +10% de dano; rolagem uniform(1,10000) <= chance [CANARY combat.cpp]. Vale para ataque básico e magias de ataque (uma rolagem por magia), antes do Onslaught (+60%), que pode vir junto. Ajustes: grupo "Crítico".
 - Sem itens/imbuements de crítico ainda (BACKLOG).
+
+## M14.4 skills (bloco 4 de 4)
+- Skills separadas como no Tibia [WIKI]: magic, fist, club, sword, axe, distance, shielding, para todas as vocações. Cada arma treina e bate com o próprio skill (tipo do items.xml do Canary); sem arma treina fist; wand/rod não treina skill.
+- Custo [WIKI]: skill N = A·b^(N−11), magic level N = A·b^(N−1); A: magic 1600, fist/club/sword/axe 50, distance 25, shielding 100; multiplicadores b da tabela da wiki; velocidade 1x. Tudo em Ajustes, grupo "Skills".
+- Save v15: o antigo melee vira sword, axe e club; os outros skills começam em 10.
+- Magias de knight/paladin usam o skill da arma (Canary getWeaponSkill).

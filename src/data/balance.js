@@ -52,7 +52,7 @@ export let REST_UNTIL = 0.9; // resume at 90%
 export const START_LEVEL = 8;
 export const START_HP = 185;
 export const START_MANA = 90;
-export const START_SKILL = { melee: 10, distance: 10, shielding: 10, magic: 0 };
+export const START_SKILL = { fist: 10, club: 10, sword: 10, axe: 10, distance: 10, shielding: 10, magic: 0 };
 
 // Log and effects kept in the state
 export const LOG_LINES = 50;
@@ -89,11 +89,13 @@ export function deathXpLoss(level, xp) {
 }
 
 // --- Skills -----------------------------------------------------------------
-// Tries needed to go from `value` to `value + 1`. Weapon skills and shielding
-// count attacks; magic level counts mana spent.
-export let SKILL_RATE = 3;
-export const SKILL_BASE = { melee: 50, distance: 30, shielding: 100, magic: 1600 };
-export const SKILL_OFFSET = { melee: 10, distance: 10, shielding: 10, magic: 0 };
+// Tries needed to go from `value` to `value + 1` [WIKI Formulae, Skills]:
+// skill N costs A * b^(N - 11), magic level N costs A * b^(N - 1); A below, b the
+// vocation's multiplier. Weapon skills and shielding count attacks/blocks; magic
+// level counts mana spent. SKILL_RATE 1 = global (M14.4).
+export let SKILL_RATE = 1; // [WIKI] global servers train at 1x
+export const SKILL_BASE = { magic: 1600, fist: 50, club: 50, sword: 50, axe: 50, distance: 25, shielding: 100 }; // [WIKI] constant A
+export const SKILL_OFFSET = { magic: 0, fist: 10, club: 10, sword: 10, axe: 10, distance: 10, shielding: 10 }; // [WIKI]
 
 export function skillTriesFor(voc, skill, value) {
   const mult = voc.skillMultiplier[skill];
@@ -116,7 +118,6 @@ export let WEAPON_ATTACK_PERCENT = 1.2; // [WIKI + CANARY effective_combat_value
 export let SHIELD_DEFENSE_PERCENT = 1.3; // [CANARY effective_combat_values.hpp SHIELD_DEFENSE_PERCENT 130]
 export let SPELLBOOK_DEFENSE_PERCENT = 1.6; // [CANARY effective_combat_values.hpp SPELLBOOK_DEFENSE_PERCENT 160]
 export let FIST_ATTACK = 7; // [CANARY weapons.cpp Weapon::useFist] no 1.2 compensation
-export let FIST_SKILL = 10; // the fist skill comes with the skills block; until then, the starting skill
 export let MELEE_RANGE = 1;
 export let HIT_CAP_THROW = 75; // [WIKI] one-handed throwing weapons
 export let HIT_CAP_BOW = 90; // [WIKI] bows and crossbows
@@ -226,15 +227,14 @@ defineTuning({
     SHIELD_DEFENSE_PERCENT: { label: "Defesa do escudo conta (15.25: 1,3)", unit: 'x', min: 0, max: 10, step: 0.05 },
     SPELLBOOK_DEFENSE_PERCENT: { label: "Defesa do spellbook conta (15.25: 1,6)", unit: 'x', min: 0, max: 10, step: 0.05 },
     FIST_ATTACK: { label: "Soco: ataque", unit: '', min: 0, max: 1000, step: 1 },
-    FIST_SKILL: { label: "Soco: skill (até existir o fist)", unit: '', min: 0, max: 200, step: 1 },
     HIT_CAP_THROW: { label: "Acerto máximo de arremesso (%)", unit: '', min: 0, max: 100, step: 1 },
     HIT_CAP_BOW: { label: "Acerto máximo de arco e besta (%)", unit: '', min: 0, max: 100, step: 1 },
     WAND_MANA_GENERATION: { label: "Wand: mana devolvida por tiro (parte da mana do item)", unit: '%', min: 0, max: 10, step: 0.05 },
     MONSTER_MELEE_SKILL_FACTOR: { label: "Melee de criatura (skill e attack): fator do skill", unit: '', min: 0, max: 10, step: 0.01 },
     MONSTER_MELEE_ATTACK_FACTOR: { label: "Melee de criatura (skill e attack): fator do attack", unit: '', min: 0, max: 10, step: 0.01 },
   },
-  get: () => ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, FIST_SKILL, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR }),
-  set: (v) => { ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, FIST_SKILL, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR } = v); },
+  get: () => ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR }),
+  set: (v) => { ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR } = v); },
 });
 defineTuning({
   id: 'defesa',

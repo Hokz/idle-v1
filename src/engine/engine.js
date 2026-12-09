@@ -6,7 +6,7 @@
 //   selectHunt(state, huntId) -> new state
 //   view(state) -> numbers the UI shows (max HP, XP progress, XP/h, hunt list...)
 import * as B from '../data/balance.js';
-import { VOCATIONS } from '../data/vocations.js';
+import { VOCATIONS, SKILL_ORDER } from '../data/vocations.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNTS, huntById } from '../data/hunts.js';
 import { seedToRng, range, pickWeighted } from './rng.js';
@@ -27,7 +27,7 @@ import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } fr
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 14;
+export const STATE_VERSION = 15;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -792,9 +792,10 @@ export function basicAttackRange(s) {
   const voc = VOCATIONS[p.vocation];
   const w = W.weaponOf(s.equipment?.weapon);
   if (w.type === 'wand') return { w, ...Combat.wandRange(w) };
-  if (w.fist) return { w, ...Combat.fistRange(p.level, B.FIST_SKILL) };
   const g = Items.gearStats(s);
-  const skill = (p.skills[w.type === 'distance' ? 'distance' : 'melee']?.value ?? B.FIST_SKILL) + (voc.skill !== 'magic' ? g.skill : 0);
+  const bonus = voc.skill !== 'magic' ? g.skill : 0;
+  if (w.fist) return { w, ...Combat.fistRange(p.level, (p.skills.fist?.value ?? B.START_SKILL.fist) + bonus) };
+  const skill = (p.skills[W.weaponSkill(w)]?.value ?? B.START_SKILL.sword) + bonus; // sword/axe/club/distance (M14.4)
   const raw = { attack: w.attack, elementAttack: w.elementAttack ?? 0 };
   return { w, ...(w.type === 'distance' ? Combat.distanceRange(p.level, skill, raw) : Combat.meleeRange(p.level, skill, raw)) };
 }
@@ -814,7 +815,7 @@ function basicAttack(s, voc, f) {
   if (chance < Combat.uniform(s, 1, 100)) {
     fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
     log(s, 'hit', `Você erra ${m.name}.`);
-    train(s, voc, voc.skill, 1);
+    train(s, voc, W.weaponSkill(w), 1);
     return false;
   }
   const crit = Combat.critical(s); // 5% for +10% [WIKI], before Onslaught (M14.3)
@@ -845,7 +846,7 @@ function basicAttack(s, voc, f) {
   const extra = (crit.crit && dmg > 0 ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '');
   log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
     : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : `Seu ataque bate na armadura de ${m.name}.`);
-  if (!w.fist && w.type !== 'wand') train(s, voc, voc.skill, 1);
+  if (w.type !== 'wand') train(s, voc, W.weaponSkill(w), 1); // the weapon's skill; fists train fist (M14.4)
   return f.hp <= 0;
 }
 
@@ -887,7 +888,7 @@ function playerBlock(s) {
   const w = W.weaponOf(s.equipment?.weapon);
   const g = Items.gearStats(s);
   const shield = s.equipment?.shield ? ITEMS[s.equipment.shield] : null;
-  const skillOf = (k) => (k === 'fist' ? B.FIST_SKILL : (p.skills[k]?.value ?? 0) + (k !== 'magic' ? g.skill : 0));
+  const skillOf = (k) => (p.skills[k]?.value ?? 0) + (k !== 'magic' ? g.skill : 0);
   const twoHanded = Boolean(s.equipment?.weapon && ITEMS[s.equipment.weapon]?.twoHanded);
   return {
     defense: Combat.playerDefense(skillOf, w, shield),
@@ -1062,7 +1063,7 @@ function train(s, voc, skill, amount) {
   }
 }
 
-const SKILL_LABEL = { melee: 'melee', distance: 'distance', shielding: 'shielding', magic: 'magic level' };
+const SKILL_LABEL = { fist: 'fist fighting', club: 'club fighting', sword: 'sword fighting', axe: 'axe fighting', distance: 'distance fighting', shielding: 'shielding', magic: 'magic level' };
 function skillLabel(skill) {
   return SKILL_LABEL[skill] ?? skill;
 }
@@ -1105,7 +1106,7 @@ export function view(state) {
     monster: mon,
     hunt: state.huntId ? huntById(state.huntId) : null,
     hunts: HUNTS.map((h) => ({ id: h.id, name: h.name, minLevel: h.minLevel, unlocked: isUnlocked(state, h), current: h.id === state.huntId })),
-    skills: Object.entries(p.skills).map(([id, sk]) => {
+    skills: SKILL_ORDER.filter((id) => p.skills[id]).map((id) => [id, p.skills[id]]).map(([id, sk]) => {
       const need = B.skillTriesFor(voc, id, sk.value);
       return { id, value: sk.value, progress: sk.tries / need, tries: sk.tries, need };
     }),

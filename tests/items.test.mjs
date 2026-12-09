@@ -136,7 +136,7 @@ test('equipment changes damage, damage taken and max HP/mana', () => {
   const geared = equip(equip(equip(withItems(naked, 'longsword', 'plate_armor', 'bone_amulet'), 'longsword'), 'plate_armor'), 'bone_amulet');
   const a = combatStats(naked), b = combatStats(geared);
   // wiki melee: avg = B + floor(floor(1.2 W) (skill + 4) / 28), max = 2 avg - B (B = 6 at level 30)
-  const sk = naked.player.skills.melee.value;
+  const sk = naked.player.skills.sword.value; // longsword: sword fighting
   assert.equal(a.maxHit, 2 * (6 + Math.floor(7 * 14 / 28)) - 6);
   assert.equal(b.maxHit, 2 * (6 + Math.floor(Math.floor(1.2 * 17) * (sk + 4) / 28)) - 6);
   assert.equal(b.armorTotal - a.armorTotal, 10, 'plate armor 10 (Tibia)');
