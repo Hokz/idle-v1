@@ -5,7 +5,7 @@ import {
   forgeView, fusionQuote, fuse, transferQuote, transfer, convergenceFusionQuote, convergenceFuse,
   convergenceTransferQuote, convergenceTransfer, convertDustToSlivers, convertSliversToCore, raiseDustLimit,
 } from '../engine/forge.js';
-import { tierEffectsView } from '../engine/tier-effects.js';
+import { tierEffectsView, itemTierEffect } from '../engine/tier-effects.js';
 import { spellsView } from '../engine/spells.js';
 import { GROUP_NAMES, ELEMENT_NAMES, SPELL_HEAL_BELOW, SPELL_MANA_RESERVE } from '../data/spells.js';
 import { spendsMana, basicAttackRange } from '../engine/engine.js';
@@ -375,6 +375,7 @@ function details(id, buttons, { compare = true, tier = 0 } = {}) {
   return el('div', { class: 'details' },
     el('b', {}, itemName(id, tier)),
     el('small', {}, [statText(it), it.kind === 'equipment' ? (it.level ? `level ${it.level}` : 'qualquer level') : null, it.kind === 'equipment' ? `classe ${it.forgeClass} · tier ${tier}` : null, `vale ${fmt(it.value)} gold`].filter(Boolean).join(' · ')),
+    tierEffectText(it, tier),
     problem ? el('small', { class: 'bad' }, `Não pode usar: ${problem}`) : null,
     compare && it.kind === 'equipment' && !problem ? el('small', { class: 'cmp' }, `Comparado ao atual: ${compareText(it)}`) : null,
     el('div', { class: 'row' }, buttons));
@@ -400,6 +401,24 @@ function drawEquip(vw) {
       (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
     tierEffectsLine(),
     id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
+}
+
+// The tier effect of one item, in its description: "Tier 1: Onslaught 0,50% (golpe fatal, +60% de dano)".
+const TIER_EFFECT_INFO = {
+  onslaught: ['Onslaught', 'chance de golpe fatal, +60% de dano'],
+  ruse: ['Ruse', 'chance de esquivar o ataque inteiro'],
+  momentum: ['Momentum', 'a cada 2 s em combate, tira 2 s do cooldown das magias'],
+  transcendence: ['Transcendence', 'a cada 2 s com ataque, Avatar por 7 s'],
+};
+function tierEffectText(it, tier) {
+  if (it.kind !== 'equipment') return null;
+  const fx = itemTierEffect(it.slot, tier);
+  if (!fx) return null;
+  const pct = (x) => `${(x * 100).toFixed(2).replace('.', ',')}%`;
+  if (fx.effect === 'amplification') return el('small', { class: 'tierfx' }, `Tier ${tier}: Amplification +${pct(fx.bonus)} (aumenta a chance dos outros efeitos de tier)`);
+  const [name, what] = TIER_EFFECT_INFO[fx.effect];
+  const off = fx.effect === 'transcendence' && !tierEffectsView(state).transcendenceOn ? ' · desligado em Ajustes' : '';
+  return el('small', { class: 'tierfx' }, `Tier ${tier}: ${name} ${pct(fx.chance)} (${what})${off}`);
 }
 
 // "Onslaught 3,30% · Ruse 1,62% · ..." for the tiered items worn (M10.4)

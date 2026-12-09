@@ -154,3 +154,14 @@ test('in a hunt with tiered gear: Onslaught and Ruse show up in the log', () => 
   }
   assert.ok(onslaught > 0 && ruse > 0, `onslaught ${onslaught}, ruse ${ruse}`);
 });
+
+test('item description: the tier effect of an item by its slot and tier', async () => {
+  const { itemTierEffect } = await import('../src/engine/tier-effects.js');
+  assert.deepEqual(itemTierEffect('weapon', 1), { effect: 'onslaught', chance: 0.005 });
+  assert.deepEqual(itemTierEffect('armor', 10), { effect: 'ruse', chance: 0.0751 });
+  assert.deepEqual(itemTierEffect('head', 2), { effect: 'momentum', chance: 0.0405 });
+  assert.deepEqual(itemTierEffect('legs', 3), { effect: 'transcendence', chance: 0.0044 });
+  assert.deepEqual(itemTierEffect('boots', 3), { effect: 'amplification', bonus: 0.091 });
+  assert.equal(itemTierEffect('weapon', 0), null);
+  assert.equal(itemTierEffect('shield', 5), null);
+});

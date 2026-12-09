@@ -81,6 +81,17 @@ export function onMonsterAttack(s) {
   return { dodged: false, factor: avatarOn(s) ? 1 - C.TRANSCENDENCE_DAMAGE_REDUCTION : 1 };
 }
 
+// The effect a tiered item gives by its own slot and tier (worn or not), without
+// the boots' Amplification: { effect, chance } or { effect: 'amplification', bonus }.
+// null for tier 0 or a slot with no tier effect (shield, amulet, ring).
+export function itemTierEffect(slot, tier) {
+  if (!(tier > 0)) return null;
+  const effect = Object.keys(C.TIER_EFFECT_SLOT).find((e) => C.TIER_EFFECT_SLOT[e] === slot);
+  if (!effect) return null;
+  if (effect === 'amplification') return { effect, bonus: C.AMPLIFICATION[tier] ?? 0 };
+  return { effect, chance: C.TIER_EFFECT_CHANCE[effect][tier] ?? 0 };
+}
+
 // For the UI: chance of each effect with what is worn now.
 export function tierEffectsView(s) {
   const out = {};
