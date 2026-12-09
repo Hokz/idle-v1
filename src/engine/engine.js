@@ -12,14 +12,14 @@ import { HUNTS, huntById } from '../data/hunts.js';
 import { seedToRng, range, pickWeighted } from './rng.js';
 import { ITEMS } from '../data/items.js';
 import { SHOP_SELLS, shopPrice } from '../data/shop.js';
-import { BOSSES, bossOfHunt, BOSS_SPAWN_CHANCE, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
+import { BOSSES, bossOfHunt, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
 import { nextFloat } from './rng.js';
 import * as Items from './items.js';
-import { START, MAP_ROWS, walkable } from '../data/map.js';
+import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 7;
+export const STATE_VERSION = 8;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -60,6 +60,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     creatures: [], // on the map, not being fought: { uid, id, hp, maxHp, x, y, move, facing, wanderMs, chase, contact }
     spawnMs: 0,
     uidSeq: 0,
+    room: newRoom(1), // room of the hunt the character is in (M9)
+    banner: null, // { t, text }: big message on the map for a few seconds
     timerMs: 0,
     playerAttackMs: 0,
     monster: null,
@@ -76,6 +78,10 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     fx: [],
     fxSeq: 0,
   };
+}
+
+function newRoom(n) {
+  return { n, spawned: 0, killed: 0, cleared: false, boss: false, restartMs: 0 };
 }
 
 function newSession() {
@@ -291,7 +297,7 @@ function tick(s) {
         refill(s);
         if (s.huntId) {
           s.phase = 'walking';
-          enterMap(s);
+          enterMap(s, s.room?.n ?? 1, { keep: true });
           log(s, 'info', `Você volta para a hunt ${huntById(s.huntId).name} com HP cheio.`);
         } else {
           s.phase = 'city';
@@ -300,6 +306,14 @@ function tick(s) {
       break;
     case 'walking':
       regen(s, voc);
+      if (s.room.restartMs > 0) {
+        s.room.restartMs -= B.TICK_MS;
+        if (s.room.restartMs <= 0) {
+          enterMap(s, 1);
+          log(s, 'info', `Nova rodada: de volta à sala 1 de ${huntById(s.huntId).name}.`);
+        }
+        break;
+      }
       creaturesTick(s, true);
       walk(s);
       break;
@@ -321,12 +335,31 @@ function tick(s) {
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const cheb = (ax, ay, bx, by) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 
-function enterMap(s) {
-  s.pos = { ...START };
+// Puts the character at the start of room n with nobody around. `keep` (after a
+// death) keeps a cleared room cleared, and brings its boss back if it was out.
+function enterMap(s, n = 1, { keep = false } = {}) {
+  const old = s.room;
+  s.room = newRoom(n);
+  s.pos = { x: roomStart(n), y: START.y };
   s.move = null;
   s.facing = 'east';
   s.creatures = [];
   s.spawnMs = 0;
+  if (keep && old?.n === n && old.cleared) {
+    s.room.cleared = true;
+    s.room.spawned = s.room.killed = old.killed;
+    if (old.boss) spawnBoss(s);
+  }
+}
+
+// Highest door that is open: every door behind the character, and the one of
+// its room once the room is cleared (the last room has no way out).
+function openThrough(room) {
+  return room.cleared && room.n < ROOMS ? room.n : room.n - 1;
+}
+
+function doorOpen(s, x) {
+  return Math.floor(x / ROOM_W) + 1 <= openThrough(s.room);
 }
 
 function facingOf(dx, dy) {
@@ -337,6 +370,7 @@ function facingOf(dx, dy) {
 // Nobody shares an SQM: character, the creature being fought, the others, trees.
 function free(s, x, y, self = null) {
   if (!walkable(x, y)) return false;
+  if (isDoor(x, y) && !doorOpen(s, x)) return false;
   if (s.pos.x === x && s.pos.y === y) return false;
   if (s.monster && s.monster.x === x && s.monster.y === y) return false;
   return !s.creatures.some((c) => c !== self && c.x === x && c.y === y);
@@ -411,16 +445,33 @@ function walk(s) {
     if (s.move.ms > 0) return;
     s.move = null;
   }
+  if (s.pos.x >= roomStart(s.room.n + 1)) enterRoom(s, s.room.n + 1);
   const near = nearest(s);
   if (near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1 && !near.move) return engage(s, near);
   let st = near ? pathStep(s, s.pos, near.x, near.y, null) : null;
-  if (!st && !(near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1)) st = stepToward(s, s.pos, s.pos.x + 3, START.y, null);
+  // with nobody to fight: wait in the middle of the room (the creatures come in
+  // from its right side), and go through the door once it opens
+  const tx = s.room.cleared && s.room.n < ROOMS ? s.pos.x + 3 : Math.min(s.pos.x + 3, roomStart(s.room.n) + B.ROOM_WAIT_SQM);
+  if (!st && !(near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1) && tx > s.pos.x) st = stepToward(s, s.pos, tx, START.y, null);
   if (!st) return;
   const e = { x: s.pos.x, y: s.pos.y };
   startStep(e, st[0], st[1], B.PLAYER_STEP_MS);
   s.pos = { x: e.x, y: e.y };
   s.move = e.move;
   s.facing = e.facing;
+}
+
+// The character walked through the door into the next room.
+function enterRoom(s, n) {
+  s.room = newRoom(n);
+  s.creatures = [];
+  s.spawnMs = 0;
+  log(s, 'info', `Sala ${n} de ${ROOMS}.`);
+  banner(s, `Sala ${n} de ${ROOMS}`);
+}
+
+function banner(s, text) {
+  s.banner = { t: s.timeMs, text };
 }
 
 function nearest(s) {
@@ -434,7 +485,7 @@ function nearest(s) {
 
 function engage(s, c) {
   s.creatures = s.creatures.filter((o) => o.uid !== c.uid);
-  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x, y: c.y, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
+  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, lvl: c.lvl ?? 1, attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x, y: c.y, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
   s.facing = facingOf(c.x - s.pos.x, c.y - s.pos.y);
   s.phase = 'fighting';
 }
@@ -445,12 +496,17 @@ function creaturesTick(s, aggro) {
   const onMap = s.creatures.length + (s.monster ? 1 : 0);
   // a boss fight is one on one: no new creatures, and the others keep away
   const bossFight = Boolean(s.monster && creature(s.monster.id).boss) || s.creatures.some((c) => creature(c.id).boss);
+  const r = s.room;
   s.spawnMs -= B.TICK_MS;
   if (s.spawnMs <= 0) {
-    if (onMap < B.MAX_CREATURES && !bossFight) spawn(s);
+    // the room's creatures come in from its right side, a few at a time
+    if (!r.cleared && !bossFight && r.spawned < B.roomCreatures(r.n) && onMap < B.roomAlive(r.n)) {
+      const m = MONSTERS[pickWeighted(s, huntById(s.huntId).monsters).id];
+      if (spawnCreature(s, m, { lvl: r.n })) r.spawned++;
+    }
     s.spawnMs = B.SPAWN_EVERY_MS;
   }
-  s.creatures = s.creatures.filter((c) => c.contact || s.pos.x - c.x <= B.DESPAWN_BEHIND_SQM);
+  const left = roomStart(r.n), right = doorX(r.n) - 1;
   for (const c of s.creatures) {
     advance(c);
     const hunts = aggro && (!bossFight || creature(c.id).boss);
@@ -475,7 +531,7 @@ function creaturesTick(s, aggro) {
     if (c.wanderMs > 0) continue;
     c.wanderMs = Math.round(range(s, B.WANDER_MIN_MS, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS;
     const [dx, dy] = DIRS[Math.floor(nextFloat(s) * DIRS.length)];
-    if (free(s, c.x + dx, c.y + dy, c) && c.x + dx <= s.pos.x + B.SPAWN_AHEAD_SQM) startStep(c, dx, dy, B.CREATURE_STEP_MS);
+    if (free(s, c.x + dx, c.y + dy, c) && c.x + dx >= left && c.x + dx <= right) startStep(c, dx, dy, B.CREATURE_STEP_MS);
   }
 }
 
@@ -500,26 +556,34 @@ function rested(s, voc) {
   return !voc.usesMana || p.mana >= B.REST_UNTIL * Items.maxManaOf(s);
 }
 
-function spawn(s) {
-  const hunt = huntById(s.huntId);
-  const boss = bossOfHunt(hunt.id);
-  if (boss && nextFloat(s) < BOSS_SPAWN_CHANCE && !bossOnMap(s, boss)) return spawnCreature(s, boss);
-  spawnCreature(s, MONSTERS[pickWeighted(s, hunt.monsters).id]);
-}
-
 function bossOnMap(s, boss) {
   return s.monster?.id === boss.id || s.creatures.some((c) => c.id === boss.id);
 }
 
-// Always at the right edge of the map.
-function spawnCreature(s, m, { chase = false } = {}) {
-  const x = s.pos.x + B.SPAWN_AHEAD_SQM;
-  const rows = [];
-  for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) rows.push(y);
-  if (!rows.length) return;
-  const y = rows[Math.floor(nextFloat(s) * rows.length)];
-  s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp: m.hp, maxHp: m.hp, x, y, move: null, facing: 'west', wanderMs: 0, chase });
-  log(s, m.boss ? 'boss' : 'info', m.boss ? `O chefe ${m.name} apareceu!` : `${m.name} aparece.`);
+// Always on the right side of the room, in a free SQM (the last column first).
+// `lvl` is the room it belongs to: later rooms have more HP, hit harder and
+// give more XP (balance.js). Returns false if there is no room for it.
+function spawnCreature(s, m, { chase = false, lvl = 1 } = {}) {
+  const right = doorX(s.room.n) - 1;
+  for (let x = right; x > right - 4; x--) {
+    const rows = [];
+    for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) rows.push(y);
+    if (!rows.length) continue;
+    const y = rows[Math.floor(nextFloat(s) * rows.length)];
+    const hp = Math.round(m.hp * B.roomHp(lvl));
+    s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl, x, y, move: null, facing: 'west', wanderMs: 0, chase });
+    log(s, m.boss ? 'boss' : 'info', m.boss ? `O chefe ${m.name} apareceu!` : `${m.name} aparece.`);
+    return true;
+  }
+  return false;
+}
+
+// After the last room: the boss of the hunt comes for the character.
+function spawnBoss(s) {
+  const boss = bossOfHunt(s.huntId);
+  if (!boss || bossOnMap(s, boss)) return;
+  s.room.boss = true;
+  spawnCreature(s, boss, { chase: true });
 }
 
 // Calls the boss of the current hunt now: it appears at the right edge and comes for you.
@@ -597,7 +661,7 @@ function monsterTurn(s, voc, mon, m) {
   mon.attackMs -= B.TICK_MS;
   if (mon.attackMs > 0) return false;
   mon.attackMs += B.ATTACK_INTERVAL_MS;
-  const raw = range(s, 0, m.maxHit);
+  const raw = range(s, 0, m.maxHit * B.roomHit(mon.lvl ?? 1));
   const dmg = Math.round(raw * (1 - reduction(s)));
   p.hp -= dmg;
   fx(s, 'player', dmg);
@@ -628,7 +692,7 @@ export function combatStats(state) {
 
 function kill(s, voc, m) {
   const p = s.player;
-  const gain = m.xp * B.XP_RATE;
+  const gain = Math.round(m.xp * B.XP_RATE * B.roomHp(s.monster?.lvl ?? 1));
   p.xp += gain;
   s.session.xp += gain;
   s.session.kills++;
@@ -637,6 +701,7 @@ function kill(s, voc, m) {
     s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
   }
   s.monster = null;
+  roomKill(s, m);
   const next = s.creatures.find((c) => c.contact);
   if (next) engage(s, next);
   else if (needsRest(s, voc)) {
@@ -656,6 +721,34 @@ function kill(s, voc, m) {
   takeLoot(s, m);
   if (leveled && s.settings.autoEquip) autoEquip(s);
   refill(s);
+}
+
+// Room progress after a kill: the door opens when the room is empty, the boss
+// comes after the last room, and its death starts a new round from room 1.
+function roomKill(s, m) {
+  const r = s.room;
+  if (m.boss) {
+    if (!r.boss) return; // a challenged boss does not count for the rooms
+    r.boss = false;
+    r.restartMs = B.HUNT_RESTART_MS;
+    s.creatures = [];
+    log(s, 'boss', `Hunt ${huntById(s.huntId).name} completa! Voltando para a sala 1.`);
+    banner(s, 'Hunt completa!');
+    return;
+  }
+  if (r.cleared) return;
+  r.killed++;
+  if (r.killed < B.roomCreatures(r.n)) return;
+  r.cleared = true;
+  if (r.n < ROOMS) {
+    log(s, 'info', `Sala ${r.n} limpa! A porta se abre.`);
+    banner(s, `Sala ${r.n} limpa!`);
+  } else {
+    const boss = bossOfHunt(s.huntId);
+    log(s, 'boss', `As ${ROOMS} salas estão limpas. ${boss.name} desperta!`);
+    banner(s, `Salas limpas! ${boss.name} apareceu!`);
+    spawnBoss(s);
+  }
 }
 
 function takeLoot(s, m) {
@@ -779,6 +872,8 @@ export function view(state) {
       fighting: state.monster?.id === boss.id || (state.creatures ?? []).some((c) => c.id === boss.id),
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
+    room: state.huntId && state.room ? { n: state.room.n, of: ROOMS, killed: state.room.killed, total: B.roomCreatures(state.room.n), cleared: state.room.cleared, boss: state.room.boss } : null,
+    banner: state.banner && state.timeMs - state.banner.t < B.BANNER_MS ? state.banner.text : null,
     map: mapView(state),
     status: statusText(state),
   };
@@ -813,7 +908,8 @@ export function mapView(state) {
   const m = state.monster;
   if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), fighting: true, attacking: true,
     x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
-  return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, walking: state.phase === 'walking' };
+  return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, walking: state.phase === 'walking',
+    openThrough: state.room ? openThrough(state.room) : 0 };
 }
 
 function pick(o, keys) {

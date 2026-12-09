@@ -71,6 +71,16 @@ const MIGRATIONS = {
     s.creatures = [];
     if (s.monster) Object.assign(s.monster, { x: s.pos.x + 1, y: 5, facing: 'west' });
   },
+  // M8 -> M9: the hunt is cut into rooms; an old save starts again in room 1
+  7: (s) => {
+    s.room = { n: 1, spawned: 0, killed: 0, cleared: false, boss: false, restartMs: 0 };
+    s.banner = null;
+    s.pos = { x: 0, y: 5 };
+    s.move = null;
+    s.creatures = [];
+    s.spawnMs = 0;
+    if (s.monster) Object.assign(s.monster, { x: 1, y: 5 });
+  },
 };
 
 export function migrate(state) {

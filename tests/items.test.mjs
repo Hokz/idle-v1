@@ -60,7 +60,8 @@ test('loot is deterministic with the seed and drop rates follow the chances', ()
 });
 
 test('kills give gold and loot; the session counts them', () => {
-  const s = step(selectHunt(setSetting(setSetting(char(), 'autoSell', false), 'refill', 0), 'rats'), 10 * MIN);
+  // the first rooms only: a naked level 8 can die in the later ones, and dying costs gold
+  const s = step(selectHunt(setSetting(setSetting(char(), 'autoSell', false), 'refill', 0), 'rats'), 4 * MIN);
   assert.ok(s.gold > 0);
   assert.equal(s.session.gold, s.gold);
   assert.ok(countOf(s, 'cheese') > 0);

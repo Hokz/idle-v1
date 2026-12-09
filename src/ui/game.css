@@ -140,3 +140,6 @@ button.danger { background: #5a2a2a; }
 /* M8: the hunt map is a canvas of 15x11 SQM (32 px each), drawn like the Tibia client */
 .world { position: relative; width: 100%; max-width: 720px; margin: 0 auto; border-radius: 6px; overflow: hidden; background: #10131a; }
 .world .mapview { display: block; width: 100%; height: auto; aspect-ratio: 15 / 11; image-rendering: pixelated; }
+
+/* M9: rooms */
+.room-pill { padding: .3rem .6rem; border-radius: 999px; background: #2a2f3d; font-weight: 600; white-space: nowrap; }

@@ -1,0 +1,92 @@
+// M9: every hunt is cut into 10 rooms. A room's door opens only when all of
+// its creatures are dead; later rooms have more, tougher creatures; the boss
+// appears after the last room and its death starts a new round from room 1.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as B from '../src/data/balance.js';
+import { ROOMS, roomStart, doorX, isDoor, isWall, walkable } from '../src/data/map.js';
+import { createCharacter, selectHunt, step, view } from '../src/engine/engine.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { migrate } from '../src/save/save.js';
+import { serialize, deserialize } from '../src/save/save.js';
+
+const hunting = (level = 60, seed = 2, voc = 'knight') =>
+  selectHunt(createCharacter({ name: 'Teste', vocation: voc, seed, level }), 'rats', { ignoreLevel: true });
+const until = (s, pred, maxMs = 30 * 60000, dt = 1000) => {
+  for (let t = 0; t < maxMs; t += dt) {
+    if (pred(s)) return s;
+    s = step(s, dt);
+  }
+  throw new Error('condition never met');
+};
+
+test('the map: a wall column after every room, with a door in the middle rows', () => {
+  for (let n = 1; n <= ROOMS; n++) {
+    const x = doorX(n);
+    assert.equal(x, roomStart(n + 1) - 1);
+    for (let y = 0; y < 11; y++) assert.equal(isWall(x, y), !isDoor(x, y));
+    for (const y of [4, 5, 6]) assert.ok(isDoor(x, y) && walkable(x, y));
+  }
+});
+
+test('more creatures, and tougher ones, room after room', () => {
+  for (let n = 2; n <= ROOMS; n++) {
+    assert.ok(B.roomCreatures(n) > B.roomCreatures(n - 1));
+    assert.ok(B.roomHp(n) >= B.roomHp(n - 1) && B.roomHit(n) >= B.roomHit(n - 1));
+  }
+  assert.ok(B.roomHp(ROOMS) > 1.3 && B.roomHit(ROOMS) > 1.1);
+});
+
+test('the door stays shut until the room is cleared, then the character walks into the next one', () => {
+  let s = hunting();
+  for (let t = 0; t < 10 * 60000 && !s.room.cleared; t += 100) {
+    s = step(s, 100);
+    assert.ok(s.pos.x < doorX(1), 'never past a closed door');
+    for (const c of s.creatures) assert.ok(c.x >= roomStart(1) && c.x < doorX(1), 'creatures stay in their room');
+  }
+  assert.equal(s.room.killed, B.roomCreatures(1));
+  assert.equal(s.session.kills, B.roomCreatures(1));
+  assert.ok(view(s).banner);
+  s = until(s, (t) => t.room.n === 2);
+  assert.ok(s.pos.x >= roomStart(2));
+  assert.deepEqual([s.room.killed, s.room.cleared], [0, false]);
+  assert.ok(s.log.some((l) => l.text === `Sala 2 de ${ROOMS}.`));
+});
+
+test('later rooms spawn their creatures stronger', () => {
+  const s = until(hunting(), (t) => t.room.n === 5 && t.creatures.length > 0);
+  const c = s.creatures[0];
+  assert.equal(c.lvl, 5);
+  assert.equal(c.maxHp, Math.round(MONSTERS[c.id].hp * B.roomHp(5)));
+  assert.ok(c.maxHp > MONSTERS[c.id].hp);
+});
+
+test('after the last room the boss comes; killing it starts a new round from room 1', () => {
+  let s = until(hunting(), (t) => t.room.n === ROOMS && t.room.cleared, 60 * 60000);
+  assert.ok(s.room.boss);
+  assert.ok(s.creatures.some((c) => c.id === 'rat_king') || s.monster?.id === 'rat_king');
+  assert.ok(view(s).banner.includes('Rat King'));
+  s = until(s, (t) => t.session.bosses > 0);
+  assert.equal(s.bossKills.rat_king, 1);
+  s = until(s, (t) => t.room.n === 1 && !t.room.restartMs, 60000, 100);
+  assert.equal(s.pos.x, roomStart(1));
+});
+
+test('dying sends the character back to the start of the same room', () => {
+  let s = until(hunting(8, 1, 'sorcerer'), (t) => t.phase === 'dead', 60 * 60000);
+  const n = s.room.n;
+  assert.ok(n > 1, `died in room ${n}`);
+  s = until(s, (t) => t.phase !== 'dead', 60000, 100);
+  assert.equal(s.room.n, n);
+  assert.equal(s.pos.x, roomStart(n));
+  assert.equal(s.room.killed, 0);
+});
+
+test('rooms survive save and load, and old saves start in room 1', () => {
+  const s = until(hunting(), (t) => t.room.n === 3);
+  assert.deepEqual(deserialize(serialize(s, 0)).state.room, s.room);
+  const old = structuredClone(s);
+  old.version = 7;
+  delete old.room;
+  assert.equal(migrate(old).room.n, 1);
+});

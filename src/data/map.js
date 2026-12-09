@@ -9,6 +9,21 @@ export const VIEW_COLS = 15;
 export const VIEW_ROWS = 11;
 export const START = { x: 0, y: 5 };
 
+// Rooms (M9): every hunt is cut into ROOMS rooms of ROOM_SQM columns each. A
+// wall column closes each room on the right, with a door in rows 4-6 that the
+// engine keeps shut until the room is cleared. Room n (1..ROOMS) spans
+// x = (n-1)*ROOM_W .. (n-1)*ROOM_W + ROOM_SQM - 1 and its wall is at doorX(n).
+export const ROOMS = 10;
+export const ROOM_SQM = 15; // as wide as the screen
+export const ROOM_W = ROOM_SQM + 1; // the room plus its wall
+export const DOOR_ROWS = [4, 5, 6];
+
+export const roomStart = (n) => (n - 1) * ROOM_W;
+export const doorX = (n) => (n - 1) * ROOM_W + ROOM_SQM;
+export const isWallColumn = (x) => ((x % ROOM_W) + ROOM_W) % ROOM_W === ROOM_SQM || x < 0;
+export const isDoor = (x, y) => x >= 0 && isWallColumn(x) && DOOR_ROWS.includes(y);
+export const isWall = (x, y) => inside(x, y) && isWallColumn(x) && !isDoor(x, y);
+
 const TREE_EVERY = 9; // about one SQM in nine, away from the middle lanes
 
 function hash(x, y) {
@@ -27,9 +42,12 @@ export function isTree(x, y) {
   if (!inside(x, y)) return false;
   if (y >= 4 && y <= 6) return false;
   if (x >= -2 && x <= 3) return false;
+  const col = ((x % ROOM_W) + ROOM_W) % ROOM_W;
+  if (col === 0 || col >= ROOM_SQM - 1) return false; // nothing against the walls
   return hash(x, y) % TREE_EVERY === 0;
 }
 
+// Ground anyone can stand on, doors included (the engine decides if a door is open).
 export function walkable(x, y) {
-  return inside(x, y) && !isTree(x, y);
+  return inside(x, y) && !isTree(x, y) && (!isWallColumn(x) || isDoor(x, y));
 }

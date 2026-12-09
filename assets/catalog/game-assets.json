@@ -1850,6 +1850,57 @@
     "sprite": "slot_frame"
    },
    "visualStatus": "available"
+  },
+  "object.wall": {
+   "kind": "object",
+   "name": "Wall",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "wall"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "object.door_closed": {
+   "kind": "object",
+   "name": "Door (closed)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "door_closed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "object.door_open": {
+   "kind": "object",
+   "name": "Door (open)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "door_open"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
   }
  }
 }

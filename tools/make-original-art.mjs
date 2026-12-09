@@ -73,12 +73,59 @@ function boulder() {
   return img;
 }
 
+
+// Stone wall block between the rooms of a hunt: 16x24, one cell plus a lip
+// that rises over the cell above, light from the top-left.
+const WOOD = { dark: hex('#4a2f1c'), mid: hex('#7a4b2a'), light: hex('#a86f3d'), iron: hex('#2b2b33') };
+function wallBlock() {
+  const W = 16, H = 24;
+  const img = blank(W, H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const row = Math.floor(y / 6);
+      const off = row % 2 ? 4 : 0;
+      const mortar = y % 6 === 5 || (x + off) % 8 === 7;
+      const top = y < 8;
+      let c = top ? PAL.light : PAL.mid;
+      if (!top && (x < 2 || y > 20)) c = PAL.dark;
+      if (top && x < 3) c = PAL.shine;
+      if (mortar) c = PAL.shadow;
+      set(img, x, y, c);
+    }
+  }
+  for (let x = 0; x < W; x++) { set(img, x, 0, PAL.outline); set(img, x, H - 1, PAL.outline); }
+  for (let y = 0; y < H; y++) { set(img, 0, y, PAL.outline); set(img, W - 1, y, PAL.outline); }
+  return img;
+}
+
+// Door in the wall: the same block with a wooden gate (closed) or a dark
+// opening (open).
+function door(open) {
+  const img = wallBlock();
+  for (let y = 6; y < 23; y++) {
+    for (let x = 3; x < 13; x++) {
+      if (y < 9 && (x < 4 + (9 - y) || x > 11 - (9 - y))) continue; // arch
+      let c;
+      if (open) c = y > 20 ? PAL.shadow : PAL.outline;
+      else c = x === 3 || x === 12 || y === 6 ? WOOD.dark : (x - 3) % 3 === 0 ? WOOD.dark : x < 6 ? WOOD.light : WOOD.mid;
+      set(img, x, y, c);
+    }
+  }
+  if (!open) { set(img, 10, 15, WOOD.light); set(img, 10, 14, hex('#e0c05a')); for (const y of [9, 18]) for (let x = 4; x < 12; x++) set(img, x, y, WOOD.iron); }
+  return img;
+}
+
 const sprites = {};
 const b = boulder();
 writeFileSync(join(outDir, 'boulder.png'), encodePng(b));
 // origin = pixel of the image that sits on the top-left corner of the anchor tile.
 // Bottom-right anchoring: the boulder covers its tile and the tiles up/left of it.
 sprites.boulder = { file: 'boulder.png', width: 32, height: 32, frames: 1, origin: { x: 16, y: 16 }, facing: 'west' };
+
+for (const [name, img] of [['wall', wallBlock()], ['door_closed', door(false)], ['door_open', door(true)]]) {
+  writeFileSync(join(outDir, `${name}.png`), encodePng(img));
+  sprites[name] = { file: `${name}.png`, width: 16, height: 24, frames: 1, origin: { x: 0, y: 8 } };
+}
 
 const pack = {
   format: 'gi.pack',

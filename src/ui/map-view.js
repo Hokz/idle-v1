@@ -4,7 +4,7 @@
 // health bars on top. Only draws: positions come from the engine (mapView).
 import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
-import { SQM_PX, VIEW_COLS, VIEW_ROWS, MAP_ROWS, isTree } from '../data/map.js';
+import { SQM_PX, VIEW_COLS, VIEW_ROWS, MAP_ROWS, ROOM_W, isTree, isWallColumn, isDoor } from '../data/map.js';
 
 const RES = 2; // canvas pixels per screen pixel, for crisp text
 
@@ -74,8 +74,9 @@ export function createMapView(cat) {
     ctx.fillRect(cx - 13, top - 4, Math.max(0, Math.round(26 * hpFrac)), 2);
   }
 
-  // m: engine mapView(); player: { name, hpFrac }; anim: animation counter.
-  function draw(m, player, anim, now) {
+  // m: engine mapView(); player: { name, hpFrac }; anim: animation counter;
+  // hud: { room, banner } from view().
+  function draw(m, player, anim, now, hud = {}) {
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     ctx.fillStyle = '#10131a';
     ctx.fillRect(0, 0, VIEW_COLS * SQM_PX, VIEW_ROWS * SQM_PX);
@@ -89,7 +90,14 @@ export function createMapView(cat) {
 
     // everything standing on the map, in drawing order: by row, then column
     const things = [];
-    for (let x = x0; x <= x1 + 1; x++) for (let y = 0; y < MAP_ROWS; y++) if (isTree(x, y)) things.push({ kind: 'tree', x, y, oy: y });
+    for (let x = x0; x <= x1 + 1; x++) for (let y = 0; y < MAP_ROWS; y++) {
+      if (isTree(x, y)) things.push({ kind: 'tree', x, y, oy: y });
+      else if (isWallColumn(x)) {
+        // a door is open once its room is cleared (and every door behind the character)
+        const key = !isDoor(x, y) ? 'object.wall' : Math.floor(x / ROOM_W) + 1 <= m.openThrough ? 'object.door_open' : 'object.door_closed';
+        things.push({ kind: 'wall', key, x, y, oy: y });
+      }
+    }
     for (const c of m.creatures) things.push({ kind: 'creature', c, x: c.x, y: c.y, oy: Math.max(c.y, c.sqm.y) });
     things.push({ kind: 'player', x: m.player.x, y: m.player.y, oy: Math.max(m.player.y, m.player.sqm.y) });
     things.sort((a, b) => a.oy - b.oy || a.x - b.x);
@@ -104,6 +112,7 @@ export function createMapView(cat) {
     for (const t of things) {
       const bx = px(t.x) + SQM_PX, by = py(t.y) + SQM_PX;
       if (t.kind === 'tree') sprite('object.boulder', bx, by);
+      else if (t.kind === 'wall') sprite(t.key, bx, by);
       else if (t.kind === 'creature') {
         sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim });
         labels.push(() => label(t.c.boss ? `Chefe ${t.c.name}` : t.c.name, t.c.hp / t.c.maxHp, bx - SQM_PX / 2, by - SQM_PX, { boss: t.c.boss }));
@@ -130,6 +139,31 @@ export function createMapView(cat) {
       ctx.fillText(f.text, x, y);
       ctx.globalAlpha = 1;
     }
+    hudLayer(hud, now);
+  }
+
+  // Room counter in the corner and the big message in the middle.
+  function hudLayer({ room, banner }, now) {
+    ctx.textBaseline = 'top';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#000';
+    if (room) {
+      ctx.font = 'bold 10px Verdana, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      const text = room.boss ? `Sala ${room.n}/${room.of} · chefe!` : room.cleared ? `Sala ${room.n}/${room.of} · limpa` : `Sala ${room.n}/${room.of} · ${room.killed}/${room.total}`;
+      ctx.strokeText(text, 5, 5);
+      ctx.fillStyle = room.boss ? '#ff6b6b' : '#fff';
+      ctx.fillText(text, 5, 5);
+    }
+    if (banner) {
+      ctx.font = 'bold 15px Verdana, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const y = VIEW_ROWS * SQM_PX * 0.28;
+      ctx.strokeText(banner, VIEW_COLS * SQM_PX / 2, y);
+      ctx.fillStyle = '#ffd34d';
+      ctx.fillText(banner, VIEW_COLS * SQM_PX / 2, y);
+    }
+    ctx.textBaseline = 'alphabetic';
   }
 
   function float(text, color, at, now, ms = 1000, dx = 0) {
