@@ -25,7 +25,7 @@ test('defense with a shield [WIKI]: shield 30 + modifier 2, shielding 70 -> 64',
   assert.equal(C.playerDefense(skillOf, { type: 'melee', defense: 12, extraDefense: 2 }, { defense: 30 }), 64);
   assert.equal(C.defenseValue(32, 70), 64);
   // without a shield: the weapon's defense, no modifier, weapon skill
-  assert.equal(C.playerDefense((k) => ({ melee: 70 })[k], { type: 'melee', defense: 12, extraDefense: 2 }, null), Math.floor(12 * 80 / 40));
+  assert.equal(C.playerDefense((k) => ({ sword: 70 })[k], { type: 'melee', skill: 'sword', defense: 12, extraDefense: 2 }, null), Math.floor(12 * 80 / 40));
 });
 
 test('defense and armor never leave the damage negative', () => {

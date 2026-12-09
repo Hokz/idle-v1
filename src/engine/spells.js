@@ -10,6 +10,7 @@
 //   momentum(s, ms)        Momentum (forge): ms off every spell and secondary group
 import * as D from '../data/spells.js';
 import { baseDamage } from './combat.js';
+import * as W from '../data/weapons.js';
 import { VOCATIONS } from '../data/vocations.js';
 import * as Items from './items.js';
 
@@ -60,7 +61,7 @@ export function formulaInputs(s) {
   return {
     level: p.level,
     ml: p.skills.magic?.value ?? 0,
-    skill: (p.skills[voc.skill]?.value ?? 0) + (voc.skill === 'magic' ? 0 : g.skill ?? 0),
+    skill: voc.skill === 'magic' ? (p.skills.magic?.value ?? 0) : (p.skills[W.weaponSkill(W.weaponOf(s.equipment?.weapon))]?.value ?? 0) + (g.skill ?? 0), // getWeaponSkill (M14.4)
     attack: g.attack ?? 0,
   };
 }

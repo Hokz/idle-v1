@@ -1,18 +1,21 @@
+import { defineTuningLeaves } from './tuning.js';
+import { SKILL_BASE } from './balance.js';
+
 // The four vocations. `assetKey` is the outfit drawn for the character.
 // skill: the attack skill that trains with use and adds damage.
 // Magic level (M12): every vocation has it now, trained by mana spent on spells.
-// Multipliers are Tibia global (TibiaWiki "Magic Level": knight 3.0, paladin 1.4,
-// mages 1.1). typicalSkillPerLevel is only an estimate for characters created
+// Skill multipliers b are Tibia global [WIKI Formulae, Skills] (M14.4): every
+// vocation has every skill (magic, fist, sword, axe, club, distance, shielding). typicalSkillPerLevel is only an estimate for characters created
 // directly at a high level (tests and tools/simulate.mjs), never for players.
 export const VOCATIONS = {
   knight: {
     id: 'knight', name: 'Knight', assetKey: 'outfit.knight',
     mitigation: { skillFactor: 1.3, primaryShield: 2.05, secondaryShield: 1.25 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 15, manaPerLevel: 5,
-    skill: 'melee', usesMana: false,
+    skill: 'sword', usesMana: false, // the skill of the weapon worn (sword/axe/club)
     regen: { hp: 0.025, mana: 0.01 },
-    skillMultiplier: { melee: 1.1, shielding: 1.1, magic: 3 },
-    typicalSkillPerLevel: { melee: 0.5, shielding: 0.5, magic: 0.1 },
+    skillMultiplier: { magic: 3.0, fist: 1.1, sword: 1.1, axe: 1.1, club: 1.1, distance: 1.4, shielding: 1.1 },
+    typicalSkillPerLevel: { sword: 0.5, axe: 0.5, club: 0.5, shielding: 0.5, magic: 0.1 },
     verb: 'golpeia',
   },
   paladin: {
@@ -21,7 +24,7 @@ export const VOCATIONS = {
     hpPerLevel: 10, manaPerLevel: 15,
     skill: 'distance', usesMana: false,
     regen: { hp: 0.02, mana: 0.02 },
-    skillMultiplier: { distance: 1.1, shielding: 1.1, magic: 1.4 },
+    skillMultiplier: { magic: 1.4, fist: 1.2, sword: 1.2, axe: 1.2, club: 1.2, distance: 1.1, shielding: 1.1 },
     typicalSkillPerLevel: { distance: 0.6, shielding: 0.4, magic: 0.25 },
     verb: 'atira em',
   },
@@ -31,7 +34,7 @@ export const VOCATIONS = {
     hpPerLevel: 5, manaPerLevel: 30,
     skill: 'magic', usesMana: true,
     regen: { hp: 0.018, mana: 0.05 },
-    skillMultiplier: { magic: 1.1, shielding: 1.5 },
+    skillMultiplier: { magic: 1.1, fist: 1.5, sword: 2.0, axe: 2.0, club: 2.0, distance: 2.0, shielding: 1.5 },
     typicalSkillPerLevel: { magic: 0.4, shielding: 0.1 },
     verb: 'lança magia em',
   },
@@ -41,10 +44,26 @@ export const VOCATIONS = {
     hpPerLevel: 5, manaPerLevel: 30,
     skill: 'magic', usesMana: true,
     regen: { hp: 0.02, mana: 0.05 },
-    skillMultiplier: { magic: 1.1, shielding: 1.5 },
+    skillMultiplier: { magic: 1.1, fist: 1.5, sword: 1.8, axe: 1.8, club: 1.8, distance: 1.8, shielding: 1.5 },
     typicalSkillPerLevel: { magic: 0.4, shielding: 0.1 },
     verb: 'lança magia em',
   },
 };
 
-export const SKILL_NAMES = { melee: 'Melee', distance: 'Distance', magic: 'Magic level', shielding: 'Shielding' };
+export const SKILL_NAMES = { magic: 'Magic level', fist: 'Fist fighting', club: 'Club fighting', sword: 'Sword fighting', axe: 'Axe fighting', distance: 'Distance fighting', shielding: 'Shielding' };
+export const SKILL_ORDER = ['magic', 'fist', 'club', 'sword', 'axe', 'distance', 'shielding']; // Tibia's skills window
+
+// --- Editable numbers (Ajustes): skill advance [WIKI Formulae, Skills] -----------
+const SK_FIELD = { unit: '', min: 1, max: 100000, step: 1 };
+const MULT_FIELD = { unit: 'x', min: 1, max: 10, step: 0.05 };
+defineTuningLeaves({
+  id: 'skills',
+  title: 'Skills: avanço (Tibia global)',
+  items: [
+    ...SKILL_ORDER.map((k) => ({ key: `A.${k}`, field: { ...SK_FIELD, label: `${SKILL_NAMES[k]}: constante A (tentativas base)` }, get: () => SKILL_BASE[k], set: (x) => { SKILL_BASE[k] = x; } })),
+    ...Object.values(VOCATIONS).flatMap((v) => SKILL_ORDER.map((k) => ({
+      key: `${v.id}.${k}`, field: { ...MULT_FIELD, label: `${v.name}: multiplicador de ${SKILL_NAMES[k]}` },
+      get: () => v.skillMultiplier[k], set: (x) => { v.skillMultiplier[k] = x; },
+    }))),
+  ],
+});

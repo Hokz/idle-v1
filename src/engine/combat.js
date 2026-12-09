@@ -178,7 +178,7 @@ export function creatureDefense(m, c, elite = 1, fiendishStacks = 15) {
 export function playerDefense(skillOf, weapon, shield) {
   if (shield) return defenseValue((shield.defense ?? 0) + (weapon.extraDefense ?? 0), skillOf('shielding'));
   if (weapon.fist) return defenseValue(B_.FIST_ATTACK, skillOf('fist'));
-  return defenseValue(weapon.defense ?? 0, skillOf(weapon.type === 'distance' ? 'distance' : 'melee'));
+  return defenseValue(weapon.defense ?? 0, skillOf(weapon.type === 'distance' ? 'distance' : weapon.skill ?? 'sword'));
 }
 
 /**
