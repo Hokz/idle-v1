@@ -171,3 +171,4 @@ button.danger { background: #5a2a2a; }
 .forge-result.bad { color: #e08a6a; border-left: 3px solid #e08a6a; }
 .forge-result.warn { color: #ffd27a; border-left: 3px solid #ffd27a; }
 .side .details + .details { margin-top: .4rem; }
+.forge-panel { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid #2a2f3d; }
