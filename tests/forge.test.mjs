@@ -134,32 +134,36 @@ test('dust never passes the limit', () => {
   assert.ok(forgeView(s).dustFull);
 });
 
-test('raising the dust limit: +1 costs (limit - 75); 130 -> 131 costs 55; 100 -> 163 costs 3.528; max 325', () => {
+test('raising the dust limit (Tibia global today): +20 per stage up to 4.600; first stage 25, then +1 each; all 225 stages 30.825', () => {
   assert.equal(raiseCost(100), 25);
-  assert.equal(raiseCost(130), 55);
-  assert.equal(raiseCostTotal(100, 163), 3528);
-  assert.equal(raiseCost(325), null);
+  assert.equal(raiseCost(120), 26);
+  assert.equal(raiseCost(4580), 249);
+  assert.equal(raiseCost(4600), null);
+  assert.equal(raiseCostTotal(100, 4600), 30825);
+  assert.equal((4600 - 100) / 20, 225);
   let s = char();
-  s.forge.dustLimit = 130;
-  s.forge.dust = 130;
+  s.forge.dust = 100;
   s = raiseDustLimit(s);
-  assert.deepEqual(dl(s.forge), { dust: 75, dustLimit: 131 });
-  s.forge.dust = 10;
+  assert.deepEqual(dl(s.forge), { dust: 75, dustLimit: 120 });
+  s.forge.dust = 25;
   s = raiseDustLimit(s);
-  assert.deepEqual(dl(s.forge), { dust: 10, dustLimit: 131 }, 'not enough dust: nothing changes');
-  s.forge = { dust: 325, dustLimit: 325 };
+  assert.deepEqual(dl(s.forge), { dust: 25, dustLimit: 120 }, 'not enough dust (26): nothing changes');
+  s.forge = { dust: 4600, dustLimit: 4600 };
   s = raiseDustLimit(s);
-  assert.deepEqual(dl(s.forge), { dust: 325, dustLimit: 325 });
-  // walking 100 -> 163 one step at a time spends exactly 3.528
+  assert.deepEqual(dl(s.forge), { dust: 4600, dustLimit: 4600 });
+  // walking 100 -> 4.600 one stage at a time spends exactly 30.825 and stops at the maximum
   s.forge = { dust: 0, dustLimit: 100 };
-  let spent = 0;
-  while (s.forge.dustLimit < 163) {
+  let spent = 0, stages = 0;
+  while (raiseCost(s.forge.dustLimit) !== null) {
     s.forge.dust = s.forge.dustLimit;
     const before = s.forge.dust;
     s = raiseDustLimit(s);
     spent += before - s.forge.dust;
+    stages++;
   }
-  assert.equal(spent, 3528);
+  assert.equal(spent, 30825);
+  assert.equal(stages, 225);
+  assert.equal(s.forge.dustLimit, 4600);
 });
 
 test('conversions: 60 dust -> 3 slivers; 50 slivers -> 1 core; refused without enough', () => {

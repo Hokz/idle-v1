@@ -168,7 +168,7 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
 - **M10.1, itens e recursos**: todo equipamento tem classe 1 a 4 (`forgeClass` em `items.js`, pelo level do
   item: 8 e 15 → 1, 30 → 2, 60 → 3, 90 e 130 → 4) e tier por instância, começando em 0 (máximo: classe 1 → 1,
   2 → 2, 3 → 3, 4 → 10). Na mochila, cada tier do mesmo item é uma pilha separada; o tier do que está equipado
-  fica em `state.equipmentTier`. Dust (limite inicial 100, máximo 325, +1 custa limite − 75) fica em
+  fica em `state.equipmentTier`. Dust (limite inicial 100, sobe de 20 em 20 até 4.600; a primeira etapa custa 25 e cada próxima 1 a mais, como no Tibia global atual) fica em
   `state.forge`; Sliver e Exalted Core são itens que não ocupam espaço. Conversões: 60 dust → 3
   slivers, 50 slivers → 1 Exalted Core. O save ganhou a migração 10 → 11 (tudo que já existia vira tier 0).
 
@@ -185,8 +185,8 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   do máximo da classe, por 100 dust + gold da tabela `FUSION_GOLD`. Sucesso 50% (65% com 1 Exalted Core):
   um item sobe 1 tier e o outro é consumido. Falha: um item perde 1 tier, ou é destruído se era tier 0; 1
   core de proteção evita a perda em 50% das falhas. Os bônus de sucesso ficam desligados até as chances
-  existirem (`FUSION_BONUS_CHANCE`). Transferência: origem tier 2+, destino tier 0 da mesma classe, 100 dust +
-  1 core + gold de `TRANSFER_GOLD`; o destino recebe tier da origem − 1 e a origem é destruída. Só itens da
+  existirem (`FUSION_BONUS_CHANCE`). Transferência: origem tier 2+, destino tier 0 da mesma classe (qualquer tipo de item),
+  100 dust + cores pelo tier do destino (1, 2, 5, 10, 15, 25, 35, 50, 60) + gold de `TRANSFER_GOLD`; o destino recebe tier da origem − 1 e a origem é destruída. Só itens da
   mochila; a forja pede espaço livre para o resultado. A tela da forja vem no M10.6.
 
 ## Sprites locais (opcional)

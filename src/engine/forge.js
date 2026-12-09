@@ -26,15 +26,15 @@ export function addDust(s, amount) {
   return kept;
 }
 
-// Dust needed to raise the limit by one from `limit` (null at the maximum).
+// Dust needed to raise the limit one stage from `limit` (null at the maximum).
 export function raiseCost(limit) {
   return limit >= F.DUST_LIMIT_MAX ? null : F.dustLimitRaiseCost(limit);
 }
 
-// Total dust to take the limit from `from` to `to`, one step at a time.
+// Total dust to take the limit from `from` to `to`, one stage at a time.
 export function raiseCostTotal(from, to) {
   let total = 0;
-  for (let l = from; l < to; l++) total += F.dustLimitRaiseCost(l);
+  for (let l = from; l < to; l += F.DUST_LIMIT_STEP) total += F.dustLimitRaiseCost(l);
   return total;
 }
 
@@ -73,14 +73,14 @@ export function convertSliversToCore(state) {
   return ok(s, `Você converteu ${slivers} ${ITEMS[F.SLIVER_ID].name} em ${cores} ${ITEMS[F.CORE_ID].name}.`);
 }
 
-// Dust limit +1, for (limit - 75) dust, up to the maximum.
+// Dust limit + one stage (DUST_LIMIT_STEP), up to the maximum.
 export function raiseDustLimit(state) {
   const s = structuredClone(state);
   const cost = raiseCost(s.forge.dustLimit);
   if (cost === null) return fail(s, `o limite de ${F.NAMES.dust} já está no máximo (${F.DUST_LIMIT_MAX})`);
   if (s.forge.dust < cost) return fail(s, `precisa de ${cost} ${F.NAMES.dust}`);
   s.forge.dust -= cost;
-  s.forge.dustLimit++;
+  s.forge.dustLimit = Math.min(F.DUST_LIMIT_MAX, s.forge.dustLimit + F.DUST_LIMIT_STEP);
   return ok(s, `Limite de ${F.NAMES.dust} ampliado para ${s.forge.dustLimit} (custou ${cost}).`);
 }
 
@@ -188,7 +188,7 @@ export function transferGold(id, fromTier) {
 // What a transfer would cost, or { problem }.
 export function transferQuote(state, fromId, fromTier, toId) {
   const from = ITEMS[fromId], to = ITEMS[toId];
-  const q = { fromId, fromTier, toId, toTier: fromTier - 1, dust: C.TRANSFER_DUST, cores: C.TRANSFER_CORES, gold: transferGold(fromId, fromTier) };
+  const q = { fromId, fromTier, toId, toTier: fromTier - 1, dust: C.TRANSFER_DUST, cores: C.TRANSFER_CORES[fromTier - 1] ?? null, gold: transferGold(fromId, fromTier) };
   if (from?.kind !== 'equipment' || to?.kind !== 'equipment') return { ...q, problem: 'só equipamento vai à forja' };
   if (!(fromTier >= C.TRANSFER_MIN_TIER)) return { ...q, problem: `a origem precisa de tier ${C.TRANSFER_MIN_TIER} ou mais` };
   if (from.forgeClass !== to.forgeClass) return { ...q, problem: 'origem e destino precisam ser da mesma classe' };

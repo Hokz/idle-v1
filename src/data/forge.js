@@ -21,12 +21,16 @@ export const MAX_TIER = { 1: 1, 2: 2, 3: 3, 4: 10 };
 export const CLASS_BY_ITEM_TIER = [1, 1, 2, 3, 4, 4];
 
 // --- Resources -----------------------------------------------------------------
-// Dust is bound to the character. The limit starts at DUST_LIMIT_START and can
-// be raised one by one up to DUST_LIMIT_MAX; each +1 costs (current limit - 75) dust.
+// Dust is bound to the character; what passes the limit is lost. Tibia global
+// today (user chose "global atual em tudo", 2026-12-09; source: tibia.gg
+// Exaltation Forge guide, Summer Update 2026): the limit starts at 100 and goes
+// up in stages of +20 to 4.600; the first stage costs 25 dust and each next one
+// 1 more (all 225 stages: 30.825 dust).
 export const DUST_LIMIT_START = 100;
-export const DUST_LIMIT_MAX = 325;
-export const DUST_LIMIT_COST_OFFSET = 75;
-export const dustLimitRaiseCost = (limit) => limit - DUST_LIMIT_COST_OFFSET;
+export const DUST_LIMIT_MAX = 4600;
+export const DUST_LIMIT_STEP = 20;
+export const DUST_LIMIT_FIRST_COST = 25;
+export const dustLimitRaiseCost = (limit) => DUST_LIMIT_FIRST_COST + (limit - DUST_LIMIT_START) / DUST_LIMIT_STEP;
 
 // Conversions at the forge
 export const DUST_TO_SLIVERS = { dust: 60, slivers: 3 };
@@ -130,11 +134,14 @@ export const FUSION_BONUS_CHANCE = null;
 export const FUSION_SECOND_LOWER_BY = null;
 export const FUSION_SECOND_HIGHER_BY = null;
 
-// Transfer: source tier 2 or more, target tier 0, same class. Never fails: the
+// Transfer: source tier 2 or more, target tier 0, same class, any item type. Never fails: the
 // target gets (source tier - 1) and the source is destroyed.
 export const TRANSFER_MIN_TIER = 2;
 export const TRANSFER_DUST = 100;
-export const TRANSFER_CORES = 1;
+// Exalted Cores by the tier the target gets (global; source: tibia.gg guide —
+// 2->1 .. 6->5 are listed for the transfer, 7->6 .. 10->9 come from the same
+// cores-by-target-tier column of the convergence transfer table).
+export const TRANSFER_CORES = { 1: 1, 2: 2, 3: 5, 4: 10, 5: 15, 6: 25, 7: 35, 8: 50, 9: 60 };
 // Gold by class and by the source tier (2 = 2 -> 1).
 export const TRANSFER_GOLD = {
   2: { 2: 5 * kk },

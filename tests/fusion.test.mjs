@@ -188,12 +188,28 @@ test('success bonuses stay off while their chances are PENDENTE; each one works 
   }
 });
 
-test('transfer: target gets source tier - 1, source destroyed; costs 100 dust + 1 core + gold; never fails', () => {
+test('transfer cores by the tier the target gets (global): 1, 2, 5, 10, 15, 25, 35, 50, 60', () => {
+  const want = { 2: 1, 3: 2, 4: 5, 5: 10, 6: 15, 7: 25, 8: 35, 9: 50, 10: 60 };
+  for (const [from, cores] of Object.entries(want)) {
+    const s = rich();
+    addItem(s, 'dark_blade', 1, Number(from));
+    addItem(s, 'crystal_plate', 1, 0);
+    assert.equal(transferQuote(s, 'dark_blade', Number(from), 'crystal_plate').cores, cores, `${from} -> ${from - 1}`);
+    addItem(s, F.CORE_ID, cores - 1);
+    assert.match(transferQuote(s, 'dark_blade', Number(from), 'crystal_plate').problem, /Exalted Core/, 'one core short');
+    addItem(s, F.CORE_ID, 1);
+    const t = transfer(s, 'dark_blade', Number(from), 'crystal_plate');
+    assert.equal(countOf(t, F.CORE_ID), 0, 'all cores spent');
+    assert.equal(countOf(t, 'crystal_plate', Number(from) - 1), 1);
+  }
+});
+
+test('transfer: target gets source tier - 1, source destroyed; costs 100 dust + cores + gold; never fails', () => {
   for (let i = 0; i < 200; i++) {
     let s = rich(i);
     addItem(s, 'dark_blade', 1, 7);
     addItem(s, 'crystal_plate', 1, 0);
-    addItem(s, F.CORE_ID, 1);
+    addItem(s, F.CORE_ID, 25);
     const g = s.gold;
     s = transfer(s, 'dark_blade', 7, 'crystal_plate');
     assert.equal(countOf(s, 'crystal_plate', 6), 1);
@@ -208,7 +224,7 @@ test('transfer: target gets source tier - 1, source destroyed; costs 100 dust + 
 
 test('transfer refuses: source below tier 2, target not tier 0, different class, no core', () => {
   const s = rich();
-  addItem(s, F.CORE_ID, 1);
+  addItem(s, F.CORE_ID, 2);
   addItem(s, 'dark_blade', 1, 1);
   addItem(s, 'giant_sword', 1, 0);
   assert.match(transferQuote(s, 'dark_blade', 1, 'giant_sword').problem, /tier 2/);
@@ -219,5 +235,7 @@ test('transfer refuses: source below tier 2, target not tier 0, different class,
   assert.equal(transferQuote(s, 'dark_blade', 3, 'giant_sword').problem, undefined);
   s.inventory = s.inventory.filter((e) => e.id !== F.CORE_ID);
   assert.match(transferQuote(s, 'dark_blade', 3, 'giant_sword').problem, /Exalted Core/);
+  addItem(s, F.CORE_ID, 2);
+  assert.equal(transferQuote(s, 'dark_blade', 3, 'giant_sword').problem, undefined, '3 -> 2 takes 2 cores');
   assert.equal(ITEMS.giant_sword.forgeClass, ITEMS.dark_blade.forgeClass);
 });
