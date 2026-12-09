@@ -30,7 +30,7 @@ test('every hunt has a boss whose assetKey resolves', async () => {
 test('challenge calls the boss now, then waits for the cooldown', () => {
   let s = step(hunting(), 3000);
   s = challengeBoss(s);
-  assert.equal(s.monster.id, 'rat_king');
+  assert.ok(s.creatures.some((c) => c.id === 'rat_king'), 'boss on the map');
   assert.equal(view(s).boss.fighting, true);
   const again = challengeBoss(s);
   assert.ok(again.log.at(-1).text.includes('ainda não'));

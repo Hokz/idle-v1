@@ -146,3 +146,8 @@ button.danger { background: #5a2a2a; }
 .world .fighter.walking canvas { animation: bob .5s steps(2) infinite; }
 .world > .float.loot { bottom: 110px; top: auto; transform: translateX(-50%); }
 @keyframes bob { 50% { transform: translateY(-3px); } }
+.world .fighter.creature .track { width: 60px; opacity: .55; }
+.world .fighter.creature.fighting .track { width: 90px; opacity: 1; }
+.world .fighter.creature:not(.fighting) .mname { opacity: .75; font-weight: 500; }
+.world .fighter.walking canvas { animation: bob .5s steps(2) infinite; }
+.world .float-anchor { position: absolute; bottom: 70px; width: 0; height: 0; z-index: 2; }

@@ -9,13 +9,20 @@ export const ATTACK_INTERVAL_MS = 2000; // player and monster
 export const MONSTER_FIRST_ATTACK_MS = 1000; // after the monster appears
 export const RESPAWN_MS = 1000; // next monster after a kill (walking included)
 
-// Horizontal map: the character walks right; the next monster shows up
-// SIGHT_TILES ahead and the fight starts ENGAGE_TILES away from it.
-// Walking to it takes APPROACH_MS, which is part of RESPAWN_MS (same kills/h).
+// Horizontal map: the character walks right and fights the first creature
+// that gets ENGAGE_TILES from it. Creatures always appear at the right edge
+// (SPAWN_AHEAD_TILES ahead), up to MAX_CREATURES at once, and wander on their
+// own; one that comes within AGGRO_TILES walks to the character.
 export const WALK_TILES_PER_S = 4;
-export const SIGHT_TILES = 4;
 export const ENGAGE_TILES = 2;
-export const APPROACH_MS = ((SIGHT_TILES - ENGAGE_TILES) / WALK_TILES_PER_S) * 1000;
+export const SPAWN_AHEAD_TILES = 6.5;
+export const MAX_CREATURES = 3; // the one being fought included
+export const SPAWN_EVERY_MS = 1200;
+export const CREATURE_TILES_PER_S = 1.5;
+export const AGGRO_TILES = 3.5;
+export const WANDER_MIN_MS = 700; // how long a creature keeps one direction (or stands)
+export const WANDER_MAX_MS = 2200;
+export const CREATURE_GAP_TILES = 0.9; // creatures never stand closer than this
 export const DEATH_RETURN_MS = 10000; // back to the same hunt after dying
 export const DEATH_XP_LOSS = 0.05; // of the XP span of the current level
 

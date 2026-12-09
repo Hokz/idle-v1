@@ -54,6 +54,14 @@ const MIGRATIONS = {
     s.x = 0;
     if (s.monster) s.monster.x = 2; // ENGAGE_TILES
   },
+  // M5 -> M6: creatures walk on the map
+  5: (s) => {
+    s.creatures = [];
+    s.spawnMs = 0;
+    s.uidSeq = 0;
+    if (s.phase === 'respawn') s.phase = 'walking';
+    if (s.phase === 'approach') s.phase = s.monster ? 'fighting' : 'walking';
+  },
 };
 
 export function migrate(state) {
