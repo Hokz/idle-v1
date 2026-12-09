@@ -246,6 +246,7 @@ function drawMap(m) {
   ui.player.classList.toggle('walking', m.walking && state.phase !== 'dead');
   // every creature on the map, walking on its own (positions from the engine)
   const alive = new Set();
+  let rank = 0; // creatures attacking together stand side by side, a bit behind the target
   for (const c of m.creatures) {
     alive.add(c.uid);
     let e = ui.creatureEls.get(c.uid);
@@ -259,8 +260,12 @@ function drawMap(m) {
     }
     const facing = c.dir > 0 ? 'east' : 'west';
     if (e.canvas.dataset.facing !== facing) { e.canvas.dataset.facing = facing; paint(e.canvas); }
-    e.root.style.left = `${Math.round(left(c.x))}px`;
+    const behind = c.attacking && !c.fighting ? ++rank : 0;
+    e.root.style.left = `${Math.round(left(c.x) + behind * 26)}px`;
+    e.root.style.bottom = `${14 + behind * 12}px`;
+    e.root.style.zIndex = String(c.fighting ? 3 : 2 - behind);
     e.root.classList.toggle('fighting', c.fighting);
+    e.root.classList.toggle('attacking', c.attacking && !c.fighting);
     e.root.classList.toggle('walking', c.dir !== 0 && !c.fighting);
     e.fill.style.width = pct(c.hp / c.maxHp);
     if (c.fighting) ui.monLeft = e.root.style.left;

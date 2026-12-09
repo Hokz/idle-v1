@@ -151,3 +151,5 @@ button.danger { background: #5a2a2a; }
 .world .fighter.creature:not(.fighting) .mname { opacity: .75; font-weight: 500; }
 .world .fighter.walking canvas { animation: bob .5s steps(2) infinite; }
 .world .float-anchor { position: absolute; bottom: 70px; width: 0; height: 0; z-index: 2; }
+.world .fighter.creature.attacking .track { opacity: .9; }
+.world .fighter.creature.attacking .mname { color: #ffb38a; opacity: 1; }

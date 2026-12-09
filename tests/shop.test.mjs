@@ -64,14 +64,14 @@ test('potions heal their share of the max, respect the cooldown and the level', 
 test('in combat the best allowed potion is drunk below the HP setting', () => {
   let s = rich(char('knight', 15));
   s = buy(buy(s, 'health_potion', 5), 'strong_health_potion', 5);
-  s = setSetting(s, 'potionHp', 0.95);
+  s = setSetting(setSetting(s, 'potionHp', 0.95), 'refill', 0);
   s = step(selectHunt(s, 'rotworms'), 30000);
   assert.ok(countOf(s, 'health_potion') < 5, 'used health potions');
   assert.equal(countOf(s, 'strong_health_potion'), 5, 'strong needs level 50');
   assert.ok(s.session.potions > 0);
 });
 
-test('refill buys up to N of the best potion when it runs out', () => {
+test('refill tops the best potion back up to N, as far as the gold goes', () => {
   let s = setSetting(rich(char('sorcerer', 15), 10000), 'refill', 7);
   assert.equal(countOf(s, 'health_potion'), 7);
   assert.equal(countOf(s, 'mana_potion'), 7);
@@ -80,6 +80,9 @@ test('refill buys up to N of the best potion when it runs out', () => {
   assert.equal(countOf(poor, 'health_potion'), 2, 'only what the gold pays');
   poor = setSetting(char('knight'), 'refill', 0);
   assert.equal(countOf(poor, 'health_potion'), 0);
+  let some = buy(rich(char('knight'), 10000), 'health_potion', 3);
+  some = setSetting(some, 'refill', 10);
+  assert.equal(countOf(some, 'health_potion'), 10, 'topped up from 3 to 10');
 });
 
 test('auto-sell turns creature loot into gold; off keeps it in the bag', () => {

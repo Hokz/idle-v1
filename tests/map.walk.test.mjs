@@ -43,15 +43,13 @@ test('every creature is born at the right edge, never more than MAX_CREATURES at
   assert.ok(seen.size > 50);
 });
 
-test('creatures wander both ways on their own, keep their distance and never pass the character', () => {
+test('creatures wander both ways on their own and never pass the character', () => {
   let s = hunting(11, 8);
   const dirs = new Set();
   for (let t = 0; t < 5 * 60000; t += B.TICK_MS) {
     s = step(s, B.TICK_MS);
     for (const c of s.creatures) dirs.add(c.dir);
-    const xs = s.creatures.map((c) => c.x).sort((a, b) => a - b);
-    for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= B.CREATURE_GAP_TILES - 1e-9);
-    if (xs.length) assert.ok(xs[0] - s.x >= B.ENGAGE_TILES - 1e-9);
+    for (const c of s.creatures) assert.ok(c.x - s.x >= B.ENGAGE_TILES - 1e-9);
   }
   assert.ok(dirs.has(1) && dirs.has(-1) && dirs.has(0), [...dirs].join(','));
 });
@@ -111,4 +109,37 @@ test('M4 and M5 saves migrate: map position, no creatures yet, walking again', (
   const v5 = { ...structuredClone(old), version: 5, x: 3, phase: 'respawn', monster: null };
   assert.equal(migrate(v5).phase, 'walking');
   step(m, 60000); // keeps running
+});
+
+test('creatures do not body block: two reach the character and both attack', () => {
+  let s = hunting(4, 8);
+  s = until(s, (t) => t.monster && t.creatures.some((c) => c.contact), 10 * 60000);
+  const other = s.creatures.find((c) => c.contact);
+  assert.ok(Math.abs(other.x - s.monster.x) < 1e-9, 'stands at the same spot as the target');
+  assert.equal(view(s).map.creatures.filter((c) => c.attacking).length, 2);
+  const hurtBy = new Set();
+  for (let t = 0; t < 6000 && s.phase === 'fighting'; t += B.TICK_MS) {
+    const n = s.log.length;
+    s = step(s, B.TICK_MS);
+    for (const l of s.log.slice(n)) if (l.kind === 'hurt') hurtBy.add(l.text.split(' ')[0] + l.text.split(' ')[1]);
+  }
+  assert.ok(hurtBy.size >= 1);
+});
+
+test('after a kill the next creature already attacking becomes the target at once', () => {
+  let s = until(hunting(4, 8), (t) => t.monster && t.creatures.some((c) => c.contact), 10 * 60000);
+  const next = s.creatures.find((c) => c.contact).uid;
+  const first = s.monster.uid;
+  s = until(s, (t) => t.monster?.uid !== first || t.phase === 'dead');
+  if (s.phase !== 'dead') assert.equal(s.monster.uid, next);
+});
+
+test('a boss fight is one on one: other creatures stop attacking and no new ones spawn', () => {
+  let s = until(hunting(4, 8), (t) => t.monster && t.creatures.some((c) => c.contact), 10 * 60000);
+  s = challengeBoss(s);
+  const n = s.creatures.length;
+  s = step(s, B.TICK_MS);
+  assert.ok(!s.creatures.some((c) => c.contact && c.id !== 'rat_king'));
+  s = step(s, 5 * B.SPAWN_EVERY_MS);
+  assert.ok(s.creatures.filter((c) => c.id !== 'rat_king').length <= n);
 });

@@ -16,13 +16,13 @@ export const RESPAWN_MS = 1000; // next monster after a kill (walking included)
 export const WALK_TILES_PER_S = 4;
 export const ENGAGE_TILES = 2;
 export const SPAWN_AHEAD_TILES = 6.5;
-export const MAX_CREATURES = 3; // the one being fought included
-export const SPAWN_EVERY_MS = 1200;
+export const MAX_CREATURES = 2; // the one being fought included
+export const SPAWN_EVERY_MS = 1800;
 export const CREATURE_TILES_PER_S = 1.5;
 export const AGGRO_TILES = 3.5;
 export const WANDER_MIN_MS = 700; // how long a creature keeps one direction (or stands)
 export const WANDER_MAX_MS = 2200;
-export const CREATURE_GAP_TILES = 0.9; // creatures never stand closer than this
+export const JOIN_FIRST_ATTACK_MS = 2000; // a creature that joins a fight already going on
 export const DEATH_RETURN_MS = 10000; // back to the same hunt after dying
 export const DEATH_XP_LOSS = 0.05; // of the XP span of the current level
 
