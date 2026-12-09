@@ -1,7 +1,9 @@
-// Combat formulas of the Tibia global 15.25 model, reimplemented from Canary
-// (Hokz/canary f6b81a8). Pure: numbers in, numbers out; rolls use the state's
+// Combat formulas of the Tibia global (M14): TibiaWiki Formulae [WIKI] first,
+// Canary (Hokz/canary f6b81a8) where the wiki has none [CANARY], [ESTIMADO] where
+// the global publishes nothing. Pure: numbers in, numbers out; rolls use the state's
 // seeded RNG. Constants in src/data/balance.js.
-import * as B from '../data/balance.js';
+import * as B_ from '../data/balance.js';
+const B_eff = (raw) => B_.effectiveAttack(raw);
 import { nextFloat } from './rng.js';
 
 // --- Rolls (src/utils/tools.cpp) -----------------------------------------------
@@ -25,59 +27,71 @@ export function normal(s, a, b) {
   return lo + Math.round(v * (hi - lo));
 }
 
-// --- Player attack (src/items/weapons/weapons.cpp) ----------------------------
-const lv5 = (level) => Math.floor(level / 5); // C++ integer division
-
-// Weapons::getMaxWeaponDamage (melee): 0 without attack.
-export function maxMelee(level, skill, attack) {
-  return attack > 0 ? Math.round(B.MELEE_FACTOR * B.ATTACK_FACTOR * attack * skill + lv5(level)) : 0;
+// --- Base damage by level [WIKI Formulae] ---------------------------------------
+// S = floor((sqrt(2L + 2025) + 5) / 10); B = floor((L + 1000) / S) + 50S - 450.
+// +1 every 5 levels up to 500, every 6 up to 1100, every 7 up to 1800...
+export function baseDamage(level) {
+  const S = Math.floor((Math.sqrt(2 * level + 2025) + 5) / 10);
+  return Math.floor((level + 1000) / S) + 50 * S - 450;
 }
 
-/**
- * Melee weapon (sword, axe, club). raw: { attack, elementAttack } raw item values.
- * Returns { min, max, physicalShare }: the rolled damage is split physical :
- * element by the raw values (WeaponMelee / Weapon::internalUseWeapon).
- */
+// [ESTIMADO] damage range around the published average: B .. 2*avg - B, rolled
+// with normal_random (concentrated in the middle).
+const spread = (B, avg) => ({ min: B, max: Math.max(B, 2 * avg - B) });
+
+// --- Player attack [WIKI Formulae] -----------------------------------------------
+
+// Melee: avg = B + floor(floor(1.2 * W) * (skill + 4) / 28). W = physical +
+// elemental attack of the weapon [CANARY]; the roll is split by the raw values.
 export function meleeRange(level, skill, raw) {
   const phys = Math.max(0, raw.attack ?? 0), elem = raw.elementAttack ?? 0;
   const total = phys + elem;
-  const max = Math.trunc(maxMelee(level, skill, B.effectiveAttack(total)) * B.MELEE_DAMAGE_MULTIPLIER);
-  // getWeaponDamage: min 0 without physical attack; with an element the split path
-  // (line ~214) always uses level/5. normal_random takes min > max as well.
-  const min = phys > 0 || elem > 0 ? lv5(level) : 0;
-  return { min, max, physicalShare: total > 0 ? phys / total : 1 };
+  const B = baseDamage(level);
+  const avg = B + Math.floor(Math.floor(B_eff(total)) * (skill + B_.SKILL_ADD) / B_.SKILL_DIV);
+  return { ...spread(B, avg), avg, physicalShare: total > 0 ? phys / total : 1 };
 }
 
-// Weapon::useFist: attack 7 (no compensation), damage 0 .. max.
+// Fist [CANARY Weapon::useFist]: W = 7 without the 1.2 compensation.
 export function fistRange(level, fistSkill) {
-  return { min: 0, max: maxMelee(level, fistSkill, B.FIST_ATTACK), physicalShare: 1 };
+  const B = baseDamage(level);
+  const avg = B + Math.floor(B_.FIST_ATTACK * (fistSkill + B_.SKILL_ADD) / B_.SKILL_DIV);
+  return { ...spread(B, avg), avg, physicalShare: 1 };
 }
 
-/**
- * Distance (bow/crossbow + ammunition, or a throwing weapon). raw: { attack,
- * elementAttack } (bow + ammunition). WeaponDistance::getWeaponDamage: against a
- * creature, elemental ammunition halves min and max.
- */
+// Distance: avg = floor(1.2 * atk * (skill + 4) / 28) + B + extra; atk =
+// ammunition + bow modifier (throwing weapons: their own attack), extra = 0
+// (no proficiency in the game). Element split as in melee.
 export function distanceRange(level, skill, raw) {
-  const elem = raw.elementAttack ?? 0;
-  const attack = B.effectiveAttack((raw.attack ?? 0) + elem);
-  let min = lv5(level);
-  let max = Math.round(B.DISTANCE_FACTOR * B.ATTACK_FACTOR * skill * attack + min);
-  if (elem) { max = Math.trunc(max / 2); min = Math.trunc(min / 2); }
-  const total = (raw.attack ?? 0) + elem;
-  return { min, max: Math.trunc(max * B.DIST_DAMAGE_MULTIPLIER), physicalShare: total > 0 ? (raw.attack ?? 0) / total : 1 };
+  const phys = Math.max(0, raw.attack ?? 0), elem = raw.elementAttack ?? 0;
+  const total = phys + elem;
+  const B = baseDamage(level);
+  const avg = Math.floor(B_eff(total) * (skill + B_.SKILL_ADD) / B_.SKILL_DIV) + B;
+  return { ...spread(B, avg), avg, physicalShare: total > 0 ? phys / total : 1 };
 }
 
-// Wands and rods: the item's own range (WeaponWand).
+// Hit chance (%) by distance and distance skill [WIKI Formulae]; 7 SQM [CANARY
+// WeaponDistance::useWeapon]. kind: 'throw' (one-handed, cap 75) or 'bow' (cap 90).
+// The bow's hit modifier is added on top.
+const HIT = {
+  throw: [null, (s) => s + 1, (s) => 2.4 * s + 8, (s) => 1.55 * s + 6, (s) => 1.25 * s + 3, (s) => s + 1, (s) => 0.8 * s + 3, (s) => Math.floor(Math.min(s, 104) * 0.7) + 2],
+  bow: [null, (s) => 1.2 * s + 1, (s) => 3.2 * s, (s) => 2 * s, (s) => 1.55 * s, (s) => 1.2 * s + 1, (s) => s, (s) => Math.min(s, 90)],
+};
+export function hitChance(kind, distance, skill, modifier = 0) {
+  const cap = kind === 'bow' ? B_.HIT_CAP_BOW : B_.HIT_CAP_THROW;
+  const f = HIT[kind][Math.max(1, Math.min(7, distance))];
+  return Math.min(cap, Math.floor(f(skill))) + modifier;
+}
+
+// Wands and rods: the item's own range [CANARY WeaponWand].
 export function wandRange(w) {
-  return { min: w.min, max: w.max, physicalShare: 0 };
+  return { min: w.min, max: w.max, avg: (w.min + w.max) / 2, physicalShare: 0 };
 }
 
 // --- Monster attack -----------------------------------------------------------
 
 // Weapons::getMaxMeleeDamage: a melee given by skill and attack (rounded up).
 export function monsterMeleeMax(skill, attack) {
-  return Math.ceil(skill * attack * B.MONSTER_MELEE_SKILL_FACTOR + attack * B.MONSTER_MELEE_ATTACK_FACTOR);
+  return Math.ceil(skill * attack * B_.MONSTER_MELEE_SKILL_FACTOR + attack * B_.MONSTER_MELEE_ATTACK_FACTOR);
 }
 
 // [min, max] of a creature's melee: explicit min/max, else skill and attack.

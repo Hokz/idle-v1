@@ -9,6 +9,7 @@
 //   startCooldowns(s, sp)  after a cast
 //   momentum(s, ms)        Momentum (forge): ms off every spell and secondary group
 import * as D from '../data/spells.js';
+import { baseDamage } from './combat.js';
 import { VOCATIONS } from '../data/vocations.js';
 import * as Items from './items.js';
 
@@ -65,7 +66,9 @@ export function formulaInputs(s) {
 }
 
 function term(f, x) {
-  return ((f.lv ?? 0) * x.level + (f.ml ?? 0) * x.ml + (f.sk ?? 0) * x.skill + (f.at ?? 0) * x.attack + (f.ska ?? 0) * x.skill * x.attack + (f.c ?? 0)) * (f.x ?? 1);
+  // level/5 of the Canary scripts is the base damage B of the wiki (same up to level 500)
+  const lvl = f.lv === 0.2 ? baseDamage(x.level) : (f.lv ?? 0) * x.level;
+  return (lvl + (f.ml ?? 0) * x.ml + (f.sk ?? 0) * x.skill + (f.at ?? 0) * x.attack + (f.ska ?? 0) * x.skill * x.attack + (f.c ?? 0)) * (f.x ?? 1);
 }
 
 // [min, max] of a spell with the multiplier of Ajustes.

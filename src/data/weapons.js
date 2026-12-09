@@ -11,8 +11,10 @@
 //
 // This file holds the weapons' data (raw item values). The formulas are in
 // src/engine/combat.js and their constants in src/data/balance.js (M14).
-// Wand/rod: each shot GIVES the mana the wand used to cost (15.25, Canary
-// wandManaGenerationPercent) and spends none.
+// Wand/rod: each shot gives the item's mana back (15.25, Canary
+// wandManaGenerationPercent; user kept it, 2026-12-09).
+// Hit chance (M14): the wiki table by distance and skill (src/engine/combat.js),
+// plus the bow's modifier (hitBonus).
 // Optional element of a weapon or ammunition: element + elementAttack (raw).
 //
 // Weapons of this game that Tibia does not have use, as reference, the Tibia
@@ -29,8 +31,8 @@ export const WEAPON_SOURCE = 'Canary (Hokz/canary f6b81a8): weapons.cpp, items.x
 
 // Ammunition the game gives bows and crossbows (the game has no ammo slot).
 export const AMMO = {
-  arrow: { name: 'Arrow', attack: 25, hitChance: 91 },
-  bolt: { name: 'Bolt', attack: 30, hitChance: 87 },
+  arrow: { name: 'Arrow', attack: 25 },
+  bolt: { name: 'Bolt', attack: 30 },
 };
 
 // level: minimum level to use it, from Canary items.xml (no level there = 0);
@@ -50,11 +52,11 @@ export const WEAPONS = {
   // paladin (distance). Throwing weapons: their own attack and hit chance.
   // Bows: attack of the bow (0 for the old ones) + the ammunition, hit chance of
   // the ammunition + the bow's bonus.
-  spear: { type: 'distance', level: 0, attack: 25, range: 3, hitChance: 76 },
+  spear: { type: 'distance', level: 0, attack: 25, range: 3 },
   bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 0 },
   crossbow: { type: 'distance', level: 0, attack: 0, ammo: 'bolt', range: 5, hitBonus: 0 },
   elven_bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 5, ref: 'elvish bow' },
-  royal_trident: { type: 'distance', level: 80, attack: 65, range: 4, hitChance: 96, ref: 'assassin star' },
+  royal_trident: { type: 'distance', level: 80, attack: 65, range: 4, ref: 'assassin star' },
   // mages (wand / rod): damage, mana it used to cost (now given back), element
   wand_vortex: { type: 'wand', level: 6, min: 8, max: 18, mana: 1, range: 3, element: 'energy' },
   snakebite_rod: { type: 'wand', level: 6, min: 8, max: 18, mana: 2, range: 3, element: 'earth' },
@@ -80,8 +82,9 @@ export function weaponOf(itemId) {
   if (w.type === 'distance' && w.ammo) {
     const a = AMMO[w.ammo];
     // Canary WeaponDistance::getWeaponDamage: ammunition + bow (+ ammunition element)
-    return { ...w, attack: w.attack + a.attack, elementAttack: a.elementAttack ?? 0, element: a.element, hitChance: a.hitChance + (w.hitBonus ?? 0) };
+    return { ...w, attack: w.attack + a.attack, elementAttack: a.elementAttack ?? 0, element: a.element, hitKind: 'bow', hitBonus: w.hitBonus ?? 0 };
   }
+  if (w.type === 'distance') return { ...w, hitKind: 'throw', hitBonus: w.hitBonus ?? 0 }; // throwing weapon
   return { ...w };
 }
 
@@ -95,8 +98,7 @@ for (const id of Object.keys(WEAPONS)) {
 const NUM = (label, min, max, step) => ({ label, unit: '', min, max, step });
 const FIELDS = {
   level: NUM('level mínimo', 0, 2000, 1),
-  attack: NUM('ataque', 0, 1000, 1), range: NUM('alcance (SQM)', 1, 10, 1), hitChance: NUM('chance de acerto (%)', 0, 100, 1),
-  hitBonus: NUM('acerto a mais (%)', 0, 100, 1), min: NUM('dano mínimo', 0, 10000, 1), max: NUM('dano máximo', 0, 10000, 1), mana: NUM('mana devolvida por tiro', 0, 1000, 1),
+  attack: NUM('ataque', 0, 1000, 1), range: NUM('alcance (SQM)', 1, 10, 1), hitBonus: NUM('acerto a mais (%)', 0, 100, 1), min: NUM('dano mínimo', 0, 10000, 1), max: NUM('dano máximo', 0, 10000, 1), mana: NUM('mana devolvida por tiro', 0, 1000, 1),
 };
 defineTuningLeaves({
   id: 'armas',

@@ -781,7 +781,7 @@ function monsterTurn(s, voc, mon, m) {
 }
 
 // --- Basic attack: melee, distance, wand/rod and fists -------------------------
-// Tibia global 15.25 formulas from Canary (src/engine/combat.js, M14).
+// Tibia global formulas (TibiaWiki Formulae, Canary): src/engine/combat.js (M14).
 
 // [min, max] of the basic attack with what is worn now, and the weapon.
 export function basicAttackRange(s) {
@@ -805,8 +805,10 @@ function basicAttack(s, voc, f) {
   s.playerAttackMs = B.ATTACK_INTERVAL_MS;
   s.session.attacks++;
   const ranged = w.type !== 'melee';
-  // WeaponDistance::useWeapon: hit if chance >= uniform_random(1, 100)
-  if (w.type === 'distance' && w.hitChance < Combat.uniform(s, 1, 100)) {
+  // hit chance [WIKI] by distance and skill, + the bow's modifier; hit if
+  // chance >= uniform_random(1, 100) [CANARY WeaponDistance::useWeapon]
+  const chance = w.type === 'distance' ? Combat.hitChance(w.hitKind, cheb(f.x, f.y, s.pos.x, s.pos.y), p.skills.distance.value + Items.gearStats(s).skill, w.hitBonus) : 100;
+  if (chance < Combat.uniform(s, 1, 100)) {
     fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
     log(s, 'hit', `Você erra ${m.name}.`);
     train(s, voc, voc.skill, 1);
@@ -817,13 +819,14 @@ function basicAttack(s, voc, f) {
   let dmg;
   if (w.type === 'wand') {
     dmg = Math.max(0, Math.round(raw * tfx.factor)); // elemental: armor does not block it
+    // 15.25: a shot gives the item's mana back (user kept it, 2026-12-09)
     const before = p.mana;
-    p.mana = Math.min(Items.maxManaOf(s), p.mana + w.mana * B.WAND_MANA_GENERATION);
+    p.mana = Math.min(Items.maxManaOf(s), p.mana + (w.mana ?? 0) * B.WAND_MANA_GENERATION);
     if (p.mana > before) fx(s, 'mana', Math.round(p.mana - before));
   } else {
     // physical part : element part, by the raw attack values (no element weapon yet)
     const phys = Math.trunc(raw * physicalShare), elem = raw - phys;
-    const armor = m.armor * (f.elite ? B.MINIBOSS_FACTOR : 1); // armor/defense: next block (M14.2)
+    const armor = m.armor * (f.elite ? B.MINIBOSS_FACTOR : 1); // armor/defense: the defense block replaces this (M14.2)
     dmg = Math.max(0, Math.round((phys - range(s, armor / 2, armor)) * tfx.factor)) + Math.round(elem * tfx.factor);
   }
   f.hp -= dmg;

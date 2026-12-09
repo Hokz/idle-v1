@@ -135,10 +135,10 @@ test('equipment changes damage, damage taken and max HP/mana', () => {
   const naked = setAutoEquip(bare(char('knight', 30)), false);
   const geared = equip(equip(equip(withItems(naked, 'longsword', 'plate_armor', 'bone_amulet'), 'longsword'), 'plate_armor'), 'bone_amulet');
   const a = combatStats(naked), b = combatStats(geared);
-  // Tibia melee formula: fists (attack 7, skill 10) vs longsword (17 x 1.2) with the melee skill
+  // wiki melee: avg = B + floor(floor(1.2 W) (skill + 4) / 28), max = 2 avg - B (B = 6 at level 30)
   const sk = naked.player.skills.melee.value;
-  assert.equal(a.maxHit, Math.round(0.085 * 7 * 10 + 30 / 5));
-  assert.equal(b.maxHit, Math.round(0.085 * 17 * 1.2 * sk + 30 / 5));
+  assert.equal(a.maxHit, 2 * (6 + Math.floor(7 * 14 / 28)) - 6);
+  assert.equal(b.maxHit, 2 * (6 + Math.floor(Math.floor(1.2 * 17) * (sk + 4) / 28)) - 6);
   assert.ok(Math.abs(b.reduction - a.reduction - 8 * B.ARMOR_PER_POINT) < 1e-9);
   assert.equal(b.maxHp, Math.round(a.maxHp * 1.05));
   const mage = equip(withItems(setAutoEquip(char('sorcerer', 30), false), 'blue_robe'), 'blue_robe');

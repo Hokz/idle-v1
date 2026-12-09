@@ -69,8 +69,9 @@ test('the whole room comes for the character at once', () => {
 });
 
 test('later rooms spawn their creatures stronger', () => {
-  const s = until(hunting(), (t) => t.room.n === 5 && t.creatures.length > 0);
-  const c = s.creatures[0];
+  const plain = (c) => !c.elite && !c.stacks && !c.fiendish; // no mini boss or forge bonus
+  const s = until(hunting(), (t) => t.room.n === 5 && t.creatures.some(plain));
+  const c = s.creatures.find(plain);
   assert.equal(c.lvl, 5);
   assert.equal(c.maxHp, Math.round(MONSTERS[c.id].hp * B.roomHp(5)));
   assert.ok(c.maxHp > MONSTERS[c.id].hp);
