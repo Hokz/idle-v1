@@ -18,12 +18,14 @@ import * as Items from './items.js';
 import { newForge } from './forge.js';
 import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
-import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS } from '../data/forge.js';
+import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS } from '../data/forge.js';
+import * as Spells from './spells.js';
+import { ELEMENT_NAMES } from '../data/spells.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 12;
+export const STATE_VERSION = 13;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -76,6 +78,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
     forge: newForge(), // { dust, dustLimit } (M10)
     avatarUntil: 0, // Transcendence avatar ends at this timeMs (M10.4)
+    spells: Spells.newSpellState(), // cooldowns of spells and groups (M12)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
     potionMs: 0,
@@ -204,13 +207,18 @@ function potionUsed(s, id, gain) {
 }
 
 // In combat: drinks the best potion when HP or mana fall below the settings.
+// Mages pay mana per attack; with spells on, every vocation spends mana (M12).
+export function spendsMana(voc) {
+  return voc.usesMana || Spells.spellsOn();
+}
+
 function autoPotion(s, voc) {
   if (s.potionMs > 0) return;
   const p = s.player;
   const bag = s.inventory.map((e) => e.id);
   let id = null;
   if (p.hp < s.settings.potionHp * Items.maxHpOf(s)) id = Items.bestPotion(s, 'hp', bag);
-  if (!id && voc.usesMana && p.mana < s.settings.potionMana * Items.maxManaOf(s)) id = Items.bestPotion(s, 'mana', bag);
+  if (!id && spendsMana(voc) && p.mana < s.settings.potionMana * Items.maxManaOf(s)) id = Items.bestPotion(s, 'mana', bag);
   if (!id) return;
   const r = Items.drink(s, id);
   if (typeof r !== 'string') potionUsed(s, id, r);
@@ -223,7 +231,7 @@ function refill(s) {
   if (!n) return;
   const voc = VOCATIONS[s.player.vocation];
   const shopIds = SHOP_SELLS.map((x) => x.id);
-  for (const kind of voc.usesMana ? ['hp', 'mana'] : ['hp']) {
+  for (const kind of spendsMana(voc) ? ['hp', 'mana'] : ['hp']) {
     const id = Items.bestPotion(s, kind, shopIds);
     const have = id ? Items.countOf(s, id) : 0;
     if (!id || have >= n) continue;
@@ -674,7 +682,11 @@ function fight(s, voc) {
   const m = creature(mon.id);
   autoPotion(s, voc);
   // Momentum and Transcendence are checked every 2 s of combat (M10.4)
-  if (TierFx.onCombatTick(s, B.TICK_MS).includes('transcendence')) log(s, 'level', `Transcendence: você assume a forma de Avatar por ${TRANSCENDENCE_MS / 1000} s.`);
+  const tierFx = TierFx.onCombatTick(s, B.TICK_MS);
+  if (tierFx.includes('transcendence')) log(s, 'level', `Transcendence: você assume a forma de Avatar por ${TRANSCENDENCE_MS / 1000} s.`);
+  if (tierFx.includes('momentum') && Spells.momentum(s, MOMENTUM_COOLDOWN_MS)) log(s, 'level', `Momentum: as magias voltam ${MOMENTUM_COOLDOWN_MS / 1000} s mais cedo.`);
+  // spells (M12): healing first, then attack; a kill by spell ends this tick
+  if (castSpells(s, voc)) return;
 
   // Player first when both are ready on the same tick.
   if (s.playerAttackMs <= 0) {
@@ -707,6 +719,59 @@ function fight(s, voc) {
   // the target and every other creature already next to the character attack
   if (monsterTurn(s, voc, mon, m)) return;
   for (const c of s.creatures) if (c.contact && monsterTurn(s, voc, c, creature(c.id))) return;
+}
+
+// Spells (M12). Healing and attack have their own groups, so both can go in the
+// same tick. Returns true if the creature being fought died.
+function castSpells(s, voc) {
+  if (!Spells.spellsOn()) return false;
+  const p = s.player;
+  const heal = Spells.pickHeal(s);
+  if (heal) {
+    const [a, b] = Spells.spellRange(s, heal);
+    p.mana -= heal.mana;
+    Spells.startCooldowns(s, heal);
+    const before = p.hp;
+    p.hp = Math.min(Items.maxHpOf(s), p.hp + Math.round(range(s, a, b)));
+    fx(s, 'heal', Math.round(p.hp - before));
+    log(s, 'heal', `Você usa ${heal.name} (${heal.words}) e recupera ${Math.round(p.hp - before)} de vida.`);
+    s.session.heals = (s.session.heals ?? 0) + 1;
+    train(s, voc, 'magic', heal.mana);
+  }
+  const foes = [s.monster, ...s.creatures].filter(Boolean);
+  const armorOf = (f) => creature(f.id).armor * (f.elite ? B.MINIBOSS_FACTOR : 1);
+  const pick = Spells.pickAttack(s, foes, armorOf);
+  if (!pick) return false;
+  const sp = pick.spell;
+  p.mana -= sp.mana;
+  Spells.startCooldowns(s, sp);
+  s.session.spells = (s.session.spells ?? 0) + 1;
+  const [a, b] = Spells.spellRange(s, sp);
+  const roll = range(s, a, b);
+  const tfx = TierFx.onPlayerAttack(s); // Onslaught and the avatar apply to spells too
+  const hits = [];
+  for (const f of pick.hits) {
+    const m = creature(f.id);
+    let dmg = 0;
+    for (const part of sp.echo ? [1, sp.echo] : [1]) {
+      const armor = sp.blockArmor ? range(s, armorOf(f) / 2, armorOf(f)) : 0;
+      dmg += Math.max(0, Math.round((roll * part - armor) * tfx.factor));
+    }
+    f.hp -= dmg;
+    hits.push(`${m.name} ${dmg}`);
+    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y });
+  }
+  fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element });
+  const extra = tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '';
+  log(s, 'hit', `Você usa ${sp.name} (${sp.words}, ${ELEMENT_NAMES[sp.element]}): ${hits.join(', ')}${extra}.`);
+  train(s, voc, 'magic', sp.mana);
+  // creatures killed by the spell: the others first, the target last
+  for (const f of pick.hits) if (f !== s.monster && f.hp <= 0) reward(s, voc, f, creature(f.id), false);
+  if (s.monster && s.monster.hp <= 0) {
+    kill(s, voc, creature(s.monster.id));
+    return true;
+  }
+  return false;
 }
 
 // One creature's attack timer; returns true if the character died.
@@ -751,10 +816,16 @@ export function combatStats(state) {
 }
 
 function kill(s, voc, m) {
+  reward(s, voc, s.monster, m, true);
+}
+
+// A creature died: XP, loot, room progress and forge. `isTarget`: it was the
+// creature being fought (the character then picks the next one or rests); else
+// it was hit by an area spell and the fight goes on (M12).
+function reward(s, voc, dead, m, isTarget) {
   const p = s.player;
-  const elite = Boolean(s.monster?.elite);
-  const dead = s.monster;
-  const gain = Math.round(m.xp * B.XP_RATE * B.roomHp(s.monster?.lvl ?? 1) * (elite ? B.MINIBOSS_FACTOR : 1) * Influence.xpFactor(dead));
+  const elite = Boolean(dead?.elite);
+  const gain = Math.round(m.xp * B.XP_RATE * B.roomHp(dead?.lvl ?? 1) * (elite ? B.MINIBOSS_FACTOR : 1) * Influence.xpFactor(dead));
   if (elite) s.session.minibosses = (s.session.minibosses ?? 0) + 1;
   p.xp += gain;
   s.session.xp += gain;
@@ -763,14 +834,17 @@ function kill(s, voc, m) {
     s.session.bosses++;
     s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
   }
-  s.monster = null;
+  if (isTarget) s.monster = null;
+  else s.creatures = s.creatures.filter((c) => c !== dead);
   roomKill(s, m);
-  const next = s.creatures.find((c) => c.contact);
-  if (next) engage(s, next);
-  else if (needsRest(s, voc)) {
-    s.phase = 'resting';
-    log(s, 'info', 'Você para e descansa.');
-  } else s.phase = 'walking';
+  if (isTarget) {
+    const next = s.creatures.find((c) => c.contact);
+    if (next) engage(s, next);
+    else if (needsRest(s, voc)) {
+      s.phase = 'resting';
+      log(s, 'info', 'Você para e descansa.');
+    } else s.phase = 'walking';
+  }
   log(s, m.boss || elite ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : elite ? 'derrotou o mini boss' : 'matou'} ${m.name}${forgeTag(dead)} e ganhou ${gain} de XP.`);
   let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
@@ -896,8 +970,8 @@ function log(s, kind, text) {
   if (s.log.length > B.LOG_LINES) s.log.splice(0, s.log.length - B.LOG_LINES);
 }
 
-function fx(s, on, amount, items) {
-  s.fx.push({ id: ++s.fxSeq, t: s.timeMs, on, amount, ...(items ? { items } : {}) });
+function fx(s, on, amount, items, extra) {
+  s.fx.push({ id: ++s.fxSeq, t: s.timeMs, on, amount, ...(items ? { items } : {}), ...(extra ?? {}) });
   if (s.fx.length > B.FX_KEPT) s.fx.splice(0, s.fx.length - B.FX_KEPT);
 }
 

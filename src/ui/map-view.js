@@ -10,6 +10,8 @@ const RES = 2; // canvas pixels per screen pixel, for crisp text
 const MINIBOSS_COLOR = '#ff3bf5'; // outline and name of a mini boss
 const INFLUENCED_COLOR = '#b48cff'; // badge with the number of stacks (M10.2)
 const FIENDISH_COLOR = '#ff8a1f'; // "!" badge and orange glow on the name (M10.2)
+const FLASH_MS = 450; // how long a spell area stays lit (M12)
+const ELEMENT_COLORS = { physical: '#d9d9d9', fire: '#ff7a1a', energy: '#b06bff', earth: '#4fc94f', ice: '#7fd6ff', holy: '#ffe36b', death: '#8a1f2e', heal: '#62e862' };
 
 export function createMapView(cat) {
   const canvas = document.createElement('canvas');
@@ -19,6 +21,7 @@ export function createMapView(cat) {
   const ctx = canvas.getContext('2d');
   const images = new Map(); // url -> HTMLImageElement | null (loading)
   const floats = []; // { text, color, x, y, t0 }
+  const flashes = []; // spell areas (M12): { cells, color, t0 }
 
   function image(r) {
     const key = `${r.visual.pack}/${r.visual.sprite}`;
@@ -160,6 +163,16 @@ export function createMapView(cat) {
     things.push({ kind: 'player', x: m.player.x, y: m.player.y, oy: Math.max(m.player.y, m.player.sqm.y) });
     things.sort((a, b) => a.oy - b.oy || a.x - b.x);
 
+    // spell areas: the SQM hit light up in the colour of the element, then fade
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i];
+      const k = (now - f.t0) / FLASH_MS;
+      if (k >= 1) { flashes.splice(i, 1); continue; }
+      ctx.globalAlpha = 0.55 * (1 - k);
+      ctx.fillStyle = f.color;
+      for (const c of f.cells) ctx.fillRect(px(c.x) + 2, py(c.y) + 2, SQM_PX - 4, SQM_PX - 4);
+      ctx.globalAlpha = 1;
+    }
     const target = m.creatures.find((c) => c.fighting);
     if (target) { // red square on the target, like the client
       ctx.strokeStyle = '#ff2b2b';
@@ -229,5 +242,9 @@ export function createMapView(cat) {
     floats.push({ text, color, x: at.x, y: at.y, t0: now, ms, dx });
   }
 
-  return { canvas, draw, float };
+  function flash(cells, element, now) {
+    flashes.push({ cells, color: ELEMENT_COLORS[element] ?? '#ffffff', t0: now });
+  }
+
+  return { canvas, draw, float, flash };
 }

@@ -6,6 +6,9 @@ import {
   convergenceTransferQuote, convergenceTransfer, convertDustToSlivers, convertSliversToCore, raiseDustLimit,
 } from '../engine/forge.js';
 import { tierEffectsView } from '../engine/tier-effects.js';
+import { spellsView } from '../engine/spells.js';
+import { GROUP_NAMES, ELEMENT_NAMES, SPELL_HEAL_BELOW, SPELL_MANA_RESERVE } from '../data/spells.js';
+import { spendsMana } from '../engine/engine.js';
 import { NAMES as FORGE_NAMES, DUST_TO_SLIVERS, SLIVERS_TO_CORE, DUST_LIMIT_MAX, DUST_LIMIT_STEP, CONVERGENCE_CLASS, TRANSFER_MIN_TIER } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
 import { offline, OFFLINE_SUMMARY_MS } from '../engine/engine.js';
@@ -116,8 +119,8 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'log', 'game', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
+const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'spells', 'log', 'game', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', spells: 'Magias', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -201,13 +204,14 @@ function draw() {
   const now = performance.now();
   for (const f of state.fx) {
     if (f.id <= ui.lastFx) continue;
-    const at = f.on === 'loot' || f.on === 'monster' ? ui.lastTarget ?? m.player.sqm : m.player.sqm;
+    if (f.on === 'spell') { ui.map.flash(f.cells ?? [], f.element, now); continue; }
+    const at = f.x !== undefined ? { x: f.x, y: f.y } : f.on === 'loot' || f.on === 'monster' ? ui.lastTarget ?? m.player.sqm : m.player.sqm;
     if (f.on === 'loot') {
       if (f.amount) ui.map.float(`+${f.amount} gold`, '#ffd34d', at, now, 1600, 0);
       continue;
     }
     const heal = f.on === 'heal' || f.on === 'mana';
-    const color = f.on === 'monster' ? '#ff4d4d' : f.on === 'player' ? '#ff8a3d' : f.on === 'mana' ? '#5aa8ff' : '#62e862';
+    const color = f.on === 'monster' || f.on === 'spellhit' ? '#ff4d4d' : f.on === 'player' ? '#ff8a3d' : f.on === 'mana' ? '#5aa8ff' : '#62e862';
     ui.map.float(heal ? `+${f.amount}` : f.amount ? `-${f.amount}` : '0', f.amount ? color : '#9aa4b2', at, now, 1000, ((f.id * 37) % 16) - 8);
   }
   ui.lastFx = state.fxSeq;
@@ -230,6 +234,7 @@ function drawTab(force, vw = view(state)) {
   else if (tab === 'tuning') key = `t${JSON.stringify(tuning)}|${ui.tuneMsg ?? ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
+  else if (tab === 'spells') key = `m${JSON.stringify(spellsView(state).map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'equip' ? ui.forge : null])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (!force && key === ui.lastKey) return;
@@ -261,6 +266,8 @@ function drawTab(force, vw = view(state)) {
         el('b', {}, SKILL_NAMES[sk.id]), el('b', {}, String(sk.value)),
         el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(sk.progress)}` })),
         el('small', {}, `${pct(sk.progress)} para o próximo (${fmt(sk.tries)} / ${fmt(sk.need)}${sk.id === 'magic' ? ' de mana gasta' : ''})`)))));
+  } else if (tab === 'spells') {
+    drawSpells();
   } else if (tab === 'equip') {
     drawEquip(vw);
   } else if (tab === 'bag') {
@@ -271,6 +278,22 @@ function drawTab(force, vw = view(state)) {
     ui.tabBody.replaceChildren(el('ul', { class: 'log' }, [...state.log].reverse().map((l) =>
       el('li', { class: l.kind }, el('span', { class: 't' }, clock(l.t)), l.text))));
   }
+}
+
+// ---------------------------------------------------------------------------
+// Spells (M12): what the character knows, what blocks each one, cooldowns.
+
+function drawSpells() {
+  const list = spellsView(state);
+  const rule = el('p', { class: 'note' }, `Uso automático: cura abaixo de ${pct(SPELL_HEAL_BELOW)} de vida com a cura mais forte pronta; ataque com a magia de maior dano somando a área, guardando ${pct(SPELL_MANA_RESERVE)} da mana para cura. Tudo ajustável na aba Ajustes.`);
+  ui.tabBody.replaceChildren(rule, el('div', { class: 'spells' }, list.map((x) => {
+    const status = !x.on ? 'desligada em Ajustes' : x.problem ? x.problem : x.waitMs > 0 ? `pronta em ${Math.ceil(x.waitMs / 1000)} s` : 'pronta';
+    const groups = [GROUP_NAMES[x.group], x.secondary ? GROUP_NAMES[x.secondary] : null].filter(Boolean).join(' + ');
+    return el('div', { class: `spell${x.problem || !x.on ? ' locked' : ''}` },
+      el('b', {}, x.name), el('small', { class: 'words' }, x.words),
+      el('small', {}, `level ${x.level} · ${x.mana} mana · ${x.group === 'healing' ? 'cura' : 'dano'} ${fmt(x.min)}–${fmt(x.max)} (${ELEMENT_NAMES[x.element]}) · ${x.cooldownMs / 1000} s · ${groups}`),
+      el('small', { class: 'status' }, status));
+  })));
 }
 
 // ---------------------------------------------------------------------------
@@ -354,7 +377,7 @@ function drawEquip(vw) {
 function tierEffectsLine() {
   const t = tierEffectsView(state);
   const pct = (x) => `${(x * 100).toFixed(2).replace('.', ',')}%`;
-  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum (sem magias ainda)', transcendence: t.transcendenceOn ? 'Transcendence' : 'Transcendence (sem Avatar ainda)' };
+  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum', transcendence: t.transcendenceOn ? 'Transcendence' : 'Transcendence (desligado em Ajustes)' };
   const parts = Object.entries(names).filter(([k]) => t[k].tier > 0).map(([k, n]) => `${n} ${pct(t[k].chance)}`);
   if (t.amplification.tier > 0) parts.push(`Amplification +${pct(t.amplification.bonus)}`);
   return parts.length ? el('p', { class: 'note' }, `Efeitos de tier: ${parts.join(' · ')}`) : null;
@@ -392,7 +415,7 @@ function drawPotions(vw) {
   const key = JSON.stringify([vw.potions, vw.potionReady]);
   if (ui.potions.dataset.key === key) return;
   ui.potions.dataset.key = key;
-  ui.potions.replaceChildren(...vw.potions.filter((p) => p.kind === 'hp' || vw.vocation.usesMana).map((p) => {
+  ui.potions.replaceChildren(...vw.potions.filter((p) => p.kind === 'hp' || spendsMana(vw.vocation)).map((p) => {
     const label = p.kind === 'hp' ? 'vida' : 'mana';
     if (!p.id) return el('span', { class: 'potion empty' }, `sem poção de ${label}`);
     return el('button', { type: 'button', class: 'potion', disabled: !vw.potionReady, title: `Usar ${ITEMS[p.id].name}`, onclick: () => act(usePotion(state, p.id)) },

@@ -3,6 +3,7 @@
 //
 //   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
 import { STATE_VERSION } from '../engine/engine.js';
+import { newSpellState } from '../engine/spells.js';
 import { emptyEquipment, emptyEquipmentTier } from '../engine/items.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
@@ -104,6 +105,11 @@ const MIGRATIONS = {
   // M10.1 -> M10.2: influenced and fiendish creatures; no Premium yet
   11: (s) => {
     s.premium = false;
+  },
+  // M11.5 -> M12: spells. Every vocation has a magic level now; cooldowns start free.
+  12: (s) => {
+    s.player.skills.magic ??= { value: 0, tries: 0 };
+    s.spells = newSpellState();
   },
 };
 
