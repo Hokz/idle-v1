@@ -72,11 +72,11 @@ test('kills give gold and loot; the session counts them', () => {
 });
 
 test('equip rules: vocation, level, bag', () => {
-  let s = withItems(bare(char('knight', 15)), 'sword', 'bow', 'morning_star', 'wand_spark');
+  let s = withItems(bare(char('knight', 15)), 'sword', 'bow', 'giant_sword', 'wand_spark');
   s = setAutoEquip(s, false);
   assert.equal(equip(s, 'bow').equipment.weapon, null, 'paladin weapon on a knight');
   assert.equal(equip(s, 'wand_spark').equipment.weapon, null);
-  assert.equal(equip(s, 'morning_star').equipment.weapon, null, 'level 60 item at level 15');
+  assert.equal(equip(s, 'giant_sword').equipment.weapon, null, 'level 55 item (Tibia) at level 15');
   assert.equal(equip(s, 'leather_armor').equipment.armor, null, 'not in the bag');
   const e = equip(s, 'sword');
   assert.equal(e.equipment.weapon, 'sword');

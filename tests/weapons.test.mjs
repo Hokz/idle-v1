@@ -6,7 +6,7 @@ import * as W from '../src/data/weapons.js';
 import { ITEMS } from '../src/data/items.js';
 import { createCharacter, selectHunt, step, basicAttackRange, STATE_VERSION } from '../src/engine/engine.js';
 import { migrate } from '../src/save/save.js';
-import { tuningGroups } from '../src/data/tuning.js';
+import { tuningGroups, applyTuning } from '../src/data/tuning.js';
 
 const MIN = 60 * 1000;
 const char = (vocation, level = 30, seed = 5) => {
@@ -104,4 +104,26 @@ test('save v13 without a weapon gets the starting weapon; one with a weapon in t
 
 test('weapon numbers are on the Ajustes screen', () => {
   assert.ok(tuningGroups().some((g) => g.id === 'armas'));
+});
+
+test('weapon levels and Tibia wands follow Canary items.xml; each class uses its own weapons', () => {
+  assert.deepEqual([ITEMS.wand_inferno.level, W.WEAPONS.wand_inferno.min, W.WEAPONS.wand_inferno.max, W.WEAPONS.wand_inferno.element], [33, 56, 74, 'fire']);
+  assert.equal(ITEMS.giant_sword.level, 55);
+  assert.equal(ITEMS.wand_vortex.level, 6);
+  assert.equal(ITEMS.morning_star.level, 0, 'no level in Tibia');
+  const want = { melee: ['knight'], distance: ['paladin'] };
+  for (const [id, w] of Object.entries(W.WEAPONS)) {
+    const v = ITEMS[id].vocations;
+    if (w.type === 'wand') assert.ok(v.length === 1 && (v[0] === 'sorcerer') === id.startsWith('wand'), id);
+    else assert.deepEqual(v, want[w.type], id);
+  }
+});
+
+test('the weapon level is editable in Ajustes and the equip rules read it', () => {
+  const g = tuningGroups().find((x) => x.id === 'armas');
+  const key = Object.keys(g.fields).find((k) => /giant_sword.*level/.test(k));
+  assert.ok(key);
+  applyTuning({ armas: { [key]: 10 } });
+  try { assert.equal(ITEMS.giant_sword.level, 10); } finally { applyTuning({}); }
+  assert.equal(ITEMS.giant_sword.level, 55);
 });
