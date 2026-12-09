@@ -9,9 +9,8 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { HUNTS } from '../src/data/hunts.js';
 import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
 import { countOf } from '../src/engine/items.js';
-import { configure, eligibleSpecies, eligibleCreature, worldTick, onKill, onRoomPopulated, worldPlaces, hpFactor, dmgFactor, xpFactor, canGetDust } from '../src/engine/influence.js';
+import { configure, eligibleSpecies, eligibleCreature, onKill, onRoomPopulated, hpFactor, dmgFactor, xpFactor, canGetDust } from '../src/engine/influence.js';
 
-const uniform = (r) => r * F.FIENDISH_RESPAWN_MAX_MS;
 const char = (hunt = null, vocation = 'knight', level = 200) => {
   const s = createCharacter({ name: 'Teste', vocation, level, seed: 7 });
   return hunt ? selectHunt(s, hunt, { ignoreLevel: true }) : s;
@@ -20,34 +19,22 @@ const withConfig = (o, fn) => {
   const restore = configure(o);
   try { return fn(); } finally { restore(); }
 };
-// advances only the world timers (no combat), 100 ms at a time
-const worldFor = (s, ms, each = () => {}) => {
-  for (let t = 0; t < ms; t += B.TICK_MS) {
-    s.timeMs += B.TICK_MS;
-    worldTick(s);
-    each(s);
-  }
-};
-
-test('PENDENTE values stay null until the user gives them; influenced chance is 15%', () => {
+test('chances given by the user; PENDENTE values stay null', () => {
   assert.equal(F.INFLUENCED_CHANCE, 0.15);
-  for (const k of ['INFLUENCED_STACK_WEIGHTS', 'FIENDISH_RESPAWN', 'SLIVER_DROP', 'SLIVER_LOOT_BONUS']) {
+  assert.deepEqual(F.INFLUENCED_STACK_WEIGHTS, [1, 1, 1, 1, 1]);
+  assert.equal(F.FIENDISH_ROOM_CHANCE, 0.05);
+  assert.equal(F.FIENDISH_PER_ROOM, 1);
+  for (const k of ['SLIVER_LOOT_BONUS']) {
     assert.equal(F[k], null, `${k} is PENDENTE`);
   }
 });
 
-test('stack table: HP, damage and XP match the spec; dust 3 to 20, more and more often with the level', () => {
+test('stack table: HP, damage and XP match the spec', () => {
   const want = {
     1: [0.5, 0.35, 0.1], 2: [0.65, 0.45, 0.2], 3: [0.8, 0.55, 0.3],
     4: [0.95, 0.65, 0.4], 5: [1.1, 0.75, 0.5], fiendish: [2.6, 1.75, 1.5],
   };
   for (const [k, [hp, dmg, xp]] of Object.entries(want)) assert.deepEqual(F.STACKS[k], { hp, dmg, xp }, k);
-  const levels = [1, 2, 3, 4, 5, 'fiendish'].map((k) => F.DUST_DROP[k]);
-  assert.ok(levels.every((d) => d.min >= 3 && d.max <= 20 && d.min <= d.max && d.chance > 0 && d.chance <= 1));
-  for (let i = 1; i < levels.length; i++) {
-    assert.ok(levels[i].chance > levels[i - 1].chance && levels[i].max > levels[i - 1].max && levels[i].min >= levels[i - 1].min);
-  }
-  assert.equal(F.DUST_DROP.fiendish.max, 20);
   assert.equal(F.FIENDISH_STACKS, 15);
   for (let n = 1; n <= 5; n++) {
     const c = { stacks: n };
@@ -69,14 +56,20 @@ test('eligibility: common hunt creatures with loot; never starting area, bosses 
   assert.equal(eligibleSpecies('dragon', 'cyclops'), false, 'only creatures of that hunt');
   assert.equal(eligibleCreature({ id: 'dragon', elite: true }, 'dragons'), false);
   assert.equal(eligibleCreature({ id: 'dragon' }, 'dragons'), true);
-  assert.ok(worldPlaces().every((p) => p.huntId !== 'rats'));
-  assert.equal(worldPlaces().length, 50);
 });
 
-test('while the stack weights are PENDENTE nothing is born influenced', () => {
-  const s = char('dragons');
-  assert.ok(s.creatures.length > 0);
-  assert.ok(s.creatures.every((c) => !c.stacks && !c.fiendish));
+test('about 15% of eligible creatures are born influenced, each level 1-5 about 20%', () => {
+  let s = char('dragons');
+  const count = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  let n = 0;
+  for (let k = 0; k < 3000; k++) {
+    s.creatures = Array.from({ length: 10 }, (_, i) => ({ uid: i, id: 'dragon', hp: 100, maxHp: 100 }));
+    onRoomPopulated(s);
+    for (const c of s.creatures) { count[c.stacks ?? 0]++; n++; }
+  }
+  const infl = n - count[0];
+  assert.ok(Math.abs(infl / n - 0.15) < 0.01, `influenced ${infl / n}`);
+  for (let l = 1; l <= 5; l++) assert.ok(Math.abs(count[l] / infl - 0.2) < 0.02, `level ${l}: ${count[l] / infl}`);
 });
 
 test('influenced: born with 1-5 stacks and the HP bonus; ineligible creatures never are', () => {
@@ -108,103 +101,62 @@ test('mini boss is never influenced or fiendish', () => {
   });
 });
 
-test('fiendish: never more than 4 in the world; the first ones appear within 4:30', () => {
-  withConfig({ FIENDISH_RESPAWN: uniform }, () => {
-    const s = char();
-    worldFor(s, F.FIENDISH_RESPAWN_MAX_MS, (x) => assert.ok(x.forge.fiends.length <= F.FIENDISH_MAX));
-    assert.equal(s.forge.fiends.length, 4);
-    const places = new Set(s.forge.fiends.map((f) => `${f.huntId}|${f.room}`));
-    assert.equal(places.size, 4, 'each in a different place');
-    assert.ok(s.forge.fiends.every((f) => f.huntId !== 'rats'));
-  });
-});
-
-test('fiendish expires after 1 h and another one appears elsewhere at once', () => {
-  withConfig({ FIENDISH_RESPAWN: () => 0 }, () => {
-    const s = char();
-    worldFor(s, 2 * B.TICK_MS); // scheduled on the first tick, in on the next
-    const first = s.forge.fiends.map((f) => ({ ...f }));
-    assert.equal(first.length, 4);
-    worldFor(s, first[0].since + F.FIENDISH_LIFETIME_MS - B.TICK_MS - s.timeMs);
-    assert.deepEqual(s.forge.fiends.map((f) => f.since), first.map((f) => f.since), 'still alive just before 1 h');
-    worldFor(s, B.TICK_MS);
-    assert.equal(s.forge.fiends.length, 4);
-    for (const old of first) {
-      const now = s.forge.fiends.find((f) => f.since === old.since && f.huntId === old.huntId && f.room === old.room);
-      assert.equal(now, undefined, 'the old one is gone');
-    }
-    assert.ok(s.forge.fiends.every((f) => f.since === s.timeMs));
-  });
-});
-
-test('after a fiendish dies another one appears within 4:30 (many kills, never above 4)', () => {
-  withConfig({ FIENDISH_RESPAWN: uniform }, () => {
-    const s = char();
-    worldFor(s, F.FIENDISH_RESPAWN_MAX_MS);
-    let maxWait = 0;
-    for (let k = 0; k < 200; k++) {
-      const f = s.forge.fiends[k % s.forge.fiends.length];
-      s.huntId = f.huntId;
-      f.uid = 999;
-      const killedAt = s.timeMs;
-      onKill(s, { uid: 999, id: 'dragon', fiendish: true }, MONSTERS.dragon);
-      assert.equal(s.forge.fiends.length, 3);
-      let waited = 0;
-      while (s.forge.fiends.length < 4) {
-        worldFor(s, B.TICK_MS);
-        waited = s.timeMs - killedAt;
-        assert.ok(waited <= F.FIENDISH_RESPAWN_MAX_MS, `waited ${waited}`);
-      }
-      maxWait = Math.max(maxWait, waited);
-    }
-    assert.ok(maxWait > F.FIENDISH_RESPAWN_MAX_MS / 2, 'the wait is spread over the 4:30');
-  });
-});
-
-test('in the character\'s room a normal creature becomes the fiendish (HP +260%)', () => {
-  withConfig({ FIENDISH_RESPAWN: () => 0 }, () => {
+test('fiendish: rolled per room on a normal eligible creature (HP +260%); never in Rats, never a mini boss', () => {
+  withConfig({ FIENDISH_ROOM_CHANCE: 1, FIENDISH_PER_ROOM: 1, INFLUENCED_CHANCE: 0 }, () => {
     const s = char('dragons');
-    s.forge.fiends = [{ huntId: 'dragons', room: s.room.n, since: 0, uid: null }];
-    s.forge.respawns = [];
-    onRoomPopulated(s);
-    const c = s.creatures.find((x) => x.fiendish);
-    assert.ok(c);
-    assert.equal(s.forge.fiends[0].uid, c.uid);
-    const base = Math.round(MONSTERS[c.id].hp * B.roomHp(c.lvl));
-    assert.equal(c.maxHp, Math.round(base * 3.6));
-    // after 1 h it turns back to normal, with its old HP
-    s.timeMs = F.FIENDISH_LIFETIME_MS;
-    worldTick(s);
-    const again = s.creatures.find((x) => x.uid === c.uid);
-    assert.ok(!again.fiendish);
-    assert.equal(again.maxHp, base);
+    const f = s.creatures.filter((c) => c.fiendish);
+    assert.equal(f.length, 1);
+    const c = f[0];
+    assert.ok(!c.elite && !c.stacks);
+    assert.equal(c.maxHp, Math.round(Math.round(MONSTERS[c.id].hp * B.roomHp(c.lvl)) * 3.6));
+    assert.equal(char('rats').creatures.filter((x) => x.fiendish).length, 0);
+  });
+  withConfig({ FIENDISH_ROOM_CHANCE: 1, FIENDISH_PER_ROOM: 3, INFLUENCED_CHANCE: 0 }, () => {
+    assert.equal(char('cyclops').creatures.filter((x) => x.fiendish).length, 3);
+  });
+  withConfig({ FIENDISH_ROOM_CHANCE: 1, FIENDISH_PER_ROOM: 1, INFLUENCED_CHANCE: 1 }, () => {
+    assert.equal(char('dragons').creatures.filter((x) => x.fiendish).length, 0, 'only a normal creature turns fiendish');
+  });
+  withConfig({ FIENDISH_ROOM_CHANCE: 0.25, FIENDISH_PER_ROOM: 1, INFLUENCED_CHANCE: 0 }, () => {
+    let s = char('dragons');
+    let rooms = 0, hits = 0;
+    for (let k = 0; k < 4000; k++) {
+      s.creatures = Array.from({ length: 5 }, (_, i) => ({ uid: i, id: 'dragon', hp: 100, maxHp: 100 }));
+      onRoomPopulated(s);
+      rooms++;
+      hits += s.creatures.some((c) => c.fiendish) ? 1 : 0;
+    }
+    assert.ok(Math.abs(hits / rooms - 0.25) < 0.02);
   });
 });
 
-test('dust: chance and range by level, never above the limit; slivers only from fiendish', () => {
+test('dust: always 3 to 20; higher level drops more often and high amounts likelier; never above the limit', () => {
   withConfig({ SLIVER_DROP: () => 5 }, () => {
     const s = char('dragons');
     s.forge.dustLimit = 100000;
+    const p20 = [], mean = [];
     for (const k of [1, 2, 3, 4, 5, 'fiendish']) {
-      const { min, max, chance } = F.DUST_DROP[k];
-      const seen = new Set();
-      let drops = 0;
-      const N = 4000;
+      const { chance } = F.DUST_DROP[k];
+      let drops = 0, sum = 0, twenties = 0;
+      const N = 20000;
       for (let i = 0; i < N; i++) {
-        const mon = k === 'fiendish' ? { uid: -1, fiendish: true } : { stacks: k };
         s.forge.dust = 0;
         const slivers = countOf(s, F.SLIVER_ID);
-        const got = onKill(s, mon, MONSTERS.dragon);
-        if (got.dust) {
-          drops++;
-          assert.ok(got.dust >= min && got.dust <= max, `${k}: ${got.dust}`);
-          seen.add(got.dust);
-        }
-        assert.equal(countOf(s, F.SLIVER_ID) - slivers, k === 'fiendish' ? 5 : 0);
+        const got = onKill(s, k === 'fiendish' ? { fiendish: true } : { stacks: k }, MONSTERS.dragon);
+        assert.equal(countOf(s, F.SLIVER_ID) - slivers, k === 'fiendish' ? 5 : 0, 'slivers only from fiendish');
+        if (!got.dust) continue;
+        assert.ok(got.dust >= 3 && got.dust <= 20, `${k}: ${got.dust}`);
+        drops++; sum += got.dust; twenties += got.dust === 20 ? 1 : 0;
       }
-      assert.ok(seen.has(min) && seen.has(max), `${k} covers ${min}-${max}`);
-      assert.ok(Math.abs(drops / N - chance) < 0.03, `${k}: dropped ${drops / N}, chance ${chance}`);
+      assert.ok(Math.abs(drops / N - chance) < 0.02, `${k}: dropped ${drops / N}, chance ${chance}`);
+      p20.push(twenties / drops);
+      mean.push(sum / drops);
     }
+    for (let i = 1; i < p20.length; i++) {
+      assert.ok(p20[i] > p20[i - 1] && mean[i] > mean[i - 1], `level ${i + 1} gets more than level ${i}`);
+    }
+    assert.ok(p20[0] < 0.02, `level 1 almost never 20 (${p20[0]})`);
+    assert.ok(p20[5] > 5 * p20[0]);
     assert.deepEqual(onKill(s, {}, MONSTERS.dragon), { dust: 0, slivers: 0 }, 'a normal creature drops nothing');
     s.forge.dust = 0;
     s.forge.dustLimit = 100;
@@ -226,16 +178,27 @@ test('dust needs Premium; the free-account test switch lets it drop', () => {
 });
 
 test('in a real hunt: fiendish fights harder, gives +150% XP, dust and slivers', () => {
-  withConfig({ FIENDISH_RESPAWN: () => 0, SLIVER_DROP: () => 3, INFLUENCED_CHANCE: 0.3, INFLUENCED_STACK_WEIGHTS: [1, 1, 1, 1, 1] }, () => {
+  withConfig({ FIENDISH_ROOM_CHANCE: 1, FIENDISH_PER_ROOM: 1, SLIVER_DROP: () => 3 }, () => {
     let s = char('cyclops', 'knight', 300);
-    s.forge.fiends = [1, 2, 3, 4].map((room) => ({ huntId: 'cyclops', room, since: 0, uid: null }));
-    s.forge.respawns = [];
-    onRoomPopulated(s);
     assert.ok(s.creatures.some((c) => c.fiendish));
     s = step(s, 10 * 60 * 1000);
     assert.ok(s.session.kills > 10);
     assert.ok(s.forge.dust > 0);
     assert.ok(countOf(s, F.SLIVER_ID) >= 3);
-    assert.ok(s.forge.fiends.length <= 4);
+    assert.ok(s.log.some((l) => /\(fiendish\)/.test(l.text)));
   });
+});
+
+test('slivers by hunt: Rotworms 3, Cyclops 3-4, Dragons 3-5, Spiders 4-6, Demons 5-7', () => {
+  const want = { rotworms: [3, 3], cyclops: [3, 4], dragons: [3, 5], spiders: [4, 6], demons: [5, 7] };
+  for (const [hunt, [min, max]] of Object.entries(want)) {
+    const s = char(hunt);
+    const seen = new Set();
+    for (let i = 0; i < 500; i++) {
+      const before = countOf(s, F.SLIVER_ID);
+      onKill(s, { fiendish: true }, MONSTERS.dragon);
+      seen.add(countOf(s, F.SLIVER_ID) - before);
+    }
+    assert.deepEqual([...seen].sort(), Array.from({ length: max - min + 1 }, (_, i) => min + i), hunt);
+  }
 });

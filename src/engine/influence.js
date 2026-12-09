@@ -1,15 +1,10 @@
-// Influenced and fiendish creatures (M10.2). No DOM and no clock: timers run on
-// state.timeMs and every roll uses the state's seeded RNG. Numbers come from
-// src/data/forge.js; a PENDENTE value (null) keeps its rule off.
-//
-// State (s.forge):
-//   fiends   [{ huntId, room, since, uid }]  fiendish alive in the world (at most FIENDISH_MAX).
-//            uid is the creature carrying it while the character is in that room.
-//   respawns [atMs, ...]                     fiendish that will appear somewhere at that time
+// Influenced and fiendish creatures (M10.2). No DOM and no clock: every roll
+// uses the state's seeded RNG. Numbers come from src/data/forge.js; a PENDENTE
+// value (null) keeps its rule off. Both are rolled when a room fills up and
+// last until the creature dies (user, 2026-12-09).
 import * as F from '../data/forge.js';
 import { MONSTERS } from '../data/monsters.js';
-import { HUNTS, huntById } from '../data/hunts.js';
-import { ROOMS } from '../data/map.js';
+import { huntById } from '../data/hunts.js';
 import { ITEMS } from '../data/items.js';
 import { nextFloat, pickWeighted } from './rng.js';
 import * as Items from './items.js';
@@ -42,16 +37,6 @@ export function eligibleCreature(c, huntId) {
 
 const isNormal = (c) => !c.stacks && !c.fiendish;
 
-// Every place a fiendish can stand: each room of each hunt with an eligible species.
-export function worldPlaces() {
-  const out = [];
-  for (const h of HUNTS) {
-    if (!h.monsters.some((x) => eligibleSpecies(x.id, h.id))) continue;
-    for (let room = 1; room <= ROOMS; room++) out.push({ huntId: h.id, room });
-  }
-  return out;
-}
-
 // --- Strength -----------------------------------------------------------------
 
 export function bonusOf(c) {
@@ -76,17 +61,11 @@ function makeFiendish(c) {
   scaleHp(c, hpFactor(c));
 }
 
-function makeNormal(c) {
-  const f = hpFactor(c);
-  delete c.fiendish;
-  scaleHp(c, 1 / f);
-}
-
 // --- Birth: a room fills up -----------------------------------------------------
 
 // Called by the engine after a room is populated (mini boss already chosen).
-// Each eligible creature may be born influenced; then the fiendish marks of this
-// room take a normal creature each.
+// Each eligible creature may be born influenced; then up to FIENDISH_PER_ROOM
+// normal creatures of the room may turn fiendish.
 export function onRoomPopulated(s) {
   if (C.INFLUENCED_CHANCE !== null && C.INFLUENCED_STACK_WEIGHTS !== null) {
     const weights = C.INFLUENCED_STACK_WEIGHTS.map((weight, i) => ({ stacks: i + 1, weight }));
@@ -96,71 +75,13 @@ export function onRoomPopulated(s) {
       scaleHp(c, hpFactor(c));
     }
   }
-  for (const f of s.forge.fiends) if (f.huntId === s.huntId && f.room === s.room?.n) bind(s, f);
-}
-
-function onMap(s) {
-  return [...s.creatures, ...(s.monster ? [s.monster] : [])];
-}
-
-function carrier(s, f) {
-  if (f.huntId !== s.huntId || f.room !== s.room?.n || f.uid == null) return null;
-  return onMap(s).find((c) => c.uid === f.uid && c.fiendish) ?? null;
-}
-
-// Puts a fiendish mark on a normal eligible creature of the current room.
-function bind(s, f) {
-  if (carrier(s, f)) return;
-  const pool = onMap(s).filter((c) => eligibleCreature(c, s.huntId) && isNormal(c));
-  f.uid = null;
-  if (!pool.length) return;
-  const c = pool[Math.floor(nextFloat(s) * pool.length)];
-  makeFiendish(c);
-  f.uid = c.uid;
-}
-
-// --- World timers ------------------------------------------------------------------
-
-function limit() {
-  return C.FIENDISH_MAX;
-}
-
-// A new fiendish somewhere else in the world (not where `from` was, not where another is).
-function place(s, from = null) {
-  const taken = new Set(s.forge.fiends.map((f) => `${f.huntId}|${f.room}`));
-  if (from) taken.add(`${from.huntId}|${from.room}`);
-  const places = worldPlaces().filter((p) => !taken.has(`${p.huntId}|${p.room}`));
-  if (!places.length || s.forge.fiends.length >= limit()) return null;
-  const p = places[Math.floor(nextFloat(s) * places.length)];
-  const f = { huntId: p.huntId, room: p.room, since: s.timeMs, uid: null };
-  s.forge.fiends.push(f);
-  if (f.huntId === s.huntId && f.room === s.room?.n) bind(s, f);
-  return f;
-}
-
-function scheduleRespawn(s) {
-  if (C.FIENDISH_RESPAWN === null) return;
-  const wait = Math.min(C.FIENDISH_RESPAWN_MAX_MS, Math.max(0, C.FIENDISH_RESPAWN(nextFloat(s))));
-  s.forge.respawns.push(s.timeMs + Math.round(wait));
-}
-
-// Every tick: expire fiendish after 1 h, bring due ones in, and keep the world
-// topped up to the limit (the first ones appear the same way after the start).
-export function worldTick(s) {
-  const fo = s.forge;
-  for (const f of [...fo.fiends]) {
-    if (s.timeMs - f.since < C.FIENDISH_LIFETIME_MS) continue;
-    const c = carrier(s, f);
-    if (c) makeNormal(c);
-    fo.fiends.splice(fo.fiends.indexOf(f), 1);
-    place(s, f);
+  if (C.FIENDISH_ROOM_CHANCE === null || C.FIENDISH_PER_ROOM === null) return;
+  for (let i = 0; i < C.FIENDISH_PER_ROOM; i++) {
+    if (nextFloat(s) >= C.FIENDISH_ROOM_CHANCE) continue;
+    const pool = s.creatures.filter((c) => eligibleCreature(c, s.huntId) && isNormal(c));
+    if (!pool.length) return;
+    makeFiendish(pool[Math.floor(nextFloat(s) * pool.length)]);
   }
-  fo.respawns.sort((a, b) => a - b);
-  while (fo.respawns.length && fo.respawns[0] <= s.timeMs) {
-    fo.respawns.shift();
-    place(s);
-  }
-  while (fo.fiends.length + fo.respawns.length < limit() && C.FIENDISH_RESPAWN !== null) scheduleRespawn(s);
 }
 
 // --- Death -----------------------------------------------------------------------------
@@ -175,31 +96,16 @@ export function onKill(s, mon, m) {
   const b = bonusOf(mon);
   const got = { dust: 0, slivers: 0 };
   if (!b) return got;
-  if (mon.fiendish) {
-    const f = s.forge.fiends.find((x) => x.uid === mon.uid && x.huntId === s.huntId);
-    if (f) {
-      s.forge.fiends.splice(s.forge.fiends.indexOf(f), 1);
-      scheduleRespawn(s); // another one, somewhere else, within 4:30 of this death
-    }
-  }
   const d = C.DUST_DROP[mon.fiendish ? 'fiendish' : mon.stacks];
   if (canGetDust(s) && C.DUST_ROLL !== null && nextFloat(s) < d.chance) {
-    const n = Math.min(d.max, Math.max(d.min, Math.round(C.DUST_ROLL(nextFloat(s), d.min, d.max))));
+    const n = Math.min(C.DUST_MAX, Math.max(C.DUST_MIN, Math.round(C.DUST_ROLL(nextFloat(s), d.skew))));
     got.dust = addDust(s, n);
   }
   if (mon.fiendish && C.SLIVER_DROP !== null) {
-    const n = Math.min(C.SLIVER_MAX, Math.max(C.SLIVER_MIN, Math.round(C.SLIVER_DROP(m, nextFloat(s)))));
+    const n = Math.min(C.SLIVER_MAX, Math.max(C.SLIVER_MIN, Math.round(C.SLIVER_DROP(s.huntId, nextFloat(s)))));
     got.slivers = Items.addItem(s, F.SLIVER_ID, n);
   }
   return got;
-}
-
-// Read-only, for the UI: where the fiendish are and how long each one has left.
-export function fiendsView(state) {
-  return state.forge.fiends.map((f) => ({
-    hunt: huntById(f.huntId)?.name ?? f.huntId, huntId: f.huntId, room: f.room,
-    leftMs: Math.max(0, C.FIENDISH_LIFETIME_MS - (state.timeMs - f.since)),
-  }));
 }
 
 export const SLIVER_NAME = ITEMS[F.SLIVER_ID].name;

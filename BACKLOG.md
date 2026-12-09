@@ -19,7 +19,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Chefes com ataques especiais e sprites maiores; hoje usam as mesmas regras de combate dos monstros.
 - Forja: Sliver e Exalted Core são negociáveis entre jogadores na especificação; sem market, ficam como itens comuns (dependência bloqueada).
 - Forja: Sliver e Exalted Core usam por enquanto os sprites de Small Diamond e Small Ruby; falta arte própria.
-- Forja: Find Fiend (magia que aponta a fiendish mais próxima) depende de magias; hoje a tela não mostra onde estão as fiendish.
+- Forja: Find Fiend (magia que aponta a fiendish mais próxima) depende de magias. Com fiendish sorteada por sala (decisão de 2026-12-09) ela perde parte do sentido.
 - Forja: influenced some no server save; o jogo não tem server save (as criaturas da sala já somem ao morrer, trocar de hunt ou recomeçar a rodada).
 - Forja: dust de party (logout block, 30 campos, andares) depende de party.
 - Forja: Premium não existe; `FREE_DUST_TEST` em `src/data/forge.js` libera o dust para conta free e deve ser desligado quando houver Premium.

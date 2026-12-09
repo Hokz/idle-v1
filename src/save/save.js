@@ -103,8 +103,6 @@ const MIGRATIONS = {
   },
   // M10.1 -> M10.2: influenced and fiendish creatures; no Premium yet
   11: (s) => {
-    s.forge.fiends = [];
-    s.forge.respawns = [];
     s.premium = false;
   },
 };

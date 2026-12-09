@@ -72,7 +72,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     inventory: [], // [{ id, count }], equipment also { tier } (M10)
     equipment: Items.emptyEquipment(),
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
-    forge: newForge(), // { dust, dustLimit, fiends, respawns } (M10)
+    forge: newForge(), // { dust, dustLimit } (M10)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
     potionMs: 0,
@@ -305,7 +305,6 @@ function tick(s) {
   s.session.timeMs += B.TICK_MS;
   s.playerAttackMs = Math.max(0, s.playerAttackMs - B.TICK_MS);
   s.potionMs = Math.max(0, s.potionMs - B.TICK_MS);
-  Influence.worldTick(s); // fiendish timers run in the whole world, whatever the character does
 
   switch (s.phase) {
     case 'city':

@@ -172,15 +172,14 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   `state.forge`; Sliver e Exalted Core são itens que não ocupam espaço. Conversões: 60 dust → 3
   slivers, 50 slivers → 1 Exalted Core. O save ganhou a migração 10 → 11 (tudo que já existia vira tier 0).
 
-- **M10.2, criaturas**: regras em `src/engine/influence.js`. Influenced nasce quando a sala enche (15% por
-  criatura elegível, 1 a 5 stacks) e fica assim até morrer; fiendish são no máximo 4 no mundo inteiro (todas
-  as hunts, salas 1 a 10): o motor guarda onde cada uma está e, quando o personagem entra naquela sala, uma
-  criatura normal dela vira a fiendish. Expira em 1 h (outra aparece em outro lugar na hora) e, depois de
-  morta, outra aparece em até 4:30. HP, dano e XP seguem a tabela de stacks; dust de 3 a 20, mais e com mais
-  chance quanto maior o nível (`DUST_DROP`); só fiendish dá sliver. Nunca elegíveis: hunt Rats (área
-  inicial), chefes e mini bosses. No mapa, um círculo com o número de stacks junto ao nome, ou "!" e o nome
-  com sombra laranja na fiendish. Dust exige Premium, que ainda não existe: `FREE_DUST_TEST` libera para
-  conta free enquanto isso.
+- **M10.2, criaturas**: regras em `src/engine/influence.js`, sorteadas quando a sala enche. Cada criatura
+  elegível tem 15% de nascer influenced, com nível (stacks) de 1 a 5 a 20% cada; depois, 5% de chance de uma
+  criatura normal da sala virar fiendish (no máximo uma por sala). As duas ficam assim até morrer. HP, dano e
+  XP seguem a tabela de stacks. Dust sempre de 3 a 20: quanto maior o nível, mais chance de dropar e de vir
+  valor alto (`DUST_DROP`). Só fiendish dá sliver, pela hunt (Rotworms 3, Cyclops 3-4, Dragons 3-5, Spiders
+  4-6, Demons 5-7). Nunca elegíveis: hunt Rats (área inicial), chefes e mini bosses. No mapa, um círculo com
+  o número de stacks antes do nome, ou "!" e o nome com sombra laranja na fiendish. Dust exige Premium, que
+  ainda não existe: `FREE_DUST_TEST` libera para conta free enquanto isso.
 
 ## Sprites locais (opcional)
 
