@@ -179,3 +179,4 @@ button.danger { background: #5a2a2a; }
 .spell .status { color: #9ed0ff; }
 .spell.locked { opacity: .55; }
 .log .heal { color: #8fe08f; }
+.details .tierfx { color: #ffd27a; }
