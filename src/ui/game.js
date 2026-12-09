@@ -1,9 +1,12 @@
 // M1 game screen. Only draws the state and forwards clicks to the engine:
 // every game rule lives in src/engine/ and src/data/.
 import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, usePotion, setSetting, potionProblem, itemName } from '../engine/engine.js';
-import { forgeView } from '../engine/forge.js';
+import {
+  forgeView, fusionQuote, fuse, transferQuote, transfer, convergenceFusionQuote, convergenceFuse,
+  convergenceTransferQuote, convergenceTransfer, convertDustToSlivers, convertSliversToCore, raiseDustLimit,
+} from '../engine/forge.js';
 import { tierEffectsView } from '../engine/tier-effects.js';
-import { NAMES as FORGE_NAMES } from '../data/forge.js';
+import { NAMES as FORGE_NAMES, DUST_TO_SLIVERS, SLIVERS_TO_CORE, DUST_LIMIT_MAX, DUST_LIMIT_STEP, CONVERGENCE_CLASS, TRANSFER_MIN_TIER } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
 import { offline, OFFLINE_SUMMARY_MS } from '../engine/engine.js';
 import { offlineMaxMs } from '../engine/engine.js';
@@ -113,8 +116,8 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'log', 'game', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
+const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'log', 'game', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -220,8 +223,11 @@ function draw() {
 // Redraws the open tab only when what it shows has changed.
 function drawTab(force, vw = view(state)) {
   ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  const dustFull = forgeView(state).dustFull;
+  ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'forge' && dustFull));
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
+  else if (tab === 'forge') key = `f${JSON.stringify([state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'tuning') key = `t${JSON.stringify(tuning)}|${ui.tuneMsg ?? ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
@@ -230,7 +236,9 @@ function drawTab(force, vw = view(state)) {
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
 
-  if (tab === 'tuning') {
+  if (tab === 'forge') {
+    drawForge();
+  } else if (tab === 'tuning') {
     drawTuningTab();
   } else if (tab === 'game') {
     drawGameTab();
@@ -398,6 +406,168 @@ function numberInput(value, { min, max, stepBy, onchange }) {
   const i = el('input', { type: 'number', min, max, step: stepBy, class: 'num', onchange: (e) => onchange(e.target.value) });
   i.value = value;
   return i;
+}
+
+// ---------------------------------------------------------------------------
+// Exaltation Forge (M10.6). Rules live in src/engine/forge.js; this only shows
+// the quote (cost and chance) before the player confirms, and the result after.
+
+const FORGE_SUBS = { fusion: 'Fusão', transfer: 'Transferência', convert: 'Conversão' };
+
+function forgeUi() {
+  return (ui.forge ??= { sub: 'fusion', conv: false, a: null, b: null, successCore: false, protectCore: false, msg: null });
+}
+
+// Runs a forge action and keeps its result for the screen.
+function forgeAct(next, { clear = true } = {}) {
+  const f = forgeUi();
+  const line = next.log.at(-1);
+  const last = next.forge.last;
+  const fresh = last && last !== state.forge.last && JSON.stringify(last) !== JSON.stringify(state.forge.last);
+  const changed = next.log.length !== state.log.length || line?.text !== state.log.at(-1)?.text;
+  f.msg = changed && line ? { text: line.text, kind: line.kind === 'forge' ? (fresh && last.success === false ? (last.protected ? 'warn' : 'bad') : 'good') : 'bad' } : null;
+  if (clear && line?.kind === 'forge') { f.a = null; f.b = null; }
+  act(next);
+}
+
+const ref = (e) => ({ id: e.id, tier: e.tier ?? 0 });
+const same = (x, e) => x && e && x.id === e.id && x.tier === (e.tier ?? 0);
+
+// Bag equipment entries that pass `keep`.
+const pickList = (keep) => state.inventory.filter((e) => ITEMS[e.id]?.kind === 'equipment' && keep(e));
+// The picked item, or null once it is no longer in the bag (used up by the forge).
+const stillThere = (keep, x) => (x && pickList(keep).some((e) => same(x, e)) ? x : null);
+
+// Bag equipment entries that pass `keep`, as clickable cells.
+function pickGrid(keep, picked, onpick) {
+  const list = pickList(keep);
+  if (!list.length) return el('p', { class: 'note' }, 'Nenhum item da mochila serve aqui.');
+  return el('div', { class: 'bag' }, list.map((e) =>
+    slotCell(e.id, { count: e.count, tier: e.tier ?? 0, selected: same(picked, e), onclick: () => { onpick(ref(e)); drawTab(true); } })));
+}
+
+function checkbox(label, checked, onchange, disabled = false) {
+  const box = el('input', { type: 'checkbox', disabled, onchange: (e) => { onchange(e.target.checked); drawTab(true); } });
+  box.checked = checked;
+  return el('label', { class: 'check' }, box, ` ${label}`);
+}
+
+// Cost, chance and the problem (if any) before confirming.
+function quoteBox(q, lines, button, onconfirm) {
+  return el('div', { class: 'details forge-quote' },
+    ...lines.filter(Boolean).map((l) => el('small', {}, l)),
+    q.problem ? el('small', { class: 'bad' }, `Não dá: ${q.problem}`) : null,
+    el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', disabled: Boolean(q.problem), onclick: onconfirm }, button)));
+}
+
+const costLine = (q) => `Custo: ${fmt(q.dust)} ${FORGE_NAMES.dust} · ${fmt(q.gold ?? 0)} gold${q.cores ? ` · ${q.cores} ${FORGE_NAMES.core}` : ''}`;
+const pctTxt = (x) => `${Math.round(x * 1000) / 10}%`.replace('.', ',');
+
+function drawForge() {
+  const f = forgeUi();
+  const fv = forgeView(state);
+  const head = el('div', { class: 'forge-head' },
+    el('b', {}, FORGE_NAMES.forge),
+    el('p', { class: `forge-line${fv.dustFull ? ' full' : ''}` },
+      `${FORGE_NAMES.dust} ${fmt(fv.dust)}/${fmt(fv.dustLimit)} · ${FORGE_NAMES.sliver} ${fmt(fv.slivers)} · ${FORGE_NAMES.core} ${fmt(fv.cores)} · ${fmt(state.gold)} gold`),
+    fv.dustFull ? el('small', { class: 'cmp' }, `${FORGE_NAMES.dust} no limite: o que cair agora se perde. Use ou aumente o limite na Conversão.`) : null);
+  const subs = el('div', { class: 'subtabs' }, Object.entries(FORGE_SUBS).map(([k, n]) =>
+    el('button', { type: 'button', class: f.sub === k ? 'on' : '', onclick: () => { f.sub = k; f.a = f.b = null; f.msg = null; drawTab(true); } }, n)));
+  const result = f.msg ? el('p', { class: `forge-result ${f.msg.kind}` }, f.msg.text) : null;
+  let body;
+  if (f.sub === 'convert') body = forgeConvert(fv);
+  else if (f.sub === 'transfer') body = f.conv ? forgeConvTransfer(f) : forgeTransfer(f);
+  else body = f.conv ? forgeConvFusion(f) : forgeFusion(f);
+  const conv = f.sub !== 'convert'
+    ? checkbox(`Convergence (só classe ${CONVERGENCE_CLASS})`, f.conv, (v) => { f.conv = v; f.a = f.b = null; f.msg = null; }) : null;
+  show(head, subs, conv, result, ...[body].flat());
+}
+
+function forgeFusion(f) {
+  const out = [el('h3', {}, 'Escolha o item: 2 iguais, do mesmo tier')];
+  f.a = stillThere((e) => e.count >= 2, f.a);
+  out.push(pickGrid((e) => e.count >= 2, f.a, (r) => { f.a = r; f.msg = null; }));
+  if (!f.a) return out;
+  const opts = { successCore: f.successCore, protectCore: f.protectCore };
+  const q = fusionQuote(state, f.a.id, f.a.tier, opts);
+  out.push(checkbox(`1 ${FORGE_NAMES.core} para subir a chance`, f.successCore, (v) => { f.successCore = v; }));
+  out.push(checkbox(`1 ${FORGE_NAMES.core} de proteção (se falhar)`, f.protectCore, (v) => { f.protectCore = v; }));
+  out.push(quoteBox(q, [
+    `${itemName(f.a.id, f.a.tier)} → ${itemName(f.a.id, f.a.tier + 1)}`,
+    costLine(q),
+    `Chance de sucesso: ${pctTxt(q.success)}` + (q.protection ? ` · proteção na falha: ${pctTxt(q.protection)}` : ''),
+    `Na falha, um item ${f.a.tier > 0 ? `cai para o tier ${f.a.tier - 1}` : 'é destruído'}.`,
+  ], 'Fundir', () => forgeAct(fuse(state, f.a.id, f.a.tier, opts), { clear: false })));
+  return out;
+}
+
+function forgeTransfer(f) {
+  const out = [el('h3', {}, `Origem: tier ${TRANSFER_MIN_TIER} ou mais (será destruída)`)];
+  f.a = stillThere((e) => (e.tier ?? 0) >= TRANSFER_MIN_TIER, f.a);
+  out.push(pickGrid((e) => (e.tier ?? 0) >= TRANSFER_MIN_TIER, f.a, (r) => { f.a = r; f.b = null; f.msg = null; }));
+  if (!f.a) return out;
+  const cls = ITEMS[f.a.id].forgeClass;
+  out.push(el('h3', {}, `Destino: tier 0, classe ${cls}`));
+  f.b = stillThere((e) => (e.tier ?? 0) === 0 && ITEMS[e.id].forgeClass === cls, f.b);
+  out.push(pickGrid((e) => (e.tier ?? 0) === 0 && ITEMS[e.id].forgeClass === cls, f.b, (r) => { f.b = r; f.msg = null; }));
+  if (!f.b) return out;
+  const q = transferQuote(state, f.a.id, f.a.tier, f.b.id);
+  out.push(quoteBox(q, [
+    `${itemName(f.a.id, f.a.tier)} → ${itemName(f.b.id, q.toTier)}`,
+    costLine(q), 'Nunca falha. A origem é destruída.',
+  ], 'Transferir', () => forgeAct(transfer(state, f.a.id, f.a.tier, f.b.id))));
+  return out;
+}
+
+const isConv = (e) => ITEMS[e.id].forgeClass === CONVERGENCE_CLASS;
+
+function forgeConvFusion(f) {
+  const out = [el('h3', {}, 'Item que sobe de tier')];
+  f.a = stillThere(isConv, f.a);
+  out.push(pickGrid(isConv, f.a, (r) => { f.a = r; f.b = null; f.msg = null; }));
+  if (!f.a) return out;
+  out.push(el('h3', {}, 'Item consumido: outro item, mesmo slot e mesmo tier'));
+  f.b = stillThere((e) => isConv(e) && e.id !== f.a.id && ITEMS[e.id].slot === ITEMS[f.a.id].slot && (e.tier ?? 0) === f.a.tier, f.b);
+  out.push(pickGrid((e) => isConv(e) && e.id !== f.a.id && ITEMS[e.id].slot === ITEMS[f.a.id].slot && (e.tier ?? 0) === f.a.tier, f.b, (r) => { f.b = r; f.msg = null; }));
+  if (!f.b) return out;
+  const q = convergenceFusionQuote(state, f.a.id, f.b.id, f.a.tier);
+  out.push(quoteBox(q, [
+    `${itemName(f.a.id, f.a.tier)} → ${itemName(f.a.id, f.a.tier + 1)}; ${itemName(f.b.id, f.b.tier)} é consumido`,
+    costLine(q), 'Convergence nunca falha e não tem bônus.',
+  ], 'Fundir (Convergence)', () => forgeAct(convergenceFuse(state, f.a.id, f.b.id, f.a.tier))));
+  return out;
+}
+
+function forgeConvTransfer(f) {
+  const out = [el('h3', {}, 'Origem: com tier (será destruída)')];
+  f.a = stillThere((e) => isConv(e) && (e.tier ?? 0) >= 1, f.a);
+  out.push(pickGrid((e) => isConv(e) && (e.tier ?? 0) >= 1, f.a, (r) => { f.a = r; f.b = null; f.msg = null; }));
+  if (!f.a) return out;
+  out.push(el('h3', {}, 'Destino: tier 0, qualquer slot'));
+  f.b = stillThere((e) => isConv(e) && (e.tier ?? 0) === 0, f.b);
+  out.push(pickGrid((e) => isConv(e) && (e.tier ?? 0) === 0, f.b, (r) => { f.b = r; f.msg = null; }));
+  if (!f.b) return out;
+  const q = convergenceTransferQuote(state, f.a.id, f.a.tier, f.b.id);
+  out.push(quoteBox(q, [
+    `${itemName(f.a.id, f.a.tier)} → ${itemName(f.b.id, q.toTier)}`,
+    costLine(q), 'Sem perda de tier. Nunca falha. A origem é destruída.',
+  ], 'Transferir (Convergence)', () => forgeAct(convergenceTransfer(state, f.a.id, f.a.tier, f.b.id))));
+  return out;
+}
+
+function forgeConvert(fv) {
+  const atMax = fv.dustLimit >= DUST_LIMIT_MAX;
+  const row = (title, sub, label, can, run) => el('div', { class: 'details' },
+    el('b', {}, title), el('small', {}, sub),
+    el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', disabled: !can, onclick: run }, label)));
+  return [
+    row(`${DUST_TO_SLIVERS.dust} ${FORGE_NAMES.dust} → ${DUST_TO_SLIVERS.slivers} ${FORGE_NAMES.sliver}`, `Você tem ${fmt(fv.dust)} ${FORGE_NAMES.dust}.`,
+      'Converter', fv.dust >= DUST_TO_SLIVERS.dust, () => forgeAct(convertDustToSlivers(state))),
+    row(`${SLIVERS_TO_CORE.slivers} ${FORGE_NAMES.sliver} → ${SLIVERS_TO_CORE.cores} ${FORGE_NAMES.core}`, `Você tem ${fmt(fv.slivers)} ${FORGE_NAMES.sliver}.`,
+      'Converter', fv.slivers >= SLIVERS_TO_CORE.slivers, () => forgeAct(convertSliversToCore(state))),
+    row(`Aumentar o limite de ${FORGE_NAMES.dust}`, atMax ? `Limite máximo (${fmt(DUST_LIMIT_MAX)}).` : `${fmt(fv.dustLimit)} → ${fmt(Math.min(DUST_LIMIT_MAX, fv.dustLimit + DUST_LIMIT_STEP))} por ${fmt(fv.raiseCost)} ${FORGE_NAMES.dust}.`,
+      'Aumentar', !atMax && fv.dust >= fv.raiseCost, () => forgeAct(raiseDustLimit(state))),
+  ];
 }
 
 function drawShop() {

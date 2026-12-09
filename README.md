@@ -187,13 +187,19 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   core de proteção evita a perda em 50% das falhas. Os bônus de sucesso ficam desligados até as chances
   existirem (uma constante `FUSION_BONUS_*` por bônus, todas pendentes). Transferência: origem tier 2+, destino tier 0 da mesma classe (qualquer tipo de item),
   100 dust + cores pelo tier do destino (1, 2, 5, 10, 15; de 7->6 a 10->9 pendente, recusado) + gold de `TRANSFER_GOLD`; o destino recebe tier da origem − 1 e a origem é destruída. Só itens da
-  mochila; a forja pede espaço livre para o resultado. A tela da forja vem no M10.6.
+  mochila; a forja pede espaço livre para o resultado.
 
 - **M10.4, efeitos de tier** (`src/engine/tier-effects.js`): só o item equipado conta, pela chance do seu tier
   nas tabelas do Tibia global (`TIER_EFFECT_CHANCE`). Arma: Onslaught, golpe fatal com +60% de dano. Armadura:
   Ruse, esquiva o ataque. Bota: Amplification multiplica as outras chances (chance × (1 + amplificação)).
   Capacete (Momentum) e calça (Transcendence) rolam a cada 2 s de combate (Transcendence só se houve ataque), mas
   o efeito fica desligado: o jogo ainda não tem magias nem Avatar (BACKLOG). As chances aparecem na aba Equip.
+
+- **M10.6, janela da forja** (aba **Forja**): saldos de Dust (com o limite), Sliver, Exalted Core e gold; abas
+  Fusão, Transferência e Conversão, com a caixa Convergence nas duas primeiras. Antes de confirmar aparecem o
+  custo, a chance e o motivo se não der; depois, o resultado (sucesso, falha, proteção, bônus). A aba Forja fica
+  com borda laranja quando o Dust está no limite. A Conversão faz 60 Dust → 3 Sliver, 50 Sliver → 1 Exalted Core
+  e aumenta o limite de Dust.
 
 ## Ajustes: números editáveis sem mexer no código (M11)
 
