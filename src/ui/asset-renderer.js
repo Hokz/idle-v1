@@ -1,17 +1,29 @@
 // Browser renderer for the asset catalog: draws by assetKey on a canvas.
 // Geometry comes from placement() in src/assets/catalog.mjs, the same function
 // the Node tests use, so direction and anchoring are tested once for both.
-import { loadGameAssets, resolve, placement, imageUrl } from '../assets/catalog.mjs';
+import { loadGameAssets, resolve, placement, fitPlacement, imageUrl, applyLocalPack } from '../assets/catalog.mjs';
 
 const CATALOG_URL = new URL('../../assets/catalog/game-assets.json', import.meta.url);
+// Optional, gitignored: sprites the player keeps only on their own machine.
+const LOCAL_PACK_URL = new URL('../../local-sprites/pack.json', import.meta.url);
 const images = new Map();
 
-export async function loadCatalog(url = CATALOG_URL) {
-  return loadGameAssets(url, async (u) => {
+export async function loadCatalog(url = CATALOG_URL, { local = true } = {}) {
+  const cat = await loadGameAssets(url, async (u) => {
     const r = await fetch(u);
     if (!r.ok) throw new Error(`${r.status} ${u}`);
     return r.json();
   });
+  if (!local) return cat;
+  try {
+    const r = await fetch(LOCAL_PACK_URL, { cache: 'no-cache' });
+    if (!r.ok) return cat;
+    const out = applyLocalPack(cat, await r.json(), LOCAL_PACK_URL);
+    if (out.localApplied?.length) console.info(`sprites locais: ${out.localApplied.length} assetKeys de local-sprites/`);
+    return out;
+  } catch {
+    return cat;
+  }
 }
 
 export function imageFor(cat, resolved) {
@@ -59,7 +71,9 @@ export async function drawRef(ctx, cat, ref, { tx = 0, ty = 0, scale = 1, frame 
     return { ...r };
   }
   const img = await imageFor(cat, r);
-  const p = placement(r.sprite, { tx, ty, tile: r.tile, scale, frame, facing: ref.facing });
+  const p = r.fit
+    ? fitPlacement(r.sprite, { tx, ty, tile, scale, frame, facing: ref.facing })
+    : placement(r.sprite, { tx, ty, tile: r.tile, scale, frame, facing: ref.facing });
   if (!img) {
     placeholder(ctx, p.dx, p.dy, p.dw, p.dh, 'sem png', '#7a2e2e');
     return { ...r, status: 'sprite-missing', placement: p };

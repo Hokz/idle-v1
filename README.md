@@ -123,3 +123,10 @@ node tools/make-original-art.mjs   # regera a arte original (assets/packs/gi-ori
 O `gallery.html` mostra o mapa de teste e todas as chaves da V1; abra com `?selfcheck=1` para ver o resultado da conferência.
 O jogo não usa mapa na V1 (ver BACKLOG.md).
 Nenhum arquivo do cliente entra neste repositório (um teste garante isso).
+
+## Sprites locais (opcional)
+
+Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com
+`"fit": true` e um mapa `"assets": { "<assetKey>": "<sprite>" }`) e os PNGs ao lado. Ao abrir o jogo por
+`node serve.mjs`, essas assetKeys passam a usar a arte local e o resto continua com a arte do repositório.
+A pasta `local-sprites/` está no `.gitignore`: nunca faça commit nem publique o que estiver nela.
