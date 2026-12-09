@@ -85,8 +85,9 @@ export const DUST_ROLL = (rand01, skew) => Math.min(DUST_MAX, DUST_MIN + Math.fl
 export const SLIVER_MIN = 3;
 export const SLIVER_MAX = 7;
 // Slivers by the hunt of the fiendish (user, 2026-12-09), every value equally
-// likely. Rotworms was not in the proposal: it gets the lowest, 3.
-export const SLIVERS_BY_HUNT = { rotworms: [3, 3], cyclops: [3, 4], dragons: [3, 5], spiders: [4, 6], demons: [5, 7] };
+// likely. Rats and Rotworms were not in the proposal: they get the lowest, 3.
+// A hunt missing here (a new one) drops SLIVER_MIN.
+export const SLIVERS_BY_HUNT = { rats: [3, 3], rotworms: [3, 3], cyclops: [3, 4], dragons: [3, 5], spiders: [4, 6], demons: [5, 7] };
 export const SLIVER_DROP = (huntId, rand01) => {
   const [min, max] = SLIVERS_BY_HUNT[huntId] ?? [SLIVER_MIN, SLIVER_MIN];
   return min + Math.floor(rand01 * (max - min + 1));
@@ -101,7 +102,7 @@ export const SLIVER_LOOT_BONUS = null;
 export const DUST_NEEDS_PREMIUM = true;
 export const FREE_DUST_TEST = true;
 
-// Eligibility: only common creatures with loot. Never raid, boss room, arena or
-// the starting area. Bosses and mini bosses are never eligible; these hunts are
-// the starting area (decided 2026-12-09).
-export const STARTING_AREA_HUNTS = ['rats'];
+// Eligibility (user, 2026-12-09, replaces the spec's list): every creature the
+// game has or will have, in any hunt, with or without loot. Bosses and mini
+// bosses stay out. No hunt is excluded as a starting area.
+export const STARTING_AREA_HUNTS = [];

@@ -48,9 +48,9 @@ test('stack table: HP, damage and XP match the spec', () => {
   assert.equal(hpFactor({}), 1);
 });
 
-test('eligibility: common hunt creatures with loot; never starting area, bosses or mini bosses', () => {
-  for (const h of HUNTS) for (const { id } of h.monsters) assert.equal(eligibleSpecies(id, h.id), h.id !== 'rats', `${id} in ${h.id}`);
-  for (const m of Object.values(MONSTERS)) assert.equal(eligibleSpecies(m.id, 'rats'), false);
+test('eligibility: every creature of every hunt, Rats included; never bosses or mini bosses', () => {
+  assert.deepEqual(F.STARTING_AREA_HUNTS, []);
+  for (const h of HUNTS) for (const { id } of h.monsters) assert.equal(eligibleSpecies(id, h.id), true, `${id} in ${h.id}`);
   assert.equal(eligibleSpecies('rat_king', 'rats'), false);
   assert.equal(eligibleSpecies('elder_wyrm', 'dragons'), false);
   assert.equal(eligibleSpecies('dragon', 'cyclops'), false, 'only creatures of that hunt');
@@ -83,7 +83,7 @@ test('influenced: born with 1-5 stacks and the HP bonus; ineligible creatures ne
       assert.equal(c.maxHp, Math.round(base * (1 + F.STACKS[c.stacks].hp)), c.id);
     }
     const r = char('rats');
-    assert.ok(r.creatures.every((c) => !c.stacks && !c.fiendish), 'starting area');
+    assert.ok(r.creatures.every((c) => c.stacks || c.elite), 'Rats too');
   });
   withConfig({ INFLUENCED_CHANCE: 1, INFLUENCED_STACK_WEIGHTS: [0, 0, 1, 0, 0] }, () => {
     assert.ok(char('cyclops').creatures.every((c) => c.stacks === 3 || c.elite));
@@ -101,7 +101,7 @@ test('mini boss is never influenced or fiendish', () => {
   });
 });
 
-test('fiendish: rolled per room on a normal eligible creature (HP +260%); never in Rats, never a mini boss', () => {
+test('fiendish: rolled per room on a normal eligible creature (HP +260%), Rats too; never a mini boss', () => {
   withConfig({ FIENDISH_ROOM_CHANCE: 1, FIENDISH_PER_ROOM: 1, INFLUENCED_CHANCE: 0 }, () => {
     const s = char('dragons');
     const f = s.creatures.filter((c) => c.fiendish);
@@ -109,7 +109,7 @@ test('fiendish: rolled per room on a normal eligible creature (HP +260%); never 
     const c = f[0];
     assert.ok(!c.elite && !c.stacks);
     assert.equal(c.maxHp, Math.round(Math.round(MONSTERS[c.id].hp * B.roomHp(c.lvl)) * 3.6));
-    assert.equal(char('rats').creatures.filter((x) => x.fiendish).length, 0);
+    assert.equal(char('rats').creatures.filter((x) => x.fiendish).length, 1);
   });
   withConfig({ FIENDISH_ROOM_CHANCE: 1, FIENDISH_PER_ROOM: 3, INFLUENCED_CHANCE: 0 }, () => {
     assert.equal(char('cyclops').creatures.filter((x) => x.fiendish).length, 3);
@@ -189,8 +189,8 @@ test('in a real hunt: fiendish fights harder, gives +150% XP, dust and slivers',
   });
 });
 
-test('slivers by hunt: Rotworms 3, Cyclops 3-4, Dragons 3-5, Spiders 4-6, Demons 5-7', () => {
-  const want = { rotworms: [3, 3], cyclops: [3, 4], dragons: [3, 5], spiders: [4, 6], demons: [5, 7] };
+test('slivers by hunt: Rats 3, Rotworms 3, Cyclops 3-4, Dragons 3-5, Spiders 4-6, Demons 5-7', () => {
+  const want = { rats: [3, 3], rotworms: [3, 3], cyclops: [3, 4], dragons: [3, 5], spiders: [4, 6], demons: [5, 7] };
   for (const [hunt, [min, max]] of Object.entries(want)) {
     const s = char(hunt);
     const seen = new Set();

@@ -20,12 +20,12 @@ export function configure(overrides) {
 
 // --- Eligibility --------------------------------------------------------------
 
-// A species is eligible in a hunt when it is a common creature of that hunt,
-// has loot, is not a boss, and the hunt is not the starting area.
+// A species is eligible in a hunt when it is a creature of that hunt, not a
+// boss, and the hunt is not in STARTING_AREA_HUNTS (empty: every hunt counts).
 export function eligibleSpecies(monsterId, huntId) {
   const m = MONSTERS[monsterId];
   const h = huntById(huntId);
-  if (!m || !h || m.boss || !(m.loot?.length)) return false;
+  if (!m || !h || m.boss) return false;
   if (C.STARTING_AREA_HUNTS.includes(huntId)) return false;
   return h.monsters.some((x) => x.id === monsterId);
 }

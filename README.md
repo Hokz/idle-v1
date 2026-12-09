@@ -176,8 +176,8 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   elegível tem 15% de nascer influenced, com nível (stacks) de 1 a 5 a 20% cada; depois, 5% de chance de uma
   criatura normal da sala virar fiendish (no máximo uma por sala). As duas ficam assim até morrer. HP, dano e
   XP seguem a tabela de stacks. Dust sempre de 3 a 20: quanto maior o nível, mais chance de dropar e de vir
-  valor alto (`DUST_DROP`). Só fiendish dá sliver, pela hunt (Rotworms 3, Cyclops 3-4, Dragons 3-5, Spiders
-  4-6, Demons 5-7). Nunca elegíveis: hunt Rats (área inicial), chefes e mini bosses. No mapa, um círculo com
+  valor alto (`DUST_DROP`). Só fiendish dá sliver, pela hunt (Rats 3, Rotworms 3, Cyclops 3-4, Dragons 3-5, Spiders
+  4-6, Demons 5-7). Vale para toda criatura de qualquer hunt, inclusive as novas; só chefes e mini bosses ficam de fora. No mapa, um círculo com
   o número de stacks antes do nome, ou "!" e o nome com sombra laranja na fiendish. Dust exige Premium, que
   ainda não existe: `FREE_DUST_TEST` libera para conta free enquanto isso.
 
