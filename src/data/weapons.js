@@ -39,16 +39,16 @@ export const AMMO = {
 // weapons without a Tibia namesake take the level of their `ref`.
 export const WEAPONS = {
   // knight (melee)
-  dagger: { type: 'melee', level: 0, attack: 8 },
-  short_sword: { type: 'melee', level: 0, attack: 11 },
-  sword: { type: 'melee', level: 0, attack: 14 },
-  axe: { type: 'melee', level: 0, attack: 12 },
-  mace: { type: 'melee', level: 0, attack: 16 },
-  longsword: { type: 'melee', level: 0, attack: 17 },
-  battle_axe: { type: 'melee', level: 0, attack: 25 },
-  morning_star: { type: 'melee', level: 0, attack: 25 },
-  giant_sword: { type: 'melee', level: 55, attack: 46 },
-  dark_blade: { type: 'melee', level: 120, attack: 50, ref: 'umbral blade' },
+  dagger: { type: 'melee', level: 0, attack: 8, defense: 6 },
+  short_sword: { type: 'melee', level: 0, attack: 11, defense: 11 },
+  sword: { type: 'melee', level: 0, attack: 14, defense: 12, extraDefense: 1 },
+  axe: { type: 'melee', level: 0, attack: 12, defense: 6 },
+  mace: { type: 'melee', level: 0, attack: 16, defense: 11 },
+  longsword: { type: 'melee', level: 0, attack: 17, defense: 14 },
+  battle_axe: { type: 'melee', level: 0, attack: 25, defense: 10 },
+  morning_star: { type: 'melee', level: 0, attack: 25, defense: 11 },
+  giant_sword: { type: 'melee', level: 55, attack: 46, defense: 22 },
+  dark_blade: { type: 'melee', level: 120, attack: 50, defense: 29, extraDefense: 2, ref: 'umbral blade' },
   // paladin (distance). Throwing weapons: their own attack and hit chance.
   // Bows: attack of the bow (0 for the old ones) + the ammunition, hit chance of
   // the ammunition + the bow's bonus.
@@ -97,6 +97,7 @@ for (const id of Object.keys(WEAPONS)) {
 // --- Editable numbers (Ajustes) ----------------------------------------------
 const NUM = (label, min, max, step) => ({ label, unit: '', min, max, step });
 const FIELDS = {
+  defense: NUM('defesa', 0, 1000, 1), extraDefense: NUM('modificador de defesa (com escudo)', 0, 100, 1),
   level: NUM('level mínimo', 0, 2000, 1),
   attack: NUM('ataque', 0, 1000, 1), range: NUM('alcance (SQM)', 1, 10, 1), hitBonus: NUM('acerto a mais (%)', 0, 100, 1), min: NUM('dano mínimo', 0, 10000, 1), max: NUM('dano máximo', 0, 10000, 1), mana: NUM('mana devolvida por tiro', 0, 1000, 1),
 };

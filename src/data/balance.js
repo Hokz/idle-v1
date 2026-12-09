@@ -126,6 +126,24 @@ export let MONSTER_MELEE_ATTACK_FACTOR = 0.5; // [CANARY weapons.cpp Weapons::ge
 // [ESTIMADO] damage range: B .. 2*average - B, rolled with Canary normal_random
 // (src/utils/tools.cpp: mean 0.5, sd 0.25, cut to 0..1).
 
+// --- Defense (M14.2) -----------------------------------------------------------
+export let DEFENSE_SKILL_ADD = 10; // [WIKI] defense = floor(D * (skill + 10) / 40)
+export let DEFENSE_SKILL_DIV = 40; // [WIKI]
+export let BLOCKED_ATTACKERS = 2; // [WIKI] defense only works against 2 creatures per round
+export let BLOCK_ROUND_MS = 2000; // [ESTIMADO] one round = one attack interval
+export let MONSTER_MITIGATION_MULTIPLIER = 1.5; // [CANARY config.lua monsterMitigationMultiplier] [ESTIMADO]
+export let MONSTER_MITIGATION_CAP = 45; // [CANARY config.lua monsterMitigationCap, %] [ESTIMADO]
+export let FORGE_STACK_DEFENSE = 0.1; // [CANARY monster.cpp getDefenseMultiplier] +10% per forge stack
+// The defense roll (defense/2 .. defense) is [ESTIMADO] (Canary's application).
+// Player mitigation [CANARY player_wheel.cpp calculateMitigation], the vocation
+// factors in src/data/vocations.js:
+//   mit% = ceil((shielding * skillFactor + defense part) / 100 * equipment * 100) / 100
+//   defense part: shield (effective, x1.3) * primaryShield + one-handed weapon
+//   (defense + modifier) * primaryShield; a two-handed weapon alone: (defense +
+//   modifier) * secondaryShield. equipment: secondaryShield with a bow/crossbow, else 1.
+// Mitigable types [CANARY creature.cpp isMitigatableCombatType]:
+export const MITIGABLE = ['physical', 'earth', 'ice', 'fire', 'energy', 'holy', 'death'];
+
 // 15.25 compensation, the only place it is applied (raw <= 0 is not scaled):
 // effective_combat_values.hpp scaled().
 export const effectiveAttack = (raw) => (raw > 0 ? raw * WEAPON_ATTACK_PERCENT : raw);
@@ -135,13 +153,8 @@ export const effectiveOffhandDefense = (raw, spellbook = false) => (raw > 0 ? ra
 // The player's basic attack follows the Tibia formulas since M13: see
 // src/data/weapons.js (melee, distance, wands) and src/data/spells.js.
 
-// Monster hit: rolled between 0 and maxHit, minus shielding (a percentage).
-export let SHIELD_PER_POINT = 0.004; // 0.4% less damage per shielding point
-export let SHIELD_CAP = 0.5;
-
-export function shieldReduction(shielding) {
-  return Math.min(SHIELD_CAP, shielding * SHIELD_PER_POINT);
-}
+// Hits taken and dealt go through defense, armor and mitigation since M14.2:
+// src/engine/combat.js.
 
 // --- Regeneration (out of combat), fraction of the maximum per second --------
 export function regenPerSecond(voc, maxHpValue, maxManaValue) {
@@ -150,13 +163,6 @@ export function regenPerSecond(voc, maxHpValue, maxManaValue) {
 
 // --- Equipment and loot (M2) -----------------------------------------------
 export let BAG_SLOTS = 40; // stacks of the same item take one slot; coins and gems take none
-export let ARMOR_PER_POINT = 0.005; // armor and shield defense: 0.5% less damage per point
-export let REDUCTION_CAP = 0.6; // shielding + armor together
-
-// Damage taken is reduced by shielding and by worn armor.
-export function damageReduction(shielding, armor) {
-  return Math.min(REDUCTION_CAP, shielding * SHIELD_PER_POINT + armor * ARMOR_PER_POINT);
-}
 
 
 export function maxHpWithGear(voc, level, hpPct) {
@@ -205,18 +211,6 @@ defineTuning({
   set: (v) => { ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE } = v); },
 });
 defineTuning({
-  id: 'defesa',
-  title: "Defesa",
-  fields: {
-    SHIELD_PER_POINT: { label: "Redução por ponto de shielding", unit: '%', min: 0, max: 0.1, step: 0.001 },
-    SHIELD_CAP: { label: "Redução máxima do shielding", unit: '%', min: 0, max: 1, step: 0.05 },
-    ARMOR_PER_POINT: { label: "Redução por ponto de armadura", unit: '%', min: 0, max: 0.1, step: 0.001 },
-    REDUCTION_CAP: { label: "Redução máxima total", unit: '%', min: 0, max: 1, step: 0.05 },
-  },
-  get: () => ({ SHIELD_PER_POINT, SHIELD_CAP, ARMOR_PER_POINT, REDUCTION_CAP }),
-  set: (v) => { ({ SHIELD_PER_POINT, SHIELD_CAP, ARMOR_PER_POINT, REDUCTION_CAP } = v); },
-});
-defineTuning({
   id: 'ataque',
   title: "Ataque (fórmulas do Tibia global)",
   fields: {
@@ -235,6 +229,21 @@ defineTuning({
   },
   get: () => ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, FIST_SKILL, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR }),
   set: (v) => { ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, FIST_SKILL, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR } = v); },
+});
+defineTuning({
+  id: 'defesa',
+  title: "Defesa, armadura e mitigação (fórmulas do Tibia global)",
+  fields: {
+    DEFENSE_SKILL_ADD: { label: "Defesa: soma ao skill (wiki: 10)", unit: '', min: 0, max: 100, step: 1 },
+    DEFENSE_SKILL_DIV: { label: "Defesa: divisor (wiki: 40)", unit: '', min: 1, max: 1000, step: 1 },
+    BLOCKED_ATTACKERS: { label: "Criaturas bloqueadas pela defesa por rodada", unit: '', min: 0, max: 20, step: 1 },
+    BLOCK_ROUND_MS: { label: "Duração da rodada", unit: 'ms', min: 100, max: 10000, step: 100 },
+    MONSTER_MITIGATION_MULTIPLIER: { label: "Mitigação das criaturas: multiplicador", unit: 'x', min: 0, max: 10, step: 0.05 },
+    MONSTER_MITIGATION_CAP: { label: "Mitigação das criaturas: máximo (%)", unit: '', min: 0, max: 100, step: 1 },
+    FORGE_STACK_DEFENSE: { label: "Forge: defesa, armor e mitigação a mais por stack", unit: '%', min: 0, max: 2, step: 0.01 },
+  },
+  get: () => ({ DEFENSE_SKILL_ADD, DEFENSE_SKILL_DIV, BLOCKED_ATTACKERS, BLOCK_ROUND_MS, MONSTER_MITIGATION_MULTIPLIER, MONSTER_MITIGATION_CAP, FORGE_STACK_DEFENSE }),
+  set: (v) => { ({ DEFENSE_SKILL_ADD, DEFENSE_SKILL_DIV, BLOCKED_ATTACKERS, BLOCK_ROUND_MS, MONSTER_MITIGATION_MULTIPLIER, MONSTER_MITIGATION_CAP, FORGE_STACK_DEFENSE } = v); },
 });
 defineTuning({
   id: 'mapa',

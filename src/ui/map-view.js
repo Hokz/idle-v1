@@ -11,6 +11,7 @@ const MINIBOSS_COLOR = '#ff3bf5'; // outline and name of a mini boss
 const INFLUENCED_COLOR = '#b48cff'; // badge with the number of stacks (M10.2)
 const FIENDISH_COLOR = '#ff8a1f'; // "!" badge and orange glow on the name (M10.2)
 const FLASH_MS = 450; // how long a spell area stays lit (M12)
+const BLOCK_MS = 500; // puff (defense) and spark (armor), M14
 const SHOT_MS = 220; // flight time of an arrow, spear or wand bolt (M13)
 const ELEMENT_COLORS = { physical: '#d9d9d9', fire: '#ff7a1a', energy: '#b06bff', earth: '#4fc94f', ice: '#7fd6ff', holy: '#ffe36b', death: '#8a1f2e', heal: '#62e862' };
 
@@ -24,6 +25,7 @@ export function createMapView(cat) {
   const floats = []; // { text, color, x, y, t0 }
   const flashes = []; // spell areas (M12): { cells, color, t0 }
   const shots = []; // projectiles (M13): { from, to, color, t0, miss }
+  const blocks = []; // blocked hits (M14): { x, y, kind, t0 }
 
   function image(r) {
     const key = `${r.visual.pack}/${r.visual.sprite}`;
@@ -218,6 +220,37 @@ export function createMapView(cat) {
       ctx.lineCap = 'butt';
     }
 
+    // blocked hits: a grey puff (defense) or a yellow spark (armor), drawn here
+    for (let i = blocks.length - 1; i >= 0; i--) {
+      const b = blocks[i];
+      const k = (now - b.t0) / BLOCK_MS;
+      if (k >= 1) { blocks.splice(i, 1); continue; }
+      const cx = px(b.x) + SQM_PX / 2, cy = py(b.y) + SQM_PX / 2;
+      ctx.globalAlpha = 1 - k;
+      if (b.kind === 'defense') {
+        ctx.fillStyle = '#c8d0dc';
+        for (let j = 0; j < 5; j++) {
+          const ang = (j / 5) * Math.PI * 2 + 0.4;
+          const r = 3 + k * 8;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 3.5 * (1 - k * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.strokeStyle = '#ffe14d';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let j = 0; j < 8; j++) {
+          const ang = (j / 8) * Math.PI * 2;
+          const r0 = 2 + k * 4, r1 = (j % 2 ? 6 : 10) * (0.6 + k * 0.6);
+          ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+          ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // floating numbers and loot
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
@@ -273,5 +306,9 @@ export function createMapView(cat) {
     shots.push({ from, to, color: ELEMENT_COLORS[element] ?? '#ffffff', t0: now, miss });
   }
 
-  return { canvas, draw, float, flash, shot };
+  function block(at, kind, now) {
+    blocks.push({ x: at.x, y: at.y, kind, t0: now });
+  }
+
+  return { canvas, draw, float, flash, shot, block };
 }

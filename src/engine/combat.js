@@ -99,3 +99,100 @@ export function monsterMeleeRange(m) {
   if (m.meleeSkill && m.meleeAttack) return [0, monsterMeleeMax(m.meleeSkill, m.meleeAttack)];
   return [m.minHit ?? 0, m.maxHit ?? 0];
 }
+
+// --- Defense (M14.2) ----------------------------------------------------------
+// Order of a hit: (a) item protections, (b) defense, (c) armor, (d) mitigation,
+// then (creatures) the element resistance [CANARY Monster::blockHit]. Never negative.
+
+// (a) [WIKI] each item with p% protection, in sequence: d = floor((100 - p)/100 * d).
+export function applyProtections(d, percents) {
+  for (const p of percents) d = Math.floor(((100 - p) / 100) * d);
+  return d;
+}
+
+// (c) [WIKI] armor t: takes floor(t/2) .. floor(t/2)*2 - 1.
+export function armorRange(t) {
+  const lo = Math.floor(t / 2);
+  return [lo, Math.max(lo, lo * 2 - 1)];
+}
+
+// [WIKI] defense value: floor(D * (skill + 10) / 40).
+export function defenseValue(D, skill) {
+  return Math.floor(D * (skill + B_.DEFENSE_SKILL_ADD) / B_.DEFENSE_SKILL_DIV);
+}
+
+// [WIKI] the defense works against BLOCKED_ATTACKERS creatures per round.
+// who.blocks = { round, uids }. Returns true if attacker `uid` is blocked this round.
+export function canBlock(s, who, uid) {
+  const round = Math.floor(s.timeMs / B_.BLOCK_ROUND_MS);
+  if (!who.blocks || who.blocks.round !== round) who.blocks = { round, uids: [] };
+  if (who.blocks.uids.includes(uid)) return true;
+  if (who.blocks.uids.length >= B_.BLOCKED_ATTACKERS) return false;
+  who.blocks.uids.push(uid);
+  return true;
+}
+
+/**
+ * One hit. stats: { defense, armor, mitigation (%), protections: { type: [p...] },
+ * elements: { type: % } }. opts: { defense: bool, armor: bool, element, blocks: bool }.
+ * Returns { dmg, block: 'none' | 'defense' | 'armor' }.
+ */
+export function blockHit(s, d, stats, opts) {
+  const type = opts.element ?? 'physical';
+  let block = 'none';
+  d = applyProtections(d, stats.protections?.[type] ?? []);
+  if (opts.defense && opts.blocks && stats.defense > 0) {
+    const def = Math.floor(stats.defense);
+    d -= uniform(s, Math.floor(def / 2), def); // [ESTIMADO, CANARY]
+    if (d <= 0) return { dmg: 0, block: 'defense' };
+  }
+  if (opts.armor && stats.armor > 0) {
+    const [lo, hi] = armorRange(Math.floor(stats.armor));
+    d -= uniform(s, lo, hi);
+    if (d <= 0) return { dmg: 0, block: 'armor' };
+  }
+  if (stats.mitigation && B_.MITIGABLE.includes(type)) d = Math.floor(d - (d * stats.mitigation) / 100);
+  const mod = stats.elements?.[type] ?? 0;
+  if (mod) d = Math.round(d * ((100 - mod) / 100));
+  if (d <= 0) return { dmg: 0, block: 'armor' };
+  return { dmg: d, block };
+}
+
+// A creature's numbers: mini boss factor and forge stacks [CANARY getDefenseMultiplier].
+export function creatureDefense(m, c, elite = 1, fiendishStacks = 15) {
+  const stacks = c?.fiendish ? fiendishStacks : c?.stacks ?? 0;
+  const k = 1 + B_.FORGE_STACK_DEFENSE * stacks;
+  return {
+    defense: (m.defense ?? 0) * k, // the mini boss factor is for HP, damage and armor (user's rule)
+    armor: (m.armor ?? 0) * k * elite,
+    mitigation: Math.min(B_.MONSTER_MITIGATION_CAP, (m.mitigation ?? 0) * k * B_.MONSTER_MITIGATION_MULTIPLIER),
+    elements: m.elements ?? {},
+  };
+}
+
+/**
+ * The player's defense value [WIKI]. weapon: weaponOf(); shield: item or null;
+ * skillOf(name) -> skill. With a shield: D = shield + weapon modifier, skill
+ * shielding. Without: D = weapon defense (no modifier), weapon skill; fists: 7.
+ */
+export function playerDefense(skillOf, weapon, shield) {
+  if (shield) return defenseValue((shield.defense ?? 0) + (weapon.extraDefense ?? 0), skillOf('shielding'));
+  if (weapon.fist) return defenseValue(B_.FIST_ATTACK, skillOf('fist'));
+  return defenseValue(weapon.defense ?? 0, skillOf(weapon.type === 'distance' ? 'distance' : 'melee'));
+}
+
+/**
+ * The player's mitigation in % [CANARY calculateMitigation]. prof: the vocation's
+ * { skillFactor, primaryShield, secondaryShield }.
+ */
+export function playerMitigation(shielding, prof, weapon, twoHanded, shield) {
+  let def = 0, equip = 1;
+  if (shield) def += B_.effectiveOffhandDefense(shield.defense ?? 0) * prof.primaryShield;
+  if (!weapon.fist) {
+    const wd = (weapon.defense ?? 0) + (weapon.extraDefense ?? 0);
+    if (weapon.type === 'distance' && weapon.ammo) equip = prof.secondaryShield; // bow / crossbow
+    else if (twoHanded) def = wd * prof.secondaryShield;
+    else def += wd * prof.primaryShield;
+  }
+  return Math.ceil(((shielding * prof.skillFactor + def) / 100) * equip * 100) / 100;
+}
