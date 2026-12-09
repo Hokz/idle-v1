@@ -14,6 +14,14 @@
   por DragonDePlatino, paleta de DawnBringer (CC-BY-SA 3.0). ·
   <a href="gallery.html">Galeria de sprites (M0)</a>
 </footer>
+<script>
+  // newest build on every visit (see sw.js); the first visit after this reloads once
+  if ('serviceWorker' in navigator) {
+    const fresh = !navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    if (fresh) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+  }
+</script>
 <script type="module" src="src/ui/game.js"></script>
 </body>
 </html>

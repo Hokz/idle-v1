@@ -11,6 +11,9 @@ import { HUNTS } from '../data/hunts.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView } from './map-view.js';
+import { VERSION } from '../version.js';
+
+document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
 
 const app = document.getElementById('app');
 const cat = await loadCatalog();
