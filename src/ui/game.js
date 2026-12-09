@@ -120,8 +120,8 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'spells', 'log', 'game', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', spells: 'Magias', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
+const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'spells', 'log', 'game', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', spells: 'Magias', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -238,14 +238,15 @@ function draw() {
 function drawTab(force, vw = view(state)) {
   ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   const dustFull = forgeView(state).dustFull;
-  ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'equip' && dustFull));
+  ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'forge' && dustFull));
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
   else if (tab === 'tuning') key = `t${JSON.stringify(tuning)}|${ui.tuneMsg ?? ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
   else if (tab === 'spells') key = `m${JSON.stringify(spellsView(state).map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
-  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'equip' ? ui.forge : null])}`;
+  else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
+  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
@@ -278,6 +279,8 @@ function drawTab(force, vw = view(state)) {
         el('small', {}, `${pct(sk.progress)} para o próximo (${fmt(sk.tries)} / ${fmt(sk.need)}${sk.id === 'magic' ? ' de mana gasta' : ''})`)))));
   } else if (tab === 'spells') {
     drawSpells();
+  } else if (tab === 'forge') {
+    show(forgePanel()); // its own tab again (user, 2026-12-09 22:22)
   } else if (tab === 'equip') {
     drawEquip(vw);
   } else if (tab === 'bag') {
@@ -396,8 +399,7 @@ function drawEquip(vw) {
     el('p', { class: 'note' }, `${basicText()} · defesa ${c.defense} · armadura ${c.armorTotal} · mitigação ${c.mitigation}%` +
       (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
     tierEffectsLine(),
-    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null,
-    forgePanel());
+    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
 }
 
 // "Onslaught 3,30% · Ruse 1,62% · ..." for the tiered items worn (M10.4)
@@ -511,7 +513,7 @@ function quoteBox(q, lines, button, onconfirm) {
 const costLine = (q) => `Custo: ${fmt(q.dust)} ${FORGE_NAMES.dust} · ${fmt(q.gold ?? 0)} gold${q.cores ? ` · ${q.cores} ${FORGE_NAMES.core}` : ''}`;
 const pctTxt = (x) => `${Math.round(x * 1000) / 10}%`.replace('.', ',');
 
-// The forge window, shown at the bottom of the Equip tab.
+// The forge window: the Forja tab.
 function forgePanel() {
   const f = forgeUi();
   const fv = forgeView(state);
