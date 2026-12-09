@@ -116,8 +116,8 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'log', 'game', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
+const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'log', 'game', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -224,21 +224,18 @@ function draw() {
 function drawTab(force, vw = view(state)) {
   ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   const dustFull = forgeView(state).dustFull;
-  ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'forge' && dustFull));
+  ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'equip' && dustFull));
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
-  else if (tab === 'forge') key = `f${JSON.stringify([state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'tuning') key = `t${JSON.stringify(tuning)}|${ui.tuneMsg ?? ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
-  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
+  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'equip' ? ui.forge : null])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
 
-  if (tab === 'forge') {
-    drawForge();
-  } else if (tab === 'tuning') {
+  if (tab === 'tuning') {
     drawTuningTab();
   } else if (tab === 'game') {
     drawGameTab();
@@ -349,7 +346,8 @@ function drawEquip(vw) {
     el('p', { class: 'note' }, `Dano +${c.attack}% · armadura ${c.armor} · dano recebido -${(c.reduction * 100).toFixed(1)}% (com shielding)` +
       (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
     tierEffectsLine(),
-    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
+    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null,
+    forgePanel());
 }
 
 // "Onslaught 3,30% · Ruse 1,62% · ..." for the tiered items worn (M10.4)
@@ -463,7 +461,8 @@ function quoteBox(q, lines, button, onconfirm) {
 const costLine = (q) => `Custo: ${fmt(q.dust)} ${FORGE_NAMES.dust} · ${fmt(q.gold ?? 0)} gold${q.cores ? ` · ${q.cores} ${FORGE_NAMES.core}` : ''}`;
 const pctTxt = (x) => `${Math.round(x * 1000) / 10}%`.replace('.', ',');
 
-function drawForge() {
+// The forge window, shown at the bottom of the Equip tab.
+function forgePanel() {
   const f = forgeUi();
   const fv = forgeView(state);
   const head = el('div', { class: 'forge-head' },
@@ -480,7 +479,7 @@ function drawForge() {
   else body = f.conv ? forgeConvFusion(f) : forgeFusion(f);
   const conv = f.sub !== 'convert'
     ? checkbox(`Convergence (só classe ${CONVERGENCE_CLASS})`, f.conv, (v) => { f.conv = v; f.a = f.b = null; f.msg = null; }) : null;
-  show(head, subs, conv, result, ...[body].flat());
+  return el('section', { class: 'forge-panel' }, head, subs, conv, result, ...[body].flat());
 }
 
 function forgeFusion(f) {

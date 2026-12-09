@@ -184,9 +184,10 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
 - **M10.3, fusão e transferência** (`src/engine/forge.js`): fusão de 2 itens iguais do mesmo tier, abaixo
   do máximo da classe, por 100 dust + gold da tabela `FUSION_GOLD`. Sucesso 50% (65% com 1 Exalted Core):
   um item sobe 1 tier e o outro é consumido. Falha: um item perde 1 tier, ou é destruído se era tier 0; 1
-  core de proteção evita a perda em 50% das falhas. Os bônus de sucesso ficam desligados até as chances
-  existirem (uma constante `FUSION_BONUS_*` por bônus, todas pendentes). Transferência: origem tier 2+, destino tier 0 da mesma classe (qualquer tipo de item),
-  100 dust + cores pelo tier do destino (1, 2, 5, 10, 15; de 7->6 a 10->9 pendente, recusado) + gold de `TRANSFER_GOLD`; o destino recebe tier da origem − 1 e a origem é destruída. Só itens da
+  core de proteção evita a perda em 50% das falhas. Bônus (estimativa do usuário, 2026-12-09): uma rolagem por
+  tentativa sobre a soma das 8 chances (5,31%), no máximo um bônus; os de recurso saem em sucesso ou falha, os de item
+  só em sucesso. Quantos tiers o segundo item perde ou ganha segue pendente. Transferência: origem tier 2+, destino tier 0 da mesma classe (qualquer tipo de item),
+  100 dust + cores pelo tier do destino (1, 2, 5, 10, 15, 25, 35, 50, 60) + gold de `TRANSFER_GOLD`; o destino recebe tier da origem − 1 e a origem é destruída. Só itens da
   mochila; a forja pede espaço livre para o resultado.
 
 - **M10.4, efeitos de tier** (`src/engine/tier-effects.js`): só o item equipado conta, pela chance do seu tier
@@ -195,9 +196,9 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   Capacete (Momentum) e calça (Transcendence) rolam a cada 2 s de combate (Transcendence só se houve ataque), mas
   o efeito fica desligado: o jogo ainda não tem magias nem Avatar (BACKLOG). As chances aparecem na aba Equip.
 
-- **M10.6, janela da forja** (aba **Forja**): saldos de Dust (com o limite), Sliver, Exalted Core e gold; abas
+- **M10.6, janela da forja** (no fim da aba **Equip.**): saldos de Dust (com o limite), Sliver, Exalted Core e gold; abas
   Fusão, Transferência e Conversão, com a caixa Convergence nas duas primeiras. Antes de confirmar aparecem o
-  custo, a chance e o motivo se não der; depois, o resultado (sucesso, falha, proteção, bônus). A aba Forja fica
+  custo, a chance e o motivo se não der; depois, o resultado (sucesso, falha, proteção, bônus). A aba Equip. fica
   com borda laranja quando o Dust está no limite. A Conversão faz 60 Dust → 3 Sliver, 50 Sliver → 1 Exalted Core
   e aumenta o limite de Dust.
 

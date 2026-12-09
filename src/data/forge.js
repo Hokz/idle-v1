@@ -128,17 +128,19 @@ export const FUSION_GOLD = {
   3: [4 * kk, 10 * kk, 20 * kk],
   4: [8 * kk, 20 * kk, 40 * kk, 65 * kk, 100 * kk, 250 * kk, 750 * kk, 2.5 * kkk, 8 * kkk, 15 * kkk],
 };
-// Success bonuses (user's full list, 2026-12-09). PENDENTE: the chance of each one;
-// there is no official value. While a chance is null that bonus never happens.
-// At most one bonus per success, rolled in this order.
-export let FUSION_BONUS_DUST_KEPT = null;     // the dust is not consumed
-export let FUSION_BONUS_CORES_KEPT = null;    // the cores are not consumed
-export let FUSION_BONUS_GOLD_KEPT = null;     // the gold is not consumed
-export let FUSION_BONUS_SECOND_LOWER = null;  // the second item is kept, with a lower tier
-export let FUSION_BONUS_SECOND_SAME = null;   // the second item is kept, same tier
-export let FUSION_BONUS_SECOND_HIGHER = null; // the second item is kept, with a higher tier
-export let FUSION_BONUS_TWO_TIERS = null;     // the item goes up 2 tiers instead of 1
-export let FUSION_BONUS_DUST_FILLED = null;   // the dust is filled up to the limit
+// Fusion bonuses: estimativa, decisão do usuário em 2026-12-09 (Tibia never
+// published these chances). One roll per attempt over the sum of the chances (5,31%),
+// in this order, so at most one bonus. Resource bonuses (dust, cores, gold, dust
+// filled) can come on a success or a failure; item bonuses (second item kept, 2 tiers)
+// only on a success: drawn on a failure, there is no bonus. Convergence never rolls.
+export let FUSION_BONUS_DUST_KEPT = 0.015;     // the dust is not consumed
+export let FUSION_BONUS_CORES_KEPT = 0.015;    // the cores are not consumed (only if a core was used)
+export let FUSION_BONUS_GOLD_KEPT = 0.01;      // the gold is not consumed
+export let FUSION_BONUS_DUST_FILLED = 0.005;   // the dust is filled up to the limit
+export let FUSION_BONUS_SECOND_SAME = 0.005;   // the second item is kept, same tier
+export let FUSION_BONUS_SECOND_LOWER = 0.0025; // the second item is kept, with a lower tier
+export let FUSION_BONUS_SECOND_HIGHER = 0.0005; // the second item is kept, with a higher tier
+export let FUSION_BONUS_TWO_TIERS = 0.0001;    // the item goes up 2 tiers instead of 1 (up to the class maximum)
 // PENDENTE: how many tiers below / above the fused tier the second item is kept
 // with in the "lower" / "higher" bonuses.
 export let FUSION_SECOND_LOWER_BY = null;
@@ -148,9 +150,9 @@ export let FUSION_SECOND_HIGHER_BY = null;
 // target gets (source tier - 1) and the source is destroyed.
 export let TRANSFER_MIN_TIER = 2;
 export let TRANSFER_DUST = 100;
-// Exalted Cores by the tier the target gets (user, 2026-12-09): 2->1 .. 6->5.
-// PENDENTE: 7->6, 8->7, 9->8, 10->9. While null, those transfers are refused.
-export const TRANSFER_CORES = { 1: 1, 2: 2, 3: 5, 4: 10, 5: 15, 6: null, 7: null, 8: null, 9: null };
+// Exalted Cores by the tier the target gets (user, confirmed 2026-12-09):
+// 2->1: 1 | 3->2: 2 | 4->3: 5 | 5->4: 10 | 6->5: 15 | 7->6: 25 | 8->7: 35 | 9->8: 50 | 10->9: 60.
+export const TRANSFER_CORES = { 1: 1, 2: 2, 3: 5, 4: 10, 5: 15, 6: 25, 7: 35, 8: 50, 9: 60 };
 // Gold by class and by the source tier (2 = 2 -> 1).
 export const TRANSFER_GOLD = {
   2: { 2: 5 * kk },
@@ -274,6 +276,15 @@ defineTuningLeaves({
     { key: 'TRANSFER_DUST', field: { label: 'Dust por transferência', unit: '', min: 0, max: 100000, step: 1 }, get: () => TRANSFER_DUST, set: (x) => { TRANSFER_DUST = x; } },
     { key: 'FUSION_FREE_SLOTS', field: { label: 'Espaços livres para fundir', unit: '', min: 0, max: 40, step: 1 }, get: () => FUSION_FREE_SLOTS, set: (x) => { FUSION_FREE_SLOTS = x; } },
     { key: 'TRANSFER_FREE_SLOTS', field: { label: 'Espaços livres para transferir', unit: '', min: 0, max: 40, step: 1 }, get: () => TRANSFER_FREE_SLOTS, set: (x) => { TRANSFER_FREE_SLOTS = x; } },
+    ...[['FUSION_BONUS_DUST_KEPT', 'dust não consumido', () => FUSION_BONUS_DUST_KEPT, (x) => { FUSION_BONUS_DUST_KEPT = x; }],
+      ['FUSION_BONUS_CORES_KEPT', 'cores não consumidos', () => FUSION_BONUS_CORES_KEPT, (x) => { FUSION_BONUS_CORES_KEPT = x; }],
+      ['FUSION_BONUS_GOLD_KEPT', 'gold não consumido', () => FUSION_BONUS_GOLD_KEPT, (x) => { FUSION_BONUS_GOLD_KEPT = x; }],
+      ['FUSION_BONUS_DUST_FILLED', 'dust enchido até o limite', () => FUSION_BONUS_DUST_FILLED, (x) => { FUSION_BONUS_DUST_FILLED = x; }],
+      ['FUSION_BONUS_SECOND_SAME', 'segundo item mantido, mesmo tier', () => FUSION_BONUS_SECOND_SAME, (x) => { FUSION_BONUS_SECOND_SAME = x; }],
+      ['FUSION_BONUS_SECOND_LOWER', 'segundo item mantido, tier menor', () => FUSION_BONUS_SECOND_LOWER, (x) => { FUSION_BONUS_SECOND_LOWER = x; }],
+      ['FUSION_BONUS_SECOND_HIGHER', 'segundo item mantido, tier maior', () => FUSION_BONUS_SECOND_HIGHER, (x) => { FUSION_BONUS_SECOND_HIGHER = x; }],
+      ['FUSION_BONUS_TWO_TIERS', '2 tiers em vez de 1', () => FUSION_BONUS_TWO_TIERS, (x) => { FUSION_BONUS_TWO_TIERS = x; }],
+    ].map(([key, name, get, set]) => ({ key, field: { label: `Bônus de fusão: ${name}`, unit: '%', min: 0, max: 1, step: 0.0001 }, get, set })),
     ...leaves('FUSION_GOLD', FUSION_GOLD, ([cls, i]) => ({ ...GOLD, label: `Gold da fusão, classe ${cls}, tier ${i} para ${Number(i) + 1}` })),
     ...leaves('TRANSFER_CORES', TRANSFER_CORES, ([tier]) => ({ label: `Cores da transferência para tier ${tier}`, unit: '', min: 0, max: 10000, step: 1 })),
     ...leaves('TRANSFER_GOLD', TRANSFER_GOLD, ([cls, tier]) => ({ ...GOLD, label: `Gold da transferência, classe ${cls}, tier ${tier}` })),

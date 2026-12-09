@@ -18,6 +18,17 @@ const rich = (seed = 1) => {
 };
 const total = (s, id) => s.inventory.filter((e) => e.id === id).reduce((a, e) => a + e.count, 0);
 
+const BONUS_KEYS = {
+  dustKept: 'FUSION_BONUS_DUST_KEPT', coresKept: 'FUSION_BONUS_CORES_KEPT', goldKept: 'FUSION_BONUS_GOLD_KEPT',
+  dustFilled: 'FUSION_BONUS_DUST_FILLED', secondSame: 'FUSION_BONUS_SECOND_SAME', secondLower: 'FUSION_BONUS_SECOND_LOWER',
+  secondHigher: 'FUSION_BONUS_SECOND_HIGHER', twoTiers: 'FUSION_BONUS_TWO_TIERS',
+};
+const ITEM_BONUS = ['secondSame', 'secondLower', 'secondHigher', 'twoTiers'];
+const zeroBonuses = () => Object.fromEntries(Object.values(BONUS_KEYS).map((k) => [k, 0]));
+
+// The base rules, without the bonuses in the way.
+const noBonus = (fn) => { const r = configure(zeroBonuses()); try { fn(); } finally { r(); } };
+
 test('fusion gold matches the table, line by line', () => {
   const table = {
     0: [25 * k, 750 * k, 4 * kk, 8 * kk], 1: [null, 5 * kk, 10 * kk, 20 * kk], 2: [null, null, 20 * kk, 40 * kk],
@@ -90,7 +101,7 @@ test('fusion costs 100 dust + gold of the table + cores; refused without them', 
   assert.equal(fusionQuote(p, 'longsword', 0).problem, undefined);
 });
 
-test('10.000 fusions with a fixed seed: ~50% without core, ~65% with core (2 points)', () => {
+test('10.000 fusions with a fixed seed: ~50% without core, ~65% with core (2 points)', () => { noBonus(() => {
   for (const [core, want] of [[false, 0.5], [true, 0.65]]) {
     let s = rich(42);
     let wins = 0;
@@ -107,6 +118,7 @@ test('10.000 fusions with a fixed seed: ~50% without core, ~65% with core (2 poi
     }
     assert.ok(Math.abs(wins / N - want) <= 0.02, `core=${core}: ${wins / N}`);
   }
+});
 });
 
 test('failure at tier 0 destroys exactly one item; above 0 one item loses a tier', () => {
@@ -134,7 +146,7 @@ test('failure at tier 0 destroys exactly one item; above 0 one item loses a tier
   }
 });
 
-test('protection core avoids the loss in ~50% of failures; the two cores are independent', () => {
+test('protection core avoids the loss in ~50% of failures; the two cores are independent', () => { noBonus(() => {
   let s = rich(9);
   let fails = 0, saved = 0, wins = 0;
   const N = 10000;
@@ -163,28 +175,29 @@ test('protection core avoids the loss in ~50% of failures; the two cores are ind
   }
   assert.ok(Math.abs(w / N - 0.5) <= 0.02);
 });
+});
 
-test('fusion bonuses: one constant each, all PENDENTE (null); each one works once given', () => {
-  const KEYS = {
-    dustKept: 'FUSION_BONUS_DUST_KEPT', coresKept: 'FUSION_BONUS_CORES_KEPT', goldKept: 'FUSION_BONUS_GOLD_KEPT',
-    secondLower: 'FUSION_BONUS_SECOND_LOWER', secondSame: 'FUSION_BONUS_SECOND_SAME', secondHigher: 'FUSION_BONUS_SECOND_HIGHER',
-    twoTiers: 'FUSION_BONUS_TWO_TIERS', dustFilled: 'FUSION_BONUS_DUST_FILLED',
-  };
-  for (const key of Object.values(KEYS)) assert.equal(F[key], null, key);
-  assert.equal(F.FUSION_SECOND_LOWER_BY, null);
-  assert.equal(F.FUSION_SECOND_HIGHER_BY, null);
+test('fusion bonus chances (user estimate, 2026-12-09): one constant each, sum 5,31%', () => {
+  const want = { dustKept: 0.015, coresKept: 0.015, goldKept: 0.01, dustFilled: 0.005, secondSame: 0.005, secondLower: 0.0025, secondHigher: 0.0005, twoTiers: 0.0001 };
+  for (const [kind, ch] of Object.entries(want)) assert.equal(F[BONUS_KEYS[kind]], ch, kind);
+  assert.ok(Math.abs(Object.values(want).reduce((a, b) => a + b) - 0.0531) < 1e-12);
+  assert.equal(F.FUSION_SECOND_LOWER_BY, null, 'PENDENTE');
+  assert.equal(F.FUSION_SECOND_HIGHER_BY, null, 'PENDENTE');
+});
+
+test('each bonus does what it says', () => {
   const cases = {
     dustKept: (s) => assert.equal(s.forge.dust, 325),
     goldKept: (s, g) => assert.equal(s.gold, g),
     coresKept: (s) => assert.equal(countOf(s, F.CORE_ID), 1),
+    dustFilled: (s) => assert.equal(s.forge.dust, s.forge.dustLimit),
     secondLower: (s) => { assert.equal(countOf(s, 'dark_blade', 2), 1); assert.equal(countOf(s, 'dark_blade', 4), 1); },
     secondSame: (s) => { assert.equal(countOf(s, 'dark_blade', 3), 1); assert.equal(countOf(s, 'dark_blade', 4), 1); },
     secondHigher: (s) => { assert.equal(countOf(s, 'dark_blade', 4), 2); },
     twoTiers: (s) => { assert.equal(countOf(s, 'dark_blade', 5), 1); assert.equal(countOf(s, 'dark_blade', 4), 0); assert.equal(countOf(s, 'dark_blade', 3), 0); },
-    dustFilled: (s) => assert.equal(s.forge.dust, s.forge.dustLimit),
   };
   for (const [kind, check] of Object.entries(cases)) {
-    const restore = configure({ [KEYS[kind]]: 1, FUSION_SUCCESS: 1, FUSION_SUCCESS_WITH_CORE: 1, FUSION_SECOND_LOWER_BY: 1, FUSION_SECOND_HIGHER_BY: 1 });
+    const restore = configure({ ...zeroBonuses(), [BONUS_KEYS[kind]]: 1, FUSION_SUCCESS: 1, FUSION_SUCCESS_WITH_CORE: 1, FUSION_SECOND_LOWER_BY: 1, FUSION_SECOND_HIGHER_BY: 1 });
     try {
       let s = rich();
       addItem(s, 'dark_blade', 2, 3);
@@ -192,24 +205,99 @@ test('fusion bonuses: one constant each, all PENDENTE (null); each one works onc
       const g = s.gold;
       s = fuse(s, 'dark_blade', 3, { successCore: true });
       assert.equal(s.forge.last.bonus, kind);
+      assert.match(s.forge.last.text, /Bônus:/, 'the screen shows the bonus');
       check(s, g);
     } finally { restore(); }
   }
 });
 
-test('transfer cores 7->6 .. 10->9 are PENDENTE: those transfers are refused', () => {
-  for (const from of [7, 8, 9, 10]) {
-    assert.equal(F.TRANSFER_CORES[from - 1], null);
-    const s = rich();
-    addItem(s, 'dark_blade', 1, from);
-    addItem(s, 'crystal_plate', 1, 0);
-    addItem(s, F.CORE_ID, 100);
-    assert.match(transferQuote(s, 'dark_blade', from, 'crystal_plate').problem, /pendente/);
-  }
+// 1.000.000 attempts, fixed seed, always a success and a core, so every bonus can come.
+test('1.000.000 fusions: each bonus within 10% of its chance (50% for 0,05% and 0,01%), never two at once', () => {
+  const restore = configure({ FUSION_SUCCESS: 1, FUSION_SUCCESS_WITH_CORE: 1, FUSION_SECOND_LOWER_BY: 1, FUSION_SECOND_HIGHER_BY: 1 });
+  try {
+    const N = 1_000_000;
+    const seen = Object.fromEntries(Object.keys(BONUS_KEYS).map((k) => [k, 0]));
+    let s = rich(77);
+    s.log = [];
+    for (let i = 0; i < N; i++) {
+      s.inventory = [{ id: 'dark_blade', count: 2, tier: 3 }, { id: F.CORE_ID, count: 1 }];
+      s.forge.dust = 200;
+      s.gold = 1e12;
+      s.log.length = 0;
+      s = fuse(s, 'dark_blade', 3, { successCore: true });
+      const b = s.forge.last.bonus;
+      if (b) {
+        seen[b]++;
+        // never two: the bag shows exactly one bonus effect
+        const items = s.inventory.filter((e) => e.id === 'dark_blade').reduce((a, e) => a + e.count, 0);
+        assert.equal(items, ITEM_BONUS.includes(b) && b !== 'twoTiers' ? 2 : 1);
+      }
+    }
+    for (const [kind, n] of Object.entries(seen)) {
+      const ch = F[BONUS_KEYS[kind]];
+      const tol = ch <= 0.0005 ? 0.5 : 0.1;
+      assert.ok(Math.abs(n / N - ch) <= ch * tol, `${kind}: ${n / N} vs ${ch}`);
+    }
+  } finally { restore(); }
 });
 
-test('transfer cores (user table): 2->1: 1 | 3->2: 2 | 4->3: 5 | 5->4: 10 | 6->5: 15', () => {
-  const want = { 2: 1, 3: 2, 4: 5, 5: 10, 6: 15 };
+test('item bonuses never come on a failure; resource bonuses do', () => {
+  const restore = configure({ FUSION_SUCCESS: 0, FUSION_SUCCESS_WITH_CORE: 0, FUSION_SECOND_LOWER_BY: 1, FUSION_SECOND_HIGHER_BY: 1 });
+  try {
+    const seen = {};
+    let s = rich(5);
+    for (let i = 0; i < 100_000; i++) {
+      s.inventory = [{ id: 'dark_blade', count: 2, tier: 3 }, { id: F.CORE_ID, count: 1 }];
+      s.forge.dust = 200;
+      s.gold = 1e12;
+      s.log.length = 0;
+      s = fuse(s, 'dark_blade', 3, { successCore: true });
+      assert.equal(s.forge.last.success, false);
+      const b = s.forge.last.bonus;
+      if (b) seen[b] = (seen[b] ?? 0) + 1;
+    }
+    for (const k of ITEM_BONUS) assert.equal(seen[k], undefined, k);
+    for (const k of ['dustKept', 'coresKept', 'goldKept', 'dustFilled']) assert.ok(seen[k] > 0, k);
+  } finally { restore(); }
+});
+
+test('cores kept only if a core was used; 2 tiers respects the class maximum', () => {
+  let restore = configure({ ...zeroBonuses(), FUSION_BONUS_CORES_KEPT: 1, FUSION_SUCCESS: 1 });
+  try {
+    let s = rich();
+    addItem(s, 'dark_blade', 2, 3);
+    s = fuse(s, 'dark_blade', 3);
+    assert.equal(s.forge.last.bonus, null);
+  } finally { restore(); }
+  restore = configure({ ...zeroBonuses(), FUSION_BONUS_TWO_TIERS: 1, FUSION_SUCCESS: 1 });
+  try {
+    let s = rich();
+    addItem(s, 'dark_blade', 2, 9);
+    s = fuse(s, 'dark_blade', 9);
+    assert.equal(s.forge.last.bonus, null, '9 -> 11 is over the class 4 maximum');
+    assert.equal(countOf(s, 'dark_blade', 10), 1);
+  } finally { restore(); }
+});
+
+test('with the 8 chances at zero the result is identical to before the bonuses', () => {
+  const run = (over) => {
+    const restore = configure(over);
+    try {
+      let s = rich(9);
+      for (let i = 0; i < 300; i++) {
+        s.inventory = [{ id: 'dark_blade', count: 2, tier: 2 }, { id: F.CORE_ID, count: 2 }];
+        s.forge.dust = 300;
+        s = fuse(s, 'dark_blade', 2, { successCore: i % 2 === 0, protectCore: i % 3 === 0 });
+      }
+      return s;
+    } finally { restore(); }
+  };
+  const nulls = Object.fromEntries(Object.values(BONUS_KEYS).map((k) => [k, null]));
+  assert.deepEqual(run(zeroBonuses()), run(nulls));
+});
+
+test('transfer cores (user table) row by row: 2->1: 1 | 3->2: 2 | 4->3: 5 | 5->4: 10 | 6->5: 15 | 7->6: 25 | 8->7: 35 | 9->8: 50 | 10->9: 60', () => {
+  const want = { 2: 1, 3: 2, 4: 5, 5: 10, 6: 15, 7: 25, 8: 35, 9: 50, 10: 60 };
   for (const [from, cores] of Object.entries(want)) {
     const s = rich();
     addItem(s, 'dark_blade', 1, Number(from));
