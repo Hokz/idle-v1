@@ -129,9 +129,11 @@ Nenhum arquivo do cliente entra neste repositório (um teste garante isso).
 A luta acontece num mapa que rola para a direita. As criaturas nascem sempre no canto direito
 (`SPAWN_AHEAD_TILES`), até `MAX_CREATURES` ao mesmo tempo, e andam sozinhas: cada uma escolhe ir para a
 esquerda, para a direita ou ficar parada por um tempo sorteado pela seed, e vem atrás do personagem quando ele
-chega a `AGGRO_TILES` dela. Elas não atravessam o personagem nem umas às outras. O personagem anda para a frente
-e luta com a primeira que ficar a `ENGAGE_TILES`; enquanto descansa, as criaturas não vêm atrás dele. Tudo isso é
-do motor (`state.creatures`, `mapView`); a tela só desenha.
+chega a `AGGRO_TILES` dela. Elas não atravessam o personagem, mas não se bloqueiam: todas que vêm atrás dele
+chegam e atacam juntas (a que entra numa luta já começada espera `JOIN_FIRST_ATTACK_MS`). O personagem luta com a
+primeira e, ao matar, passa direto para a próxima que já está batendo; só descansa quando ninguém está atacando.
+Luta contra chefe é um contra um: as outras se afastam e não nascem novas. Poções são reabastecidas até o número
+configurado depois de cada kill. Tudo isso é do motor (`state.creatures`, `mapView`); a tela só desenha.
 
 ## Sprites locais (opcional)
 

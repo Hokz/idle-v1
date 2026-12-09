@@ -197,8 +197,8 @@ function autoPotion(s, voc) {
   if (typeof r !== 'string') potionUsed(s, id, r);
 }
 
-// Buys up to `refill` of the best potion of each kind used by the vocation,
-// when that potion has run out and there is gold for it.
+// Tops the best potion of each kind used by the vocation back up to `refill`,
+// as far as the gold goes (after each kill, on arrival and on settings change).
 function refill(s) {
   const n = s.settings.refill;
   if (!n) return;
@@ -206,9 +206,10 @@ function refill(s) {
   const shopIds = SHOP_SELLS.map((x) => x.id);
   for (const kind of voc.usesMana ? ['hp', 'mana'] : ['hp']) {
     const id = Items.bestPotion(s, kind, shopIds);
-    if (!id || Items.countOf(s, id) > 0) continue;
+    const have = id ? Items.countOf(s, id) : 0;
+    if (!id || have >= n) continue;
     const price = shopPrice(id);
-    const k = Math.min(n, Math.floor(s.gold / price));
+    const k = Math.min(n - have, Math.floor(s.gold / price));
     if (k < 1 || !Items.addItem(s, id, k)) continue;
     s.gold -= price * k;
     log(s, 'shop', `Reabastecido: ${k}x ${ITEMS[id].name} por ${price * k} gold.`);
@@ -336,7 +337,7 @@ function nearest(s) {
 function engage(s, c) {
   s.creatures = s.creatures.filter((o) => o.uid !== c.uid);
   s.x = c.x - B.ENGAGE_TILES;
-  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, attackMs: B.MONSTER_FIRST_ATTACK_MS, x: c.x };
+  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x };
   s.phase = 'fighting';
 }
 
@@ -344,16 +345,19 @@ function engage(s, c) {
 // while the character rests: creatures keep wandering but do not come for it.
 function creaturesTick(s, aggro) {
   const onMap = s.creatures.length + (s.monster ? 1 : 0);
+  // a boss fight is one on one: no new creatures, and the others keep away
+  const bossFight = Boolean(s.monster && creature(s.monster.id).boss) || s.creatures.some((c) => creature(c.id).boss);
   s.spawnMs -= B.TICK_MS;
   if (s.spawnMs <= 0) {
-    if (onMap < B.MAX_CREATURES) spawn(s);
+    if (onMap < B.MAX_CREATURES && !bossFight) spawn(s);
     s.spawnMs = B.SPAWN_EVERY_MS;
   }
   const step = (B.CREATURE_TILES_PER_S * B.TICK_MS) / 1000;
   const right = s.x + B.SPAWN_AHEAD_TILES + 1;
   for (const c of s.creatures) {
-    if (aggro && c.x - s.x <= B.AGGRO_TILES) c.chase = true;
-    if (c.chase && aggro) c.dir = -1;
+    const hunts = aggro && (!bossFight || creature(c.id).boss);
+    if (hunts && c.x - s.x <= B.AGGRO_TILES) c.chase = true;
+    if (c.chase && hunts) c.dir = -1;
     else {
       c.wanderMs -= B.TICK_MS;
       if (c.wanderMs <= 0) {
@@ -364,13 +368,21 @@ function creaturesTick(s, aggro) {
     c.x += c.dir * step;
     if (c.x > right) { c.x = right; c.dir = -1; }
   }
-  // nobody walks through the character, the creature being fought, or each other
-  s.creatures.sort((a, b) => a.x - b.x || a.uid - b.uid);
-  let min = s.monster ? s.monster.x + B.CREATURE_GAP_TILES : s.x + B.ENGAGE_TILES;
+  // Nobody walks through the character. Creatures do not block each other: every
+  // one that comes for the character reaches it and attacks (contact).
+  const front = s.x + B.ENGAGE_TILES;
   for (const c of s.creatures) {
-    if (c.x < min) c.x = min;
-    min = c.x + B.CREATURE_GAP_TILES;
+    if (c.x < front) c.x = front;
+    const touching = aggro && (!bossFight || creature(c.id).boss) && c.chase && c.x - front <= 1e-9;
+    if (touching && !c.contact) {
+      c.contact = true;
+      c.attackMs = s.monster ? B.JOIN_FIRST_ATTACK_MS : B.MONSTER_FIRST_ATTACK_MS;
+    } else if (!touching && c.contact) {
+      c.contact = false;
+      delete c.attackMs;
+    }
   }
+  s.creatures.sort((a, b) => a.x - b.x || a.uid - b.uid);
 }
 
 function regen(s, voc) {
@@ -475,17 +487,28 @@ function fight(s, voc) {
     if (mon.hp <= 0) return kill(s, voc, m);
   }
 
+  // the target and every other creature already next to the character attack
+  if (monsterTurn(s, voc, mon, m)) return;
+  for (const c of s.creatures) if (c.contact && monsterTurn(s, voc, c, creature(c.id))) return;
+}
+
+// One creature's attack timer; returns true if the character died.
+function monsterTurn(s, voc, mon, m) {
+  const p = s.player;
   mon.attackMs -= B.TICK_MS;
-  if (mon.attackMs <= 0) {
-    mon.attackMs += B.ATTACK_INTERVAL_MS;
-    const raw = range(s, 0, m.maxHit);
-    const dmg = Math.round(raw * (1 - reduction(s)));
-    p.hp -= dmg;
-    fx(s, 'player', dmg);
-    log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você.` : `${m.name} erra o ataque.`);
-    if (dmg > 0) train(s, voc, 'shielding', 1);
-    if (p.hp <= 0) die(s, voc, m);
+  if (mon.attackMs > 0) return false;
+  mon.attackMs += B.ATTACK_INTERVAL_MS;
+  const raw = range(s, 0, m.maxHit);
+  const dmg = Math.round(raw * (1 - reduction(s)));
+  p.hp -= dmg;
+  fx(s, 'player', dmg);
+  log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você.` : `${m.name} erra o ataque.`);
+  if (dmg > 0) train(s, voc, 'shielding', 1);
+  if (p.hp <= 0) {
+    die(s, voc, m);
+    return true;
   }
+  return false;
 }
 
 // Current max hit of the player and damage reduction, with equipment.
@@ -515,7 +538,9 @@ function kill(s, voc, m) {
     s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
   }
   s.monster = null;
-  if (needsRest(s, voc)) {
+  const next = s.creatures.find((c) => c.contact);
+  if (next) engage(s, next);
+  else if (needsRest(s, voc)) {
     s.phase = 'resting';
     log(s, 'info', 'Você para e descansa.');
   } else s.phase = 'walking';
@@ -681,12 +706,12 @@ export function mapView(state) {
   if (walking) x = Math.min(x + B.WALK_TILES_PER_S * t, near - B.ENGAGE_TILES);
   const info = (c) => pick(creature(c.id), ['name', 'assetKey', 'boss']);
   const creatures = list.map((c) => ({
-    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), fighting: false,
+    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), fighting: false, attacking: Boolean(c.contact),
     x: Math.max(x + B.ENGAGE_TILES, c.x + (c.dir ?? 0) * B.CREATURE_TILES_PER_S * t),
     dir: c.dir ?? 0,
   }));
   const m = state.monster;
-  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), fighting: true, x: m.x ?? x + B.ENGAGE_TILES, dir: -1 });
+  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), fighting: true, attacking: true, x: m.x ?? x + B.ENGAGE_TILES, dir: -1 });
   return { x, walking, creatures, spawnAhead: B.SPAWN_AHEAD_TILES };
 }
 
