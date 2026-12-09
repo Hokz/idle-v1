@@ -216,6 +216,10 @@ function draw() {
       if (f.amount) ui.map.float(`+${f.amount} gold`, '#ffd34d', at, now, 1600, 0);
       continue;
     }
+    if (f.block && f.block !== 'none' && !f.amount) { // blocked by defense (puff) or armor (spark), M14
+      ui.map.block(at, f.block, now);
+      continue;
+    }
     const heal = f.on === 'heal' || f.on === 'mana';
     const color = f.on === 'monster' || f.on === 'spellhit' ? '#ff4d4d' : f.on === 'player' ? '#ff8a3d' : f.on === 'mana' ? '#5aa8ff' : '#62e862';
     ui.map.float(heal ? `+${f.amount}` : f.amount ? `-${f.amount}` : '0', f.amount ? color : '#9aa4b2', at, now, 1000, ((f.id * 37) % 16) - 8);
@@ -389,7 +393,7 @@ function drawEquip(vw) {
   show(
     el('label', { class: 'auto' }, auto, ' Equipar automaticamente o que for melhor'),
     grid,
-    el('p', { class: 'note' }, `${basicText()} · armadura ${c.armor} · dano recebido -${(c.reduction * 100).toFixed(1)}% (com shielding)` +
+    el('p', { class: 'note' }, `${basicText()} · defesa ${c.defense} · armadura ${c.armorTotal}` +
       (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
     tierEffectsLine(),
     id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null,

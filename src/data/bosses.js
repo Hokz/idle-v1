@@ -19,6 +19,7 @@ function boss(id, name, huntId, extra = {}) {
     id, name, assetKey: `boss.${id}`, boss: true, hunt: huntId,
     hp: Math.round(avg('hp') * F.hp), maxHit: Math.round(avg('maxHit') * F.maxHit),
     xp: Math.round(avg('xp') * F.xp), armor: Math.round(avg('armor') * F.armor),
+    defense: Math.round(avg('defense') * F.armor), mitigation: Math.round(avg('mitigation') * 100) / 100, elements: {},
     // a pile of gold, one item of the hunt tier for sure and a chance at the next tier
     // ({ oneOf } picks one id of the list)
     loot: [
@@ -50,7 +51,7 @@ defineTuning({
     BOSS_HP: { label: 'Vida (x média da hunt)', unit: 'x', min: 0.1, max: 1000, step: 0.5 },
     BOSS_HIT: { label: 'Dano (x média da hunt)', unit: 'x', min: 0.1, max: 100, step: 0.1 },
     BOSS_XP: { label: 'XP (x média da hunt)', unit: 'x', min: 0, max: 1000, step: 1 },
-    BOSS_ARMOR: { label: 'Armadura (x média da hunt)', unit: 'x', min: 0, max: 100, step: 0.1 },
+    BOSS_ARMOR: { label: 'Armadura e defesa (x média da hunt)', unit: 'x', min: 0, max: 100, step: 0.1 },
   },
   get: () => ({ BOSS_HP: F.hp, BOSS_HIT: F.maxHit, BOSS_XP: F.xp, BOSS_ARMOR: F.armor }),
   set: (v) => {

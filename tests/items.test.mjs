@@ -139,7 +139,8 @@ test('equipment changes damage, damage taken and max HP/mana', () => {
   const sk = naked.player.skills.melee.value;
   assert.equal(a.maxHit, Math.round(0.085 * 7 * 10 + 30 / 5));
   assert.equal(b.maxHit, Math.round(0.085 * 17 * 1.2 * sk + 30 / 5));
-  assert.ok(Math.abs(b.reduction - a.reduction - 8 * B.ARMOR_PER_POINT) < 1e-9);
+  assert.equal(b.armorTotal - a.armorTotal, 10, 'plate armor 10 (Tibia)');
+  assert.ok(b.defense > a.defense, 'longsword defense 14 vs fists 7');
   assert.equal(b.maxHp, Math.round(a.maxHp * 1.05));
   const mage = equip(withItems(setAutoEquip(char('sorcerer', 30), false), 'blue_robe'), 'blue_robe');
   assert.equal(view(mage).maxMana, Math.round(B.maxMana(VOCATIONS.sorcerer, 30) * 1.1));

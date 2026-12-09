@@ -1,8 +1,15 @@
-// Monsters. `tibia` keeps the reference values the balance started from;
-// hp / xp / maxHit / armor are the game values (tuned with tools/simulate.mjs).
-// xp is the base value: the player gets xp * XP_RATE. Spiders get more XP than in
-// Tibia so that each hunt gives more XP/h than the one below it.
+// Monsters, with the Tibia global values (M14), from Canary
+// data-otservbr-global/monster/<src> (Hokz/canary f6b81a8):
+//   hp, xp       health and experience (the player gets xp * XP_RATE)
+//   maxHit       maximum damage of its melee attack (minDamage 0)
+//   armor        armor (takes armor/2 .. armor-1 off melee and distance hits)
+//   defense      defense (takes defense/2 .. defense off melee hits, 1 block per second, up to 2)
+//   mitigation   % taken off what is left (x MONSTER_MITIGATION_MULTIPLIER, up to the cap)
+//   elements     % resistance (+) or weakness (-) by element
+// Their spells (waves, beams, fields) and poison are not in the game yet (BACKLOG).
+// Fire Imp has no Tibia counterpart: it uses the Diabolic Imp.
 import { tierGear } from './items.js';
+import { defineTuningLeaves, leaves } from './tuning.js';
 
 // Loot entry: { id, chance (0-1), min, max }. gear(tier, total) spreads `total`
 // chance over every equipment of that tier, so a new item joins the drops by
@@ -12,18 +19,35 @@ const item = (id, chance, min = 1, max = 1) => ({ id, chance, min, max });
 const gear = (tier, total) => tierGear(tier).map((id, _, all) => ({ id, chance: total / all.length, min: 1, max: 1 }));
 
 export const MONSTERS = {
-  rat: { id: 'rat', name: 'Rat', assetKey: 'creature.rat', hp: 20, xp: 5, maxHit: 12, armor: 1, tibia: { hp: 20, xp: 5 }, loot: [gold(0, 4), item('cheese', 0.3), ...gear(0, 0.04)] },
-  cave_rat: { id: 'cave_rat', name: 'Cave Rat', assetKey: 'creature.cave_rat', hp: 24, xp: 10, maxHit: 14, armor: 1, tibia: { hp: 30, xp: 10 }, loot: [gold(0, 8), item('cheese', 0.4), ...gear(0, 0.05)] },
-  rotworm: { id: 'rotworm', name: 'Rotworm', assetKey: 'creature.rotworm', hp: 75, xp: 40, maxHit: 15, armor: 3, tibia: { hp: 65, xp: 40 }, loot: [gold(0, 15), item('worm_bait', 0.3), item('meat', 0.1), ...gear(1, 0.04)] },
-  carrion_worm: { id: 'carrion_worm', name: 'Carrion Worm', assetKey: 'creature.carrion_worm', hp: 112, xp: 70, maxHit: 16, armor: 3, tibia: { hp: 145, xp: 70 }, loot: [gold(0, 25), item('worm_bait', 0.4), item('ham', 0.1), ...gear(1, 0.05)] },
-  cyclops: { id: 'cyclops', name: 'Cyclops', assetKey: 'creature.cyclops', hp: 441, xp: 150, maxHit: 20, armor: 14, tibia: { hp: 260, xp: 150 }, loot: [gold(0, 40), item('meat', 0.3), item('small_ruby', 0.01), ...gear(2, 0.04)] },
-  cyclops_drone: { id: 'cyclops_drone', name: 'Cyclops Drone', assetKey: 'creature.cyclops_drone', hp: 493, xp: 200, maxHit: 21, armor: 15, tibia: { hp: 325, xp: 200 }, loot: [gold(0, 55), item('ham', 0.25), item('small_ruby', 0.015), ...gear(2, 0.05)] },
-  dragon_hatchling: { id: 'dragon_hatchling', name: 'Dragon Hatchling', assetKey: 'creature.dragon_hatchling', hp: 1548, xp: 185, maxHit: 35, armor: 42, tibia: { hp: 380, xp: 185 }, loot: [gold(10, 60), item('dragon_scale', 0.08), item('ham', 0.2), ...gear(3, 0.03)] },
-  dragon: { id: 'dragon', name: 'Dragon', assetKey: 'creature.dragon', hp: 2511, xp: 700, maxHit: 47, armor: 85, tibia: { hp: 1000, xp: 700 }, loot: [gold(20, 120), item('dragon_scale', 0.2), item('small_ruby', 0.03), ...gear(3, 0.05)] },
-  dragon_lord: { id: 'dragon_lord', name: 'Dragon Lord', assetKey: 'creature.dragon_lord', hp: 3461, xp: 2100, maxHit: 59, armor: 127, tibia: { hp: 1900, xp: 2100 }, loot: [gold(50, 250), item('dragon_scale', 0.3), item('platinum_coin', 0.2, 1, 2), item('small_emerald', 0.05), ...gear(3, 0.08)] },
-  poison_spider: { id: 'poison_spider', name: 'Poison Spider', assetKey: 'creature.poison_spider', hp: 5483, xp: 1200, maxHit: 78, armor: 152, tibia: { hp: 26, xp: 22 }, loot: [gold(30, 120), item('spider_silk', 0.15), ...gear(4, 0.04)] },
-  giant_spider: { id: 'giant_spider', name: 'Giant Spider', assetKey: 'creature.giant_spider', hp: 8669, xp: 3000, maxHit: 103, armor: 304, tibia: { hp: 1300, xp: 900 }, loot: [gold(50, 200), item('spider_silk', 0.3), item('platinum_coin', 0.1, 1, 2), item('small_diamond', 0.02), ...gear(4, 0.06)] },
-  // "Fire imp" has no Tibia counterpart: the reference is the Diabolic Imp.
-  fire_imp: { id: 'fire_imp', name: 'Fire Imp', assetKey: 'creature.fire_imp', hp: 13066, xp: 2900, maxHit: 141, armor: 489, tibia: { hp: 1950, xp: 2900, ref: 'Diabolic Imp' }, loot: [gold(80, 200), item('platinum_coin', 0.3, 1, 2), item('demon_horn', 0.05), item('small_ruby', 0.04), ...gear(5, 0.04)] },
-  demon: { id: 'demon', name: 'Demon', assetKey: 'creature.demon', hp: 26793, xp: 6000, maxHit: 158, armor: 815, tibia: { hp: 8200, xp: 6000 }, loot: [gold(100, 300), item('platinum_coin', 0.6, 1, 3), item('demon_horn', 0.2), item('small_diamond', 0.05), ...gear(5, 0.08)] },
+  rat: { id: 'rat', name: 'Rat', assetKey: 'creature.rat', hp: 20, xp: 5, maxHit: 8, armor: 1, defense: 5, mitigation: 0.07, elements: { earth: 20, ice: -10, holy: 20, death: -10 }, src: 'mammals/rat.lua', loot: [gold(0, 4), item('cheese', 0.3), ...gear(0, 0.04)] },
+  cave_rat: { id: 'cave_rat', name: 'Cave Rat', assetKey: 'creature.cave_rat', hp: 30, xp: 10, maxHit: 10, armor: 1, defense: 5, mitigation: 0.1, elements: { fire: -10 }, src: 'mammals/cave_rat.lua', loot: [gold(0, 8), item('cheese', 0.4), ...gear(0, 0.05)] },
+  rotworm: { id: 'rotworm', name: 'Rotworm', assetKey: 'creature.rotworm', hp: 65, xp: 40, maxHit: 40, armor: 8, defense: 10, mitigation: 0.28, elements: {}, src: 'vermins/rotworm.lua', loot: [gold(0, 15), item('worm_bait', 0.3), item('meat', 0.1), ...gear(1, 0.04)] },
+  carrion_worm: { id: 'carrion_worm', name: 'Carrion Worm', assetKey: 'creature.carrion_worm', hp: 145, xp: 70, maxHit: 45, armor: 8, defense: 15, mitigation: 0.38, elements: { energy: 10, earth: 20, fire: -5, ice: -5 }, src: 'vermins/carrion_worm.lua', loot: [gold(0, 25), item('worm_bait', 0.4), item('ham', 0.1), ...gear(1, 0.05)] },
+  cyclops: { id: 'cyclops', name: 'Cyclops', assetKey: 'creature.cyclops', hp: 260, xp: 150, maxHit: 105, armor: 17, defense: 20, mitigation: 0.62, elements: { energy: 25, earth: -10, holy: 20, death: -10 }, src: 'giants/cyclops.lua', loot: [gold(0, 40), item('meat', 0.3), item('small_ruby', 0.01), ...gear(2, 0.04)] },
+  cyclops_drone: { id: 'cyclops_drone', name: 'Cyclops Drone', assetKey: 'creature.cyclops_drone', hp: 325, xp: 200, maxHit: 105, armor: 25, defense: 20, mitigation: 0.72, elements: { energy: 10, earth: -10, ice: 20, holy: 20, death: -5 }, src: 'giants/cyclops_drone.lua', loot: [gold(0, 55), item('ham', 0.25), item('small_ruby', 0.015), ...gear(2, 0.05)] },
+  dragon_hatchling: { id: 'dragon_hatchling', name: 'Dragon Hatchling', assetKey: 'creature.dragon_hatchling', hp: 380, xp: 185, maxHit: 55, armor: 15, defense: 10, mitigation: 0.78, elements: { energy: -5, earth: 75, fire: 100, ice: -10 }, src: 'dragons/dragon_hatchling.lua', loot: [gold(10, 60), item('dragon_scale', 0.08), item('ham', 0.2), ...gear(3, 0.03)] },
+  dragon: { id: 'dragon', name: 'Dragon', assetKey: 'creature.dragon', hp: 1000, xp: 700, maxHit: 120, armor: 25, defense: 30, mitigation: 0.99, elements: { energy: 20, earth: 80, fire: 100, ice: -10 }, src: 'dragons/dragon.lua', loot: [gold(20, 120), item('dragon_scale', 0.2), item('small_ruby', 0.03), ...gear(3, 0.05)] },
+  dragon_lord: { id: 'dragon_lord', name: 'Dragon Lord', assetKey: 'creature.dragon_lord', hp: 1900, xp: 2100, maxHit: 230, armor: 34, defense: 34, mitigation: 1.29, elements: { energy: 20, earth: 80, fire: 100, ice: -10 }, src: 'dragons/dragon_lord.lua', loot: [gold(50, 250), item('dragon_scale', 0.3), item('platinum_coin', 0.2, 1, 2), item('small_emerald', 0.05), ...gear(3, 0.08)] },
+  poison_spider: { id: 'poison_spider', name: 'Poison Spider', assetKey: 'creature.poison_spider', hp: 26, xp: 22, maxHit: 20, armor: 2, defense: 5, mitigation: 0.15, elements: { earth: 100, fire: -10 }, src: 'vermins/poison_spider.lua', loot: [gold(30, 120), item('spider_silk', 0.15), ...gear(4, 0.04)] },
+  giant_spider: { id: 'giant_spider', name: 'Giant Spider', assetKey: 'creature.giant_spider', hp: 1300, xp: 900, maxHit: 300, armor: 30, defense: 0, mitigation: 1.04, elements: { energy: 20, earth: 100, fire: -10, ice: 20 }, src: 'vermins/giant_spider.lua', loot: [gold(50, 200), item('spider_silk', 0.3), item('platinum_coin', 0.1, 1, 2), item('small_diamond', 0.02), ...gear(4, 0.06)] },
+  fire_imp: { id: 'fire_imp', name: 'Fire Imp', assetKey: 'creature.fire_imp', hp: 1950, xp: 2900, maxHit: 240, armor: 29, defense: 25, mitigation: 1.46, elements: { earth: 50, fire: 100, ice: -10, holy: -5, death: 10 }, src: 'demons/diabolic_imp.lua', loot: [gold(80, 200), item('platinum_coin', 0.3, 1, 2), item('demon_horn', 0.05), item('small_ruby', 0.04), ...gear(5, 0.04)] },
+  demon: { id: 'demon', name: 'Demon', assetKey: 'creature.demon', hp: 8200, xp: 6000, maxHit: 500, armor: 44, defense: 55, mitigation: 1.74, elements: { physical: 25, energy: 50, earth: 40, fire: 100, ice: -12, holy: -12, death: 20 }, src: 'demons/demon.lua', loot: [gold(100, 300), item('platinum_coin', 0.6, 1, 3), item('demon_horn', 0.2), item('small_diamond', 0.05), ...gear(5, 0.08)] },
 };
+
+// Editable on the "Ajustes" screen: every number of every creature.
+const STAT = {
+  hp: ['vida', 1, 1000000, 1], xp: ['experiência', 0, 1000000, 1], maxHit: ['dano máximo do melee', 0, 100000, 1],
+  armor: ['armor', 0, 1000, 1], defense: ['defesa', 0, 1000, 1], mitigation: ['mitigação (%)', 0, 100, 0.01],
+};
+const ELEMENT_LABEL = { physical: 'físico', fire: 'fogo', energy: 'energia', earth: 'terra', ice: 'gelo', holy: 'sagrado', death: 'morte' };
+for (const m of Object.values(MONSTERS)) m.elements ??= {};
+defineTuningLeaves({
+  id: 'criaturas',
+  title: 'Criaturas (valores do Tibia global)',
+  items: Object.values(MONSTERS).flatMap((m) => [
+    ...Object.entries(STAT).map(([k, [label, min, max, step]]) => ({
+      key: `${m.id}.${k}`, field: { label: `${m.name}: ${label}`, unit: '', min, max, step }, get: () => m[k], set: (x) => { m[k] = x; },
+    })),
+    ...leaves(`${m.id}.elements`, m.elements, ([el]) => ({ label: `${m.name}: resistência a ${ELEMENT_LABEL[el] ?? el} (%, negativo = fraqueza)`, unit: '', min: -100, max: 100, step: 1 })),
+  ]),
+});

@@ -4,7 +4,7 @@ import { defineTuning } from './tuning.js';
 // from the other data files, so balancing never touches src/engine/.
 
 export const TICK_MS = 100;
-export let XP_RATE = 34;
+export let XP_RATE = 1; // Tibia global: rate 1 (user, 2026-12-09)
 
 // Combat cadence
 export let ATTACK_INTERVAL_MS = 2000; // player and monster
@@ -111,13 +111,8 @@ export function typicalSkill(voc, skill, level) {
 // The player's basic attack follows the Tibia formulas since M13: see
 // src/data/weapons.js (melee, distance, wands) and src/data/spells.js.
 
-// Monster hit: rolled between 0 and maxHit, minus shielding (a percentage).
-export let SHIELD_PER_POINT = 0.004; // 0.4% less damage per shielding point
-export let SHIELD_CAP = 0.5;
-
-export function shieldReduction(shielding) {
-  return Math.min(SHIELD_CAP, shielding * SHIELD_PER_POINT);
-}
+// Hits taken and dealt are blocked by defense and armor as in Tibia since M14:
+// src/data/combat.js.
 
 // --- Regeneration (out of combat), fraction of the maximum per second --------
 export function regenPerSecond(voc, maxHpValue, maxManaValue) {
@@ -126,13 +121,6 @@ export function regenPerSecond(voc, maxHpValue, maxManaValue) {
 
 // --- Equipment and loot (M2) -----------------------------------------------
 export let BAG_SLOTS = 40; // stacks of the same item take one slot; coins and gems take none
-export let ARMOR_PER_POINT = 0.005; // armor and shield defense: 0.5% less damage per point
-export let REDUCTION_CAP = 0.6; // shielding + armor together
-
-// Damage taken is reduced by shielding and by worn armor.
-export function damageReduction(shielding, armor) {
-  return Math.min(REDUCTION_CAP, shielding * SHIELD_PER_POINT + armor * ARMOR_PER_POINT);
-}
 
 
 export function maxHpWithGear(voc, level, hpPct) {
@@ -179,18 +167,6 @@ defineTuning({
   },
   get: () => ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE }),
   set: (v) => { ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE } = v); },
-});
-defineTuning({
-  id: 'defesa',
-  title: "Defesa",
-  fields: {
-    SHIELD_PER_POINT: { label: "Redução por ponto de shielding", unit: '%', min: 0, max: 0.1, step: 0.001 },
-    SHIELD_CAP: { label: "Redução máxima do shielding", unit: '%', min: 0, max: 1, step: 0.05 },
-    ARMOR_PER_POINT: { label: "Redução por ponto de armadura", unit: '%', min: 0, max: 0.1, step: 0.001 },
-    REDUCTION_CAP: { label: "Redução máxima total", unit: '%', min: 0, max: 1, step: 0.05 },
-  },
-  get: () => ({ SHIELD_PER_POINT, SHIELD_CAP, ARMOR_PER_POINT, REDUCTION_CAP }),
-  set: (v) => { ({ SHIELD_PER_POINT, SHIELD_CAP, ARMOR_PER_POINT, REDUCTION_CAP } = v); },
 });
 defineTuning({
   id: 'mapa',

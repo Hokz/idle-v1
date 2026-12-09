@@ -150,8 +150,8 @@ export function pickHeal(s) {
 
 // The ready attack spell with the most expected damage over every foe its area
 // hits; only while the mana left stays at or above SPELL_MANA_RESERVE.
-// `armorOf(foe)` gives the armor a weapon spell has to get through.
-export function pickAttack(s, foes, armorOf = () => 0) {
+// `expected(foe, dmg, spell)` gives the damage left after armor, mitigation and element.
+export function pickAttack(s, foes, expected = (f, dmg) => dmg) {
   if (!spellsOn() || !foes.length) return null;
   const x = formulaInputs(s);
   const keep = C.SPELL_MANA_RESERVE * Items.maxManaOf(s);
@@ -163,11 +163,10 @@ export function pickAttack(s, foes, armorOf = () => 0) {
     if (!hits.length) continue;
     const [a, b] = spellRange(s, sp, x);
     const avg = (a + b) / 2;
-    const blocked = blockedByArmor(sp);
     let total = 0;
     for (const f of hits) {
-      const armor = blocked ? 0.75 * armorOf(f) : 0; // armor takes armor/2..armor off
-      const dealt = Math.max(0, avg - armor) + (sp.echo ? Math.max(0, avg * sp.echo - armor) : 0);
+      // expected(f, dmg, sp): after armor, mitigation and element (engine, M14)
+      const dealt = expected(f, avg, sp) + (sp.echo ? expected(f, avg * sp.echo, sp) : 0);
       total += Math.min(dealt, f.hp); // damage beyond the creature's HP is wasted
     }
     if (total > bestDmg || (total === bestDmg && best && sp.mana < best.spell.mana)) { best = { spell: sp, hits, cells }; bestDmg = total; }

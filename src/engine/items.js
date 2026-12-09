@@ -33,12 +33,13 @@ const findEntry = (s, id, tier = 0) => s.inventory.find((x) => x.id === id && ti
 
 // Sum of what the worn items give.
 export function gearStats(s) {
-  const t = { attack: 0, armor: 0, skill: 0, hpPct: 0, manaPct: 0 };
+  const t = { attack: 0, armor: 0, defense: 0, skill: 0, hpPct: 0, manaPct: 0 };
   for (const id of Object.values(s.equipment)) {
     if (!id) continue;
     const it = ITEMS[id];
     t.attack += it.attack ?? 0;
-    t.armor += (it.armor ?? 0) + (it.defense ?? 0);
+    t.armor += it.armor ?? 0; // Tibia: armor of the worn items (Player::getArmor)
+    if (it.slot === 'shield') t.defense += it.defense ?? 0;
     for (const k of ['skill', 'hpPct', 'manaPct']) t[k] += it.bonus?.[k] ?? 0;
   }
   return t;
