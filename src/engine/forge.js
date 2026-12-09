@@ -157,26 +157,39 @@ export function fuse(state, id, tier, opts = {}) {
 }
 
 const BONUS_TEXT = {
-  dustKept: `${F.NAMES.dust} devolvido`, coresKept: `${F.NAMES.core} devolvido`, goldKept: 'gold devolvido',
-  secondKept: 'o segundo item foi mantido', secondLower: 'o segundo item foi mantido com tier menor',
-  secondHigher: 'o segundo item foi mantido com tier maior',
+  dustKept: `${F.NAMES.dust} não consumido`, coresKept: `${F.NAMES.core} não consumido`, goldKept: 'gold não consumido',
+  secondLower: 'o segundo item foi mantido com tier menor', secondSame: 'o segundo item foi mantido',
+  secondHigher: 'o segundo item foi mantido com tier maior', twoTiers: 'subiu 2 tiers em vez de 1',
+  dustFilled: `${F.NAMES.dust} enchido até o limite`,
+};
+// The chance constant of each bonus (PENDENTE while null).
+const BONUS_CHANCE = {
+  dustKept: 'FUSION_BONUS_DUST_KEPT', coresKept: 'FUSION_BONUS_CORES_KEPT', goldKept: 'FUSION_BONUS_GOLD_KEPT',
+  secondLower: 'FUSION_BONUS_SECOND_LOWER', secondSame: 'FUSION_BONUS_SECOND_SAME', secondHigher: 'FUSION_BONUS_SECOND_HIGHER',
+  twoTiers: 'FUSION_BONUS_TWO_TIERS', dustFilled: 'FUSION_BONUS_DUST_FILLED',
 };
 
-// At most one bonus per success, rolled in this order (only once the chances exist).
+// At most one bonus per success, rolled in this order. A bonus that can't apply
+// (no core used, a tier out of range) is skipped. A null chance rolls nothing.
 function fusionBonus(s, id, tier, q) {
-  const ch = C.FUSION_BONUS_CHANCE;
-  if (!ch) return null;
+  const max = Items.maxTier(id);
   for (const kind of Object.keys(BONUS_TEXT)) {
-    if (!(ch[kind] > 0) || nextFloat(s) >= ch[kind]) continue;
+    const ch = C[BONUS_CHANCE[kind]];
+    if (!(ch > 0)) continue;
     if (kind === 'coresKept' && !q.cores) continue;
-    if (kind === 'secondLower' && (C.FUSION_SECOND_LOWER_BY === null || tier - C.FUSION_SECOND_LOWER_BY < 0)) continue;
-    if (kind === 'secondHigher' && (C.FUSION_SECOND_HIGHER_BY === null || tier + C.FUSION_SECOND_HIGHER_BY > Items.maxTier(id))) continue;
+    if (kind === 'secondLower' && (!(C.FUSION_SECOND_LOWER_BY > 0) || tier - C.FUSION_SECOND_LOWER_BY < 0)) continue;
+    if (kind === 'secondHigher' && (!(C.FUSION_SECOND_HIGHER_BY > 0) || tier + C.FUSION_SECOND_HIGHER_BY > max)) continue;
+    if (kind === 'twoTiers' && tier + 2 > max) continue;
+    if (kind === 'dustFilled' && s.forge.dust >= s.forge.dustLimit) continue;
+    if (nextFloat(s) >= ch) continue;
     if (kind === 'dustKept') s.forge.dust = Math.min(s.forge.dustLimit, s.forge.dust + q.dust);
     if (kind === 'coresKept') Items.addItem(s, F.CORE_ID, q.cores);
     if (kind === 'goldKept') s.gold += q.gold;
-    if (kind === 'secondKept') Items.addItem(s, id, 1, tier);
     if (kind === 'secondLower') Items.addItem(s, id, 1, tier - C.FUSION_SECOND_LOWER_BY);
+    if (kind === 'secondSame') Items.addItem(s, id, 1, tier);
     if (kind === 'secondHigher') Items.addItem(s, id, 1, tier + C.FUSION_SECOND_HIGHER_BY);
+    if (kind === 'twoTiers') { Items.removeItem(s, id, 1, tier + 1); Items.addItem(s, id, 1, tier + 2); }
+    if (kind === 'dustFilled') s.forge.dust = s.forge.dustLimit;
     return kind;
   }
   return null;
@@ -198,6 +211,7 @@ export function transferQuote(state, fromId, fromTier, toId) {
   if (Items.countOf(state, fromId, fromTier) < 1) return { ...q, problem: 'a origem não está na mochila' };
   if (Items.countOf(state, toId, 0) < (fromId === toId && fromTier === 0 ? 2 : 1)) return { ...q, problem: 'o destino (tier 0) não está na mochila' };
   if (q.gold === null) return { ...q, problem: 'sem custo na tabela' };
+  if (q.cores === null) return { ...q, problem: `custo em ${F.NAMES.core} pendente para tier ${fromTier} -> ${fromTier - 1}` };
   if (state.forge.dust < q.dust) return { ...q, problem: `precisa de ${q.dust} ${F.NAMES.dust}` };
   if (Items.countOf(state, F.CORE_ID) < q.cores) return { ...q, problem: `precisa de ${q.cores} ${F.NAMES.core}` };
   if (state.gold < q.gold) return { ...q, problem: `precisa de ${q.gold} gold` };

@@ -17,7 +17,8 @@ import { nextFloat } from './rng.js';
 import * as Items from './items.js';
 import { newForge } from './forge.js';
 import * as Influence from './influence.js';
-import { NAMES as FORGE_NAMES } from '../data/forge.js';
+import * as TierFx from './tier-effects.js';
+import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS } from '../data/forge.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
@@ -74,6 +75,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     equipment: Items.emptyEquipment(),
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
     forge: newForge(), // { dust, dustLimit } (M10)
+    avatarUntil: 0, // Transcendence avatar ends at this timeMs (M10.4)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
     potionMs: 0,
@@ -671,6 +673,8 @@ function fight(s, voc) {
   const mon = s.monster;
   const m = creature(mon.id);
   autoPotion(s, voc);
+  // Momentum and Transcendence are checked every 2 s of combat (M10.4)
+  if (TierFx.onCombatTick(s, B.TICK_MS).includes('transcendence')) log(s, 'level', `Transcendence: você assume a forma de Avatar por ${TRANSCENDENCE_MS / 1000} s.`);
 
   // Player first when both are ready on the same tick.
   if (s.playerAttackMs <= 0) {
@@ -688,10 +692,12 @@ function fight(s, voc) {
     const max = playerMaxHit(s) * factor;
     const raw = range(s, B.MIN_ROLL * max, max);
     const armor = m.armor * (mon.elite ? B.MINIBOSS_FACTOR : 1);
-    const dmg = Math.max(0, Math.round(raw - range(s, armor / 2, armor)));
+    const tfx = TierFx.onPlayerAttack(s); // Onslaught, Transcendence (M10.4)
+    const dmg = Math.max(0, Math.round((raw - range(s, armor / 2, armor)) * tfx.factor));
     mon.hp -= dmg;
     fx(s, 'monster', dmg);
-    log(s, 'hit', dmg > 0 ? `Você ${voc.verb} ${m.name}: ${dmg} de dano.` : `${m.name} bloqueia o seu ataque.`);
+    const extra = tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '';
+    log(s, 'hit', dmg > 0 ? `Você ${voc.verb} ${m.name}: ${dmg} de dano${extra}.` : `${m.name} bloqueia o seu ataque.`);
     if (voc.usesMana) {
       if (spent > 0) train(s, voc, 'magic', spent);
     } else train(s, voc, voc.skill, 1);
@@ -709,7 +715,13 @@ function monsterTurn(s, voc, mon, m) {
   mon.attackMs -= B.TICK_MS;
   if (mon.attackMs > 0) return false;
   mon.attackMs += B.ATTACK_INTERVAL_MS;
-  const raw = range(s, 0, m.maxHit * (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(mon));
+  const tfx = TierFx.onMonsterAttack(s); // Ruse dodges, the avatar takes 15% off (M10.4)
+  if (tfx.dodged) {
+    fx(s, 'player', 0);
+    log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Ruse).`);
+    return false;
+  }
+  const raw = tfx.factor * range(s, 0, m.maxHit * (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(mon));
   const dmg = Math.round(raw * (1 - reduction(s)));
   p.hp -= dmg;
   fx(s, 'player', dmg);

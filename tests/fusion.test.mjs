@@ -164,18 +164,27 @@ test('protection core avoids the loss in ~50% of failures; the two cores are ind
   assert.ok(Math.abs(w / N - 0.5) <= 0.02);
 });
 
-test('success bonuses stay off while their chances are PENDENTE; each one works once given', () => {
-  assert.equal(F.FUSION_BONUS_CHANCE, null);
+test('fusion bonuses: one constant each, all PENDENTE (null); each one works once given', () => {
+  const KEYS = {
+    dustKept: 'FUSION_BONUS_DUST_KEPT', coresKept: 'FUSION_BONUS_CORES_KEPT', goldKept: 'FUSION_BONUS_GOLD_KEPT',
+    secondLower: 'FUSION_BONUS_SECOND_LOWER', secondSame: 'FUSION_BONUS_SECOND_SAME', secondHigher: 'FUSION_BONUS_SECOND_HIGHER',
+    twoTiers: 'FUSION_BONUS_TWO_TIERS', dustFilled: 'FUSION_BONUS_DUST_FILLED',
+  };
+  for (const key of Object.values(KEYS)) assert.equal(F[key], null, key);
+  assert.equal(F.FUSION_SECOND_LOWER_BY, null);
+  assert.equal(F.FUSION_SECOND_HIGHER_BY, null);
   const cases = {
     dustKept: (s) => assert.equal(s.forge.dust, 325),
     goldKept: (s, g) => assert.equal(s.gold, g),
     coresKept: (s) => assert.equal(countOf(s, F.CORE_ID), 1),
-    secondKept: (s) => { assert.equal(countOf(s, 'dark_blade', 3), 1); assert.equal(countOf(s, 'dark_blade', 4), 1); },
     secondLower: (s) => { assert.equal(countOf(s, 'dark_blade', 2), 1); assert.equal(countOf(s, 'dark_blade', 4), 1); },
+    secondSame: (s) => { assert.equal(countOf(s, 'dark_blade', 3), 1); assert.equal(countOf(s, 'dark_blade', 4), 1); },
     secondHigher: (s) => { assert.equal(countOf(s, 'dark_blade', 4), 2); },
+    twoTiers: (s) => { assert.equal(countOf(s, 'dark_blade', 5), 1); assert.equal(countOf(s, 'dark_blade', 4), 0); assert.equal(countOf(s, 'dark_blade', 3), 0); },
+    dustFilled: (s) => assert.equal(s.forge.dust, s.forge.dustLimit),
   };
   for (const [kind, check] of Object.entries(cases)) {
-    const restore = configure({ FUSION_BONUS_CHANCE: { [kind]: 1 }, FUSION_SUCCESS: 1, FUSION_SUCCESS_WITH_CORE: 1, FUSION_SECOND_LOWER_BY: 1, FUSION_SECOND_HIGHER_BY: 1 });
+    const restore = configure({ [KEYS[kind]]: 1, FUSION_SUCCESS: 1, FUSION_SUCCESS_WITH_CORE: 1, FUSION_SECOND_LOWER_BY: 1, FUSION_SECOND_HIGHER_BY: 1 });
     try {
       let s = rich();
       addItem(s, 'dark_blade', 2, 3);
@@ -188,8 +197,19 @@ test('success bonuses stay off while their chances are PENDENTE; each one works 
   }
 });
 
-test('transfer cores by the tier the target gets (global): 1, 2, 5, 10, 15, 25, 35, 50, 60', () => {
-  const want = { 2: 1, 3: 2, 4: 5, 5: 10, 6: 15, 7: 25, 8: 35, 9: 50, 10: 60 };
+test('transfer cores 7->6 .. 10->9 are PENDENTE: those transfers are refused', () => {
+  for (const from of [7, 8, 9, 10]) {
+    assert.equal(F.TRANSFER_CORES[from - 1], null);
+    const s = rich();
+    addItem(s, 'dark_blade', 1, from);
+    addItem(s, 'crystal_plate', 1, 0);
+    addItem(s, F.CORE_ID, 100);
+    assert.match(transferQuote(s, 'dark_blade', from, 'crystal_plate').problem, /pendente/);
+  }
+});
+
+test('transfer cores (user table): 2->1: 1 | 3->2: 2 | 4->3: 5 | 5->4: 10 | 6->5: 15', () => {
+  const want = { 2: 1, 3: 2, 4: 5, 5: 10, 6: 15 };
   for (const [from, cores] of Object.entries(want)) {
     const s = rich();
     addItem(s, 'dark_blade', 1, Number(from));
@@ -207,17 +227,17 @@ test('transfer cores by the tier the target gets (global): 1, 2, 5, 10, 15, 25, 
 test('transfer: target gets source tier - 1, source destroyed; costs 100 dust + cores + gold; never fails', () => {
   for (let i = 0; i < 200; i++) {
     let s = rich(i);
-    addItem(s, 'dark_blade', 1, 7);
+    addItem(s, 'dark_blade', 1, 6);
     addItem(s, 'crystal_plate', 1, 0);
-    addItem(s, F.CORE_ID, 25);
+    addItem(s, F.CORE_ID, 15);
     const g = s.gold;
-    s = transfer(s, 'dark_blade', 7, 'crystal_plate');
-    assert.equal(countOf(s, 'crystal_plate', 6), 1);
+    s = transfer(s, 'dark_blade', 6, 'crystal_plate');
+    assert.equal(countOf(s, 'crystal_plate', 5), 1);
     assert.equal(countOf(s, 'crystal_plate', 0), 0);
     assert.equal(total(s, 'dark_blade'), 0);
     assert.equal(s.forge.dust, 225);
     assert.equal(countOf(s, F.CORE_ID), 0);
-    assert.equal(s.gold, g - 750 * kk);
+    assert.equal(s.gold, g - 250 * kk);
     assert.equal(s.forge.last.success, true);
   }
 });

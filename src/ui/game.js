@@ -2,6 +2,7 @@
 // every game rule lives in src/engine/ and src/data/.
 import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, usePotion, setSetting, potionProblem, itemName } from '../engine/engine.js';
 import { forgeView } from '../engine/forge.js';
+import { tierEffectsView } from '../engine/tier-effects.js';
 import { NAMES as FORGE_NAMES } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
 import { offline, OFFLINE_SUMMARY_MS } from '../engine/engine.js';
@@ -339,7 +340,18 @@ function drawEquip(vw) {
     grid,
     el('p', { class: 'note' }, `Dano +${c.attack}% · armadura ${c.armor} · dano recebido -${(c.reduction * 100).toFixed(1)}% (com shielding)` +
       (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
+    tierEffectsLine(),
     id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
+}
+
+// "Onslaught 3,30% · Ruse 1,62% · ..." for the tiered items worn (M10.4)
+function tierEffectsLine() {
+  const t = tierEffectsView(state);
+  const pct = (x) => `${(x * 100).toFixed(2).replace('.', ',')}%`;
+  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum (sem magias ainda)', transcendence: t.transcendenceOn ? 'Transcendence' : 'Transcendence (sem Avatar ainda)' };
+  const parts = Object.entries(names).filter(([k]) => t[k].tier > 0).map(([k, n]) => `${n} ${pct(t[k].chance)}`);
+  if (t.amplification.tier > 0) parts.push(`Amplification +${pct(t.amplification.bonus)}`);
+  return parts.length ? el('p', { class: 'note' }, `Efeitos de tier: ${parts.join(' · ')}`) : null;
 }
 
 function drawBag(vw) {

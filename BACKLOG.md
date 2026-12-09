@@ -23,3 +23,6 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Forja: influenced some no server save; o jogo não tem server save (as criaturas da sala já somem ao morrer, trocar de hunt ou recomeçar a rodada).
 - Forja: dust de party (logout block, 30 campos, andares) depende de party.
 - Forja: Premium não existe; `FREE_DUST_TEST` em `src/data/forge.js` libera o dust para conta free e deve ser desligado quando houver Premium.
+- Forja: Momentum (capacete) depende de magias. A rolagem a cada 2 s em combate já existe; falta o efeito (-2 s no cooldown de cada magia e do grupo secundário, sem mexer no grupo primário).
+- Forja: Transcendence (calça) depende do Avatar. A rolagem a cada 2 s (se houve ataque) e os bônus do Avatar estágio 3 por 7 s já existem, desligados em `TRANSCENDENCE_EFFECT_ON` (aba Ajustes).
+- Forja: chances dos bônus de fusão (uma constante por bônus em `src/data/forge.js`) e os cores da transferência 7->6 a 10->9 estão PENDENTES.
