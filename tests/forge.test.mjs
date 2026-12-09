@@ -13,6 +13,7 @@ const char = (vocation = 'knight', level = 8) => {
   s.settings.autoEquip = false;
   return s;
 };
+const dl = (f) => ({ dust: f.dust, dustLimit: f.dustLimit });
 const EQUIPMENT = Object.values(ITEMS).filter((i) => i.kind === 'equipment');
 
 test('every equipment has a class 1-4 and the class maximum tier from the table', () => {
@@ -124,7 +125,7 @@ test('sliver and core are bag items with no slot and no shop value', () => {
 
 test('dust never passes the limit', () => {
   const s = char();
-  assert.deepEqual(s.forge, { dust: 0, dustLimit: 100 });
+  assert.deepEqual(dl(s.forge), { dust: 0, dustLimit: 100 });
   assert.equal(addDust(s, 60), 60);
   assert.equal(addDust(s, 60), 40);
   assert.equal(s.forge.dust, 100);
@@ -142,13 +143,13 @@ test('raising the dust limit: +1 costs (limit - 75); 130 -> 131 costs 55; 100 ->
   s.forge.dustLimit = 130;
   s.forge.dust = 130;
   s = raiseDustLimit(s);
-  assert.deepEqual(s.forge, { dust: 75, dustLimit: 131 });
+  assert.deepEqual(dl(s.forge), { dust: 75, dustLimit: 131 });
   s.forge.dust = 10;
   s = raiseDustLimit(s);
-  assert.deepEqual(s.forge, { dust: 10, dustLimit: 131 }, 'not enough dust: nothing changes');
+  assert.deepEqual(dl(s.forge), { dust: 10, dustLimit: 131 }, 'not enough dust: nothing changes');
   s.forge = { dust: 325, dustLimit: 325 };
   s = raiseDustLimit(s);
-  assert.deepEqual(s.forge, { dust: 325, dustLimit: 325 });
+  assert.deepEqual(dl(s.forge), { dust: 325, dustLimit: 325 });
   // walking 100 -> 163 one step at a time spends exactly 3.528
   s.forge = { dust: 0, dustLimit: 100 };
   let spent = 0;
@@ -187,12 +188,13 @@ test('save: a pre-forge save migrates with everything at tier 0 and empty dust',
   // make it look like a version 10 save
   const old = structuredClone(s);
   old.version = 10;
+  delete old.premium;
   delete old.forge;
   delete old.equipmentTier;
   for (const e of old.inventory) delete e.tier;
   const m = migrate(old);
   assert.equal(m.version, STATE_VERSION);
-  assert.deepEqual(m.forge, { dust: 0, dustLimit: 100 });
+  assert.deepEqual(dl(m.forge), { dust: 0, dustLimit: 100 });
   assert.equal(m.equipmentTier.weapon, 0);
   assert.deepEqual(m.inventory, [{ id: 'sword', count: 2, tier: 0 }, { id: 'cheese', count: 3 }]);
   // round trip keeps tiers and dust

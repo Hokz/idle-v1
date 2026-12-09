@@ -169,8 +169,17 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   item: 8 e 15 → 1, 30 → 2, 60 → 3, 90 e 130 → 4) e tier por instância, começando em 0 (máximo: classe 1 → 1,
   2 → 2, 3 → 3, 4 → 10). Na mochila, cada tier do mesmo item é uma pilha separada; o tier do que está equipado
   fica em `state.equipmentTier`. Dust (limite inicial 100, máximo 325, +1 custa limite − 75) fica em
-  `state.forge`; Lasca Rúnica e Núcleo Ardente são itens que não ocupam espaço. Conversões: 60 dust → 3
-  lascas, 50 lascas → 1 núcleo. O save ganhou a migração 10 → 11 (tudo que já existia vira tier 0).
+  `state.forge`; Sliver e Exalted Core são itens que não ocupam espaço. Conversões: 60 dust → 3
+  slivers, 50 slivers → 1 Exalted Core. O save ganhou a migração 10 → 11 (tudo que já existia vira tier 0).
+
+- **M10.2, criaturas**: regras em `src/engine/influence.js`, sorteadas quando a sala enche. Cada criatura
+  elegível tem 15% de nascer influenced, com nível (stacks) de 1 a 5 a 20% cada; depois, 5% de chance de uma
+  criatura normal da sala virar fiendish (no máximo uma por sala). As duas ficam assim até morrer. HP, dano e
+  XP seguem a tabela de stacks. Dust sempre de 3 a 20: quanto maior o nível, mais chance de dropar e de vir
+  valor alto (`DUST_DROP`). Só fiendish dá sliver, pela hunt (Rats 3, Rotworms 3, Cyclops 3-4, Dragons 3-5, Spiders
+  4-6, Demons 5-7). Vale para toda criatura de qualquer hunt, inclusive as novas; só chefes e mini bosses ficam de fora. No mapa, um círculo com
+  o número de stacks antes do nome, ou "!" e o nome com sombra laranja na fiendish. Dust exige Premium, que
+  ainda não existe: `FREE_DUST_TEST` libera para conta free enquanto isso.
 
 ## Sprites locais (opcional)
 

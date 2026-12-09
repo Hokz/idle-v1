@@ -16,11 +16,13 @@ import { BOSSES, bossOfHunt, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
 import { nextFloat } from './rng.js';
 import * as Items from './items.js';
 import { newForge } from './forge.js';
+import * as Influence from './influence.js';
+import { NAMES as FORGE_NAMES } from '../data/forge.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 11;
+export const STATE_VERSION = 12;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -71,6 +73,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     equipment: Items.emptyEquipment(),
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
     forge: newForge(), // { dust, dustLimit } (M10)
+    premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
     potionMs: 0,
     lastDeath: null, // { t, by, xpLost, goldLost }
@@ -236,6 +239,12 @@ function autoEquip(s) {
   }
 }
 
+// " (influenced 3)" / " (fiendish)" after a creature's name
+function forgeTag(c) {
+  if (c?.fiendish) return ` (${FORGE_NAMES.fiendish.toLowerCase()})`;
+  return c?.stacks ? ` (${FORGE_NAMES.influenced.toLowerCase()} ${c.stacks})` : '';
+}
+
 // "Sword" or "Sword (tier 2)"
 export function itemName(id, tier = 0) {
   return tier > 0 ? `${ITEMS[id].name} (tier ${tier})` : ITEMS[id].name;
@@ -393,6 +402,7 @@ function populate(s) {
     log(s, 'boss', `Um mini boss ${name} está nesta sala!`);
     banner(s, `Mini boss: ${name}!`);
   }
+  Influence.onRoomPopulated(s); // influenced are born now; fiendish marks of this room take a creature
 }
 
 // Highest door that is open: every door behind the character, and the one of
@@ -533,7 +543,7 @@ function nearest(s) {
 
 function engage(s, c) {
   s.creatures = s.creatures.filter((o) => o.uid !== c.uid);
-  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, lvl: c.lvl ?? 1, ...(c.elite ? { elite: true } : {}), attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x, y: c.y, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
+  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, lvl: c.lvl ?? 1, ...(c.elite ? { elite: true } : {}), ...(c.stacks ? { stacks: c.stacks } : {}), ...(c.fiendish ? { fiendish: true } : {}), attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x, y: c.y, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
   s.facing = facingOf(c.x - s.pos.x, c.y - s.pos.y);
   s.phase = 'fighting';
 }
@@ -698,7 +708,7 @@ function monsterTurn(s, voc, mon, m) {
   mon.attackMs -= B.TICK_MS;
   if (mon.attackMs > 0) return false;
   mon.attackMs += B.ATTACK_INTERVAL_MS;
-  const raw = range(s, 0, m.maxHit * (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1));
+  const raw = range(s, 0, m.maxHit * (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(mon));
   const dmg = Math.round(raw * (1 - reduction(s)));
   p.hp -= dmg;
   fx(s, 'player', dmg);
@@ -730,7 +740,8 @@ export function combatStats(state) {
 function kill(s, voc, m) {
   const p = s.player;
   const elite = Boolean(s.monster?.elite);
-  const gain = Math.round(m.xp * B.XP_RATE * B.roomHp(s.monster?.lvl ?? 1) * (elite ? B.MINIBOSS_FACTOR : 1));
+  const dead = s.monster;
+  const gain = Math.round(m.xp * B.XP_RATE * B.roomHp(s.monster?.lvl ?? 1) * (elite ? B.MINIBOSS_FACTOR : 1) * Influence.xpFactor(dead));
   if (elite) s.session.minibosses = (s.session.minibosses ?? 0) + 1;
   p.xp += gain;
   s.session.xp += gain;
@@ -747,7 +758,7 @@ function kill(s, voc, m) {
     s.phase = 'resting';
     log(s, 'info', 'Você para e descansa.');
   } else s.phase = 'walking';
-  log(s, m.boss || elite ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : elite ? 'derrotou o mini boss' : 'matou'} ${m.name} e ganhou ${gain} de XP.`);
+  log(s, m.boss || elite ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : elite ? 'derrotou o mini boss' : 'matou'} ${m.name}${forgeTag(dead)} e ganhou ${gain} de XP.`);
   let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
     const before = [Items.maxHpOf(s), Items.maxManaOf(s)];
@@ -758,6 +769,10 @@ function kill(s, voc, m) {
     log(s, 'level', `Você subiu para o level ${p.level}!`);
   }
   takeLoot(s, m, elite ? B.MINIBOSS_LOOT_ROLLS : 1);
+  const forged = Influence.onKill(s, dead, m);
+  if (forged.dust || forged.slivers) {
+    log(s, 'loot', `Forja: ${[forged.dust ? `${forged.dust} ${FORGE_NAMES.dust}` : null, forged.slivers ? `${forged.slivers}x ${FORGE_NAMES.sliver}` : null].filter(Boolean).join(', ')}.`);
+  }
   if (leveled && s.settings.autoEquip) autoEquip(s);
   refill(s);
 }
@@ -948,11 +963,11 @@ export function mapView(state) {
   const me = at(pos.x, pos.y, state.move);
   const info = (c) => pick(creature(c.id), ['name', 'assetKey', 'boss']);
   const creatures = (state.creatures ?? []).map((c) => ({
-    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), fighting: false, attacking: Boolean(c.contact),
+    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), stacks: c.stacks ?? 0, fiendish: Boolean(c.fiendish), fighting: false, attacking: Boolean(c.contact),
     ...at(c.x, c.y, c.move), sqm: { x: c.x, y: c.y }, facing: c.facing ?? 'west', moving: Boolean(c.move),
   }));
   const m = state.monster;
-  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), elite: Boolean(m.elite), fighting: true, attacking: true,
+  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), elite: Boolean(m.elite), stacks: m.stacks ?? 0, fiendish: Boolean(m.fiendish), fighting: true, attacking: true,
     x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
   return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, walking: state.phase === 'walking',
     openThrough: state.room ? openThrough(state.room) : 0 };

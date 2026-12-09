@@ -101,6 +101,10 @@ const MIGRATIONS = {
     s.equipmentTier = emptyEquipmentTier();
     s.forge = newForge();
   },
+  // M10.1 -> M10.2: influenced and fiendish creatures; no Premium yet
+  11: (s) => {
+    s.premium = false;
+  },
 };
 
 export function migrate(state) {

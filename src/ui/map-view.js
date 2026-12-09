@@ -8,6 +8,8 @@ import { SQM_PX, VIEW_COLS, VIEW_ROWS, MAP_ROWS, ROOM_W, isTree, isWallColumn, i
 
 const RES = 2; // canvas pixels per screen pixel, for crisp text
 const MINIBOSS_COLOR = '#ff3bf5'; // outline and name of a mini boss
+const INFLUENCED_COLOR = '#b48cff'; // badge with the number of stacks (M10.2)
+const FIENDISH_COLOR = '#ff8a1f'; // "!" badge and orange glow on the name (M10.2)
 
 export function createMapView(cat) {
   const canvas = document.createElement('canvas');
@@ -85,7 +87,24 @@ export function createMapView(cat) {
     return h;
   }
 
-  function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false } = {}) {
+  // A small round badge left of the name: the stacks of an influenced creature,
+  // or "!" for a fiendish one.
+  function badge(text, color, x, y) {
+    ctx.beginPath();
+    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#000';
+    ctx.stroke();
+    ctx.font = 'bold 8px Verdana, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#000';
+    ctx.fillText(text, x, y + 0.5);
+  }
+
+  function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false, stacks = 0, fiendish = false } = {}) {
     const color = hpFrac > 0.6 ? '#3fd13f' : hpFrac > 0.3 ? '#e8d33a' : hpFrac > 0.1 ? '#e8742a' : '#d13030';
     ctx.font = 'bold 9px Verdana, system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -95,7 +114,18 @@ export function createMapView(cat) {
     const nameColor = boss ? '#ff6b6b' : elite ? MINIBOSS_COLOR : you ? '#3fd13f' : color;
     ctx.strokeText(text, cx, top - 6);
     ctx.fillStyle = nameColor;
-    ctx.fillText(text, cx, top - 6);
+    if (fiendish) {
+      ctx.save();
+      ctx.shadowColor = FIENDISH_COLOR;
+      ctx.shadowBlur = 6;
+      ctx.fillText(text, cx, top - 6);
+      ctx.fillText(text, cx, top - 6);
+      ctx.restore();
+    } else ctx.fillText(text, cx, top - 6);
+    if (fiendish || stacks) {
+      const w = ctx.measureText(text).width;
+      badge(fiendish ? '!' : String(stacks), fiendish ? FIENDISH_COLOR : INFLUENCED_COLOR, cx - w / 2 - 8, top - 11);
+    }
     ctx.fillStyle = '#000';
     ctx.fillRect(cx - 14, top - 5, 28, 4);
     ctx.fillStyle = color;
@@ -144,7 +174,7 @@ export function createMapView(cat) {
       else if (t.kind === 'creature') {
         sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim, outline: t.c.elite ? MINIBOSS_COLOR : null });
         const name = t.c.boss ? `Chefe ${t.c.name}` : t.c.elite ? `Mini boss ${t.c.name}` : t.c.name;
-        labels.push(() => label(name, t.c.hp / t.c.maxHp, bx - SQM_PX / 2, by - SQM_PX, { boss: t.c.boss, elite: t.c.elite }));
+        labels.push(() => label(name, t.c.hp / t.c.maxHp, bx - SQM_PX / 2, by - SQM_PX, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish }));
       } else {
         sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim });
         labels.push(() => label(player.name, player.hpFrac, bx - SQM_PX / 2, by - SQM_PX, { you: true }));
