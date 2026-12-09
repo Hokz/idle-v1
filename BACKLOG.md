@@ -25,5 +25,5 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Forja: Premium não existe; `FREE_DUST_TEST` em `src/data/forge.js` libera o dust para conta free e deve ser desligado quando houver Premium.
 - Forja: Momentum (capacete) depende de magias. A rolagem a cada 2 s em combate já existe; falta o efeito (-2 s no cooldown de cada magia e do grupo secundário, sem mexer no grupo primário).
 - Forja: Transcendence (calça) depende do Avatar. A rolagem a cada 2 s (se houve ataque) e os bônus do Avatar estágio 3 por 7 s já existem, desligados em `TRANSCENDENCE_EFFECT_ON` (aba Ajustes).
-- Forja: quantos tiers o segundo item perde ou ganha nos bônus "tier menor" e "tier maior" (`FUSION_SECOND_LOWER_BY` / `FUSION_SECOND_HIGHER_BY`) está PENDENTE; sorteado, não dá bônus.
+- Forja: a chance do bônus "Dust enchido até o limite" não existe no Canary; fica em 0 (`FUSION_BONUS_DUST_FILLED`) até o usuário decidir.
 - Forja: Exaltation Overload acontece no global em datas anunciadas; o jogo ainda não tem calendário de eventos, então é uma chave em `src/data/forge.js` (desligada).

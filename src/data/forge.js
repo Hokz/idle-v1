@@ -128,23 +128,22 @@ export const FUSION_GOLD = {
   3: [4 * kk, 10 * kk, 20 * kk],
   4: [8 * kk, 20 * kk, 40 * kk, 65 * kk, 100 * kk, 250 * kk, 750 * kk, 2.5 * kkk, 8 * kkk, 15 * kkk],
 };
-// Fusion bonuses: estimativa, decisão do usuário em 2026-12-09 (Tibia never
-// published these chances). One roll per attempt over the sum of the chances (5,31%),
-// in this order, so at most one bonus. Resource bonuses (dust, cores, gold, dust
-// filled) can come on a success or a failure; item bonuses (second item kept, 2 tiers)
-// only on a success: drawn on a failure, there is no bonus. Convergence never rolls.
-export let FUSION_BONUS_DUST_KEPT = 0.015;     // the dust is not consumed
-export let FUSION_BONUS_CORES_KEPT = 0.015;    // the cores are not consumed (only if a core was used)
-export let FUSION_BONUS_GOLD_KEPT = 0.01;      // the gold is not consumed
-export let FUSION_BONUS_DUST_FILLED = 0.005;   // the dust is filled up to the limit
-export let FUSION_BONUS_SECOND_SAME = 0.005;   // the second item is kept, same tier
-export let FUSION_BONUS_SECOND_LOWER = 0.0025; // the second item is kept, with a lower tier
-export let FUSION_BONUS_SECOND_HIGHER = 0.0005; // the second item is kept, with a higher tier
-export let FUSION_BONUS_TWO_TIERS = 0.0001;    // the item goes up 2 tiers instead of 1 (up to the class maximum)
-// PENDENTE: how many tiers below / above the fused tier the second item is kept
-// with in the "lower" / "higher" bonuses.
-export let FUSION_SECOND_LOWER_BY = null;
-export let FUSION_SECOND_HIGHER_BY = null;
+// Fusion bonuses. Source: Canary (opentibiabr), src/utils/tools.cpp (user, 2026-12-09).
+// One roll per attempt over the sum of the chances, in this order, so at most one
+// bonus. Only a successful fusion gets a bonus; a failure gets none.
+// Convergence Fusion never rolls.
+export let FUSION_BONUS_DUST_KEPT = 0.16;      // the dust is not consumed
+export let FUSION_BONUS_CORES_KEPT = 0.05;     // the cores are not consumed (only if a core was used)
+export let FUSION_BONUS_SECOND_SAME = 0.04;    // the second item is kept, same tier
+export let FUSION_BONUS_GOLD_KEPT = 0.0025;    // the gold is not consumed
+export let FUSION_BONUS_SECOND_LOWER = 0.0025; // the second item is kept, one tier lower (tier 0 stays 0)
+export let FUSION_BONUS_SECOND_HIGHER = 0.0025; // the second item is kept, one tier higher
+export let FUSION_BONUS_TWO_TIERS = 0.0025;    // the item goes up 2 tiers instead of 1 (if over the class maximum: 1)
+// Not in Canary: 0 until the user decides.
+export let FUSION_BONUS_DUST_FILLED = 0;       // the dust is filled up to the limit
+// Tiers the second item loses / gains in the "lower" / "higher" bonuses.
+export let FUSION_SECOND_LOWER_BY = 1;
+export let FUSION_SECOND_HIGHER_BY = 1;
 
 // Transfer: source tier 2 or more, target tier 0, same class, any item type. Never fails: the
 // target gets (source tier - 1) and the source is destroyed.
@@ -284,7 +283,9 @@ defineTuningLeaves({
       ['FUSION_BONUS_SECOND_LOWER', 'segundo item mantido, tier menor', () => FUSION_BONUS_SECOND_LOWER, (x) => { FUSION_BONUS_SECOND_LOWER = x; }],
       ['FUSION_BONUS_SECOND_HIGHER', 'segundo item mantido, tier maior', () => FUSION_BONUS_SECOND_HIGHER, (x) => { FUSION_BONUS_SECOND_HIGHER = x; }],
       ['FUSION_BONUS_TWO_TIERS', '2 tiers em vez de 1', () => FUSION_BONUS_TWO_TIERS, (x) => { FUSION_BONUS_TWO_TIERS = x; }],
-    ].map(([key, name, get, set]) => ({ key, field: { label: `Bônus de fusão: ${name}`, unit: '%', min: 0, max: 1, step: 0.0001 }, get, set })),
+      ['FUSION_SECOND_LOWER_BY', 'tiers a menos no segundo item', () => FUSION_SECOND_LOWER_BY, (x) => { FUSION_SECOND_LOWER_BY = x; }, { unit: '', min: 0, max: 10, step: 1 }],
+      ['FUSION_SECOND_HIGHER_BY', 'tiers a mais no segundo item', () => FUSION_SECOND_HIGHER_BY, (x) => { FUSION_SECOND_HIGHER_BY = x; }, { unit: '', min: 0, max: 10, step: 1 }],
+    ].map(([key, name, get, set, f]) => ({ key, field: { label: `Bônus de fusão: ${name}`, unit: '%', min: 0, max: 1, step: 0.0001, ...f }, get, set })),
     ...leaves('FUSION_GOLD', FUSION_GOLD, ([cls, i]) => ({ ...GOLD, label: `Gold da fusão, classe ${cls}, tier ${i} para ${Number(i) + 1}` })),
     ...leaves('TRANSFER_CORES', TRANSFER_CORES, ([tier]) => ({ label: `Cores da transferência para tier ${tier}`, unit: '', min: 0, max: 10000, step: 1 })),
     ...leaves('TRANSFER_GOLD', TRANSFER_GOLD, ([cls, tier]) => ({ ...GOLD, label: `Gold da transferência, classe ${cls}, tier ${tier}` })),

@@ -177,12 +177,11 @@ test('protection core avoids the loss in ~50% of failures; the two cores are ind
 });
 });
 
-test('fusion bonus chances (user estimate, 2026-12-09): one constant each, sum 5,31%', () => {
-  const want = { dustKept: 0.015, coresKept: 0.015, goldKept: 0.01, dustFilled: 0.005, secondSame: 0.005, secondLower: 0.0025, secondHigher: 0.0005, twoTiers: 0.0001 };
+test('fusion bonus chances (source: Canary, src/utils/tools.cpp): one constant each; dust filled 0', () => {
+  const want = { dustKept: 0.16, coresKept: 0.05, secondSame: 0.04, goldKept: 0.0025, secondLower: 0.0025, secondHigher: 0.0025, twoTiers: 0.0025, dustFilled: 0 };
   for (const [kind, ch] of Object.entries(want)) assert.equal(F[BONUS_KEYS[kind]], ch, kind);
-  assert.ok(Math.abs(Object.values(want).reduce((a, b) => a + b) - 0.0531) < 1e-12);
-  assert.equal(F.FUSION_SECOND_LOWER_BY, null, 'PENDENTE');
-  assert.equal(F.FUSION_SECOND_HIGHER_BY, null, 'PENDENTE');
+  assert.equal(F.FUSION_SECOND_LOWER_BY, 1);
+  assert.equal(F.FUSION_SECOND_HIGHER_BY, 1);
 });
 
 test('each bonus does what it says', () => {
@@ -212,7 +211,7 @@ test('each bonus does what it says', () => {
 });
 
 // 1.000.000 attempts, fixed seed, always a success and a core, so every bonus can come.
-test('1.000.000 fusions: each bonus within 10% of its chance (50% for 0,05% and 0,01%), never two at once', () => {
+test('1.000.000 fusions: each bonus within 10% of its chance (dust filled never), never two at once', () => {
   const restore = configure({ FUSION_SUCCESS: 1, FUSION_SUCCESS_WITH_CORE: 1, FUSION_SECOND_LOWER_BY: 1, FUSION_SECOND_HIGHER_BY: 1 });
   try {
     const N = 1_000_000;
@@ -235,16 +234,14 @@ test('1.000.000 fusions: each bonus within 10% of its chance (50% for 0,05% and 
     }
     for (const [kind, n] of Object.entries(seen)) {
       const ch = F[BONUS_KEYS[kind]];
-      const tol = ch <= 0.0005 ? 0.5 : 0.1;
-      assert.ok(Math.abs(n / N - ch) <= ch * tol, `${kind}: ${n / N} vs ${ch}`);
+      assert.ok(Math.abs(n / N - ch) <= ch * 0.1, `${kind}: ${n / N} vs ${ch}`);
     }
   } finally { restore(); }
 });
 
-test('item bonuses never come on a failure; resource bonuses do', () => {
-  const restore = configure({ FUSION_SUCCESS: 0, FUSION_SUCCESS_WITH_CORE: 0, FUSION_SECOND_LOWER_BY: 1, FUSION_SECOND_HIGHER_BY: 1 });
+test('no bonus at all on a failure', () => {
+  const restore = configure({ FUSION_SUCCESS: 0, FUSION_SUCCESS_WITH_CORE: 0 });
   try {
-    const seen = {};
     let s = rich(5);
     for (let i = 0; i < 100_000; i++) {
       s.inventory = [{ id: 'dark_blade', count: 2, tier: 3 }, { id: F.CORE_ID, count: 1 }];
@@ -253,11 +250,20 @@ test('item bonuses never come on a failure; resource bonuses do', () => {
       s.log.length = 0;
       s = fuse(s, 'dark_blade', 3, { successCore: true });
       assert.equal(s.forge.last.success, false);
-      const b = s.forge.last.bonus;
-      if (b) seen[b] = (seen[b] ?? 0) + 1;
+      assert.equal(s.forge.last.bonus, null);
     }
-    for (const k of ITEM_BONUS) assert.equal(seen[k], undefined, k);
-    for (const k of ['dustKept', 'coresKept', 'goldKept', 'dustFilled']) assert.ok(seen[k] > 0, k);
+  } finally { restore(); }
+});
+
+test('tier lower on a tier 0 item keeps the second item at tier 0', () => {
+  const restore = configure({ ...zeroBonuses(), FUSION_BONUS_SECOND_LOWER: 1, FUSION_SUCCESS: 1 });
+  try {
+    let s = rich();
+    addItem(s, 'dark_blade', 2, 0);
+    s = fuse(s, 'dark_blade', 0);
+    assert.equal(s.forge.last.bonus, 'secondLower');
+    assert.equal(countOf(s, 'dark_blade', 1), 1);
+    assert.equal(countOf(s, 'dark_blade', 0), 1);
   } finally { restore(); }
 });
 
@@ -274,7 +280,7 @@ test('cores kept only if a core was used; 2 tiers respects the class maximum', (
     let s = rich();
     addItem(s, 'dark_blade', 2, 9);
     s = fuse(s, 'dark_blade', 9);
-    assert.equal(s.forge.last.bonus, null, '9 -> 11 is over the class 4 maximum');
+    assert.equal(s.forge.last.bonus, null, '9 -> 11 is over the class 4 maximum: it goes up 1');
     assert.equal(countOf(s, 'dark_blade', 10), 1);
   } finally { restore(); }
 });

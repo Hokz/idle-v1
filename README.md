@@ -184,9 +184,9 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
 - **M10.3, fusão e transferência** (`src/engine/forge.js`): fusão de 2 itens iguais do mesmo tier, abaixo
   do máximo da classe, por 100 dust + gold da tabela `FUSION_GOLD`. Sucesso 50% (65% com 1 Exalted Core):
   um item sobe 1 tier e o outro é consumido. Falha: um item perde 1 tier, ou é destruído se era tier 0; 1
-  core de proteção evita a perda em 50% das falhas. Bônus (estimativa do usuário, 2026-12-09): uma rolagem por
-  tentativa sobre a soma das 8 chances (5,31%), no máximo um bônus; os de recurso saem em sucesso ou falha, os de item
-  só em sucesso. Quantos tiers o segundo item perde ou ganha segue pendente. Transferência: origem tier 2+, destino tier 0 da mesma classe (qualquer tipo de item),
+  core de proteção evita a perda em 50% das falhas. Bônus (fonte: Canary, `src/utils/tools.cpp`): uma rolagem por
+  tentativa bem-sucedida, no máximo um bônus (dust 16%, cores 5%, segundo item no mesmo tier 4%, gold, tier menor,
+  tier maior e 2 tiers 0,25% cada; dust enchido 0 até decisão). Na falha, nenhum bônus. Transferência: origem tier 2+, destino tier 0 da mesma classe (qualquer tipo de item),
   100 dust + cores pelo tier do destino (1, 2, 5, 10, 15, 25, 35, 50, 60) + gold de `TRANSFER_GOLD`; o destino recebe tier da origem − 1 e a origem é destruída. Só itens da
   mochila; a forja pede espaço livre para o resultado.
 
