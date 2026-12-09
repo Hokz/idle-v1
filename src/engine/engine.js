@@ -726,22 +726,23 @@ function castSpells(s, voc) {
   s.session.spells = (s.session.spells ?? 0) + 1;
   const [a, b] = Spells.spellRange(s, sp);
   const roll = Combat.normal(s, a, b); // spell formulas roll with normal_random (combat.cpp)
+  const crit = Combat.critical(s); // one roll per cast, as Canary (M14.3)
   const tfx = TierFx.onPlayerAttack(s); // Onslaught and the avatar apply to spells too
   const hits = [];
   for (const f of pick.hits) {
     const m = creature(f.id);
     let dmg = 0, block = 'none';
     for (const part of sp.echo ? [1, sp.echo] : [1]) {
-      const r = Combat.blockHit(s, Math.round(roll * part * tfx.factor), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element });
+      const r = Combat.blockHit(s, Math.round(roll * part * crit.mult * tfx.factor), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element });
       dmg += r.dmg;
       if (!r.dmg) block = r.block;
     }
     f.hp -= dmg;
     hits.push(`${m.name} ${dmg}`);
-    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block });
+    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0 });
   }
   fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element });
-  const extra = tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '';
+  const extra = (crit.crit ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '');
   log(s, 'hit', `Você usa ${sp.name} (${sp.words}, ${ELEMENT_NAMES[sp.element]}): ${hits.join(', ')}${extra}.`);
   train(s, voc, 'magic', sp.mana);
   // creatures killed by the spell: the others first, the target last
@@ -816,7 +817,8 @@ function basicAttack(s, voc, f) {
     train(s, voc, voc.skill, 1);
     return false;
   }
-  const raw = Combat.normal(s, min, max); // normal_random: concentrated in the middle
+  const crit = Combat.critical(s); // 5% for +10% [WIKI], before Onslaught (M14.3)
+  const raw = Combat.normal(s, min, max) * crit.mult; // normal_random: concentrated in the middle
   const tfx = TierFx.onPlayerAttack(s); // Onslaught, Transcendence (M10.4)
   let dmg;
   let block = 'none';
@@ -839,8 +841,8 @@ function basicAttack(s, voc, f) {
   }
   f.hp -= dmg;
   if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical' });
-  fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block });
-  const extra = tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '';
+  fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block, crit: crit.crit && dmg > 0 });
+  const extra = (crit.crit && dmg > 0 ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '');
   log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
     : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : `Seu ataque bate na armadura de ${m.name}.`);
   if (!w.fist && w.type !== 'wand') train(s, voc, voc.skill, 1);

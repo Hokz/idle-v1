@@ -35,3 +35,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 
 - Combate pelo Tibia global (M14, spec v2 do usuário): bloco 1 (ataque) feito. As criaturas usam vida, XP e melee reais, mas ainda não as magias delas (waves, beams, campos) nem veneno. Chance de acerto: tabela da wiki com teto 75 (arremesso) e 90 (arco); os valores fixos do Canary (spear 76, arrow 91, bolt 87, assassin star 96) não são usados. Sem munição elemental, sem armas com elemento e sem proficiência (o código já trata os três).
 - Combate M14.2 (defesa): nenhum item do jogo tem proteção % ainda (o fluxo aceita `protection: { fire: 5 }` no item). A defesa do escudo entra crua na fórmula da wiki (o teste da spec dá 64 sem o ×1,3); os 130% só entram na mitigação, como no Canary. O fator de mini boss (10x) vale para vida, dano e armor, não para a defesa. Sem Wheel of Destiny (bônus de mitigação 0).
+
+## M14.3 crítico (bloco 3 de 4)
+- Crítico base para todos [WIKI]: 5% de chance, +10% de dano; rolagem uniform(1,10000) <= chance [CANARY combat.cpp]. Vale para ataque básico e magias de ataque (uma rolagem por magia), antes do Onslaught (+60%), que pode vir junto. Ajustes: grupo "Crítico".
+- Sem itens/imbuements de crítico ainda (BACKLOG).

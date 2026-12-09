@@ -75,3 +75,19 @@ test('a real hunt shows blocked hits (defense) and hits on armor, and stays dete
   assert.deepEqual(a, b);
   assert.ok(combatStats(a).defense > 0);
 });
+
+test('critical [WIKI]: 5% chance, +10% damage; roll 1..10000 <= chance [CANARY]', () => {
+  const s = createCharacter({ name: 'T', vocation: 'knight', seed: 11, level: 8 });
+  let n = 0;
+  for (let i = 0; i < 20000; i++) { const c = C.critical(s); if (c.crit) { n++; assert.equal(c.mult, 1.1); } else assert.equal(c.mult, 1); }
+  assert.ok(Math.abs(n / 20000 - 0.05) < 0.006, `rate ${n / 20000}`);
+  assert.equal(C.critical(s, 10000, 2500).mult, 1.25, 'chance 100%');
+  assert.equal(C.critical(s, 0).crit, false);
+});
+
+test('critical hits show up in a real hunt and the log says so', () => {
+  let s = selectHunt(createCharacter({ name: 'T', vocation: 'paladin', seed: 2, level: 40 }), 'rats', { ignoreLevel: true });
+  const texts = [];
+  for (let i = 0; i < 40; i++) { s = step(s, 15000); texts.push(...s.log.map((l) => l.text)); }
+  assert.ok(texts.some((t) => t.includes('(crítico!)')));
+});
