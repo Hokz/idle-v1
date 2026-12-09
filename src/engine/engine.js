@@ -20,12 +20,13 @@ import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
 import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS } from '../data/forge.js';
 import * as Spells from './spells.js';
+import * as W from '../data/weapons.js';
 import { ELEMENT_NAMES } from '../data/spells.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 13;
+export const STATE_VERSION = 14;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -74,7 +75,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     monster: null,
     gold: 0,
     inventory: [], // [{ id, count }], equipment also { tier } (M10)
-    equipment: Items.emptyEquipment(),
+    equipment: { ...Items.emptyEquipment(), weapon: W.STARTER_WEAPON[vocation] ?? null }, // starting weapon (M13)
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
     forge: newForge(), // { dust, dustLimit } (M10)
     avatarUntil: 0, // Transcendence avatar ends at this timeMs (M10.4)
@@ -351,7 +352,9 @@ function tick(s) {
         break;
       }
       creaturesTick(s, true);
-      walk(s);
+      // finish the step under way first, so a ranged weapon can stop and shoot
+      if (s.move) { s.move.ms -= B.TICK_MS; if (s.move.ms > 0) break; s.move = null; }
+      if (!shootFromRange(s, voc)) walk(s);
       break;
     case 'resting':
       regen(s, voc);
@@ -689,32 +692,7 @@ function fight(s, voc) {
   if (castSpells(s, voc)) return;
 
   // Player first when both are ready on the same tick.
-  if (s.playerAttackMs <= 0) {
-    s.playerAttackMs = B.ATTACK_INTERVAL_MS;
-    s.session.attacks++;
-    let factor = 1;
-    let spent = 0;
-    if (voc.usesMana) {
-      const cost = B.manaCost(voc, p.level);
-      if (p.mana >= cost) {
-        p.mana -= cost;
-        spent = cost;
-      } else factor = B.NO_MANA_FACTOR;
-    }
-    const max = playerMaxHit(s) * factor;
-    const raw = range(s, B.MIN_ROLL * max, max);
-    const armor = m.armor * (mon.elite ? B.MINIBOSS_FACTOR : 1);
-    const tfx = TierFx.onPlayerAttack(s); // Onslaught, Transcendence (M10.4)
-    const dmg = Math.max(0, Math.round((raw - range(s, armor / 2, armor)) * tfx.factor));
-    mon.hp -= dmg;
-    fx(s, 'monster', dmg);
-    const extra = tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '';
-    log(s, 'hit', dmg > 0 ? `Você ${voc.verb} ${m.name}: ${dmg} de dano${extra}.` : `${m.name} bloqueia o seu ataque.`);
-    if (voc.usesMana) {
-      if (spent > 0) train(s, voc, 'magic', spent);
-    } else train(s, voc, voc.skill, 1);
-    if (mon.hp <= 0) return kill(s, voc, m);
-  }
+  if (s.playerAttackMs <= 0 && basicAttack(s, voc, mon)) return kill(s, voc, m);
 
   // the target and every other creature already next to the character attack
   if (monsterTurn(s, voc, mon, m)) return;
@@ -799,12 +777,88 @@ function monsterTurn(s, voc, mon, m) {
   return false;
 }
 
-// Current max hit of the player and damage reduction, with equipment.
-function playerMaxHit(s) {
+// --- Basic attack (M13): melee, distance, wand/rod and fists ------------------
+// Tibia global 15.25 formulas from Canary (src/data/weapons.js).
+
+// [min, max] of the basic attack with what is worn now, and the weapon.
+export function basicAttackRange(s) {
   const p = s.player;
   const voc = VOCATIONS[p.vocation];
+  const w = W.weaponOf(s.equipment?.weapon);
+  if (w.type === 'wand') return { w, min: w.min * W.WEAPON_DAMAGE_FACTOR, max: w.max * W.WEAPON_DAMAGE_FACTOR };
   const g = Items.gearStats(s);
-  return B.playerMaxHit(voc, p.level, p.skills[voc.skill].value + g.skill) * B.weaponFactor(g.attack);
+  const skill = w.fist ? W.FIST_SKILL : (p.skills[w.type === 'distance' ? 'distance' : 'melee']?.value ?? W.FIST_SKILL) + (voc.skill !== 'magic' ? g.skill : 0);
+  const attack = w.fist ? w.attack : w.attack * W.WEAPON_ATTACK_PERCENT;
+  const k = w.type === 'distance' ? W.DISTANCE_FACTOR : W.MELEE_FACTOR;
+  const min = Math.floor(p.level / 5);
+  const max = Math.round(k * W.ATTACK_FACTOR * attack * skill + p.level / 5);
+  return { w, min: min * W.WEAPON_DAMAGE_FACTOR, max: Math.max(min, max) * W.WEAPON_DAMAGE_FACTOR };
+}
+
+// One basic attack on `f` (the target, or a creature shot from range).
+// Returns true if it died.
+function basicAttack(s, voc, f) {
+  const p = s.player;
+  const m = creature(f.id);
+  const { w, min, max } = basicAttackRange(s);
+  s.playerAttackMs = B.ATTACK_INTERVAL_MS;
+  s.session.attacks++;
+  const ranged = w.type !== 'melee';
+  if (w.type === 'distance' && nextFloat(s) * 100 >= w.hitChance) {
+    fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
+    log(s, 'hit', `Você erra ${m.name}.`);
+    train(s, voc, voc.skill, 1);
+    return false;
+  }
+  const raw = range(s, min, max);
+  const tfx = TierFx.onPlayerAttack(s); // Onslaught, Transcendence (M10.4)
+  let dmg;
+  if (w.type === 'wand') {
+    dmg = Math.max(0, Math.round(raw * tfx.factor)); // elemental: armor does not block it
+    const before = p.mana;
+    p.mana = Math.min(Items.maxManaOf(s), p.mana + w.mana * W.WAND_MANA_GENERATION);
+    if (p.mana > before) fx(s, 'mana', Math.round(p.mana - before));
+  } else {
+    const armor = m.armor * (f.elite ? B.MINIBOSS_FACTOR : 1);
+    dmg = Math.max(0, Math.round((raw - range(s, armor / 2, armor)) * tfx.factor));
+  }
+  f.hp -= dmg;
+  if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical' });
+  fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, f === s.monster ? undefined : { x: f.x, y: f.y });
+  const extra = tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '';
+  log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.` : `${m.name} bloqueia o seu ataque.`);
+  if (!w.fist && w.type !== 'wand') train(s, voc, voc.skill, 1);
+  return f.hp <= 0;
+}
+
+// Distance weapons and wands: with a creature in range the character stops and
+// shoots it instead of walking up to it (it still fights up close once a
+// creature reaches it). Returns true if it stood to shoot.
+function shootFromRange(s, voc) {
+  if (s.move) return false;
+  const w = W.weaponOf(s.equipment?.weapon);
+  if (w.type === 'melee' || (w.range ?? 1) <= 1) return false;
+  // a creature already standing next to the character: fight it (it hits back)
+  if (s.creatures.some((c) => cheb(c.x, c.y, s.pos.x, s.pos.y) <= 1 && !c.move)) return false;
+  let best = null, bd = Infinity;
+  for (const c of s.creatures) {
+    const d = cheb(c.x, c.y, s.pos.x, s.pos.y);
+    if (d > w.range || d <= 1 && !c.move) continue; // adjacent and standing: engage it instead
+    if (d < bd || (d === bd && c.uid < best.uid)) { best = c; bd = d; }
+  }
+  if (!best) return false;
+  s.facing = facingOf(best.x - s.pos.x, best.y - s.pos.y);
+  s.shotUid = best.uid;
+  if (s.playerAttackMs <= 0 && basicAttack(s, voc, best)) {
+    s.shotUid = null;
+    reward(s, voc, best, creature(best.id), false);
+  }
+  return true;
+}
+
+// Current max hit of the player (basic attack) and damage reduction, with equipment.
+function playerMaxHit(s) {
+  return basicAttackRange(s).max;
 }
 
 function reduction(s) {
@@ -1050,7 +1104,7 @@ export function mapView(state) {
   const me = at(pos.x, pos.y, state.move);
   const info = (c) => pick(creature(c.id), ['name', 'assetKey', 'boss']);
   const creatures = (state.creatures ?? []).map((c) => ({
-    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), stacks: c.stacks ?? 0, fiendish: Boolean(c.fiendish), fighting: false, attacking: Boolean(c.contact),
+    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), stacks: c.stacks ?? 0, fiendish: Boolean(c.fiendish), fighting: c.uid === state.shotUid && state.phase === 'walking', attacking: Boolean(c.contact),
     ...at(c.x, c.y, c.move), sqm: { x: c.x, y: c.y }, facing: c.facing ?? 'west', moving: Boolean(c.move),
   }));
   const m = state.monster;

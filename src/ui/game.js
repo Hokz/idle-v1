@@ -8,7 +8,8 @@ import {
 import { tierEffectsView } from '../engine/tier-effects.js';
 import { spellsView } from '../engine/spells.js';
 import { GROUP_NAMES, ELEMENT_NAMES, SPELL_HEAL_BELOW, SPELL_MANA_RESERVE } from '../data/spells.js';
-import { spendsMana } from '../engine/engine.js';
+import { spendsMana, basicAttackRange } from '../engine/engine.js';
+import { weaponOf } from '../data/weapons.js';
 import { NAMES as FORGE_NAMES, DUST_TO_SLIVERS, SLIVERS_TO_CORE, DUST_LIMIT_MAX, DUST_LIMIT_STEP, CONVERGENCE_CLASS, TRANSFER_MIN_TIER } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
 import { offline, OFFLINE_SUMMARY_MS } from '../engine/engine.js';
@@ -205,6 +206,11 @@ function draw() {
   for (const f of state.fx) {
     if (f.id <= ui.lastFx) continue;
     if (f.on === 'spell') { ui.map.flash(f.cells ?? [], f.element, now); continue; }
+    if (f.on === 'shot') { // arrow, spear or wand bolt (M13); a miss says so where it lands
+      ui.map.shot(f.from, f.to, f.element, f.miss, now);
+      if (f.miss) ui.map.float('errou', '#9aa4b2', f.to, now, 900, 0);
+      continue;
+    }
     const at = f.x !== undefined ? { x: f.x, y: f.y } : f.on === 'loot' || f.on === 'monster' ? ui.lastTarget ?? m.player.sqm : m.player.sqm;
     if (f.on === 'loot') {
       if (f.amount) ui.map.float(`+${f.amount} gold`, '#ffd34d', at, now, 1600, 0);
@@ -315,10 +321,20 @@ function slotCell(itemId, { count, tier = 0, label, selected, onclick } = {}) {
   return cell;
 }
 
+// Weapons (M13): what the basic attack does with it.
+function weaponText(it) {
+  if (it.slot !== 'weapon') return null;
+  const w = weaponOf(it.id);
+  if (w.type === 'wand') return `dano ${w.min}–${w.max} (${ELEMENT_NAMES[w.element]}) · alcance ${w.range} · +${w.mana} mana por tiro`;
+  if (w.type === 'distance') return `distance · ataque ${w.attack}${w.ammo ? ` (com ${w.ammo === 'arrow' ? 'flecha' : 'bolt'})` : ''} · alcance ${w.range} · acerto ${w.hitChance}%`;
+  return `melee · ataque ${w.attack}`;
+}
+const weaponPower = (id) => { if (!id || ITEMS[id]?.slot !== 'weapon') return 0; const w = weaponOf(id); return w.type === 'wand' ? (w.min + w.max) / 2 : w.attack; };
+
 function statText(it) {
   const b = it.bonus ?? {};
   return [
-    it.attack ? `+${it.attack}% dano` : null,
+    weaponText(it),
     it.armor ? `armadura ${it.armor}` : null,
     it.defense ? `defesa ${it.defense}` : null,
     b.skill ? `+${b.skill} skill` : null,
@@ -328,11 +344,18 @@ function statText(it) {
   ].filter(Boolean).join(' · ');
 }
 
+// Basic attack now: type and damage range (Tibia formulas, M13).
+function basicText() {
+  const { w, min, max } = basicAttackRange(state);
+  const kind = w.fist ? 'punho' : w.type === 'wand' ? 'wand/rod' : w.type;
+  return `Ataque básico (${kind}${w.range > 1 ? `, alcance ${w.range}` : ''}) ${fmt(Math.round(min))}–${fmt(Math.round(max))}`;
+}
+
 // "+12 ataque, -2 armadura" against what is worn on the same slot.
 function compareText(it) {
   const cur = state.equipment[it.slot] ? ITEMS[state.equipment[it.slot]] : {};
-  const val = (x, k) => (k === 'def' ? (x.armor ?? 0) + (x.defense ?? 0) : k in (x.bonus ?? {}) ? x.bonus[k] : (x[k] ?? 0));
-  const names = { attack: '% dano', def: ' armadura', skill: ' skill', hpPct: '% HP', manaPct: '% mana' };
+  const val = (x, k) => (k === 'attack' ? weaponPower(x.id) : k === 'def' ? (x.armor ?? 0) + (x.defense ?? 0) : k in (x.bonus ?? {}) ? x.bonus[k] : (x[k] ?? 0));
+  const names = { attack: it.slot === 'weapon' && weaponOf(it.id).type === 'wand' ? ' dano médio' : ' ataque', def: ' armadura', skill: ' skill', hpPct: '% HP', manaPct: '% mana' };
   const parts = Object.entries(names).map(([k, n]) => [val(it, k) - val(cur, k), n]).filter(([d]) => d)
     .map(([d, n]) => `${d > 0 ? '+' : ''}${d}${n}`);
   const extra = it.twoHanded && state.equipment.shield ? ' (tira o escudo)' : '';
@@ -366,7 +389,7 @@ function drawEquip(vw) {
   show(
     el('label', { class: 'auto' }, auto, ' Equipar automaticamente o que for melhor'),
     grid,
-    el('p', { class: 'note' }, `Dano +${c.attack}% · armadura ${c.armor} · dano recebido -${(c.reduction * 100).toFixed(1)}% (com shielding)` +
+    el('p', { class: 'note' }, `${basicText()} · armadura ${c.armor} · dano recebido -${(c.reduction * 100).toFixed(1)}% (com shielding)` +
       (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
     tierEffectsLine(),
     id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null,

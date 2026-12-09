@@ -12,6 +12,8 @@ import { loadCatalog } from './helpers.mjs';
 
 const MIN = 60000;
 const char = (vocation = 'knight', level = 8, seed = 1) => createCharacter({ name: 'Teste', vocation, level, seed });
+// without the starting weapon (M13)
+const bare = (s) => { s.equipment.weapon = null; return s; };
 const withItems = (s, ...ids) => {
   const c = structuredClone(s);
   for (const id of ids) addItem(c, id);
@@ -70,7 +72,7 @@ test('kills give gold and loot; the session counts them', () => {
 });
 
 test('equip rules: vocation, level, bag', () => {
-  let s = withItems(char('knight', 15), 'sword', 'bow', 'morning_star', 'wand_spark');
+  let s = withItems(bare(char('knight', 15)), 'sword', 'bow', 'morning_star', 'wand_spark');
   s = setAutoEquip(s, false);
   assert.equal(equip(s, 'bow').equipment.weapon, null, 'paladin weapon on a knight');
   assert.equal(equip(s, 'wand_spark').equipment.weapon, null);
@@ -85,7 +87,7 @@ test('equip rules: vocation, level, bag', () => {
 });
 
 test('two-handed weapon takes the shield off, and a shield takes it off', () => {
-  let s = setAutoEquip(withItems(char('paladin', 15), 'spear', 'wooden_shield', 'bow'), false);
+  let s = setAutoEquip(withItems(bare(char('paladin', 15)), 'spear', 'wooden_shield', 'bow'), false);
   s = equip(equip(s, 'spear'), 'wooden_shield');
   assert.deepEqual([s.equipment.weapon, s.equipment.shield], ['spear', 'wooden_shield']);
   s = equip(s, 'bow');
@@ -105,7 +107,7 @@ test('auto-equip wears the best usable items and can be turned off', () => {
   assert.equal(s.equipment.shield, 'wooden_shield');
   assert.equal(countOf(s, 'red_robe'), 1, 'mage robe stays in the bag');
   // turned off: a better item stays in the bag
-  let off = setAutoEquip(char('knight', 15), false);
+  let off = setAutoEquip(bare(char('knight', 15)), false);
   off = withItems(off, 'sword');
   off = step(selectHunt(off, 'rats'), MIN);
   assert.equal(off.equipment.weapon, null);
@@ -130,10 +132,13 @@ test('stacks share one bag slot; coins and gems take none; a full bag drops new 
 });
 
 test('equipment changes damage, damage taken and max HP/mana', () => {
-  const naked = setAutoEquip(char('knight', 30), false);
+  const naked = setAutoEquip(bare(char('knight', 30)), false);
   const geared = equip(equip(equip(withItems(naked, 'longsword', 'plate_armor', 'bone_amulet'), 'longsword'), 'plate_armor'), 'bone_amulet');
   const a = combatStats(naked), b = combatStats(geared);
-  assert.ok(Math.abs(b.maxHit / a.maxHit - B.weaponFactor(25)) < 1e-9);
+  // Tibia melee formula: fists (attack 7, skill 10) vs longsword (17 x 1.2) with the melee skill
+  const sk = naked.player.skills.melee.value;
+  assert.equal(a.maxHit, Math.round(0.085 * 7 * 10 + 30 / 5));
+  assert.equal(b.maxHit, Math.round(0.085 * 17 * 1.2 * sk + 30 / 5));
   assert.ok(Math.abs(b.reduction - a.reduction - 8 * B.ARMOR_PER_POINT) < 1e-9);
   assert.equal(b.maxHp, Math.round(a.maxHp * 1.05));
   const mage = equip(withItems(setAutoEquip(char('sorcerer', 30), false), 'blue_robe'), 'blue_robe');

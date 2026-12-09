@@ -49,6 +49,9 @@ const LIST = [
   gear('elven_bow', 'Elven Bow', 'weapon', 3, { attack: 50, twoHanded: true }, P),
   gear('royal_trident', 'Royal Trident', 'weapon', 5, { attack: 72 }, P),
   // --- weapons: mages
+  // Tibia starting wands (Canary send_first_items.lua), M13; they reuse the art of the tier 1 ones
+  { ...gear('wand_vortex', 'Wand of Vortex', 'weapon', 0, { attack: 8 }, S), assetKey: 'item.wand_spark' },
+  { ...gear('snakebite_rod', 'Snakebite Rod', 'weapon', 0, { attack: 8 }, D), assetKey: 'item.rod_moss' },
   gear('wand_spark', 'Wand of Sparks', 'weapon', 1, { attack: 16 }, S),
   gear('wand_flame', 'Wand of Flames', 'weapon', 3, { attack: 38 }, S),
   gear('wand_inferno', 'Wand of Inferno', 'weapon', 5, { attack: 70 }, S),
