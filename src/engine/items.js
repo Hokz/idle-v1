@@ -33,12 +33,16 @@ const findEntry = (s, id, tier = 0) => s.inventory.find((x) => x.id === id && ti
 
 // Sum of what the worn items give.
 export function gearStats(s) {
-  const t = { attack: 0, armor: 0, skill: 0, hpPct: 0, manaPct: 0 };
+  const t = { attack: 0, armor: 0, defense: 0, skill: 0, hpPct: 0, manaPct: 0, protections: {} };
   for (const id of Object.values(s.equipment)) {
     if (!id) continue;
     const it = ITEMS[id];
     t.attack += it.attack ?? 0;
-    t.armor += (it.armor ?? 0) + (it.defense ?? 0);
+    // [WIKI] armor: head, amulet, armor, legs, boots, ring (shields give defense)
+    if (it.slot !== 'shield' && it.slot !== 'weapon') t.armor += it.armor ?? 0;
+    if (it.slot === 'shield') t.defense += it.defense ?? 0;
+    // % protection by damage type, one entry per item: { fire: 5 } (M14.2)
+    for (const [type, pct] of Object.entries(it.protection ?? {})) (t.protections[type] ??= []).push(pct);
     for (const k of ['skill', 'hpPct', 'manaPct']) t[k] += it.bonus?.[k] ?? 0;
   }
   return t;

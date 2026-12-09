@@ -18,7 +18,7 @@ import * as Items from './items.js';
 import { newForge } from './forge.js';
 import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
-import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS } from '../data/forge.js';
+import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS, FIENDISH_STACKS } from '../data/forge.js';
 import * as Spells from './spells.js';
 import * as W from '../data/weapons.js';
 import * as Combat from './combat.js';
@@ -718,8 +718,7 @@ function castSpells(s, voc) {
     train(s, voc, 'magic', heal.mana);
   }
   const foes = [s.monster, ...s.creatures].filter(Boolean);
-  const armorOf = (f) => creature(f.id).armor * (f.elite ? B.MINIBOSS_FACTOR : 1);
-  const pick = Spells.pickAttack(s, foes, armorOf);
+  const pick = Spells.pickAttack(s, foes, expectedDamage);
   if (!pick) return false;
   const sp = pick.spell;
   p.mana -= sp.mana;
@@ -731,14 +730,15 @@ function castSpells(s, voc) {
   const hits = [];
   for (const f of pick.hits) {
     const m = creature(f.id);
-    let dmg = 0;
+    let dmg = 0, block = 'none';
     for (const part of sp.echo ? [1, sp.echo] : [1]) {
-      const armor = sp.blockArmor ? range(s, armorOf(f) / 2, armorOf(f)) : 0;
-      dmg += Math.max(0, Math.round((roll * part - armor) * tfx.factor));
+      const r = Combat.blockHit(s, Math.round(roll * part * tfx.factor), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element });
+      dmg += r.dmg;
+      if (!r.dmg) block = r.block;
     }
     f.hp -= dmg;
     hits.push(`${m.name} ${dmg}`);
-    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y });
+    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block });
   }
   fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element });
   const extra = tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '';
@@ -767,12 +767,14 @@ function monsterTurn(s, voc, mon, m) {
   }
   const [lo, hi] = Combat.monsterMeleeRange(m); // explicit min/max, or skill and attack
   const k = (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(mon);
-  const raw = tfx.factor * Combat.normal(s, Math.round(lo * k), Math.round(hi * k)); // Combat::getCombatDamage, normal_random
-  const dmg = Math.round(raw * (1 - reduction(s)));
+  const raw = Math.round(tfx.factor * Combat.normal(s, Math.round(lo * k), Math.round(hi * k))); // Combat::getCombatDamage, normal_random
+  // its melee: protections, defense (2 creatures per round), armor, mitigation (M14.2)
+  const { dmg, block } = raw > 0 ? Combat.blockHit(s, raw, playerBlock(s), { defense: true, armor: true, element: 'physical', blocks: Combat.canBlock(s, p, mon.uid ?? 0) }) : { dmg: 0, block: 'none' };
   p.hp -= dmg;
-  fx(s, 'player', dmg);
-  log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você.` : `${m.name} erra o ataque.`);
-  if (dmg > 0) train(s, voc, 'shielding', 1);
+  fx(s, 'player', dmg, undefined, { block });
+  log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você.`
+    : block === 'defense' ? `Você bloqueia o ataque de ${m.name}.` : block === 'armor' ? `O ataque de ${m.name} bate na sua armadura.` : `${m.name} erra o ataque.`);
+  train(s, voc, 'shielding', 1);
   if (p.hp <= 0) {
     die(s, voc, m);
     return true;
@@ -817,23 +819,30 @@ function basicAttack(s, voc, f) {
   const raw = Combat.normal(s, min, max); // normal_random: concentrated in the middle
   const tfx = TierFx.onPlayerAttack(s); // Onslaught, Transcendence (M10.4)
   let dmg;
+  let block = 'none';
   if (w.type === 'wand') {
-    dmg = Math.max(0, Math.round(raw * tfx.factor)); // elemental: armor does not block it
+    // elemental: no defense or armor; mitigation and the element resistance (M14.2)
+    ({ dmg, block } = Combat.blockHit(s, Math.max(0, Math.round(raw * tfx.factor)), creatureDefense(f, m), { element: w.element }));
     // 15.25: a shot gives the item's mana back (user kept it, 2026-12-09)
     const before = p.mana;
     p.mana = Math.min(Items.maxManaOf(s), p.mana + (w.mana ?? 0) * B.WAND_MANA_GENERATION);
     if (p.mana > before) fx(s, 'mana', Math.round(p.mana - before));
   } else {
-    // physical part : element part, by the raw attack values (no element weapon yet)
-    const phys = Math.trunc(raw * physicalShare), elem = raw - phys;
-    const armor = m.armor * (f.elite ? B.MINIBOSS_FACTOR : 1); // armor/defense: the defense block replaces this (M14.2)
-    dmg = Math.max(0, Math.round((phys - range(s, armor / 2, armor)) * tfx.factor)) + Math.round(elem * tfx.factor);
+    // physical part : element part, by the raw attack values; melee meets defense
+    // and armor, distance only armor; the element part neither (M14.2)
+    const total = Math.round(raw * tfx.factor);
+    const phys = Math.trunc(total * physicalShare), elem = total - phys;
+    const st = creatureDefense(f, m);
+    const r = Combat.blockHit(s, phys, st, { defense: w.type === 'melee', armor: true, element: 'physical', blocks: true });
+    dmg = r.dmg + (elem ? Combat.blockHit(s, elem, st, { element: w.element }).dmg : 0);
+    block = dmg ? 'none' : r.block;
   }
   f.hp -= dmg;
   if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical' });
-  fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, f === s.monster ? undefined : { x: f.x, y: f.y });
+  fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block });
   const extra = tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '';
-  log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.` : `${m.name} bloqueia o seu ataque.`);
+  log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
+    : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : `Seu ataque bate na armadura de ${m.name}.`);
   if (!w.fist && w.type !== 'wand') train(s, voc, voc.skill, 1);
   return f.hp <= 0;
 }
@@ -868,12 +877,42 @@ function playerMaxHit(s) {
   return basicAttackRange(s).max;
 }
 
-function reduction(s) {
-  return B.damageReduction(s.player.skills.shielding.value, Items.gearStats(s).armor);
+// The player's defense numbers (M14.2): defense value [WIKI], armor of the worn
+// items, mitigation [CANARY], item protections [WIKI].
+function playerBlock(s) {
+  const p = s.player;
+  const voc = VOCATIONS[p.vocation];
+  const w = W.weaponOf(s.equipment?.weapon);
+  const g = Items.gearStats(s);
+  const shield = s.equipment?.shield ? ITEMS[s.equipment.shield] : null;
+  const skillOf = (k) => (k === 'fist' ? B.FIST_SKILL : (p.skills[k]?.value ?? 0) + (k !== 'magic' ? g.skill : 0));
+  const twoHanded = Boolean(s.equipment?.weapon && ITEMS[s.equipment.weapon]?.twoHanded);
+  return {
+    defense: Combat.playerDefense(skillOf, w, shield),
+    armor: g.armor,
+    mitigation: Combat.playerMitigation(skillOf('shielding'), voc.mitigation, w, twoHanded, shield),
+    protections: g.protections,
+    elements: {},
+  };
+}
+
+// A creature's defense numbers: mini boss and forge stacks included.
+function creatureDefense(f, m = creature(f.id)) {
+  return Combat.creatureDefense(m, f, f.elite ? B.MINIBOSS_FACTOR : 1, FIENDISH_STACKS);
+}
+
+// Damage a spell is expected to leave on `f` (to choose the spell).
+function expectedDamage(f, dmg, sp) {
+  const st = creatureDefense(f);
+  if (Spells.blockedByArmor(sp) && st.armor > 0) { const [lo, hi] = Combat.armorRange(Math.floor(st.armor)); dmg -= (lo + hi) / 2; }
+  if (B.MITIGABLE.includes(sp.element)) dmg *= 1 - st.mitigation / 100;
+  dmg *= 1 - (st.elements[sp.element] ?? 0) / 100;
+  return Math.max(0, dmg);
 }
 
 export function combatStats(state) {
-  return { maxHit: playerMaxHit(state), reduction: reduction(state), maxHp: Items.maxHpOf(state), maxMana: Items.maxManaOf(state), ...Items.gearStats(state) };
+  const pb = playerBlock(state);
+  return { ...Items.gearStats(state), maxHit: playerMaxHit(state), defense: pb.defense, armorTotal: pb.armor, mitigation: pb.mitigation, maxHp: Items.maxHpOf(state), maxMana: Items.maxManaOf(state) };
 }
 
 function kill(s, voc, m) {

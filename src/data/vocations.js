@@ -7,6 +7,7 @@
 export const VOCATIONS = {
   knight: {
     id: 'knight', name: 'Knight', assetKey: 'outfit.knight',
+    mitigation: { skillFactor: 1.3, primaryShield: 2.05, secondaryShield: 1.25 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 15, manaPerLevel: 5,
     skill: 'melee', usesMana: false,
     regen: { hp: 0.025, mana: 0.01 },
@@ -16,6 +17,7 @@ export const VOCATIONS = {
   },
   paladin: {
     id: 'paladin', name: 'Paladin', assetKey: 'outfit.paladin',
+    mitigation: { skillFactor: 1.28, primaryShield: 2.08, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 10, manaPerLevel: 15,
     skill: 'distance', usesMana: false,
     regen: { hp: 0.02, mana: 0.02 },
@@ -25,6 +27,7 @@ export const VOCATIONS = {
   },
   sorcerer: {
     id: 'sorcerer', name: 'Sorcerer', assetKey: 'outfit.sorcerer',
+    mitigation: { skillFactor: 1.26, primaryShield: 2.0, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 5, manaPerLevel: 30,
     skill: 'magic', usesMana: true,
     regen: { hp: 0.018, mana: 0.05 },
@@ -34,6 +37,7 @@ export const VOCATIONS = {
   },
   druid: {
     id: 'druid', name: 'Druid', assetKey: 'outfit.druid',
+    mitigation: { skillFactor: 1.26, primaryShield: 2.0, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 5, manaPerLevel: 30,
     skill: 'magic', usesMana: true,
     regen: { hp: 0.02, mana: 0.05 },
