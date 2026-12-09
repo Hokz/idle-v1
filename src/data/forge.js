@@ -4,6 +4,8 @@
 //
 // Screen names: the spec's original names (user, 2026-12-09).
 
+import { defineTuningLeaves, leaves } from './tuning.js';
+
 export const NAMES = {
   forge: 'Exaltation Forge',
   dust: 'Dust',
@@ -26,10 +28,10 @@ export const CLASS_BY_ITEM_TIER = [1, 1, 2, 3, 4, 4];
 // Exaltation Forge guide, Summer Update 2026): the limit starts at 100 and goes
 // up in stages of +20 to 4.600; the first stage costs 25 dust and each next one
 // 1 more (all 225 stages: 30.825 dust).
-export const DUST_LIMIT_START = 100;
-export const DUST_LIMIT_MAX = 4600;
-export const DUST_LIMIT_STEP = 20;
-export const DUST_LIMIT_FIRST_COST = 25;
+export let DUST_LIMIT_START = 100;
+export let DUST_LIMIT_MAX = 4600;
+export let DUST_LIMIT_STEP = 20;
+export let DUST_LIMIT_FIRST_COST = 25;
 export const dustLimitRaiseCost = (limit) => DUST_LIMIT_FIRST_COST + (limit - DUST_LIMIT_START) / DUST_LIMIT_STEP;
 
 // Conversions at the forge
@@ -51,13 +53,13 @@ export const CORE_ID = 'exalted_core';
 
 // Chance of a creature being born influenced, and the chance of each level
 // (1 to 5 stacks, 20% each).
-export const INFLUENCED_CHANCE = 0.15;
+export let INFLUENCED_CHANCE = 0.15;
 export const INFLUENCED_STACK_WEIGHTS = [1, 1, 1, 1, 1];
 
 // Chance per room of a normal creature turning fiendish, and at most one per room.
-export const FIENDISH_ROOM_CHANCE = 0.05;
-export const FIENDISH_PER_ROOM = 1;
-export const FIENDISH_STACKS = 15; // a fiendish counts as 15 stacks
+export let FIENDISH_ROOM_CHANCE = 0.05;
+export let FIENDISH_PER_ROOM = 1;
+export let FIENDISH_STACKS = 15; // a fiendish counts as 15 stacks
 
 // Strength and reward by stacks (spec table). hp/dmg/xp are bonuses on top of
 // the creature's values (+50% = 0.5).
@@ -73,8 +75,8 @@ export const STACKS = {
 // DUST_MIN to DUST_MAX, like a normal drop. A higher level drops more often and
 // makes high amounts likelier: amount = DUST_MIN + floor(span * r^skew), r random
 // in [0, 1); a big skew keeps r^skew near 0, so level 1 almost never gets 20.
-export const DUST_MIN = 3;
-export const DUST_MAX = 20;
+export let DUST_MIN = 3;
+export let DUST_MAX = 20;
 export const DUST_DROP = {
   1: { chance: 0.4, skew: 4 },
   2: { chance: 0.5, skew: 3 },
@@ -86,8 +88,8 @@ export const DUST_DROP = {
 export const DUST_ROLL = (rand01, skew) => Math.min(DUST_MAX, DUST_MIN + Math.floor((DUST_MAX - DUST_MIN + 1) * rand01 ** skew));
 
 // Only fiendish drop slivers: 3 to 7 with no bonus, by the creature's difficulty.
-export const SLIVER_MIN = 3;
-export const SLIVER_MAX = 7;
+export let SLIVER_MIN = 3;
+export let SLIVER_MAX = 7;
 // Slivers by the hunt of the fiendish (user, 2026-12-09), every value equally
 // likely. Rats and Rotworms were not in the proposal: they get the lowest, 3.
 // A hunt missing here (a new one) drops SLIVER_MIN.
@@ -115,10 +117,10 @@ export const STARTING_AREA_HUNTS = [];
 const k = 1000, kk = 1000000, kkk = 1000000000;
 
 // Fusion: two identical items of the same tier, below the class maximum.
-export const FUSION_DUST = 100;
-export const FUSION_SUCCESS = 0.5;
-export const FUSION_SUCCESS_WITH_CORE = 0.65; // 1 core in the success box
-export const FUSION_PROTECTION = 0.5; // 1 core in the protection box: chance that a failure loses nothing
+export let FUSION_DUST = 100;
+export let FUSION_SUCCESS = 0.5;
+export let FUSION_SUCCESS_WITH_CORE = 0.65; // 1 core in the success box
+export let FUSION_PROTECTION = 0.5; // 1 core in the protection box: chance that a failure loses nothing
 // Gold per attempt by class and by the tier the items have now (0 = 0 -> 1).
 export const FUSION_GOLD = {
   1: [25 * k],
@@ -136,8 +138,8 @@ export const FUSION_SECOND_HIGHER_BY = null;
 
 // Transfer: source tier 2 or more, target tier 0, same class, any item type. Never fails: the
 // target gets (source tier - 1) and the source is destroyed.
-export const TRANSFER_MIN_TIER = 2;
-export const TRANSFER_DUST = 100;
+export let TRANSFER_MIN_TIER = 2;
+export let TRANSFER_DUST = 100;
 // Exalted Cores by the tier the target gets (global; source: tibia.gg guide —
 // 2->1 .. 6->5 are listed for the transfer, 7->6 .. 10->9 come from the same
 // cores-by-target-tier column of the convergence transfer table).
@@ -150,8 +152,8 @@ export const TRANSFER_GOLD = {
 };
 // Free bag slots needed before forging, so the result never falls on the floor
 // (fusion: the result and a bonus item; transfer: the target's new tier).
-export const FUSION_FREE_SLOTS = 2;
-export const TRANSFER_FREE_SLOTS = 1;
+export let FUSION_FREE_SLOTS = 2;
+export let TRANSFER_FREE_SLOTS = 1;
 
 // --- Tier effects (M10.4) ----------------------------------------------------------
 // Only the equipped item counts; the chance comes from its tier (index 1-10 below,
@@ -169,13 +171,80 @@ export const TIER_EFFECT_CHANCE = {
 // Amplification (boots) multiplies the four chances above by (1 + this).
 export const AMPLIFICATION = [0, 0.025, 0.054, 0.091, 0.136, 0.189, 0.25, 0.319, 0.396, 0.481, 0.574];
 // Onslaught: a fatal hit with 60% extra damage.
-export const ONSLAUGHT_BONUS = 0.6;
+export let ONSLAUGHT_BONUS = 0.6;
 // Transcendence: the vocation's Avatar (stage 3) for 7 s: 15% less damage taken
 // and every attack a critical hit with 15% extra damage. Checked on each attack;
 // it cannot trigger while the avatar is on.
-export const TRANSCENDENCE_MS = 7000;
-export const TRANSCENDENCE_DAMAGE_REDUCTION = 0.15;
-export const TRANSCENDENCE_CRITICAL_BONUS = 0.15;
+export let TRANSCENDENCE_MS = 7000;
+export let TRANSCENDENCE_DAMAGE_REDUCTION = 0.15;
+export let TRANSCENDENCE_CRITICAL_BONUS = 0.15;
 // Momentum (helmet) lowers spell cooldowns by 2 s. The game has no spells yet
 // (dependency blocked): the table is here, the effect does nothing.
-export const MOMENTUM_COOLDOWN_MS = 2000;
+export let MOMENTUM_COOLDOWN_MS = 2000;
+
+// --- Editable numbers (M11) -------------------------------------------------
+// Shown on the "Ajustes" screen (src/data/tuning.js); the values above are the
+// defaults. Scalars are `let` so the screen can change them; tables are changed in place.
+const GOLD = { unit: '', min: 0, max: 1e12, step: 1000 };
+const STACK_NAME = (lv) => (lv === 'fiendish' ? 'Fiendish' : `${lv} stack(s)`);
+defineTuningLeaves({
+  id: 'forja-criaturas',
+  title: 'Forja: Influenced e Fiendish',
+  items: [
+    { key: 'INFLUENCED_CHANCE', field: { label: 'Chance de nascer Influenced', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => INFLUENCED_CHANCE, set: (x) => { INFLUENCED_CHANCE = x; } },
+    { key: 'FIENDISH_ROOM_CHANCE', field: { label: 'Chance de Fiendish por sala', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => FIENDISH_ROOM_CHANCE, set: (x) => { FIENDISH_ROOM_CHANCE = x; } },
+    { key: 'FIENDISH_PER_ROOM', field: { label: 'Fiendish por sala, no máximo', unit: '', min: 0, max: 50, step: 1 }, get: () => FIENDISH_PER_ROOM, set: (x) => { FIENDISH_PER_ROOM = x; } },
+    { key: 'FIENDISH_STACKS', field: { label: 'Stacks de um Fiendish', unit: '', min: 1, max: 50, step: 1 }, get: () => FIENDISH_STACKS, set: (x) => { FIENDISH_STACKS = x; } },
+    { key: 'DUST_MIN', field: { label: 'Dust por kill: mínimo', unit: '', min: 0, max: 1000, step: 1 }, get: () => DUST_MIN, set: (x) => { DUST_MIN = x; } },
+    { key: 'DUST_MAX', field: { label: 'Dust por kill: máximo', unit: '', min: 0, max: 1000, step: 1 }, get: () => DUST_MAX, set: (x) => { DUST_MAX = x; } },
+    { key: 'SLIVER_MIN', field: { label: 'Slivers: mínimo', unit: '', min: 0, max: 1000, step: 1 }, get: () => SLIVER_MIN, set: (x) => { SLIVER_MIN = x; } },
+    { key: 'SLIVER_MAX', field: { label: 'Slivers: máximo', unit: '', min: 0, max: 1000, step: 1 }, get: () => SLIVER_MAX, set: (x) => { SLIVER_MAX = x; } },
+    ...leaves('STACKS', STACKS, ([lv, k]) => ({ label: `${STACK_NAME(lv)}: ${{ hp: 'vida', dmg: 'dano', xp: 'XP' }[k]} a mais`, unit: '%', min: 0, max: 20, step: 0.05 })),
+    ...leaves('DUST_DROP', DUST_DROP, ([lv, k]) => (k === 'chance'
+      ? { label: `${STACK_NAME(lv)}: chance de dust`, unit: '%', min: 0, max: 1, step: 0.05 }
+      : { label: `${STACK_NAME(lv)}: viés da quantidade de dust`, unit: '', min: 0.01, max: 20, step: 0.1 })),
+    ...leaves('SLIVERS_BY_HUNT', SLIVERS_BY_HUNT, ([hunt, i]) => ({ label: `Slivers em ${hunt}: ${i === '0' ? 'mínimo' : 'máximo'}`, unit: '', min: 0, max: 1000, step: 1 })),
+  ],
+});
+defineTuningLeaves({
+  id: 'forja-recursos',
+  title: 'Forja: dust, slivers e cores',
+  items: [
+    { key: 'DUST_LIMIT_START', field: { label: 'Limite de dust inicial', unit: '', min: 0, max: 100000, step: 1 }, get: () => DUST_LIMIT_START, set: (x) => { DUST_LIMIT_START = x; } },
+    { key: 'DUST_LIMIT_MAX', field: { label: 'Limite de dust máximo', unit: '', min: 0, max: 100000, step: 1 }, get: () => DUST_LIMIT_MAX, set: (x) => { DUST_LIMIT_MAX = x; } },
+    { key: 'DUST_LIMIT_STEP', field: { label: 'Aumento do limite por compra', unit: '', min: 1, max: 10000, step: 1 }, get: () => DUST_LIMIT_STEP, set: (x) => { DUST_LIMIT_STEP = x; } },
+    { key: 'DUST_LIMIT_FIRST_COST', field: { label: 'Custo do primeiro aumento', unit: '', min: 0, max: 100000, step: 1 }, get: () => DUST_LIMIT_FIRST_COST, set: (x) => { DUST_LIMIT_FIRST_COST = x; } },
+    ...leaves('DUST_TO_SLIVERS', DUST_TO_SLIVERS, ([k]) => ({ label: k === 'dust' ? 'Dust para converter em slivers' : 'Slivers recebidos', unit: '', min: 1, max: 100000, step: 1 })),
+    ...leaves('SLIVERS_TO_CORE', SLIVERS_TO_CORE, ([k]) => ({ label: k === 'slivers' ? 'Slivers para um core' : 'Cores recebidos', unit: '', min: 1, max: 100000, step: 1 })),
+  ],
+});
+defineTuningLeaves({
+  id: 'forja-fusao',
+  title: 'Forja: fusão e transferência',
+  items: [
+    { key: 'FUSION_DUST', field: { label: 'Dust por fusão', unit: '', min: 0, max: 100000, step: 1 }, get: () => FUSION_DUST, set: (x) => { FUSION_DUST = x; } },
+    { key: 'FUSION_SUCCESS', field: { label: 'Chance de sucesso', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => FUSION_SUCCESS, set: (x) => { FUSION_SUCCESS = x; } },
+    { key: 'FUSION_SUCCESS_WITH_CORE', field: { label: 'Chance de sucesso com core', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => FUSION_SUCCESS_WITH_CORE, set: (x) => { FUSION_SUCCESS_WITH_CORE = x; } },
+    { key: 'FUSION_PROTECTION', field: { label: 'Proteção do core na falha', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => FUSION_PROTECTION, set: (x) => { FUSION_PROTECTION = x; } },
+    { key: 'TRANSFER_MIN_TIER', field: { label: 'Tier mínimo para transferir', unit: '', min: 0, max: 10, step: 1 }, get: () => TRANSFER_MIN_TIER, set: (x) => { TRANSFER_MIN_TIER = x; } },
+    { key: 'TRANSFER_DUST', field: { label: 'Dust por transferência', unit: '', min: 0, max: 100000, step: 1 }, get: () => TRANSFER_DUST, set: (x) => { TRANSFER_DUST = x; } },
+    { key: 'FUSION_FREE_SLOTS', field: { label: 'Espaços livres para fundir', unit: '', min: 0, max: 40, step: 1 }, get: () => FUSION_FREE_SLOTS, set: (x) => { FUSION_FREE_SLOTS = x; } },
+    { key: 'TRANSFER_FREE_SLOTS', field: { label: 'Espaços livres para transferir', unit: '', min: 0, max: 40, step: 1 }, get: () => TRANSFER_FREE_SLOTS, set: (x) => { TRANSFER_FREE_SLOTS = x; } },
+    ...leaves('FUSION_GOLD', FUSION_GOLD, ([cls, i]) => ({ ...GOLD, label: `Gold da fusão, classe ${cls}, tier ${i} para ${Number(i) + 1}` })),
+    ...leaves('TRANSFER_CORES', TRANSFER_CORES, ([tier]) => ({ label: `Cores da transferência para tier ${tier}`, unit: '', min: 0, max: 10000, step: 1 })),
+    ...leaves('TRANSFER_GOLD', TRANSFER_GOLD, ([cls, tier]) => ({ ...GOLD, label: `Gold da transferência, classe ${cls}, tier ${tier}` })),
+  ],
+});
+defineTuningLeaves({
+  id: 'forja-efeitos',
+  title: 'Forja: efeitos de tier',
+  items: [
+    ...leaves('TIER_EFFECT_CHANCE', TIER_EFFECT_CHANCE, ([fx, t]) => ({ label: `${fx}: chance no tier ${t}`, unit: '%', min: 0, max: 1, step: 0.0001 })),
+    ...leaves('AMPLIFICATION', AMPLIFICATION, ([t]) => ({ label: `Amplification no tier ${t}`, unit: '%', min: 0, max: 5, step: 0.001 })),
+    { key: 'ONSLAUGHT_BONUS', field: { label: 'Onslaught: dano a mais', unit: '%', min: 0, max: 10, step: 0.01 }, get: () => ONSLAUGHT_BONUS, set: (x) => { ONSLAUGHT_BONUS = x; } },
+    { key: 'TRANSCENDENCE_MS', field: { label: 'Transcendence: duração do Avatar (ms)', unit: '', min: 0, max: 600000, step: 100 }, get: () => TRANSCENDENCE_MS, set: (x) => { TRANSCENDENCE_MS = x; } },
+    { key: 'TRANSCENDENCE_DAMAGE_REDUCTION', field: { label: 'Avatar: dano recebido a menos', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => TRANSCENDENCE_DAMAGE_REDUCTION, set: (x) => { TRANSCENDENCE_DAMAGE_REDUCTION = x; } },
+    { key: 'TRANSCENDENCE_CRITICAL_BONUS', field: { label: 'Avatar: dano a mais', unit: '%', min: 0, max: 10, step: 0.01 }, get: () => TRANSCENDENCE_CRITICAL_BONUS, set: (x) => { TRANSCENDENCE_CRITICAL_BONUS = x; } },
+    { key: 'MOMENTUM_COOLDOWN_MS', field: { label: 'Momentum: cooldown a menos (ms)', unit: '', min: 0, max: 60000, step: 100 }, get: () => MOMENTUM_COOLDOWN_MS, set: (x) => { MOMENTUM_COOLDOWN_MS = x; } },
+  ],
+});

@@ -195,6 +195,16 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   Bota: Amplification multiplica as outras chances. Capacete: Momentum depende de magias, que o jogo ainda não
   tem (a tabela está pronta, sem efeito). As chances aparecem na aba Equip.
 
+## Ajustes: números editáveis sem mexer no código (M11)
+
+A referência inicial de tudo é o Tibia global. Os números e percentuais dos sistemas (combate, defesa, mapa, salas,
+mini boss, descanso e morte, chefes e forja) ficam editáveis na aba **Ajustes**: o que for mudado vale na hora, fica
+salvo neste navegador (fora do save do personagem) e pode ser exportado e importado como JSON, ou voltar ao padrão.
+
+Cada arquivo de dados declara os seus números com `defineTuning` / `defineTuningLeaves` (`src/data/tuning.js`), com
+nome, unidade e limites. Um número novo entra na tela declarando-o ali; os valores escritos nos arquivos de dados
+continuam sendo o padrão. Nomes, stats de criaturas e itens e a tabela de experiência seguem fixos no código.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

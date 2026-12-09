@@ -31,7 +31,8 @@ export function creature(id) {
 }
 export const MAX_FRAME_MS = B.MAX_FRAME_MS;
 export const OFFLINE_SUMMARY_MS = B.OFFLINE_SUMMARY_MS;
-export const OFFLINE_MAX_MS = B.OFFLINE_MAX_MS;
+export const OFFLINE_MAX_MS = B.OFFLINE_MAX_MS; // default; offlineMaxMs() follows the Ajustes screen
+export const offlineMaxMs = () => B.OFFLINE_MAX_MS;
 
 // ---------------------------------------------------------------------------
 // Creation and actions
