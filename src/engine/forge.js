@@ -151,7 +151,7 @@ export function fuse(state, id, tier, opts = {}) {
       }
     }
   }
-  r.bonus = fusionBonus(s, id, tier, q, r.success);
+  r.bonus = r.success ? fusionBonus(s, id, tier, q) : null;
   if (r.bonus) r.text += ` Bônus: ${BONUS_TEXT[r.bonus]}.`;
   s.forge.last = r;
   return ok(s, r.text);
@@ -165,11 +165,10 @@ const BONUS_TEXT = {
 };
 // Each bonus, its chance constant, in the order of the roll.
 const BONUS_CHANCE = {
-  dustKept: 'FUSION_BONUS_DUST_KEPT', coresKept: 'FUSION_BONUS_CORES_KEPT', goldKept: 'FUSION_BONUS_GOLD_KEPT',
-  dustFilled: 'FUSION_BONUS_DUST_FILLED', secondSame: 'FUSION_BONUS_SECOND_SAME', secondLower: 'FUSION_BONUS_SECOND_LOWER',
-  secondHigher: 'FUSION_BONUS_SECOND_HIGHER', twoTiers: 'FUSION_BONUS_TWO_TIERS',
+  dustKept: 'FUSION_BONUS_DUST_KEPT', coresKept: 'FUSION_BONUS_CORES_KEPT', secondSame: 'FUSION_BONUS_SECOND_SAME',
+  goldKept: 'FUSION_BONUS_GOLD_KEPT', secondLower: 'FUSION_BONUS_SECOND_LOWER', secondHigher: 'FUSION_BONUS_SECOND_HIGHER',
+  twoTiers: 'FUSION_BONUS_TWO_TIERS', dustFilled: 'FUSION_BONUS_DUST_FILLED',
 };
-const ITEM_BONUS = new Set(['secondSame', 'secondLower', 'secondHigher', 'twoTiers']);
 export const FUSION_BONUSES = Object.keys(BONUS_CHANCE);
 
 // Which bonus a roll picks: one draw over the sum of the chances, so at most one.
@@ -186,17 +185,15 @@ function drawBonus(s) {
   return null;
 }
 
-// Rolls the bonus of a fusion attempt and applies it. Returns its name or null.
-// Item bonuses only on a success; cores kept only if a core was used; 2 tiers and
-// the second item's other tier stay inside the class (the tier offsets are PENDENTE).
-function fusionBonus(s, id, tier, q, success) {
+// Rolls the bonus of a successful fusion and applies it. Returns its name or null.
+// Cores kept only if a core was used; the lower tier never goes below 0; 2 tiers
+// only if it stays inside the class maximum (otherwise the item went up 1, no bonus).
+function fusionBonus(s, id, tier, q) {
   const kind = drawBonus(s);
   if (!kind) return null;
   const max = Items.maxTier(id);
-  if (ITEM_BONUS.has(kind) && !success) return null;
   if (kind === 'coresKept' && !q.cores) return null;
-  if (kind === 'secondLower' && (!(C.FUSION_SECOND_LOWER_BY > 0) || tier - C.FUSION_SECOND_LOWER_BY < 0)) return null;
-  if (kind === 'secondHigher' && (!(C.FUSION_SECOND_HIGHER_BY > 0) || tier + C.FUSION_SECOND_HIGHER_BY > max)) return null;
+  if (kind === 'secondHigher' && tier + C.FUSION_SECOND_HIGHER_BY > max) return null;
   if (kind === 'twoTiers' && tier + 2 > max) return null;
   if (kind === 'dustFilled' && s.forge.dust >= s.forge.dustLimit) return null;
   if (kind === 'dustKept') s.forge.dust = Math.min(s.forge.dustLimit, s.forge.dust + q.dust);
@@ -204,7 +201,7 @@ function fusionBonus(s, id, tier, q, success) {
   if (kind === 'goldKept') s.gold += q.gold;
   if (kind === 'dustFilled') s.forge.dust = s.forge.dustLimit;
   if (kind === 'secondSame') Items.addItem(s, id, 1, tier);
-  if (kind === 'secondLower') Items.addItem(s, id, 1, tier - C.FUSION_SECOND_LOWER_BY);
+  if (kind === 'secondLower') Items.addItem(s, id, 1, Math.max(0, tier - C.FUSION_SECOND_LOWER_BY));
   if (kind === 'secondHigher') Items.addItem(s, id, 1, tier + C.FUSION_SECOND_HIGHER_BY);
   if (kind === 'twoTiers') { Items.removeItem(s, id, 1, tier + 1); Items.addItem(s, id, 1, tier + 2); }
   return kind;
