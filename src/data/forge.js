@@ -128,22 +128,29 @@ export const FUSION_GOLD = {
   3: [4 * kk, 10 * kk, 20 * kk],
   4: [8 * kk, 20 * kk, 40 * kk, 65 * kk, 100 * kk, 250 * kk, 750 * kk, 2.5 * kkk, 8 * kkk, 15 * kkk],
 };
-// PENDENTE: chance of each success bonus. While null, a success has no bonus.
-// Keys: dustKept, coresKept, goldKept, secondKept, secondLower, secondHigher.
-export const FUSION_BONUS_CHANCE = null;
+// Success bonuses (user's full list, 2026-12-09). PENDENTE: the chance of each one;
+// there is no official value. While a chance is null that bonus never happens.
+// At most one bonus per success, rolled in this order.
+export let FUSION_BONUS_DUST_KEPT = null;     // the dust is not consumed
+export let FUSION_BONUS_CORES_KEPT = null;    // the cores are not consumed
+export let FUSION_BONUS_GOLD_KEPT = null;     // the gold is not consumed
+export let FUSION_BONUS_SECOND_LOWER = null;  // the second item is kept, with a lower tier
+export let FUSION_BONUS_SECOND_SAME = null;   // the second item is kept, same tier
+export let FUSION_BONUS_SECOND_HIGHER = null; // the second item is kept, with a higher tier
+export let FUSION_BONUS_TWO_TIERS = null;     // the item goes up 2 tiers instead of 1
+export let FUSION_BONUS_DUST_FILLED = null;   // the dust is filled up to the limit
 // PENDENTE: how many tiers below / above the fused tier the second item is kept
-// with in the secondLower / secondHigher bonuses.
-export const FUSION_SECOND_LOWER_BY = null;
-export const FUSION_SECOND_HIGHER_BY = null;
+// with in the "lower" / "higher" bonuses.
+export let FUSION_SECOND_LOWER_BY = null;
+export let FUSION_SECOND_HIGHER_BY = null;
 
 // Transfer: source tier 2 or more, target tier 0, same class, any item type. Never fails: the
 // target gets (source tier - 1) and the source is destroyed.
 export let TRANSFER_MIN_TIER = 2;
 export let TRANSFER_DUST = 100;
-// Exalted Cores by the tier the target gets (global; source: tibia.gg guide —
-// 2->1 .. 6->5 are listed for the transfer, 7->6 .. 10->9 come from the same
-// cores-by-target-tier column of the convergence transfer table).
-export const TRANSFER_CORES = { 1: 1, 2: 2, 3: 5, 4: 10, 5: 15, 6: 25, 7: 35, 8: 50, 9: 60 };
+// Exalted Cores by the tier the target gets (user, 2026-12-09): 2->1 .. 6->5.
+// PENDENTE: 7->6, 8->7, 9->8, 10->9. While null, those transfers are refused.
+export const TRANSFER_CORES = { 1: 1, 2: 2, 3: 5, 4: 10, 5: 15, 6: null, 7: null, 8: null, 9: null };
 // Gold by class and by the source tier (2 = 2 -> 1).
 export const TRANSFER_GOLD = {
   2: { 2: 5 * kk },
@@ -168,18 +175,26 @@ export const TIER_EFFECT_CHANCE = {
   momentum:      [0, 0.0200, 0.0405, 0.0620, 0.0845, 0.1080, 0.1325, 0.1580, 0.1845, 0.2120, 0.2405],
   transcendence: [0, 0.0013, 0.0027, 0.0044, 0.0064, 0.0086, 0.0111, 0.0138, 0.0168, 0.0200, 0.0235],
 };
-// Amplification (boots) multiplies the four chances above by (1 + this).
+// Amplification (boots) never triggers on its own: it multiplies the four chances
+// above, final chance = chance * (1 + this).
 export const AMPLIFICATION = [0, 0.025, 0.054, 0.091, 0.136, 0.189, 0.25, 0.319, 0.396, 0.481, 0.574];
-// Onslaught: a fatal hit with 60% extra damage.
+// Onslaught: a fatal hit with 60% extra damage, independent of a critical hit (the
+// same hit can be both). Ruse: dodges the whole attack of any creature.
 export let ONSLAUGHT_BONUS = 0.6;
-// Transcendence: the vocation's Avatar (stage 3) for 7 s: 15% less damage taken
-// and every attack a critical hit with 15% extra damage. Checked on each attack;
-// it cannot trigger while the avatar is on.
+// Momentum and Transcendence are checked every 2 s of combat.
+export let TIER_CHECK_MS = 2000;
+// Transcendence: checked only if the character attacked in those 2 s. It gives the
+// Avatar stage 3 bonuses for 7 s: 15% less damage taken and every attack a critical
+// hit with 15% extra damage; it cannot trigger while the avatar is on.
+// The game has no Avatar yet (BACKLOG): the roll is ready, the effect is off
+// (0 = off, 1 = on, editable in Ajustes).
+export let TRANSCENDENCE_EFFECT_ON = 0;
 export let TRANSCENDENCE_MS = 7000;
 export let TRANSCENDENCE_DAMAGE_REDUCTION = 0.15;
 export let TRANSCENDENCE_CRITICAL_BONUS = 0.15;
-// Momentum (helmet) lowers spell cooldowns by 2 s. The game has no spells yet
-// (dependency blocked): the table is here, the effect does nothing.
+// Momentum (helmet): on a trigger, takes 2 s off the cooldown of every spell and of
+// the secondary group (not the primary group). The game has no spells yet
+// (BACKLOG): the roll is ready, the effect does nothing.
 export let MOMENTUM_COOLDOWN_MS = 2000;
 
 // --- Editable numbers (M11) -------------------------------------------------
@@ -242,6 +257,8 @@ defineTuningLeaves({
     ...leaves('TIER_EFFECT_CHANCE', TIER_EFFECT_CHANCE, ([fx, t]) => ({ label: `${fx}: chance no tier ${t}`, unit: '%', min: 0, max: 1, step: 0.0001 })),
     ...leaves('AMPLIFICATION', AMPLIFICATION, ([t]) => ({ label: `Amplification no tier ${t}`, unit: '%', min: 0, max: 5, step: 0.001 })),
     { key: 'ONSLAUGHT_BONUS', field: { label: 'Onslaught: dano a mais', unit: '%', min: 0, max: 10, step: 0.01 }, get: () => ONSLAUGHT_BONUS, set: (x) => { ONSLAUGHT_BONUS = x; } },
+    { key: 'TIER_CHECK_MS', field: { label: 'Momentum e Transcendence: checagem a cada (ms)', unit: '', min: 100, max: 60000, step: 100 }, get: () => TIER_CHECK_MS, set: (x) => { TIER_CHECK_MS = x; } },
+    { key: 'TRANSCENDENCE_EFFECT_ON', field: { label: 'Transcendence ligado (1 = sim, 0 = não)', unit: '', min: 0, max: 1, step: 1 }, get: () => TRANSCENDENCE_EFFECT_ON, set: (x) => { TRANSCENDENCE_EFFECT_ON = x; } },
     { key: 'TRANSCENDENCE_MS', field: { label: 'Transcendence: duração do Avatar (ms)', unit: '', min: 0, max: 600000, step: 100 }, get: () => TRANSCENDENCE_MS, set: (x) => { TRANSCENDENCE_MS = x; } },
     { key: 'TRANSCENDENCE_DAMAGE_REDUCTION', field: { label: 'Avatar: dano recebido a menos', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => TRANSCENDENCE_DAMAGE_REDUCTION, set: (x) => { TRANSCENDENCE_DAMAGE_REDUCTION = x; } },
     { key: 'TRANSCENDENCE_CRITICAL_BONUS', field: { label: 'Avatar: dano a mais', unit: '%', min: 0, max: 10, step: 0.01 }, get: () => TRANSCENDENCE_CRITICAL_BONUS, set: (x) => { TRANSCENDENCE_CRITICAL_BONUS = x; } },

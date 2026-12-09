@@ -348,7 +348,7 @@ function drawEquip(vw) {
 function tierEffectsLine() {
   const t = tierEffectsView(state);
   const pct = (x) => `${(x * 100).toFixed(2).replace('.', ',')}%`;
-  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum (sem magias ainda)', transcendence: 'Transcendence' };
+  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum (sem magias ainda)', transcendence: t.transcendenceOn ? 'Transcendence' : 'Transcendence (sem Avatar ainda)' };
   const parts = Object.entries(names).filter(([k]) => t[k].tier > 0).map(([k, n]) => `${n} ${pct(t[k].chance)}`);
   if (t.amplification.tier > 0) parts.push(`Amplification +${pct(t.amplification.bonus)}`);
   return parts.length ? el('p', { class: 'note' }, `Efeitos de tier: ${parts.join(' · ')}`) : null;
