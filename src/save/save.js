@@ -62,6 +62,15 @@ const MIGRATIONS = {
     if (s.phase === 'respawn') s.phase = 'walking';
     if (s.phase === 'approach') s.phase = s.monster ? 'fighting' : 'walking';
   },
+  // M7 -> M8: grid of SQM (the creature being fought stands next to the character)
+  6: (s) => {
+    s.pos = { x: Math.round(s.x ?? 0), y: 5 };
+    delete s.x;
+    s.move = null;
+    s.facing = 'east';
+    s.creatures = [];
+    if (s.monster) Object.assign(s.monster, { x: s.pos.x + 1, y: 5, facing: 'west' });
+  },
 };
 
 export function migrate(state) {

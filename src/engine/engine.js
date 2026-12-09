@@ -15,10 +15,11 @@ import { SHOP_SELLS, shopPrice } from '../data/shop.js';
 import { BOSSES, bossOfHunt, BOSS_SPAWN_CHANCE, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
 import { nextFloat } from './rng.js';
 import * as Items from './items.js';
+import { START, MAP_ROWS, walkable } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 6;
+export const STATE_VERSION = 7;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -53,8 +54,10 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     },
     huntId: null,
     phase: 'city', // city | walking | fighting | resting | dead
-    x: 0, // position on the horizontal map, in tiles
-    creatures: [], // on the map, not fighting yet: { uid, id, hp, maxHp, x, dir, wanderMs, chase }
+    pos: { ...START }, // SQM of the character on the hunt map
+    move: null, // step in progress: { dx, dy, ms, total } (pos is already the destination)
+    facing: 'east', // north | east | south | west
+    creatures: [], // on the map, not being fought: { uid, id, hp, maxHp, x, y, move, facing, wanderMs, chase, contact }
     spawnMs: 0,
     uidSeq: 0,
     timerMs: 0,
@@ -302,6 +305,7 @@ function tick(s) {
       break;
     case 'resting':
       regen(s, voc);
+      if (s.move) { s.move.ms -= B.TICK_MS; if (s.move.ms <= 0) s.move = null; }
       creaturesTick(s, false);
       if (rested(s, voc)) s.phase = 'walking';
       break;
@@ -312,32 +316,126 @@ function tick(s) {
   }
 }
 
-// --- Horizontal map
+// --- Map (grid of SQM)
+
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const cheb = (ax, ay, bx, by) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 
 function enterMap(s) {
-  s.x = 0;
+  s.pos = { ...START };
+  s.move = null;
+  s.facing = 'east';
   s.creatures = [];
   s.spawnMs = 0;
 }
 
-// The character walks right until the nearest creature is ENGAGE_TILES away, then fights it.
+function facingOf(dx, dy) {
+  if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) return dx > 0 ? 'east' : 'west';
+  return dy > 0 ? 'south' : 'north';
+}
+
+// Nobody shares an SQM: character, the creature being fought, the others, trees.
+function free(s, x, y, self = null) {
+  if (!walkable(x, y)) return false;
+  if (s.pos.x === x && s.pos.y === y) return false;
+  if (s.monster && s.monster.x === x && s.monster.y === y) return false;
+  return !s.creatures.some((c) => c !== self && c.x === x && c.y === y);
+}
+
+// One step toward (tx, ty): the free neighbour that gets closest (Chebyshev,
+// then straight distance; straight steps win ties). A sideways step is taken
+// only when nothing gets closer, to go around something. null if stuck.
+function stepToward(s, from, tx, ty, self) {
+  const d0 = cheb(from.x, from.y, tx, ty);
+  const m0 = Math.abs(from.x - tx) + Math.abs(from.y - ty);
+  let best = null, bestScore = Infinity;
+  for (const [dx, dy] of DIRS) {
+    const x = from.x + dx, y = from.y + dy;
+    if (!free(s, x, y, self)) continue;
+    const d = cheb(x, y, tx, ty), m = Math.abs(x - tx) + Math.abs(y - ty);
+    if (d > d0 || (d === d0 && m >= m0)) continue;
+    const score = d * 100 + m * 2 + (dx && dy ? 1 : 0);
+    if (score < bestScore) { best = [dx, dy]; bestScore = score; }
+  }
+  return best;
+}
+
+// First step of the shortest walk (8 directions, around trees and bodies) to an
+// SQM next to (tx, ty). Searches a window around the walker; null if there is
+// no way, or if it is already next to it.
+const SEARCH_SQM = 12;
+function pathStep(s, from, tx, ty, self) {
+  if (cheb(from.x, from.y, tx, ty) <= 1) return null;
+  const key = (x, y) => (x - from.x + SEARCH_SQM) * 32 + y;
+  const seen = new Map([[key(from.x, from.y), null]]);
+  let frontier = [[from.x, from.y]];
+  while (frontier.length) {
+    const next = [];
+    for (const [x, y] of frontier) {
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx, ny = y + dy, k = key(nx, ny);
+        if (seen.has(k) || Math.abs(nx - from.x) > SEARCH_SQM || !free(s, nx, ny, self)) continue;
+        seen.set(k, [x, y]);
+        if (cheb(nx, ny, tx, ty) <= 1) {
+          // walk back to the first step
+          let cur = [nx, ny], prev = seen.get(k);
+          while (prev && (prev[0] !== from.x || prev[1] !== from.y)) { cur = prev; prev = seen.get(key(prev[0], prev[1])); }
+          return [cur[0] - from.x, cur[1] - from.y];
+        }
+        next.push([nx, ny]);
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}
+
+function startStep(e, dx, dy, stepMs) {
+  e.x += dx; e.y += dy;
+  const total = dx && dy ? Math.round(stepMs * B.DIAGONAL_FACTOR) : stepMs;
+  e.move = { dx, dy, ms: total, total };
+  e.facing = facingOf(dx, dy);
+}
+
+function advance(e) {
+  if (!e.move) return;
+  e.move.ms -= B.TICK_MS;
+  if (e.move.ms <= 0) e.move = null;
+}
+
+// The character: goes for the nearest creature and fights it from an adjacent
+// SQM; with nobody around it keeps walking right along the middle of the map.
 function walk(s) {
+  if (s.move) {
+    s.move.ms -= B.TICK_MS;
+    if (s.move.ms > 0) return;
+    s.move = null;
+  }
   const near = nearest(s);
-  const stopAt = near ? near.x - B.ENGAGE_TILES : Infinity;
-  s.x = Math.min(stopAt, s.x + (B.WALK_TILES_PER_S * B.TICK_MS) / 1000);
-  if (near && near.x - s.x <= B.ENGAGE_TILES + 1e-9) engage(s, near);
+  if (near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1 && !near.move) return engage(s, near);
+  let st = near ? pathStep(s, s.pos, near.x, near.y, null) : null;
+  if (!st && !(near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1)) st = stepToward(s, s.pos, s.pos.x + 3, START.y, null);
+  if (!st) return;
+  const e = { x: s.pos.x, y: s.pos.y };
+  startStep(e, st[0], st[1], B.PLAYER_STEP_MS);
+  s.pos = { x: e.x, y: e.y };
+  s.move = e.move;
+  s.facing = e.facing;
 }
 
 function nearest(s) {
-  let best = null;
-  for (const c of s.creatures) if (!best || c.x < best.x) best = c;
+  let best = null, bd = Infinity;
+  for (const c of s.creatures) {
+    const d = cheb(c.x, c.y, s.pos.x, s.pos.y) + (c.contact ? -0.5 : 0);
+    if (d < bd || (d === bd && c.uid < best.uid)) { best = c; bd = d; }
+  }
   return best;
 }
 
 function engage(s, c) {
   s.creatures = s.creatures.filter((o) => o.uid !== c.uid);
-  s.x = c.x - B.ENGAGE_TILES;
-  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x };
+  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x, y: c.y, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
+  s.facing = facingOf(c.x - s.pos.x, c.y - s.pos.y);
   s.phase = 'fighting';
 }
 
@@ -352,37 +450,33 @@ function creaturesTick(s, aggro) {
     if (onMap < B.MAX_CREATURES && !bossFight) spawn(s);
     s.spawnMs = B.SPAWN_EVERY_MS;
   }
-  const step = (B.CREATURE_TILES_PER_S * B.TICK_MS) / 1000;
-  const right = s.x + B.SPAWN_AHEAD_TILES + 1;
+  s.creatures = s.creatures.filter((c) => c.contact || s.pos.x - c.x <= B.DESPAWN_BEHIND_SQM);
   for (const c of s.creatures) {
+    advance(c);
     const hunts = aggro && (!bossFight || creature(c.id).boss);
-    if (hunts && c.x - s.x <= B.AGGRO_TILES) c.chase = true;
-    if (c.chase && hunts) c.dir = -1;
-    else {
-      c.wanderMs -= B.TICK_MS;
-      if (c.wanderMs <= 0) {
-        c.dir = [-1, 0, 0, 1][Math.floor(nextFloat(s) * 4)];
-        c.wanderMs = Math.round(range(s, B.WANDER_MIN_MS, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS;
-      }
-    }
-    c.x += c.dir * step;
-    if (c.x > right) { c.x = right; c.dir = -1; }
-  }
-  // Nobody walks through the character. Creatures do not block each other: every
-  // one that comes for the character reaches it and attacks (contact).
-  const front = s.x + B.ENGAGE_TILES;
-  for (const c of s.creatures) {
-    if (c.x < front) c.x = front;
-    const touching = aggro && (!bossFight || creature(c.id).boss) && c.chase && c.x - front <= 1e-9;
+    const d = cheb(c.x, c.y, s.pos.x, s.pos.y);
+    if (hunts && d <= B.AGGRO_SQM) c.chase = true;
+    const touching = hunts && c.chase && d <= 1 && !c.move && !s.move;
     if (touching && !c.contact) {
       c.contact = true;
       c.attackMs = s.monster ? B.JOIN_FIRST_ATTACK_MS : B.MONSTER_FIRST_ATTACK_MS;
+      c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y);
     } else if (!touching && c.contact) {
       c.contact = false;
       delete c.attackMs;
     }
+    if (c.move || c.contact) continue;
+    if (c.chase && hunts) {
+      const st = pathStep(s, c, s.pos.x, s.pos.y, c);
+      if (st) { startStep(c, st[0], st[1], B.CREATURE_STEP_MS); continue; }
+      if (d <= 1) continue; // next to it, waiting for the character to stop
+    }
+    c.wanderMs -= B.TICK_MS;
+    if (c.wanderMs > 0) continue;
+    c.wanderMs = Math.round(range(s, B.WANDER_MIN_MS, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS;
+    const [dx, dy] = DIRS[Math.floor(nextFloat(s) * DIRS.length)];
+    if (free(s, c.x + dx, c.y + dy, c) && c.x + dx <= s.pos.x + B.SPAWN_AHEAD_SQM) startStep(c, dx, dy, B.CREATURE_STEP_MS);
   }
-  s.creatures.sort((a, b) => a.x - b.x || a.uid - b.uid);
 }
 
 function regen(s, voc) {
@@ -419,7 +513,12 @@ function bossOnMap(s, boss) {
 
 // Always at the right edge of the map.
 function spawnCreature(s, m, { chase = false } = {}) {
-  s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp: m.hp, maxHp: m.hp, x: s.x + B.SPAWN_AHEAD_TILES, dir: -1, wanderMs: 0, chase });
+  const x = s.pos.x + B.SPAWN_AHEAD_SQM;
+  const rows = [];
+  for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) rows.push(y);
+  if (!rows.length) return;
+  const y = rows[Math.floor(nextFloat(s) * rows.length)];
+  s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp: m.hp, maxHp: m.hp, x, y, move: null, facing: 'west', wanderMs: 0, chase });
   log(s, m.boss ? 'boss' : 'info', m.boss ? `O chefe ${m.name} apareceu!` : `${m.name} aparece.`);
 }
 
@@ -690,29 +789,31 @@ function statusText(state) {
     case 'city': return 'Na cidade. Escolha uma hunt.';
     case 'dead': return `Você morreu. Voltando à hunt em ${Math.ceil(state.timerMs / 1000)} s.`;
     case 'resting': return 'Descansando para recuperar HP e mana.';
-    case 'walking': return (state.creatures ?? []).length ? `${creature(nearest(state).id).name} à frente!` : 'Andando pela hunt...';
+    case 'walking': return (state.creatures ?? []).length ? `Indo atrás de ${creature(nearest(state).id).name}.` : 'Andando pela hunt...';
     default: return `Caçando em ${huntById(state.huntId)?.name ?? ''}.`;
   }
 }
 
-// Where things are on the horizontal map, in tiles. Positions move smoothly
-// between ticks (the leftover accMs) so the screen can scroll at any frame rate.
+// Where everything is on the map, in SQM, with steps in progress interpolated
+// (the leftover accMs too) so the screen moves smoothly at any frame rate.
 export function mapView(state) {
-  const t = (state.accMs ?? 0) / 1000;
-  const walking = state.phase === 'walking';
-  const list = state.creatures ?? [];
-  const near = list.length ? Math.min(...list.map((c) => c.x)) : Infinity;
-  let x = state.x ?? 0;
-  if (walking) x = Math.min(x + B.WALK_TILES_PER_S * t, near - B.ENGAGE_TILES);
+  const t = state.accMs ?? 0;
+  const at = (x, y, mv) => {
+    if (!mv) return { x, y };
+    const left = Math.max(0, mv.ms - t) / mv.total;
+    return { x: x - mv.dx * left, y: y - mv.dy * left };
+  };
+  const pos = state.pos ?? START;
+  const me = at(pos.x, pos.y, state.move);
   const info = (c) => pick(creature(c.id), ['name', 'assetKey', 'boss']);
-  const creatures = list.map((c) => ({
+  const creatures = (state.creatures ?? []).map((c) => ({
     uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), fighting: false, attacking: Boolean(c.contact),
-    x: Math.max(x + B.ENGAGE_TILES, c.x + (c.dir ?? 0) * B.CREATURE_TILES_PER_S * t),
-    dir: c.dir ?? 0,
+    ...at(c.x, c.y, c.move), sqm: { x: c.x, y: c.y }, facing: c.facing ?? 'west', moving: Boolean(c.move),
   }));
   const m = state.monster;
-  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), fighting: true, attacking: true, x: m.x ?? x + B.ENGAGE_TILES, dir: -1 });
-  return { x, walking, creatures, spawnAhead: B.SPAWN_AHEAD_TILES };
+  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), fighting: true, attacking: true,
+    x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
+  return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, walking: state.phase === 'walking' };
 }
 
 function pick(o, keys) {

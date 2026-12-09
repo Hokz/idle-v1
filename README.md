@@ -124,16 +124,20 @@ O `gallery.html` mostra o mapa de teste e todas as chaves da V1; abra com `?self
 O jogo não usa mapa na V1 (ver BACKLOG.md).
 Nenhum arquivo do cliente entra neste repositório (um teste garante isso).
 
-## Mapa horizontal e criaturas (M5/M6)
+## Mapa em SQM e criaturas (M8)
 
-A luta acontece num mapa que rola para a direita. As criaturas nascem sempre no canto direito
-(`SPAWN_AHEAD_TILES`), até `MAX_CREATURES` ao mesmo tempo, e andam sozinhas: cada uma escolhe ir para a
-esquerda, para a direita ou ficar parada por um tempo sorteado pela seed, e vem atrás do personagem quando ele
-chega a `AGGRO_TILES` dela. Elas não atravessam o personagem, mas não se bloqueiam: todas que vêm atrás dele
-chegam e atacam juntas (a que entra numa luta já começada espera `JOIN_FIRST_ATTACK_MS`). O personagem luta com a
-primeira e, ao matar, passa direto para a próxima que já está batendo; só descansa quando ninguém está atacando.
-Luta contra chefe é um contra um: as outras se afastam e não nascem novas. Poções são reabastecidas até o número
-configurado depois de cada kill. Tudo isso é do motor (`state.creatures`, `mapView`); a tela só desenha.
+A hunt é um mapa 2D em grade de SQM, como no Tibia: cada SQM tem 32 px, o mapa tem `MAP_ROWS` (11) linhas e
+segue para a direita sem fim, com árvores fixas por posição (`src/data/map.js`). A tela mostra 15x11 SQM em
+volta do personagem, na mesma visão de cima do Tibia: o sprite fica preso no canto de baixo à direita do seu SQM
+e os grandes (64x64) ocupam os SQM de cima e da esquerda; tudo é desenhado linha por linha, com nome e barra de
+vida em cima (`src/ui/map-view.js`).
+
+Personagem e criaturas andam um SQM por passo, nas 8 direções (diagonal custa `DIAGONAL_FACTOR`), e cada SQM
+tem um corpo só. As criaturas nascem sempre na borda direita (`SPAWN_AHEAD_SQM`), até `MAX_CREATURES` ao mesmo
+tempo, vagam sozinhas e vêm atrás do personagem quando ele chega a `AGGRO_SQM`, contornando árvores e outras
+criaturas por busca de caminho, para todas chegarem e atacarem juntas. O personagem luta com quem está ao lado,
+passa direto para a próxima e só descansa quando ninguém está atacando. Luta contra chefe é um contra um. Tudo
+isso é do motor (`state.pos`, `state.creatures`, `mapView`); a tela só desenha.
 
 ## Sprites locais (opcional)
 
