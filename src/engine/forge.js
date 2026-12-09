@@ -4,6 +4,18 @@ import * as F from '../data/forge.js';
 import * as B from '../data/balance.js';
 import { ITEMS } from '../data/items.js';
 import * as Items from './items.js';
+import { nextFloat } from './rng.js';
+
+// The numbers in use: read live from src/data/forge.js on every access (so an
+// edit of those values at run time is seen at once). Tests lay test values over
+// them with configure(); the game never does.
+let over = {};
+const C = new Proxy({}, { get: (_, k) => (k in over ? over[k] : F[k]) });
+export function configure(overrides) {
+  const before = over;
+  over = { ...over, ...overrides };
+  return () => { over = before; };
+}
 
 export function newForge() {
   return { dust: 0, dustLimit: F.DUST_LIMIT_START };
@@ -17,15 +29,15 @@ export function addDust(s, amount) {
   return kept;
 }
 
-// Dust needed to raise the limit by one from `limit` (null at the maximum).
+// Dust needed to raise the limit one stage from `limit` (null at the maximum).
 export function raiseCost(limit) {
   return limit >= F.DUST_LIMIT_MAX ? null : F.dustLimitRaiseCost(limit);
 }
 
-// Total dust to take the limit from `from` to `to`, one step at a time.
+// Total dust to take the limit from `from` to `to`, one stage at a time.
 export function raiseCostTotal(from, to) {
   let total = 0;
-  for (let l = from; l < to; l++) total += F.dustLimitRaiseCost(l);
+  for (let l = from; l < to; l += F.DUST_LIMIT_STEP) total += F.dustLimitRaiseCost(l);
   return total;
 }
 
@@ -64,15 +76,150 @@ export function convertSliversToCore(state) {
   return ok(s, `Você converteu ${slivers} ${ITEMS[F.SLIVER_ID].name} em ${cores} ${ITEMS[F.CORE_ID].name}.`);
 }
 
-// Dust limit +1, for (limit - 75) dust, up to the maximum.
+// Dust limit + one stage (DUST_LIMIT_STEP), up to the maximum.
 export function raiseDustLimit(state) {
   const s = structuredClone(state);
   const cost = raiseCost(s.forge.dustLimit);
   if (cost === null) return fail(s, `o limite de ${F.NAMES.dust} já está no máximo (${F.DUST_LIMIT_MAX})`);
   if (s.forge.dust < cost) return fail(s, `precisa de ${cost} ${F.NAMES.dust}`);
   s.forge.dust -= cost;
-  s.forge.dustLimit++;
+  s.forge.dustLimit = Math.min(F.DUST_LIMIT_MAX, s.forge.dustLimit + F.DUST_LIMIT_STEP);
   return ok(s, `Limite de ${F.NAMES.dust} ampliado para ${s.forge.dustLimit} (custou ${cost}).`);
+}
+
+// --- Fusion (M10.3) -----------------------------------------------------------------
+
+const classOf = (id) => ITEMS[id]?.forgeClass;
+const nameT = (id, tier) => (tier > 0 ? `${ITEMS[id].name} (tier ${tier})` : ITEMS[id].name);
+
+// Gold of one fusion attempt of two items of `id` at `tier` (null if not possible).
+export function fusionGold(id, tier) {
+  return C.FUSION_GOLD[classOf(id)]?.[tier] ?? null;
+}
+
+// What a fusion would cost and its chances, or { problem } when it cannot be done.
+// opts: { successCore, protectCore } (booleans, one core each).
+export function fusionQuote(state, id, tier, opts = {}) {
+  const it = ITEMS[id];
+  const cores = (opts.successCore ? 1 : 0) + (opts.protectCore ? 1 : 0);
+  const q = {
+    id, tier, dust: C.FUSION_DUST, gold: fusionGold(id, tier), cores,
+    success: opts.successCore ? C.FUSION_SUCCESS_WITH_CORE : C.FUSION_SUCCESS,
+    protection: opts.protectCore ? C.FUSION_PROTECTION : 0,
+  };
+  if (!it || it.kind !== 'equipment') return { ...q, problem: 'só equipamento vai à forja' };
+  if (!Number.isInteger(tier) || tier < 0) return { ...q, problem: 'tier inválido' };
+  if (tier >= Items.maxTier(id)) return { ...q, problem: `tier máximo da classe ${it.forgeClass} é ${Items.maxTier(id)}` };
+  if (Items.countOf(state, id, tier) < 2) return { ...q, problem: 'precisa de 2 itens iguais, do mesmo tier, na mochila' };
+  if (state.forge.dust < q.dust) return { ...q, problem: `precisa de ${q.dust} ${F.NAMES.dust}` };
+  if (state.gold < q.gold) return { ...q, problem: `precisa de ${q.gold} gold` };
+  if (Items.countOf(state, F.CORE_ID) < cores) return { ...q, problem: `precisa de ${cores} ${F.NAMES.core}` };
+  // the result (and a bonus item) may each need a new bag slot
+  if (Items.bagUsed(state) > B.BAG_SLOTS - C.FUSION_FREE_SLOTS) return { ...q, problem: `precisa de ${C.FUSION_FREE_SLOTS} espaços livres na mochila` };
+  return q;
+}
+
+// Fuses two identical items of `id` at `tier` (both from the bag).
+// Success: one goes up a tier, the other is consumed (bonuses may change that).
+// Failure: one loses a tier, or is destroyed at tier 0; a protection core saves
+// it with FUSION_PROTECTION chance. The two cores are independent.
+// The result is kept in state.forge.last for the screen.
+export function fuse(state, id, tier, opts = {}) {
+  const s = structuredClone(state);
+  const q = fusionQuote(s, id, tier, opts);
+  if (q.problem) return fail(s, q.problem);
+  s.forge.dust -= q.dust;
+  s.gold -= q.gold;
+  if (q.cores) Items.removeItem(s, F.CORE_ID, q.cores);
+  const r = { op: 'fusion', id, tier, success: nextFloat(s) < q.success, cost: { dust: q.dust, gold: q.gold, cores: q.cores } };
+  if (r.success) {
+    Items.removeItem(s, id, 2, tier);
+    Items.addItem(s, id, 1, tier + 1);
+    r.bonus = fusionBonus(s, id, tier, q);
+    r.text = `Fusão com sucesso: ${nameT(id, tier + 1)}.` + (r.bonus ? ` Bônus: ${BONUS_TEXT[r.bonus]}.` : '');
+  } else {
+    r.protected = q.protection > 0 && nextFloat(s) < q.protection;
+    if (r.protected) r.text = `A fusão falhou, mas o ${F.NAMES.core} de proteção evitou a perda.`;
+    else {
+      Items.removeItem(s, id, 1, tier);
+      if (tier > 0) {
+        Items.addItem(s, id, 1, tier - 1);
+        r.lost = 'tier';
+        r.text = `A fusão falhou: um ${ITEMS[id].name} caiu para o tier ${tier - 1}.`;
+      } else {
+        r.lost = 'item';
+        r.text = `A fusão falhou: um ${ITEMS[id].name} foi destruído.`;
+      }
+    }
+  }
+  s.forge.last = r;
+  return ok(s, r.text);
+}
+
+const BONUS_TEXT = {
+  dustKept: `${F.NAMES.dust} devolvido`, coresKept: `${F.NAMES.core} devolvido`, goldKept: 'gold devolvido',
+  secondKept: 'o segundo item foi mantido', secondLower: 'o segundo item foi mantido com tier menor',
+  secondHigher: 'o segundo item foi mantido com tier maior',
+};
+
+// At most one bonus per success, rolled in this order (only once the chances exist).
+function fusionBonus(s, id, tier, q) {
+  const ch = C.FUSION_BONUS_CHANCE;
+  if (!ch) return null;
+  for (const kind of Object.keys(BONUS_TEXT)) {
+    if (!(ch[kind] > 0) || nextFloat(s) >= ch[kind]) continue;
+    if (kind === 'coresKept' && !q.cores) continue;
+    if (kind === 'secondLower' && (C.FUSION_SECOND_LOWER_BY === null || tier - C.FUSION_SECOND_LOWER_BY < 0)) continue;
+    if (kind === 'secondHigher' && (C.FUSION_SECOND_HIGHER_BY === null || tier + C.FUSION_SECOND_HIGHER_BY > Items.maxTier(id))) continue;
+    if (kind === 'dustKept') s.forge.dust = Math.min(s.forge.dustLimit, s.forge.dust + q.dust);
+    if (kind === 'coresKept') Items.addItem(s, F.CORE_ID, q.cores);
+    if (kind === 'goldKept') s.gold += q.gold;
+    if (kind === 'secondKept') Items.addItem(s, id, 1, tier);
+    if (kind === 'secondLower') Items.addItem(s, id, 1, tier - C.FUSION_SECOND_LOWER_BY);
+    if (kind === 'secondHigher') Items.addItem(s, id, 1, tier + C.FUSION_SECOND_HIGHER_BY);
+    return kind;
+  }
+  return null;
+}
+
+// --- Transfer (M10.3) -------------------------------------------------------------
+
+export function transferGold(id, fromTier) {
+  return C.TRANSFER_GOLD[classOf(id)]?.[fromTier] ?? null;
+}
+
+// What a transfer would cost, or { problem }.
+export function transferQuote(state, fromId, fromTier, toId) {
+  const from = ITEMS[fromId], to = ITEMS[toId];
+  const q = { fromId, fromTier, toId, toTier: fromTier - 1, dust: C.TRANSFER_DUST, cores: C.TRANSFER_CORES[fromTier - 1] ?? null, gold: transferGold(fromId, fromTier) };
+  if (from?.kind !== 'equipment' || to?.kind !== 'equipment') return { ...q, problem: 'só equipamento vai à forja' };
+  if (!(fromTier >= C.TRANSFER_MIN_TIER)) return { ...q, problem: `a origem precisa de tier ${C.TRANSFER_MIN_TIER} ou mais` };
+  if (from.forgeClass !== to.forgeClass) return { ...q, problem: 'origem e destino precisam ser da mesma classe' };
+  if (Items.countOf(state, fromId, fromTier) < 1) return { ...q, problem: 'a origem não está na mochila' };
+  if (Items.countOf(state, toId, 0) < (fromId === toId && fromTier === 0 ? 2 : 1)) return { ...q, problem: 'o destino (tier 0) não está na mochila' };
+  if (q.gold === null) return { ...q, problem: 'sem custo na tabela' };
+  if (state.forge.dust < q.dust) return { ...q, problem: `precisa de ${q.dust} ${F.NAMES.dust}` };
+  if (Items.countOf(state, F.CORE_ID) < q.cores) return { ...q, problem: `precisa de ${q.cores} ${F.NAMES.core}` };
+  if (state.gold < q.gold) return { ...q, problem: `precisa de ${q.gold} gold` };
+  if (Items.bagUsed(state) > B.BAG_SLOTS - C.TRANSFER_FREE_SLOTS) return { ...q, problem: `precisa de ${C.TRANSFER_FREE_SLOTS} espaço livre na mochila` };
+  return q;
+}
+
+// Moves the tier of a source item (tier 2+) to a tier 0 item of the same class:
+// the target gets (source tier - 1) and the source is destroyed. Never fails.
+export function transfer(state, fromId, fromTier, toId) {
+  const s = structuredClone(state);
+  const q = transferQuote(s, fromId, fromTier, toId);
+  if (q.problem) return fail(s, q.problem);
+  s.forge.dust -= q.dust;
+  s.gold -= q.gold;
+  Items.removeItem(s, F.CORE_ID, q.cores);
+  Items.removeItem(s, fromId, 1, fromTier);
+  Items.removeItem(s, toId, 1, 0);
+  Items.addItem(s, toId, 1, q.toTier);
+  const text = `Transferência feita: ${nameT(toId, q.toTier)}; ${nameT(fromId, fromTier)} foi destruído.`;
+  s.forge.last = { op: 'transfer', fromId, fromTier, toId, toTier: q.toTier, success: true, cost: { dust: q.dust, gold: q.gold, cores: q.cores }, text };
+  return ok(s, text);
 }
 
 // --- Log (same shape as engine.js) ------------------------------------------------

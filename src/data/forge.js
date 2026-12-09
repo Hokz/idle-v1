@@ -21,12 +21,16 @@ export const MAX_TIER = { 1: 1, 2: 2, 3: 3, 4: 10 };
 export const CLASS_BY_ITEM_TIER = [1, 1, 2, 3, 4, 4];
 
 // --- Resources -----------------------------------------------------------------
-// Dust is bound to the character. The limit starts at DUST_LIMIT_START and can
-// be raised one by one up to DUST_LIMIT_MAX; each +1 costs (current limit - 75) dust.
+// Dust is bound to the character; what passes the limit is lost. Tibia global
+// today (user chose "global atual em tudo", 2026-12-09; source: tibia.gg
+// Exaltation Forge guide, Summer Update 2026): the limit starts at 100 and goes
+// up in stages of +20 to 4.600; the first stage costs 25 dust and each next one
+// 1 more (all 225 stages: 30.825 dust).
 export const DUST_LIMIT_START = 100;
-export const DUST_LIMIT_MAX = 325;
-export const DUST_LIMIT_COST_OFFSET = 75;
-export const dustLimitRaiseCost = (limit) => limit - DUST_LIMIT_COST_OFFSET;
+export const DUST_LIMIT_MAX = 4600;
+export const DUST_LIMIT_STEP = 20;
+export const DUST_LIMIT_FIRST_COST = 25;
+export const dustLimitRaiseCost = (limit) => DUST_LIMIT_FIRST_COST + (limit - DUST_LIMIT_START) / DUST_LIMIT_STEP;
 
 // Conversions at the forge
 export const DUST_TO_SLIVERS = { dust: 60, slivers: 3 };
@@ -106,3 +110,45 @@ export const FREE_DUST_TEST = true;
 // game has or will have, in any hunt, with or without loot. Bosses and mini
 // bosses stay out. No hunt is excluded as a starting area.
 export const STARTING_AREA_HUNTS = [];
+
+// --- Fusion and transfer (M10.3) -----------------------------------------------
+const k = 1000, kk = 1000000, kkk = 1000000000;
+
+// Fusion: two identical items of the same tier, below the class maximum.
+export const FUSION_DUST = 100;
+export const FUSION_SUCCESS = 0.5;
+export const FUSION_SUCCESS_WITH_CORE = 0.65; // 1 core in the success box
+export const FUSION_PROTECTION = 0.5; // 1 core in the protection box: chance that a failure loses nothing
+// Gold per attempt by class and by the tier the items have now (0 = 0 -> 1).
+export const FUSION_GOLD = {
+  1: [25 * k],
+  2: [750 * k, 5 * kk],
+  3: [4 * kk, 10 * kk, 20 * kk],
+  4: [8 * kk, 20 * kk, 40 * kk, 65 * kk, 100 * kk, 250 * kk, 750 * kk, 2.5 * kkk, 8 * kkk, 15 * kkk],
+};
+// PENDENTE: chance of each success bonus. While null, a success has no bonus.
+// Keys: dustKept, coresKept, goldKept, secondKept, secondLower, secondHigher.
+export const FUSION_BONUS_CHANCE = null;
+// PENDENTE: how many tiers below / above the fused tier the second item is kept
+// with in the secondLower / secondHigher bonuses.
+export const FUSION_SECOND_LOWER_BY = null;
+export const FUSION_SECOND_HIGHER_BY = null;
+
+// Transfer: source tier 2 or more, target tier 0, same class, any item type. Never fails: the
+// target gets (source tier - 1) and the source is destroyed.
+export const TRANSFER_MIN_TIER = 2;
+export const TRANSFER_DUST = 100;
+// Exalted Cores by the tier the target gets (global; source: tibia.gg guide —
+// 2->1 .. 6->5 are listed for the transfer, 7->6 .. 10->9 come from the same
+// cores-by-target-tier column of the convergence transfer table).
+export const TRANSFER_CORES = { 1: 1, 2: 2, 3: 5, 4: 10, 5: 15, 6: 25, 7: 35, 8: 50, 9: 60 };
+// Gold by class and by the source tier (2 = 2 -> 1).
+export const TRANSFER_GOLD = {
+  2: { 2: 5 * kk },
+  3: { 2: 10 * kk, 3: 20 * kk },
+  4: { 2: 20 * kk, 3: 40 * kk, 4: 65 * kk, 5: 100 * kk, 6: 250 * kk, 7: 750 * kk, 8: 2.5 * kkk, 9: 8 * kkk, 10: 15 * kkk },
+};
+// Free bag slots needed before forging, so the result never falls on the floor
+// (fusion: the result and a bonus item; transfer: the target's new tier).
+export const FUSION_FREE_SLOTS = 2;
+export const TRANSFER_FREE_SLOTS = 1;
