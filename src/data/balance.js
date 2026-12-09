@@ -7,23 +7,31 @@ export const XP_RATE = 34;
 // Combat cadence
 export const ATTACK_INTERVAL_MS = 2000; // player and monster
 export const MONSTER_FIRST_ATTACK_MS = 1000; // after the monster appears
-export const RESPAWN_MS = 1000; // next monster after a kill (walking included)
 
 // Map (M8): a grid of SQM like Tibia. Everyone moves one SQM per step and
-// attacks from any of the 8 SQM around the target. Creatures always appear at
-// the right edge of the screen, up to MAX_CREATURES at once, wander on their
-// own and come for the character within AGGRO_SQM.
+// attacks from any of the 8 SQM around the target. Creatures appear on the
+// right side of the room (roomAlive at once, below), wander on their own and
+// come for the character within AGGRO_SQM.
 export const PLAYER_STEP_MS = 250; // per SQM (diagonal steps take DIAGONAL_FACTOR times longer)
 export const CREATURE_STEP_MS = 550;
 export const DIAGONAL_FACTOR = 1.5;
-export const SPAWN_AHEAD_SQM = 8; // just past the right edge of the 15-SQM-wide screen
-export const DESPAWN_BEHIND_SQM = 9; // creatures left this far behind go away
-export const MAX_CREATURES = 2; // the one being fought included
 export const SPAWN_EVERY_MS = 1800;
 export const AGGRO_SQM = 4;
 export const WANDER_MIN_MS = 700; // pause between wandering steps
 export const WANDER_MAX_MS = 2200;
 export const JOIN_FIRST_ATTACK_MS = 2000; // a creature that joins a fight already going on
+// Rooms (M9): each room has more creatures, more of them at once and stronger
+// ones; the next room opens only when every creature of this one is dead, and
+// the boss of the hunt appears after the last room. Later rooms also make the
+// creatures tougher (roomHp, which also raises their XP) and hit harder (roomHit).
+export const roomCreatures = (n) => 3 + n; // 4 in room 1 .. 13 in room 10
+export const roomAlive = () => 2; // at the same time, the one being fought included (3 is too much for mages)
+export const roomHp = (n) => 1 + 0.08 * Math.max(0, n - 3); // HP and XP: +8% per room after room 3 (x1.56 in room 10)
+export const roomHit = (n) => 1 + 0.02 * Math.max(0, n - 3); // max hit: +2% per room after room 3 (x1.14 in room 10)
+export const ROOM_WAIT_SQM = 6; // where the character waits for the room's creatures (from its left wall)
+export const EASY_ROOMS = 3; // rooms 1-3 are the hunt at its level; tools/simulate.mjs checks them without deaths
+export const HUNT_RESTART_MS = 3000; // after the boss dies, back to room 1
+export const BANNER_MS = 3500; // big message on the map
 export const DEATH_RETURN_MS = 10000; // back to the same hunt after dying
 export const DEATH_XP_LOSS = 0.05; // of the XP span of the current level
 

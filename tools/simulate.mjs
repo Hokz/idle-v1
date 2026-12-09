@@ -10,7 +10,7 @@ import { bossOfHunt } from '../src/data/bosses.js';
 import { expectedGear } from './expected-gear.mjs';
 import { VOCATIONS } from '../src/data/vocations.js';
 import { HUNTS } from '../src/data/hunts.js';
-import { XP_RATE } from '../src/data/balance.js';
+import { XP_RATE, EASY_ROOMS } from '../src/data/balance.js';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? Number(args[i + 1]) : d; };
@@ -28,11 +28,23 @@ function at(voc, level, huntId, seed, { potions = true } = {}) {
   return selectHunt(s, huntId, { ignoreLevel: true });
 }
 
-// Runs until `ms` or the first death, in 1 s steps. Returns the time of the first death or null.
-function firstDeath(s, ms) {
+// Runs until `ms` or the first death, in 1 s steps (or until the character
+// gets past room `maxRoom`). Returns the time of the first death or null.
+function firstDeath(s, ms, maxRoom = Infinity) {
   for (let t = 0; t < ms; t += 1000) {
     s = step(s, 1000);
     if (s.session.deaths > 0) return t + 1000;
+    if (s.room.n > maxRoom) return null;
+  }
+  return null;
+}
+
+// Plays from the minimum level until the first full round (10 rooms and the
+// boss); deaths allowed. Returns { ms, deaths, level } or null after `capMs`.
+function fullRound(s, capMs) {
+  for (let t = 0; t < capMs; t += 5000) {
+    s = step(s, 5000);
+    if (s.session.bosses > 0) return { ms: t + 5000, deaths: s.session.deaths, level: s.player.level };
   }
   return null;
 }
@@ -62,18 +74,18 @@ const goals = [];
 const seeds = Array.from({ length: SEEDS }, (_, i) => i + 1);
 for (const [i, h] of HUNTS.entries()) {
   for (const v of vocs) {
-    // own hunt: 3-6 attacks per kill, no death in 10 min (every seed)
+    // own hunt: 3-6 attacks per kill, no death in the first rooms (every seed)
     let attacks = 0, kills = 0, worst = null;
     for (const seed of seeds) {
       let s = at(v, h.minLevel, h.id, seed);
-      const d = firstDeath(s, 10 * MIN);
+      const d = firstDeath(s, 10 * MIN, EASY_ROOMS);
       if (d !== null) worst = worst === null ? d : Math.min(worst, d);
       s = step(at(v, h.minLevel, h.id, seed), 2 * MIN);
       attacks += s.session.attacks; kills += s.session.kills;
     }
     const apk = attacks / Math.max(1, kills);
     goals.push({ meta: 'na hunt do level: 3-6 ataques/kill (2 min)', hunt: h.name, voc: VOCATIONS[v].name, valor: apk.toFixed(1), ok: apk >= 3 && apk <= 6 });
-    goals.push({ meta: 'na hunt do level: 10 min sem morrer', hunt: h.name, voc: VOCATIONS[v].name, valor: worst === null ? 'sem mortes' : `morreu em ${(worst / 1000).toFixed(0)} s`, ok: worst === null });
+    goals.push({ meta: `na hunt do level: salas 1-${EASY_ROOMS} sem morrer`, hunt: h.name, voc: VOCATIONS[v].name, valor: worst === null ? 'sem mortes' : `morreu em ${(worst / 1000).toFixed(0)} s`, ok: worst === null });
     const up = HUNTS[i + 2];
     if (up) {
       let slowest = 0;
@@ -103,6 +115,25 @@ for (const v of vocs) {
   const min = total / seeds.length / MIN;
   goals.push({ meta: 'level 8 a 30 em ~30 min', hunt: 'melhor liberada', voc: VOCATIONS[v].name, valor: `${min.toFixed(0)} min`, ok: min >= 20 && min <= 40 });
 }
+// Full round (10 rooms + boss) from the minimum level of each hunt
+const roundRows = [];
+for (const h of HUNTS) {
+  for (const v of vocs) {
+    const runs = seeds.slice(0, 3).map((seed) => fullRound(at(v, h.minLevel, h.id, seed), 3 * 3600000));
+    const done = runs.filter(Boolean);
+    const avg = (k) => done.reduce((a, r) => a + r[k], 0) / Math.max(1, done.length);
+    roundRows.push({ hunt: `${h.name} (${h.minLevel})`, voc: VOCATIONS[v].name, completas: `${done.length}/${runs.length}`,
+      tempo: done.length ? `${Math.round(avg('ms') / MIN)} min` : '-', mortes: done.length ? avg('deaths').toFixed(1) : '-', 'level ao fim': done.length ? Math.round(avg('level')) : '-' });
+    goals.push({ meta: 'rodada completa (10 salas + chefe) em até 2 h', hunt: h.name, voc: VOCATIONS[v].name,
+      valor: done.length === runs.length ? `${Math.round(Math.max(...done.map((r) => r.ms)) / MIN)} min` : `${done.length}/${runs.length}`,
+      ok: done.length === runs.length && Math.max(...done.map((r) => r.ms)) <= 2 * 3600000 });
+    // the last rooms are a real challenge, but not a wall
+    goals.push({ meta: 'primeira rodada: até 8 mortes em média', hunt: h.name, voc: VOCATIONS[v].name, valor: avg('deaths').toFixed(1), ok: avg('deaths') <= 8 });
+  }
+}
+console.log('\nPrimeira rodada completa (10 salas + chefe) a partir do level mínimo, mortes permitidas (3 seeds)');
+console.table(roundRows);
+
 // Bosses: challenge the boss of the hunt at its minimum level (gear + potions)
 const bossRows = [];
 for (const h of HUNTS) {

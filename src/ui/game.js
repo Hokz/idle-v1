@@ -2,7 +2,7 @@
 // every game rule lives in src/engine/ and src/data/.
 import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, usePotion, setSetting, potionProblem } from '../engine/engine.js';
 import { SHOP_SELLS } from '../data/shop.js';
-import { challengeBoss, offline, OFFLINE_SUMMARY_MS, OFFLINE_MAX_MS } from '../engine/engine.js';
+import { offline, OFFLINE_SUMMARY_MS, OFFLINE_MAX_MS } from '../engine/engine.js';
 import { serialize, deserialize, SAVE_KEY } from '../save/save.js';
 import { ITEMS, SLOTS, SLOT_NAMES } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
@@ -193,7 +193,7 @@ function draw() {
     ui.map.float(heal ? `+${f.amount}` : f.amount ? `-${f.amount}` : '0', f.amount ? color : '#9aa4b2', at, now, 1000, ((f.id * 37) % 16) - 8);
   }
   ui.lastFx = state.fxSeq;
-  ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey }, Math.floor(now / 160), now);
+  ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey }, Math.floor(now / 160), now, { room: vw.room, banner: vw.banner });
 
   const s = vw.session;
   ui.session.replaceChildren(
@@ -206,7 +206,7 @@ function draw() {
 function drawTab(force, vw = view(state)) {
   ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   let key;
-  if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [Math.ceil(vw.boss.readyInMs / 60000), vw.boss.fighting, vw.boss.kills, state.phase === 'dead']}`;
+  if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.inventory, state.gold, state.settings, state.player.level, ui.sel])}`;
@@ -218,9 +218,11 @@ function drawTab(force, vw = view(state)) {
     drawGameTab();
   } else if (tab === 'hunts') {
     const b = vw.boss;
+    // M9: the boss comes after the last room of the hunt
+    const r = vw.room;
     const bossCard = b ? el('div', { class: 'boss-card' }, spriteCanvas(b.assetKey, 3),
-      el('div', {}, el('b', {}, `Chefe: ${b.name}`), el('small', {}, b.fighting ? 'lutando agora' : b.readyInMs > 0 ? `desafio disponível em ${Math.ceil(b.readyInMs / 60000)} min` : 'pode ser desafiado', ` · derrotado ${b.kills}x`)),
-      el('button', { type: 'button', disabled: b.fighting || b.readyInMs > 0 || state.phase === 'dead', onclick: () => act(challengeBoss(state)) }, 'Desafiar')) : null;
+      el('div', {}, el('b', {}, `Chefe: ${b.name}`), el('small', {}, b.fighting ? 'lutando agora' : `aparece depois da sala ${r?.of ?? 10}`, ` · derrotado ${b.kills}x`)),
+      r ? el('div', { class: 'room-pill' }, `Sala ${r.n}/${r.of}`) : null) : null;
     show(bossCard, el('div', { class: 'hunts' }, vw.hunts.map((h) => {
       const def = HUNTS.find((x) => x.id === h.id);
       const icons = el('div', { class: 'icons' }, def.monsters.map((m) => spriteCanvas(MONSTERS[m.id].assetKey, 2)));

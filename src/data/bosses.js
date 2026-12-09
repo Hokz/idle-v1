@@ -1,12 +1,11 @@
 // One boss per hunt. Stats come from the hunt's monsters (weighted average)
 // times the factors below, so a new hunt gets a boss by adding one line here.
-// A boss can show up on its own (SPAWN_CHANCE per spawn) or be challenged
-// from the hunt screen once every CHALLENGE_COOLDOWN_MS of game time.
+// The boss appears after the last room of its hunt (M9). challengeBoss() still
+// calls it on demand (tests and tools/simulate.mjs), once every CHALLENGE_COOLDOWN_MS.
 import { MONSTERS } from './monsters.js';
 import { HUNTS } from './hunts.js';
 import { tierGear } from './items.js';
 
-export const BOSS_SPAWN_CHANCE = 0.004;
 export const CHALLENGE_COOLDOWN_MS = 20 * 60 * 1000;
 const F = { hp: 8, maxHit: 1.1, xp: 15, armor: 1.2 };
 

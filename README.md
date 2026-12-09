@@ -139,6 +139,20 @@ criaturas por busca de caminho, para todas chegarem e atacarem juntas. O persona
 passa direto para a próxima e só descansa quando ninguém está atacando. Luta contra chefe é um contra um. Tudo
 isso é do motor (`state.pos`, `state.creatures`, `mapView`); a tela só desenha.
 
+## Salas da hunt (M9)
+
+Cada hunt é dividida em 10 salas de 15 SQM, separadas por uma parede com porta (`ROOMS`, `ROOM_SQM` em
+`src/data/map.js`). As criaturas da sala entram pelo lado direito, duas por vez, até completar o total da sala
+(`roomCreatures`: 4 na sala 1, 13 na sala 10). A porta só abre quando todas morrem, e o personagem passa para a
+próxima sala. Da sala 4 em diante as criaturas têm mais vida e dão mais XP (`roomHp`, até x1,56) e batem mais forte
+(`roomHit`, até x1,14). Ao limpar a sala 10 aparece a mensagem e o chefe da hunt nasce; ao matá-lo começa uma nova
+rodada na sala 1.
+
+Decisões: na morte o personagem volta para o começo da mesma sala, que recomeça do zero (se ela já estava limpa, o
+chefe volta). Offline segue as mesmas regras. O chefe não aparece mais sozinho nem pelo botão Desafiar: ele é o fim
+da rodada (`challengeBoss` continua no motor só para testes e para o simulate). O simulate confere salas 1 a 3 sem
+mortes no level mínimo e a primeira rodada completa em até 2 h com no máximo 8 mortes em média.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

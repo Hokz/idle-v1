@@ -20,6 +20,36 @@
     "y": 16
    },
    "facing": "west"
+  },
+  "wall": {
+   "file": "wall.png",
+   "width": 16,
+   "height": 24,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 8
+   }
+  },
+  "door_closed": {
+   "file": "door_closed.png",
+   "width": 16,
+   "height": 24,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 8
+   }
+  },
+  "door_open": {
+   "file": "door_open.png",
+   "width": 16,
+   "height": 24,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 8
+   }
   }
  }
 }
