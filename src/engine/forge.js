@@ -222,6 +222,73 @@ export function transfer(state, fromId, fromTier, toId) {
   return ok(s, text);
 }
 
+// --- Convergence (M10.5, class 4 only) -----------------------------------------------
+
+// Convergence Fusion: `keepId` and `otherId` are DIFFERENT class 4 items of the
+// same slot, both at `tier` in the bag. keepId goes up one tier and otherId is
+// consumed. Never fails, no bonus. Cost: 130 dust + gold by the new tier.
+export function convergenceFusionQuote(state, keepId, otherId, tier) {
+  const a = ITEMS[keepId], b = ITEMS[otherId];
+  const q = { keepId, otherId, tier, dust: C.CONVERGENCE_FUSION_DUST, gold: C.CONVERGENCE_FUSION_GOLD[tier + 1] ?? null, success: 1 };
+  if (a?.kind !== 'equipment' || b?.kind !== 'equipment') return { ...q, problem: 'só equipamento vai à forja' };
+  if (a.forgeClass !== C.CONVERGENCE_CLASS || b.forgeClass !== C.CONVERGENCE_CLASS) return { ...q, problem: `Convergence só para itens de classe ${C.CONVERGENCE_CLASS}` };
+  if (keepId === otherId) return { ...q, problem: 'Convergence funde itens diferentes (para itens iguais, use a fusão normal)' };
+  if (a.slot !== b.slot) return { ...q, problem: 'os dois itens precisam ser do mesmo slot' };
+  if (tier >= Items.maxTier(keepId)) return { ...q, problem: `tier máximo é ${Items.maxTier(keepId)}` };
+  if (Items.countOf(state, keepId, tier) < 1 || Items.countOf(state, otherId, tier) < 1) return { ...q, problem: `os dois itens precisam estar na mochila, no tier ${tier}` };
+  if (state.forge.dust < q.dust) return { ...q, problem: `precisa de ${q.dust} ${F.NAMES.dust}` };
+  if (state.gold < q.gold) return { ...q, problem: `precisa de ${q.gold} gold` };
+  if (Items.bagUsed(state) > B.BAG_SLOTS - 1) return { ...q, problem: 'precisa de 1 espaço livre na mochila' };
+  return q;
+}
+
+export function convergenceFuse(state, keepId, otherId, tier) {
+  const s = structuredClone(state);
+  const q = convergenceFusionQuote(s, keepId, otherId, tier);
+  if (q.problem) return fail(s, q.problem);
+  s.forge.dust -= q.dust;
+  s.gold -= q.gold;
+  Items.removeItem(s, keepId, 1, tier);
+  Items.removeItem(s, otherId, 1, tier);
+  Items.addItem(s, keepId, 1, tier + 1);
+  const text = `Convergence Fusion: ${nameT(keepId, tier + 1)}; ${nameT(otherId, tier)} foi consumido.`;
+  s.forge.last = { op: 'convergenceFusion', keepId, otherId, tier, success: true, cost: { dust: q.dust, gold: q.gold, cores: 0 }, text };
+  return ok(s, text);
+}
+
+// Convergence Transfer: a class 4 source (tier 1+) gives its whole tier to a
+// class 4 tier 0 target of any slot; the source is destroyed. Never fails.
+// Cost: 160 dust + gold and cores by the tier the target gets.
+export function convergenceTransferQuote(state, fromId, fromTier, toId) {
+  const from = ITEMS[fromId], to = ITEMS[toId];
+  const q = { fromId, fromTier, toId, toTier: fromTier, dust: C.CONVERGENCE_TRANSFER_DUST, gold: C.CONVERGENCE_TRANSFER_GOLD[fromTier] ?? null, cores: C.CONVERGENCE_TRANSFER_CORES[fromTier] ?? null };
+  if (from?.kind !== 'equipment' || to?.kind !== 'equipment') return { ...q, problem: 'só equipamento vai à forja' };
+  if (from.forgeClass !== C.CONVERGENCE_CLASS || to.forgeClass !== C.CONVERGENCE_CLASS) return { ...q, problem: `Convergence só para itens de classe ${C.CONVERGENCE_CLASS}` };
+  if (!(fromTier >= 1) || q.gold === null) return { ...q, problem: 'a origem precisa ter tier' };
+  if (Items.countOf(state, fromId, fromTier) < 1) return { ...q, problem: 'a origem não está na mochila' };
+  if (Items.countOf(state, toId, 0) < 1) return { ...q, problem: 'o destino (tier 0) não está na mochila' };
+  if (state.forge.dust < q.dust) return { ...q, problem: `precisa de ${q.dust} ${F.NAMES.dust}` };
+  if (Items.countOf(state, F.CORE_ID) < q.cores) return { ...q, problem: `precisa de ${q.cores} ${F.NAMES.core}` };
+  if (state.gold < q.gold) return { ...q, problem: `precisa de ${q.gold} gold` };
+  if (Items.bagUsed(state) > B.BAG_SLOTS - C.TRANSFER_FREE_SLOTS) return { ...q, problem: `precisa de ${C.TRANSFER_FREE_SLOTS} espaço livre na mochila` };
+  return q;
+}
+
+export function convergenceTransfer(state, fromId, fromTier, toId) {
+  const s = structuredClone(state);
+  const q = convergenceTransferQuote(s, fromId, fromTier, toId);
+  if (q.problem) return fail(s, q.problem);
+  s.forge.dust -= q.dust;
+  s.gold -= q.gold;
+  Items.removeItem(s, F.CORE_ID, q.cores);
+  Items.removeItem(s, fromId, 1, fromTier);
+  Items.removeItem(s, toId, 1, 0);
+  Items.addItem(s, toId, 1, q.toTier);
+  const text = `Convergence Transfer: ${nameT(toId, q.toTier)}; ${nameT(fromId, fromTier)} foi destruído.`;
+  s.forge.last = { op: 'convergenceTransfer', fromId, fromTier, toId, toTier: q.toTier, success: true, cost: { dust: q.dust, gold: q.gold, cores: q.cores }, text };
+  return ok(s, text);
+}
+
 // --- Log (same shape as engine.js) ------------------------------------------------
 
 function log(s, kind, text) {

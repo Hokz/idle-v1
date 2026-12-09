@@ -24,3 +24,4 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Forja: dust de party (logout block, 30 campos, andares) depende de party.
 - Forja: Premium não existe; `FREE_DUST_TEST` em `src/data/forge.js` libera o dust para conta free e deve ser desligado quando houver Premium.
 - Forja: Momentum (capacete, -2 s no cooldown das magias) depende de magias; a tabela já está em `src/data/forge.js`.
+- Forja: Exaltation Overload acontece no global em datas anunciadas; o jogo ainda não tem calendário de eventos, então é uma chave em `src/data/forge.js` (desligada).

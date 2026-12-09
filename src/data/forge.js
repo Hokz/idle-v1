@@ -179,3 +179,32 @@ export const TRANSCENDENCE_CRITICAL_BONUS = 0.15;
 // Momentum (helmet) lowers spell cooldowns by 2 s. The game has no spells yet
 // (dependency blocked): the table is here, the effect does nothing.
 export const MOMENTUM_COOLDOWN_MS = 2000;
+
+// --- Convergence (M10.5) -----------------------------------------------------------
+// Class 4 only (Tibia global, Update 13.30; source: tibia.gg Exaltation Forge guide).
+// Convergence Fusion: two DIFFERENT items of the same slot and tier; the chosen
+// item goes up one tier and the other is consumed. Never fails, no bonus.
+// Convergence Transfer: a tier moves to a tier 0 item (any slot) without losing
+// a tier; the source is destroyed. Gold and cores by the tier the item gets.
+export const CONVERGENCE_CLASS = 4;
+export const CONVERGENCE_FUSION_DUST = 130;
+export const CONVERGENCE_TRANSFER_DUST = 160;
+export const CONVERGENCE_FUSION_GOLD = { 1: 55 * kk, 2: 110 * kk, 3: 170 * kk, 4: 300 * kk, 5: 875 * kk, 6: 2.35 * kkk, 7: 6.95 * kkk, 8: 21.25 * kkk, 9: 50 * kkk, 10: 125 * kkk };
+export const CONVERGENCE_TRANSFER_GOLD = { 1: 65 * kk, 2: 165 * kk, 3: 375 * kk, 4: 800 * kk, 5: 2 * kkk, 6: 5.25 * kkk, 7: 14.5 * kkk, 8: 42.5 * kkk, 9: 100 * kkk, 10: 300 * kkk };
+export const CONVERGENCE_TRANSFER_CORES = { 1: 1, 2: 2, 3: 5, 4: 10, 5: 15, 6: 25, 7: 35, 8: 50, 9: 60, 10: 85 };
+
+// --- Exaltation Overload event (M10.5) ------------------------------------------------
+// Tibia global (source: Exaltation Overload news, March 2026): every player gets
+// Onslaught +4% and Transcendence +1% on top of their gear; the peak number of
+// fiendish is doubled (here: FIENDISH_PER_ROOM x2, since fiendish are rolled per
+// room); influenced appear twice as often; XP per stack goes from 10% to 50%.
+// In the global it runs on announced dates between server saves; the game has no
+// event calendar yet, so it is a switch (off).
+export const EXALTATION_OVERLOAD_ACTIVE = false;
+export const OVERLOAD = {
+  onslaught: 0.04,
+  transcendence: 0.01,
+  fiendishPerRoomFactor: 2,
+  influencedChanceFactor: 2,
+  xpPerStack: 0.5, // normal: 0.1 per stack (the XP column of STACKS; a fiendish counts as 15)
+};

@@ -195,6 +195,12 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   Bota: Amplification multiplica as outras chances. Capacete: Momentum depende de magias, que o jogo ainda não
   tem (a tabela está pronta, sem efeito). As chances aparecem na aba Equip.
 
+- **M10.5, Convergence e evento**: só para classe 4. Convergence Fusion junta dois itens diferentes do mesmo
+  slot e tier (130 dust + gold), nunca falha e não tem bônus; Convergence Transfer passa o tier inteiro para
+  um item tier 0 de qualquer slot (160 dust + cores + gold). Tabelas do Tibia global em `src/data/forge.js`.
+  Exaltation Overload (`EXALTATION_OVERLOAD_ACTIVE`, desligado): Onslaught +4% e Transcendence +1% para
+  todos, o dobro de influenced e de fiendish por sala, e XP de 50% por stack.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com
