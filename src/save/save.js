@@ -81,6 +81,14 @@ const MIGRATIONS = {
     s.spawnMs = 0;
     if (s.monster) Object.assign(s.monster, { x: 1, y: 5 });
   },
+  // M9 -> M9.1: rooms are full when the character comes in; restart the current one
+  8: (s) => {
+    if (s.room && !s.room.cleared && !s.room.restartMs) {
+      s.room.refill = true;
+      s.monster = null;
+      if (s.phase === 'fighting' || s.phase === 'resting') s.phase = 'walking';
+    }
+  },
 };
 
 export function migrate(state) {

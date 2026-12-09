@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../src/data/balance.js';
-import { START, MAP_ROWS, walkable, isTree, doorX } from '../src/data/map.js';
+import { START, MAP_ROWS, walkable, isTree, doorX, roomStart } from '../src/data/map.js';
 import { createCharacter, selectHunt, step, view, mapView, challengeBoss } from '../src/engine/engine.js';
 import { migrate } from '../src/save/save.js';
 
@@ -29,28 +29,28 @@ test('the map: rows 0-10, the middle rows and the start are always clear, trees 
   assert.ok(trees > 100, `${trees} trees`);
 });
 
-test('a hunt starts at the start SQM and the first creature appears at the right side of the room', () => {
-  let s = hunting();
+test('a hunt starts at the start SQM with every creature of room 1 already in it', () => {
+  const s = hunting();
   assert.deepEqual(s.pos, START);
-  s = step(s, B.TICK_MS);
-  assert.equal(s.creatures.length, 1);
-  assert.equal(s.creatures[0].x, doorX(1) - 1);
+  assert.equal(s.creatures.length, B.roomCreatures(1));
+  for (const c of s.creatures) assert.ok(c.x >= roomStart(1) + B.ROOM_SAFE_SQM && c.x < doorX(1));
 });
 
-test('over 10 minutes: births at the right side of the room, at most roomAlive, one body per SQM, nobody on a tree, steps of one SQM', () => {
+test('over 10 minutes: rooms full on entry, at most MAX_ATTACKERS coming at once, one body per SQM, nobody on a tree, steps of one SQM', () => {
   let s = hunting(3);
   const seen = new Map();
   for (let t = 0; t < 10 * 60000; t += B.TICK_MS) {
     const px = s.pos.x;
     s = step(s, B.TICK_MS);
-    assert.ok(s.creatures.length + (s.monster ? 1 : 0) <= B.roomAlive(s.room.n));
+    assert.ok(s.creatures.filter((c) => c.chase).length + (s.monster ? 1 : 0) <= B.MAX_ATTACKERS + 1);
+    assert.ok(s.creatures.filter((c) => c.contact).length + (s.monster ? 1 : 0) <= B.MAX_ATTACKERS + 1);
     const keys = bodies(s).map((b) => `${b.x},${b.y}`);
     assert.equal(new Set(keys).size, keys.length, `two bodies on one SQM: ${keys}`);
     for (const b of bodies(s)) assert.ok(walkable(b.x, b.y), `on a tree or off the map: ${b.x},${b.y}`);
     for (const c of s.creatures) {
       const before = seen.get(c.uid);
       const bornX = c.move && c.move.ms === c.move.total - 0 ? c.x - c.move.dx : c.x; // may take its first step on the same tick
-      if (!before) assert.ok(bornX <= doorX(s.room.n) - 1 && bornX >= doorX(s.room.n) - 4, 'born at the right side of the room');
+      if (!before) assert.ok(bornX >= roomStart(s.room.n) + B.ROOM_SAFE_SQM - 1 && bornX < doorX(s.room.n), 'placed in the room, away from the entrance');
       else assert.ok(cheb(before, c) <= 1, 'one SQM per step');
       seen.set(c.uid, { x: c.x, y: c.y });
     }
@@ -122,7 +122,7 @@ test('a challenged boss appears at the right side of the room, comes for the cha
   if (s.phase !== 'dead') assert.equal(view(s).boss.fighting, true);
 });
 
-test('old saves (M4 to M8) migrate to the grid and to room 1', () => {
+test('old saves (M4 to M9) migrate to the grid and to room 1', () => {
   let s = until(hunting(), (t) => t.phase === 'fighting');
   const old = structuredClone(s);
   old.version = 4;
@@ -130,9 +130,10 @@ test('old saves (M4 to M8) migrate to the grid and to room 1', () => {
   for (const k of ['x', 'y', 'uid', 'facing']) delete old.monster[k];
   const m = migrate(old);
   assert.deepEqual(m.pos, { x: 0, y: 5 });
-  assert.deepEqual([m.monster.x, m.monster.y], [1, 5]);
-  assert.deepEqual(m.creatures, []);
-  step(m, 60000); // keeps running
+  assert.equal(m.monster, null);
+  assert.ok(m.room.refill, 'the room fills up again on the next tick');
+  const run = step(m, 60000); // keeps running
+  assert.ok(!run.room.refill && run.session.kills > 0);
   const v6 = { ...structuredClone(old), version: 6, x: 12.4, phase: 'walking', monster: null, creatures: [{ uid: 1, id: 'rat', x: 14 }] };
   const m6 = migrate(v6);
   assert.deepEqual(m6.pos, { x: 0, y: 5 });
