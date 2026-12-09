@@ -39,9 +39,9 @@ test('sell gives the item value; potions and equipped items are not sold', () =>
   assert.equal(countOf(s, 'dragon_scale'), 1);
   addItem(s, 'health_potion', 1);
   assert.equal(sell(s, 'health_potion').gold, s.gold);
-  addItem(s, 'sword');
+  addItem(s, 'giant_sword');
   s = setSetting(s, 'autoEquip', true);
-  assert.equal(s.equipment.weapon, 'short_sword', 'sword needs level 15 (keeps the starting weapon)');
+  assert.equal(s.equipment.weapon, 'short_sword', 'giant sword needs level 55 (keeps the starting weapon)');
 });
 
 test('potions heal their share of the max, respect the cooldown and the level', () => {

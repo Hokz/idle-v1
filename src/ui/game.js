@@ -367,7 +367,7 @@ function details(id, buttons, { compare = true, tier = 0 } = {}) {
   const problem = it.kind === 'equipment' ? equipProblem(state, id) : null;
   return el('div', { class: 'details' },
     el('b', {}, itemName(id, tier)),
-    el('small', {}, [statText(it), it.kind === 'equipment' ? `level ${it.level}` : null, it.kind === 'equipment' ? `classe ${it.forgeClass} · tier ${tier}` : null, `vale ${fmt(it.value)} gold`].filter(Boolean).join(' · ')),
+    el('small', {}, [statText(it), it.kind === 'equipment' ? (it.level ? `level ${it.level}` : 'qualquer level') : null, it.kind === 'equipment' ? `classe ${it.forgeClass} · tier ${tier}` : null, `vale ${fmt(it.value)} gold`].filter(Boolean).join(' · ')),
     problem ? el('small', { class: 'bad' }, `Não pode usar: ${problem}`) : null,
     compare && it.kind === 'equipment' && !problem ? el('small', { class: 'cmp' }, `Comparado ao atual: ${compareText(it)}`) : null,
     el('div', { class: 'row' }, buttons));

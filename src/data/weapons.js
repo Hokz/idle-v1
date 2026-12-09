@@ -20,7 +20,11 @@
 // wands are elemental and are not.
 //
 // Weapons of this game that Tibia does not have use, as reference, the Tibia
-// weapon of the closest level (`ref`), proposed 2026-12-09.
+// weapon of the closest level (`ref`), proposed 2026-12-09. Weapons that exist in
+// Tibia (wand of vortex, snakebite rod, wand of inferno, the melee ones, spear,
+// bow, crossbow) use their own real numbers (user, 2026-12-09).
+// Who uses what (user, 2026-12-09): knights melee, paladins distance, sorcerers
+// wands, druids rods (the `vocations` of each item in items.js).
 import { defineTuningLeaves, leaves } from './tuning.js';
 import { ITEMS } from './items.js';
 
@@ -32,35 +36,37 @@ export const AMMO = {
   bolt: { name: 'Bolt', attack: 30, hitChance: 87 },
 };
 
+// level: minimum level to use it, from Canary items.xml (no level there = 0);
+// weapons without a Tibia namesake take the level of their `ref`.
 export const WEAPONS = {
   // knight (melee)
-  dagger: { type: 'melee', attack: 8 },
-  short_sword: { type: 'melee', attack: 11 },
-  sword: { type: 'melee', attack: 14 },
-  axe: { type: 'melee', attack: 12 },
-  mace: { type: 'melee', attack: 16 },
-  longsword: { type: 'melee', attack: 17 },
-  battle_axe: { type: 'melee', attack: 25 },
-  morning_star: { type: 'melee', attack: 25 },
-  giant_sword: { type: 'melee', attack: 46 },
-  dark_blade: { type: 'melee', attack: 50, ref: 'umbral blade' },
+  dagger: { type: 'melee', level: 0, attack: 8 },
+  short_sword: { type: 'melee', level: 0, attack: 11 },
+  sword: { type: 'melee', level: 0, attack: 14 },
+  axe: { type: 'melee', level: 0, attack: 12 },
+  mace: { type: 'melee', level: 0, attack: 16 },
+  longsword: { type: 'melee', level: 0, attack: 17 },
+  battle_axe: { type: 'melee', level: 0, attack: 25 },
+  morning_star: { type: 'melee', level: 0, attack: 25 },
+  giant_sword: { type: 'melee', level: 55, attack: 46 },
+  dark_blade: { type: 'melee', level: 120, attack: 50, ref: 'umbral blade' },
   // paladin (distance). Throwing weapons: their own attack and hit chance.
   // Bows: attack of the bow (0 for the old ones) + the ammunition, hit chance of
   // the ammunition + the bow's bonus.
-  spear: { type: 'distance', attack: 25, range: 3, hitChance: 76 },
-  bow: { type: 'distance', attack: 0, ammo: 'arrow', range: 6, hitBonus: 0 },
-  crossbow: { type: 'distance', attack: 0, ammo: 'bolt', range: 5, hitBonus: 0 },
-  elven_bow: { type: 'distance', attack: 0, ammo: 'arrow', range: 6, hitBonus: 5, ref: 'elvish bow' },
-  royal_trident: { type: 'distance', attack: 65, range: 4, hitChance: 96, ref: 'assassin star' },
+  spear: { type: 'distance', level: 0, attack: 25, range: 3, hitChance: 76 },
+  bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 0 },
+  crossbow: { type: 'distance', level: 0, attack: 0, ammo: 'bolt', range: 5, hitBonus: 0 },
+  elven_bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 5, ref: 'elvish bow' },
+  royal_trident: { type: 'distance', level: 80, attack: 65, range: 4, hitChance: 96, ref: 'assassin star' },
   // mages (wand / rod): damage, mana it used to cost (now given back), element
-  wand_vortex: { type: 'wand', min: 8, max: 18, mana: 1, range: 3, element: 'energy' },
-  snakebite_rod: { type: 'wand', min: 8, max: 18, mana: 2, range: 3, element: 'earth' },
-  wand_spark: { type: 'wand', min: 13, max: 25, mana: 3, range: 3, element: 'fire', ref: 'wand of dragonbreath' },
-  wand_flame: { type: 'wand', min: 75, max: 95, mana: 17, range: 4, element: 'fire', ref: 'wand of everblazing' },
-  wand_inferno: { type: 'wand', min: 80, max: 100, mana: 19, range: 4, element: 'earth', ref: 'jungle wand (the Tibia wand of inferno is level 33, 56-74)' },
-  rod_moss: { type: 'wand', min: 13, max: 25, mana: 3, range: 3, element: 'ice', ref: 'moonlight rod' },
-  rod_frost: { type: 'wand', min: 75, max: 95, mana: 17, range: 4, element: 'ice', ref: 'glacial rod' },
-  rod_thorn: { type: 'wand', min: 80, max: 100, mana: 19, range: 4, element: 'ice', ref: 'jungle rod' },
+  wand_vortex: { type: 'wand', level: 6, min: 8, max: 18, mana: 1, range: 3, element: 'energy' },
+  snakebite_rod: { type: 'wand', level: 6, min: 8, max: 18, mana: 2, range: 3, element: 'earth' },
+  wand_spark: { type: 'wand', level: 13, min: 13, max: 25, mana: 3, range: 3, element: 'fire', ref: 'wand of dragonbreath' },
+  wand_flame: { type: 'wand', level: 65, min: 75, max: 95, mana: 17, range: 4, element: 'fire', ref: 'wand of everblazing' },
+  wand_inferno: { type: 'wand', level: 33, min: 56, max: 74, mana: 8, range: 3, element: 'fire' },
+  rod_moss: { type: 'wand', level: 13, min: 13, max: 25, mana: 3, range: 3, element: 'ice', ref: 'moonlight rod' },
+  rod_frost: { type: 'wand', level: 65, min: 75, max: 95, mana: 17, range: 4, element: 'ice', ref: 'glacial rod' },
+  rod_thorn: { type: 'wand', level: 150, min: 80, max: 100, mana: 19, range: 4, element: 'ice', ref: 'jungle rod' },
 };
 
 // Weapon a new character starts with (Canary data/scripts/creaturescripts/player/
@@ -92,9 +98,16 @@ export function weaponOf(itemId) {
   return { ...w };
 }
 
+// The item's required level is the weapon's (editable here, read by the bag and
+// the equip rules through ITEMS[id].level).
+for (const id of Object.keys(WEAPONS)) {
+  if (ITEMS[id]) Object.defineProperty(ITEMS[id], 'level', { get: () => WEAPONS[id].level, enumerable: true, configurable: true });
+}
+
 // --- Editable numbers (Ajustes) ----------------------------------------------
 const NUM = (label, min, max, step) => ({ label, unit: '', min, max, step });
 const FIELDS = {
+  level: NUM('level mínimo', 0, 2000, 1),
   attack: NUM('ataque', 0, 1000, 1), range: NUM('alcance (SQM)', 1, 10, 1), hitChance: NUM('chance de acerto (%)', 0, 100, 1),
   hitBonus: NUM('acerto a mais (%)', 0, 100, 1), min: NUM('dano mínimo', 0, 10000, 1), max: NUM('dano máximo', 0, 10000, 1), mana: NUM('mana devolvida por tiro', 0, 1000, 1),
 };
