@@ -5,9 +5,10 @@
 import { MONSTERS } from './monsters.js';
 import { HUNTS } from './hunts.js';
 import { tierGear } from './items.js';
+import { defineTuning } from './tuning.js';
 
-export const CHALLENGE_COOLDOWN_MS = 20 * 60 * 1000;
-const F = { hp: 8, maxHit: 1.1, xp: 15, armor: 1.2 };
+export let CHALLENGE_COOLDOWN_MS = 20 * 60 * 1000;
+const F = { hp: 8, maxHit: 1.1, xp: 15, armor: 1.2 }; // times the hunt's average monster
 
 function boss(id, name, huntId, extra = {}) {
   const h = HUNTS.find((x) => x.id === huntId);
@@ -39,6 +40,24 @@ const LIST = [
 ];
 
 export const BOSSES = Object.fromEntries(LIST.map((b) => [b.id, b]));
+
+// Editable on the "Ajustes" screen (src/data/tuning.js): changing a factor
+// rebuilds every boss in place.
+defineTuning({
+  id: 'chefes',
+  title: 'Chefes',
+  fields: {
+    BOSS_HP: { label: 'Vida (x média da hunt)', unit: 'x', min: 0.1, max: 1000, step: 0.5 },
+    BOSS_HIT: { label: 'Dano (x média da hunt)', unit: 'x', min: 0.1, max: 100, step: 0.1 },
+    BOSS_XP: { label: 'XP (x média da hunt)', unit: 'x', min: 0, max: 1000, step: 1 },
+    BOSS_ARMOR: { label: 'Armadura (x média da hunt)', unit: 'x', min: 0, max: 100, step: 0.1 },
+  },
+  get: () => ({ BOSS_HP: F.hp, BOSS_HIT: F.maxHit, BOSS_XP: F.xp, BOSS_ARMOR: F.armor }),
+  set: (v) => {
+    Object.assign(F, { hp: v.BOSS_HP, maxHit: v.BOSS_HIT, xp: v.BOSS_XP, armor: v.BOSS_ARMOR });
+    for (const x of LIST) Object.assign(x, boss(x.id, x.name, x.hunt));
+  },
+});
 
 export function bossOfHunt(huntId) {
   return LIST.find((b) => b.hunt === huntId) ?? null;
