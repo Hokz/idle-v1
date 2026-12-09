@@ -152,3 +152,30 @@ export const TRANSFER_GOLD = {
 // (fusion: the result and a bonus item; transfer: the target's new tier).
 export const FUSION_FREE_SLOTS = 2;
 export const TRANSFER_FREE_SLOTS = 1;
+
+// --- Tier effects (M10.4) ----------------------------------------------------------
+// Only the equipped item counts; the chance comes from its tier (index 1-10 below,
+// index 0 = no tier). Tibia global today (user chose "global atual em tudo",
+// 2026-12-09; source: tibia.gg Exaltation Forge guide, checked against
+// TibiaWiki Onslaught / Transcendence / Amplification pages).
+export const TIER_EFFECT_SLOT = { onslaught: 'weapon', ruse: 'armor', momentum: 'head', transcendence: 'legs', amplification: 'boots' };
+export const TIER_EFFECT_CHANCE = {
+  //               T0  T1      T2      T3      T4      T5      T6      T7      T8      T9      T10
+  onslaught:     [0, 0.0050, 0.0105, 0.0170, 0.0245, 0.0330, 0.0425, 0.0530, 0.0645, 0.0770, 0.0905],
+  ruse:          [0, 0.0050, 0.0103, 0.0162, 0.0228, 0.0300, 0.0378, 0.0462, 0.0552, 0.0648, 0.0751],
+  momentum:      [0, 0.0200, 0.0405, 0.0620, 0.0845, 0.1080, 0.1325, 0.1580, 0.1845, 0.2120, 0.2405],
+  transcendence: [0, 0.0013, 0.0027, 0.0044, 0.0064, 0.0086, 0.0111, 0.0138, 0.0168, 0.0200, 0.0235],
+};
+// Amplification (boots) multiplies the four chances above by (1 + this).
+export const AMPLIFICATION = [0, 0.025, 0.054, 0.091, 0.136, 0.189, 0.25, 0.319, 0.396, 0.481, 0.574];
+// Onslaught: a fatal hit with 60% extra damage.
+export const ONSLAUGHT_BONUS = 0.6;
+// Transcendence: the vocation's Avatar (stage 3) for 7 s: 15% less damage taken
+// and every attack a critical hit with 15% extra damage. Checked on each attack;
+// it cannot trigger while the avatar is on.
+export const TRANSCENDENCE_MS = 7000;
+export const TRANSCENDENCE_DAMAGE_REDUCTION = 0.15;
+export const TRANSCENDENCE_CRITICAL_BONUS = 0.15;
+// Momentum (helmet) lowers spell cooldowns by 2 s. The game has no spells yet
+// (dependency blocked): the table is here, the effect does nothing.
+export const MOMENTUM_COOLDOWN_MS = 2000;

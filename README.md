@@ -189,6 +189,12 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   100 dust + cores pelo tier do destino (1, 2, 5, 10, 15, 25, 35, 50, 60) + gold de `TRANSFER_GOLD`; o destino recebe tier da origem − 1 e a origem é destruída. Só itens da
   mochila; a forja pede espaço livre para o resultado. A tela da forja vem no M10.6.
 
+- **M10.4, efeitos de tier** (`src/engine/tier-effects.js`): só o item equipado conta, pela chance do seu tier
+  nas tabelas do Tibia global (`TIER_EFFECT_CHANCE`). Arma: Onslaught, golpe fatal com +60% de dano. Armadura:
+  Ruse, esquiva o ataque. Calça: Transcendence, Avatar por 7 s (15% menos dano recebido e ataques +15%).
+  Bota: Amplification multiplica as outras chances. Capacete: Momentum depende de magias, que o jogo ainda não
+  tem (a tabela está pronta, sem efeito). As chances aparecem na aba Equip.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

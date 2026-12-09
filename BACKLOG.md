@@ -23,3 +23,4 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Forja: influenced some no server save; o jogo não tem server save (as criaturas da sala já somem ao morrer, trocar de hunt ou recomeçar a rodada).
 - Forja: dust de party (logout block, 30 campos, andares) depende de party.
 - Forja: Premium não existe; `FREE_DUST_TEST` em `src/data/forge.js` libera o dust para conta free e deve ser desligado quando houver Premium.
+- Forja: Momentum (capacete, -2 s no cooldown das magias) depende de magias; a tabela já está em `src/data/forge.js`.
