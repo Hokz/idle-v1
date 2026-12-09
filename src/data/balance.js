@@ -24,12 +24,10 @@ export const JOIN_FIRST_ATTACK_MS = 2000; // a creature that joins a fight alrea
 // the boss of the hunt appears after the last room. Later rooms also make the
 // creatures tougher (roomHp, which also raises their XP) and hit harder (roomHit).
 export const roomCreatures = (n) => 1 + 2 * n; // all in the room when the character comes in: 3, 5, 7 ... 21
-export const COMBAT_REGEN = 0.5; // HP and mana regeneration while fighting, of the normal rate
 export const ROOM_SAFE_SQM = 5; // no creature this close to the room's entrance when it fills up
-export const roomHp = (n) => 1 + 0.08 * Math.max(0, n - 3); // HP and XP: +8% per room after room 3 (x1.56 in room 10)
-export const roomHit = (n) => 0.5 * Math.sqrt(3 / roomCreatures(n)) * (1 + 0.03 * Math.max(0, n - 3)); // spread over the whole room, which attacks at once: each creature hits less the more there are, and room after room the room hits harder
+export const roomHp = (n) => 1 + 0.06 * (n - 1); // HP and XP: +6% per room (x1.54 in room 10)
+export const roomHit = (n) => 1 + 0.03 * (n - 1); // max hit: +3% per room (x1.27 in room 10); the creatures' real hit, no softening
 export const ROOM_WAIT_SQM = 6; // where the character waits for the room's creatures (from its left wall)
-export const EASY_ROOMS = 3; // rooms 1-3 are the hunt at its level; tools/simulate.mjs checks them without deaths
 export const HUNT_RESTART_MS = 3000; // after the boss dies, back to room 1
 export const BANNER_MS = 3500; // big message on the map
 export const DEATH_RETURN_MS = 10000; // back to the same hunt after dying

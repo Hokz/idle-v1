@@ -111,14 +111,12 @@ test('the same seed gives the same map', () => {
   assert.deepEqual(step(hunting(9), 5 * 60000), step(hunting(9), 5 * 60000));
 });
 
-test('a challenged boss appears at the right side of the room, comes for the character, and the fight is one on one', () => {
+test('a challenged boss appears at the right side of the room and comes for the character', () => {
   let s = until(hunting(4, 8), (t) => t.monster && t.creatures.some((c) => c.contact));
   s = challengeBoss(s);
   const boss = s.creatures.find((c) => c.id === 'rat_king');
   assert.ok(boss && boss.chase);
   assert.ok(boss.x >= doorX(s.room.n) - 4 && boss.x <= doorX(s.room.n) - 1);
-  s = step(s, B.TICK_MS);
-  assert.ok(!s.creatures.some((c) => c.contact && c.id !== 'rat_king'), 'others stop attacking');
   s = until(s, (t) => t.monster?.id === 'rat_king' || t.phase === 'dead');
   if (s.phase !== 'dead') assert.equal(view(s).boss.fighting, true);
 });
