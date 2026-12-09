@@ -9,6 +9,7 @@ import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNTS } from '../data/hunts.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
+import { resolve } from '../assets/catalog.mjs';
 
 const app = document.getElementById('app');
 const cat = await loadCatalog();
@@ -17,6 +18,11 @@ let speed = 1;
 let lastFrame = 0;
 let tab = 'hunts';
 let animFrame = 0;
+
+// Horizontal map (M5): one map tile on screen, and where the character stands.
+const TILE_PX = 64;
+const PLAYER_PX = 72; // centre of the character, from the left edge of the map
+const PROP_EVERY = 3; // roughly one decoration every few tiles
 
 // ---------------------------------------------------------------------------
 // Small DOM helpers
@@ -117,13 +123,19 @@ function showGame() {
     ui.potions = el('div', { class: 'potions' }));
 
   ui.status = el('div', { class: 'status' });
-  ui.player = el('div', { class: 'fighter' }, spriteCanvas(v.assetKey, 5, 'east'), el('div', { class: 'mname' }, state.player.name));
-  ui.monCanvas = spriteCanvas(null, 5, 'west');
+  ui.player = el('div', { class: 'fighter' }, spriteCanvas(v.assetKey, TILE_PX / 16, 'east'), el('div', { class: 'mname' }, state.player.name));
+  ui.player.style.left = `${PLAYER_PX}px`;
+  ui.monCanvas = spriteCanvas(null, TILE_PX / 16, 'west');
   ui.monName = el('div', { class: 'mname' });
   ui.monFill = el('div', { class: 'fill' });
   ui.monster = el('div', { class: 'fighter empty' }, ui.monCanvas, ui.monName, el('div', { class: 'track' }, ui.monFill));
   ui.death = el('div', { class: 'death hidden' });
-  const arena = el('section', { class: 'panel arena' }, ui.status, ui.player, ui.monster, ui.death);
+  ui.ground = el('div', { class: 'ground' });
+  ui.props = el('div', { class: 'props' });
+  ui.propEls = new Map();
+  ui.world = el('div', { class: 'world' }, ui.ground, ui.props, ui.player, ui.monster);
+  paintGround();
+  const arena = el('section', { class: 'panel arena' }, ui.status, ui.world, ui.death);
 
   ui.session = el('div', { class: 'session' });
   ui.speedBtns = [1, 5, 20].map((x) => el('button', { type: 'button', onclick: () => { speed = x; drawSpeed(); } }, `${x}x`));
@@ -175,6 +187,7 @@ function draw() {
         el('small', {}, `Volta para a hunt em ${vw.deadSeconds} s.`));
     }
   }
+  drawMap(vw.map);
   const mon = vw.monster;
   const key = mon?.assetKey ?? '';
   if (ui.monCanvas.dataset.key !== key) {
@@ -192,8 +205,9 @@ function draw() {
       const n = el('div', { class: 'float loot' }, f.amount ? `+${f.amount} gold` : '',
         (f.items ?? []).map(({ id }) => spriteCanvas(ITEMS[id].assetKey, 2)));
       n.addEventListener('animationend', () => n.remove());
+      n.style.left = ui.monster.style.left;
       n.style.marginLeft = `${((f.id * 53) % 60) - 30}px`;
-      ui.monster.append(n);
+      ui.world.append(n);
       continue;
     }
     const target = f.on === 'monster' ? ui.monster : ui.player;
@@ -210,6 +224,45 @@ function draw() {
     ...[[fmt(s.xpPerHour), 'XP/h'], [fmt(s.profitPerHour), 'lucro/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
       .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))));
   drawTab(false, vw);
+}
+
+// The floor tile of the catalog, repeated along the map.
+async function paintGround() {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = TILE_PX;
+  await drawRef(cv.getContext('2d'), cat, { key: 'tile.floor' }, { scale: TILE_PX / 16 });
+  ui.ground.style.backgroundImage = `url(${cv.toDataURL()})`;
+  ui.ground.style.backgroundSize = `${TILE_PX}px ${TILE_PX}px`;
+}
+
+// A 2x2-tile decoration (bundled art is anchored at its bottom-right tile; a local
+// "fit" pack is scaled into the box).
+function propCanvas(key) {
+  const cv = el('canvas', { class: 'prop', width: TILE_PX, height: TILE_PX });
+  const fit = resolve(cat, key).fit;
+  drawRef(cv.getContext('2d'), cat, { key }, fit ? { tile: TILE_PX / 2, scale: 2 } : { tx: 1, ty: 1, scale: TILE_PX / 32 });
+  return cv;
+}
+
+// Scrolls the map so the character stays at PLAYER_PX. Positions come from the engine (mapView).
+function drawMap(m) {
+  const left = (tx) => PLAYER_PX + (tx - m.x) * TILE_PX;
+  ui.ground.style.backgroundPositionX = `${Math.round(-m.x * TILE_PX)}px`;
+  ui.player.classList.toggle('walking', m.walking && state.phase !== 'dead');
+  if (m.monsterX !== null) ui.monster.style.left = `${Math.round(left(m.monsterX))}px`;
+  // decorations: a fixed pseudo-random pick per tile, so they scroll with the floor
+  const first = Math.floor(m.x - PLAYER_PX / TILE_PX) - 1;
+  const last = first + Math.ceil(ui.world.clientWidth / TILE_PX) + 2;
+  for (const [i, e] of ui.propEls) if (i < first || i > last) { e.remove(); ui.propEls.delete(i); }
+  for (let i = first; i <= last; i++) {
+    if (i < 2 || ((i * 2654435761) >>> 0) % PROP_EVERY !== 0) continue;
+    if (!ui.propEls.has(i)) {
+      const e = propCanvas('object.boulder');
+      ui.props.append(e);
+      ui.propEls.set(i, e);
+    }
+    ui.propEls.get(i).style.left = `${Math.round(left(i + 0.5))}px`;
+  }
 }
 
 // Redraws the open tab only when what it shows has changed.

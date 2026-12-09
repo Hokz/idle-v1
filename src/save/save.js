@@ -49,6 +49,11 @@ const MIGRATIONS = {
     s.bossKills = {};
     s.session.bosses = 0;
   },
+  // M4 -> M5: horizontal map (a monster already in a fight stands right in front)
+  4: (s) => {
+    s.x = 0;
+    if (s.monster) s.monster.x = 2; // ENGAGE_TILES
+  },
 };
 
 export function migrate(state) {

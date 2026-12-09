@@ -7,7 +7,15 @@ export const XP_RATE = 34;
 // Combat cadence
 export const ATTACK_INTERVAL_MS = 2000; // player and monster
 export const MONSTER_FIRST_ATTACK_MS = 1000; // after the monster appears
-export const RESPAWN_MS = 1000; // next monster after a kill
+export const RESPAWN_MS = 1000; // next monster after a kill (walking included)
+
+// Horizontal map: the character walks right; the next monster shows up
+// SIGHT_TILES ahead and the fight starts ENGAGE_TILES away from it.
+// Walking to it takes APPROACH_MS, which is part of RESPAWN_MS (same kills/h).
+export const WALK_TILES_PER_S = 4;
+export const SIGHT_TILES = 4;
+export const ENGAGE_TILES = 2;
+export const APPROACH_MS = ((SIGHT_TILES - ENGAGE_TILES) / WALK_TILES_PER_S) * 1000;
 export const DEATH_RETURN_MS = 10000; // back to the same hunt after dying
 export const DEATH_XP_LOSS = 0.05; // of the XP span of the current level
 
