@@ -143,10 +143,11 @@ isso é do motor (`state.pos`, `state.creatures`, `mapView`); a tela só desenha
 
 Cada hunt é dividida em 10 salas de 15 SQM, separadas por uma parede com porta (`ROOMS`, `ROOM_SQM` em
 `src/data/map.js`). Quando o personagem entra numa sala, todas as criaturas dela já estão lá, espalhadas longe da
-entrada (`roomCreatures`: 3 na sala 1, 5 na sala 2 ... 21 na sala 10). No máximo duas vêm atacar ao mesmo tempo
-(`MAX_ATTACKERS`); as outras continuam andando até chegar a vez delas. A porta só abre quando todas morrem, e o
-personagem passa para a próxima sala. Da sala 4 em diante as criaturas têm mais vida e dão mais XP (`roomHp`, até x1,56) e batem mais forte
-(`roomHit`, até x1,14). Ao limpar a sala 10 aparece a mensagem e o chefe da hunt nasce; ao matá-lo começa uma nova
+entrada (`roomCreatures`: 3 na sala 1, 5 na sala 2 ... 21 na sala 10). Assim que o personagem entra, a sala inteira vem para
+cima dele, e todas que couberem nos 8 SQM em volta atacam juntas. Para isso não virar morte certa, cada criatura
+bate menos quanto mais cheia é a sala (`roomHit`), mas a sala como um todo bate mais forte a cada sala, e HP e
+mana regeneram pela metade durante a luta (`COMBAT_REGEN`), já que não dá para parar e descansar no meio da sala. A porta só abre quando todas morrem, e o
+personagem passa para a próxima sala. Da sala 4 em diante as criaturas têm mais vida e dão mais XP (`roomHp`, até x1,56). Ao limpar a sala 10 aparece a mensagem e o chefe da hunt nasce; ao matá-lo começa uma nova
 rodada na sala 1.
 
 Decisões: na morte o personagem volta para o começo da mesma sala, que recomeça do zero (se ela já estava limpa, o

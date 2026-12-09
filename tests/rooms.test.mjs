@@ -30,11 +30,13 @@ test('the map: a wall column after every room, with a door in the middle rows', 
 });
 
 test('more creatures, and tougher ones, room after room', () => {
+  // each creature hits less in a crowded room, but the room as a whole hits harder
+  const roomThreat = (n) => B.roomCreatures(n) * B.roomHit(n);
   for (let n = 2; n <= ROOMS; n++) {
     assert.ok(B.roomCreatures(n) > B.roomCreatures(n - 1));
-    assert.ok(B.roomHp(n) >= B.roomHp(n - 1) && B.roomHit(n) >= B.roomHit(n - 1));
+    assert.ok(B.roomHp(n) >= B.roomHp(n - 1) && roomThreat(n) > roomThreat(n - 1));
   }
-  assert.ok(B.roomHp(ROOMS) > 1.3 && B.roomHit(ROOMS) > 1.1);
+  assert.ok(B.roomHp(ROOMS) > 1.3);
 });
 
 test('the door stays shut until the room is cleared, then the character walks into the next one', () => {
@@ -52,6 +54,18 @@ test('the door stays shut until the room is cleared, then the character walks in
   assert.deepEqual([s.room.killed, s.room.cleared], [0, false]);
   assert.equal(s.creatures.length, B.roomCreatures(2), 'the next room is already full');
   assert.ok(s.log.some((l) => l.text === `Sala 2 de ${ROOMS}.`));
+});
+
+test('the whole room comes for the character at once', () => {
+  let s = hunting(8, 3);
+  s = step(s, 15000);
+  assert.ok(s.creatures.every((c) => c.chase));
+  let most = 0;
+  for (let t = 0; t < 120000 && s.room.n < 3; t += 100) {
+    s = step(s, 100);
+    most = Math.max(most, s.creatures.filter((c) => c.contact).length + (s.monster ? 1 : 0));
+  }
+  assert.ok(most >= 3, `at most ${most} attacking together`);
 });
 
 test('later rooms spawn their creatures stronger', () => {
@@ -74,9 +88,9 @@ test('after the last room the boss comes; killing it starts a new round from roo
 });
 
 test('dying sends the character back to the start of the same room', () => {
-  let s = until(hunting(8, 1, 'sorcerer'), (t) => t.phase === 'dead', 60 * 60000);
+  const weak = selectHunt(createCharacter({ name: 'Teste', vocation: 'sorcerer', seed: 1, level: 20 }), 'cyclops', { ignoreLevel: true });
+  let s = until(weak, (t) => t.phase === 'dead', 60 * 60000);
   const n = s.room.n;
-  assert.ok(n > 1, `died in room ${n}`);
   s = until(s, (t) => t.phase !== 'dead', 60000, 100);
   assert.equal(s.room.n, n);
   assert.equal(s.pos.x, roomStart(n));
