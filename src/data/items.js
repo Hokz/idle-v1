@@ -16,7 +16,7 @@ export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadur
 
 const TIER_LEVEL = [8, 15, 30, 60, 90, 130];
 const TIER_VALUE = [20, 80, 300, 1200, 4000, 12000];
-import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID } from './forge.js';
+import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID, NAMES as FORGE_NAMES } from './forge.js';
 const K = ['knight'], P = ['paladin'], S = ['sorcerer'], D = ['druid'];
 const KP = ['knight', 'paladin'], MAGES = ['sorcerer', 'druid'];
 
@@ -118,8 +118,8 @@ const LIST = [
   loot('small_emerald', 'Small Emerald', 250, { free: true }),
   loot('small_diamond', 'Small Diamond', 300, { free: true }),
   // --- forge resources (M10): no bag slot, not sold
-  { id: SLIVER_ID, name: 'Lasca Rúnica', assetKey: 'item.small_diamond', kind: 'forge', value: 0, free: true },
-  { id: CORE_ID, name: 'Núcleo Ardente', assetKey: 'item.small_ruby', kind: 'forge', value: 0, free: true },
+  { id: SLIVER_ID, name: FORGE_NAMES.sliver, assetKey: 'item.small_diamond', kind: 'forge', value: 0, free: true },
+  { id: CORE_ID, name: FORGE_NAMES.core, assetKey: 'item.small_ruby', kind: 'forge', value: 0, free: true },
 ];
 
 export const ITEMS = Object.fromEntries(LIST.map((i) => [i.id, i]));

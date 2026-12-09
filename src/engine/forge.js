@@ -6,7 +6,7 @@ import { ITEMS } from '../data/items.js';
 import * as Items from './items.js';
 
 export function newForge() {
-  return { dust: 0, dustLimit: F.DUST_LIMIT_START };
+  return { dust: 0, dustLimit: F.DUST_LIMIT_START, fiends: [], respawns: [] };
 }
 
 // Adds dust up to the limit; what passes the limit is lost. Returns how much was kept.
