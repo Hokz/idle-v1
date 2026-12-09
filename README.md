@@ -154,6 +154,12 @@ chefe volta). Offline segue as mesmas regras. O chefe não aparece mais sozinho 
 da rodada (`challengeBoss` continua no motor só para testes e para o simulate). O objetivo do jogo é se manter vivo:
 desde o M9.3 não há regras que amaciem o dano para ninguém morrer, e as referências do simulate são só informativas.
 
+## Mini boss (M9.4)
+
+Quando uma sala enche, há um sorteio (pela seed) de uma das criaturas virar mini boss: 10x vida, dano, armadura e
+XP (`MINIBOSS_FACTOR`) e loot sorteado duas vezes (`MINIBOSS_LOOT_ROLLS`). Ele aparece com contorno rosa e o nome
+"Mini boss". A chance por sala é uma configuração do jogador, de 0 a 100% (padrão 20%), na aba Loja.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

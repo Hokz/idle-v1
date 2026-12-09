@@ -19,7 +19,7 @@ import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } fr
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 9;
+export const STATE_VERSION = 10;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -372,6 +372,15 @@ function populate(s) {
     s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: r.n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: true });
   }
   r.spawned = s.creatures.length;
+  // random event: one of them is a mini boss (chance per room set by the player)
+  if (s.creatures.length && nextFloat(s) < (s.settings.minibossChance ?? B.DEFAULT_SETTINGS.minibossChance)) {
+    const c = s.creatures[Math.floor(nextFloat(s) * s.creatures.length)];
+    c.elite = true;
+    c.hp = c.maxHp = c.maxHp * B.MINIBOSS_FACTOR;
+    const name = MONSTERS[c.id].name;
+    log(s, 'boss', `Um mini boss ${name} está nesta sala!`);
+    banner(s, `Mini boss: ${name}!`);
+  }
 }
 
 // Highest door that is open: every door behind the character, and the one of
@@ -512,7 +521,7 @@ function nearest(s) {
 
 function engage(s, c) {
   s.creatures = s.creatures.filter((o) => o.uid !== c.uid);
-  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, lvl: c.lvl ?? 1, attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x, y: c.y, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
+  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, lvl: c.lvl ?? 1, ...(c.elite ? { elite: true } : {}), attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x, y: c.y, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
   s.facing = facingOf(c.x - s.pos.x, c.y - s.pos.y);
   s.phase = 'fighting';
 }
@@ -655,7 +664,8 @@ function fight(s, voc) {
     }
     const max = playerMaxHit(s) * factor;
     const raw = range(s, B.MIN_ROLL * max, max);
-    const dmg = Math.max(0, Math.round(raw - range(s, m.armor / 2, m.armor)));
+    const armor = m.armor * (mon.elite ? B.MINIBOSS_FACTOR : 1);
+    const dmg = Math.max(0, Math.round(raw - range(s, armor / 2, armor)));
     mon.hp -= dmg;
     fx(s, 'monster', dmg);
     log(s, 'hit', dmg > 0 ? `Você ${voc.verb} ${m.name}: ${dmg} de dano.` : `${m.name} bloqueia o seu ataque.`);
@@ -676,7 +686,7 @@ function monsterTurn(s, voc, mon, m) {
   mon.attackMs -= B.TICK_MS;
   if (mon.attackMs > 0) return false;
   mon.attackMs += B.ATTACK_INTERVAL_MS;
-  const raw = range(s, 0, m.maxHit * (mon.lvl ? B.roomHit(mon.lvl) : 1));
+  const raw = range(s, 0, m.maxHit * (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1));
   const dmg = Math.round(raw * (1 - reduction(s)));
   p.hp -= dmg;
   fx(s, 'player', dmg);
@@ -707,7 +717,9 @@ export function combatStats(state) {
 
 function kill(s, voc, m) {
   const p = s.player;
-  const gain = Math.round(m.xp * B.XP_RATE * B.roomHp(s.monster?.lvl ?? 1));
+  const elite = Boolean(s.monster?.elite);
+  const gain = Math.round(m.xp * B.XP_RATE * B.roomHp(s.monster?.lvl ?? 1) * (elite ? B.MINIBOSS_FACTOR : 1));
+  if (elite) s.session.minibosses = (s.session.minibosses ?? 0) + 1;
   p.xp += gain;
   s.session.xp += gain;
   s.session.kills++;
@@ -723,7 +735,7 @@ function kill(s, voc, m) {
     s.phase = 'resting';
     log(s, 'info', 'Você para e descansa.');
   } else s.phase = 'walking';
-  log(s, m.boss ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : 'matou'} ${m.name} e ganhou ${gain} de XP.`);
+  log(s, m.boss || elite ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : elite ? 'derrotou o mini boss' : 'matou'} ${m.name} e ganhou ${gain} de XP.`);
   let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
     const before = [Items.maxHpOf(s), Items.maxManaOf(s)];
@@ -733,7 +745,7 @@ function kill(s, voc, m) {
     leveled = true;
     log(s, 'level', `Você subiu para o level ${p.level}!`);
   }
-  takeLoot(s, m);
+  takeLoot(s, m, elite ? B.MINIBOSS_LOOT_ROLLS : 1);
   if (leveled && s.settings.autoEquip) autoEquip(s);
   refill(s);
 }
@@ -766,8 +778,15 @@ function roomKill(s, m) {
   }
 }
 
-function takeLoot(s, m) {
-  const got = Items.rollLoot(s, m);
+function takeLoot(s, m, rolls = 1) {
+  const got = [];
+  for (let i = 0; i < rolls; i++) {
+    for (const g of Items.rollLoot(s, m)) {
+      const same = got.find((x) => x.id === g.id);
+      if (same) same.count += g.count;
+      else got.push(g);
+    }
+  }
   const kept = [];
   let goldGain = 0;
   for (const { id, count } of got) {
@@ -917,11 +936,11 @@ export function mapView(state) {
   const me = at(pos.x, pos.y, state.move);
   const info = (c) => pick(creature(c.id), ['name', 'assetKey', 'boss']);
   const creatures = (state.creatures ?? []).map((c) => ({
-    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), fighting: false, attacking: Boolean(c.contact),
+    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), fighting: false, attacking: Boolean(c.contact),
     ...at(c.x, c.y, c.move), sqm: { x: c.x, y: c.y }, facing: c.facing ?? 'west', moving: Boolean(c.move),
   }));
   const m = state.monster;
-  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), fighting: true, attacking: true,
+  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), elite: Boolean(m.elite), fighting: true, attacking: true,
     x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
   return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, walking: state.phase === 'walking',
     openThrough: state.room ? openThrough(state.room) : 0 };

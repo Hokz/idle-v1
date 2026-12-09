@@ -7,6 +7,7 @@ import { imageFor } from './asset-renderer.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, MAP_ROWS, ROOM_W, isTree, isWallColumn, isDoor } from '../data/map.js';
 
 const RES = 2; // canvas pixels per screen pixel, for crisp text
+const MINIBOSS_COLOR = '#ff3bf5'; // outline and name of a mini boss
 
 export function createMapView(cat) {
   const canvas = document.createElement('canvas');
@@ -26,8 +27,27 @@ export function createMapView(cat) {
     return images.get(key);
   }
 
+  // The sprite's silhouette in one colour (for the mini boss outline), cached.
+  const tints = new Map();
+  function tinted(img, sx, sy, sw, sh, color) {
+    const key = `${img.src}|${sx}|${sy}|${color}`;
+    let c = tints.get(key);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = sw; c.height = sh;
+      const t = c.getContext('2d');
+      t.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+      t.globalCompositeOperation = 'source-in';
+      t.fillStyle = color;
+      t.fillRect(0, 0, sw, sh);
+      tints.set(key, c);
+    }
+    return c;
+  }
+
   // Draws assetKey with its bottom-right corner at screen pixel (bx, by).
-  function sprite(key, bx, by, { facing, moving = false, anim = 0 } = {}) {
+  // `outline` draws a coloured border around the sprite (mini boss).
+  function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null } = {}) {
     const r = resolve(cat, key);
     if (r.status !== 'ok') {
       ctx.fillStyle = '#7a2e2e';
@@ -46,6 +66,14 @@ export function createMapView(cat) {
     const flip = !s.dirs && facing && s.facing && { east: 'west', west: 'east' }[facing] === s.facing;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
+    if (outline) {
+      const sil = tinted(img, frame * s.width, row * s.height, s.width, s.height, outline);
+      ctx.save();
+      if (flip) { ctx.translate(bx, by - h); ctx.scale(-1, 1); }
+      const ox = flip ? 0 : bx - w, oy = flip ? 0 : by - h;
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) ctx.drawImage(sil, ox + dx * 1.5, oy + dy * 1.5, w, h);
+      ctx.restore();
+    }
     if (flip) {
       ctx.translate(bx, by - h);
       ctx.scale(-1, 1);
@@ -57,14 +85,14 @@ export function createMapView(cat) {
     return h;
   }
 
-  function label(text, hpFrac, cx, top, { you = false, boss = false } = {}) {
+  function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false } = {}) {
     const color = hpFrac > 0.6 ? '#3fd13f' : hpFrac > 0.3 ? '#e8d33a' : hpFrac > 0.1 ? '#e8742a' : '#d13030';
     ctx.font = 'bold 9px Verdana, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = '#000';
-    const nameColor = boss ? '#ff6b6b' : you ? '#3fd13f' : color;
+    const nameColor = boss ? '#ff6b6b' : elite ? MINIBOSS_COLOR : you ? '#3fd13f' : color;
     ctx.strokeText(text, cx, top - 6);
     ctx.fillStyle = nameColor;
     ctx.fillText(text, cx, top - 6);
@@ -114,8 +142,9 @@ export function createMapView(cat) {
       if (t.kind === 'tree') sprite('object.boulder', bx, by);
       else if (t.kind === 'wall') sprite(t.key, bx, by);
       else if (t.kind === 'creature') {
-        sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim });
-        labels.push(() => label(t.c.boss ? `Chefe ${t.c.name}` : t.c.name, t.c.hp / t.c.maxHp, bx - SQM_PX / 2, by - SQM_PX, { boss: t.c.boss }));
+        sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim, outline: t.c.elite ? MINIBOSS_COLOR : null });
+        const name = t.c.boss ? `Chefe ${t.c.name}` : t.c.elite ? `Mini boss ${t.c.name}` : t.c.name;
+        labels.push(() => label(name, t.c.hp / t.c.maxHp, bx - SQM_PX / 2, by - SQM_PX, { boss: t.c.boss, elite: t.c.elite }));
       } else {
         sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim });
         labels.push(() => label(player.name, player.hpFrac, bx - SQM_PX / 2, by - SQM_PX, { you: true }));

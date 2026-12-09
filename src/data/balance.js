@@ -24,6 +24,11 @@ export const JOIN_FIRST_ATTACK_MS = 2000; // a creature that joins a fight alrea
 // the boss of the hunt appears after the last room. Later rooms also make the
 // creatures tougher (roomHp, which also raises their XP) and hit harder (roomHit).
 export const roomCreatures = (n) => 1 + 2 * n; // all in the room when the character comes in: 3, 5, 7 ... 21
+// Mini boss (M9.4): random event when a room fills up. One of its creatures
+// gets MINIBOSS_FACTOR times the HP, hit, armor and XP, and rolls its loot
+// MINIBOSS_LOOT_ROLLS times. The chance per room is a player setting (0-100%).
+export const MINIBOSS_FACTOR = 10;
+export const MINIBOSS_LOOT_ROLLS = 2;
 export const ROOM_SAFE_SQM = 5; // no creature this close to the room's entrance when it fills up
 export const roomHp = (n) => 1 + 0.06 * (n - 1); // HP and XP: +6% per room (x1.54 in room 10)
 export const roomHit = (n) => 1 + 0.03 * (n - 1); // max hit: +3% per room (x1.27 in room 10); the creatures' real hit, no softening
@@ -164,8 +169,8 @@ export function itemScore(item, voc) {
 export const POTION_COOLDOWN_MS = 2000;
 export const DEATH_GOLD_LOSS = 0.1; // of the gold carried
 // Default player settings (adjustable on screen)
-export const DEFAULT_SETTINGS = { autoEquip: true, autoSell: true, potionHp: 0.5, potionMana: 0.4, refill: 20 };
-export const SETTING_LIMITS = { potionHp: [0, 0.95], potionMana: [0, 0.95], refill: [0, 200] };
+export const DEFAULT_SETTINGS = { autoEquip: true, autoSell: true, potionHp: 0.5, potionMana: 0.4, refill: 20, minibossChance: 0.2 };
+export const SETTING_LIMITS = { potionHp: [0, 0.95], potionMana: [0, 0.95], refill: [0, 200], minibossChance: [0, 1] };
 
 // --- Offline (M4) -------------------------------------------------------------
 // Time away is simulated with the same rules, up to this much.

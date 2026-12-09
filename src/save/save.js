@@ -89,6 +89,10 @@ const MIGRATIONS = {
       if (s.phase === 'fighting' || s.phase === 'resting') s.phase = 'walking';
     }
   },
+  // M9.3 -> M9.4: mini boss chance per room (a setting)
+  9: (s) => {
+    s.settings.minibossChance ??= 0.2;
+  },
 };
 
 export function migrate(state) {

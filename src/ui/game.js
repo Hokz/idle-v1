@@ -400,7 +400,8 @@ function drawShop() {
       el('label', {}, 'Poção de vida abaixo de (% do HP) ', numberInput(Math.round(st.potionHp * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act(setSetting(state, 'potionHp', v / 100)) })),
       el('label', {}, 'Poção de mana abaixo de (% da mana) ', numberInput(Math.round(st.potionMana * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act(setSetting(state, 'potionMana', v / 100)) })),
       el('label', {}, 'Reabastecer até (0 desliga) ', numberInput(st.refill, { min: 0, max: 200, stepBy: 5, onchange: (v) => act(setSetting(state, 'refill', v)) })),
-      toggle('autoSell', 'Vender loot de criatura e gemas automaticamente')));
+      toggle('autoSell', 'Vender loot de criatura e gemas automaticamente'),
+      el('label', {}, 'Chance de mini boss por sala (%) ', numberInput(Math.round(st.minibossChance * 100), { min: 0, max: 100, stepBy: 5, onchange: (v) => act(setSetting(state, 'minibossChance', v / 100)) }))));
 }
 
 // ---------------------------------------------------------------------------

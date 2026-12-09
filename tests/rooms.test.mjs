@@ -105,3 +105,18 @@ test('rooms survive save and load, and old saves start in room 1', () => {
   delete old.room;
   assert.equal(migrate(old).room.n, 1);
 });
+
+test('mini boss: with chance 100% every room has one, 10x HP; with 0% none', async () => {
+  const { setSetting } = await import('../src/engine/engine.js');
+  const base = createCharacter({ name: 'Teste', vocation: 'knight', seed: 5, level: 60 });
+  let s = selectHunt(setSetting(base, 'minibossChance', 1), 'rats', { ignoreLevel: true });
+  const elites = s.creatures.filter((c) => c.elite);
+  assert.equal(elites.length, 1);
+  assert.equal(elites[0].maxHp, Math.round(MONSTERS[elites[0].id].hp * B.roomHp(1)) * B.MINIBOSS_FACTOR);
+  assert.ok(view(s).map.creatures.some((c) => c.elite));
+  s = until(s, (t) => (t.session.minibosses ?? 0) > 0, 10 * 60000, 100);
+  assert.ok(s.log.some((l) => l.text.startsWith('Você derrotou o mini boss')));
+  const none = selectHunt(setSetting(base, 'minibossChance', 0), 'rats', { ignoreLevel: true });
+  assert.equal(none.creatures.filter((c) => c.elite).length, 0);
+  assert.equal(setSetting(base, 'minibossChance', 7).settings.minibossChance, 1, 'kept within 0-100%');
+});
