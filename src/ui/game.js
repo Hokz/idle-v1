@@ -326,7 +326,7 @@ function weaponText(it) {
   if (it.slot !== 'weapon') return null;
   const w = weaponOf(it.id);
   if (w.type === 'wand') return `dano ${w.min}–${w.max} (${ELEMENT_NAMES[w.element]}) · alcance ${w.range} · +${w.mana} mana por tiro`;
-  if (w.type === 'distance') return `distance · ataque ${w.attack}${w.ammo ? ` (com ${w.ammo === 'arrow' ? 'flecha' : 'bolt'})` : ''} · alcance ${w.range} · acerto ${w.hitChance}%`;
+  if (w.type === 'distance') return `distance · ataque ${w.attack}${w.ammo ? ` (com ${w.ammo === 'arrow' ? 'flecha' : 'bolt'})` : ''} · alcance ${w.range}${w.hitBonus ? ` · acerto +${w.hitBonus}%` : ''}`;
   return `melee · ataque ${w.attack}`;
 }
 const weaponPower = (id) => { if (!id || ITEMS[id]?.slot !== 'weapon') return 0; const w = weaponOf(id); return w.type === 'wand' ? (w.min + w.max) / 2 : w.attack; };

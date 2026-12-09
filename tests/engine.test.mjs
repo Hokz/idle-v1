@@ -42,7 +42,9 @@ test('HP and mana per level for the 4 vocations', () => {
 
 test('level up adds the vocation HP and mana', () => {
   let s = hunting('knight', 'rats');
-  while (s.player.level === 8) s = step(s, 1000);
+  s.player.xp = B.xpForLevel(9) - 1; // XP is 1x (global): one kill away
+  for (let t = 0; t < 30 * MIN && s.player.level === 8; t += 1000) s = step(s, 1000);
+  assert.equal(s.player.level, 9);
   assert.equal(view(s).maxHp, 200);
   assert.equal(view(s).maxMana, 95);
 });

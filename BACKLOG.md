@@ -32,3 +32,5 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Magias: Avatar of Steel/Light/Storm/Nature (level 300, Wheel) não existem; o Avatar só vem pelo Transcendence da forja.
 - Magias: o personagem não regenera mana durante o combate (regra do M1); no Tibia a regeneração continua lutando.
 - Magias: Premium não existe; `SPELL_PREMIUM_TEST` em `src/data/spells.js` libera as magias Premium para conta free.
+
+- Combate pelo Tibia global (M14, spec v2 do usuário): bloco 1 (ataque) feito. As criaturas usam vida, XP e melee reais, mas ainda não as magias delas (waves, beams, campos) nem veneno. Chance de acerto: tabela da wiki com teto 75 (arremesso) e 90 (arco); os valores fixos do Canary (spear 76, arrow 91, bolt 87, assassin star 96) não são usados. Sem munição elemental, sem armas com elemento e sem proficiência (o código já trata os três).

@@ -4,7 +4,7 @@ import { defineTuning } from './tuning.js';
 // from the other data files, so balancing never touches src/engine/.
 
 export const TICK_MS = 100;
-export let XP_RATE = 34;
+export let XP_RATE = 1; // Tibia global has no rate (user chose 1x, 2026-12-09)
 
 // Combat cadence
 export let ATTACK_INTERVAL_MS = 2000; // player and monster
@@ -107,6 +107,30 @@ export function typicalSkill(voc, skill, level) {
   return Math.round(START_SKILL[skill] + (level - START_LEVEL) * gain);
 }
 
+// --- Attack (M14): Tibia global. Formulas in src/engine/combat.js. Each constant
+// carries its source: [WIKI] TibiaWiki Formulae (Sep 2026), [CANARY] Hokz/canary
+// f6b81a8 (file named), [ESTIMADO] not published by the global.
+export let SKILL_ADD = 4; // [WIKI] melee/distance: (skill + 4) / 28
+export let SKILL_DIV = 28; // [WIKI]
+export let WEAPON_ATTACK_PERCENT = 1.2; // [WIKI + CANARY effective_combat_values.hpp WEAPON_ATTACK_PERCENT 120]
+export let SHIELD_DEFENSE_PERCENT = 1.3; // [CANARY effective_combat_values.hpp SHIELD_DEFENSE_PERCENT 130]
+export let SPELLBOOK_DEFENSE_PERCENT = 1.6; // [CANARY effective_combat_values.hpp SPELLBOOK_DEFENSE_PERCENT 160]
+export let FIST_ATTACK = 7; // [CANARY weapons.cpp Weapon::useFist] no 1.2 compensation
+export let FIST_SKILL = 10; // the fist skill comes with the skills block; until then, the starting skill
+export let MELEE_RANGE = 1;
+export let HIT_CAP_THROW = 75; // [WIKI] one-handed throwing weapons
+export let HIT_CAP_BOW = 90; // [WIKI] bows and crossbows
+export let WAND_MANA_GENERATION = 1; // [CANARY config.lua wandManaGenerationPercent 100] a shot gives back the item's mana (user, 2026-12-09)
+export let MONSTER_MELEE_SKILL_FACTOR = 0.05; // [CANARY weapons.cpp Weapons::getMaxMeleeDamage]
+export let MONSTER_MELEE_ATTACK_FACTOR = 0.5; // [CANARY weapons.cpp Weapons::getMaxMeleeDamage]
+// [ESTIMADO] damage range: B .. 2*average - B, rolled with Canary normal_random
+// (src/utils/tools.cpp: mean 0.5, sd 0.25, cut to 0..1).
+
+// 15.25 compensation, the only place it is applied (raw <= 0 is not scaled):
+// effective_combat_values.hpp scaled().
+export const effectiveAttack = (raw) => (raw > 0 ? raw * WEAPON_ATTACK_PERCENT : raw);
+export const effectiveOffhandDefense = (raw, spellbook = false) => (raw > 0 ? raw * (spellbook ? SPELLBOOK_DEFENSE_PERCENT : SHIELD_DEFENSE_PERCENT) : raw);
+
 // --- Damage -----------------------------------------------------------------
 // The player's basic attack follows the Tibia formulas since M13: see
 // src/data/weapons.js (melee, distance, wands) and src/data/spells.js.
@@ -191,6 +215,26 @@ defineTuning({
   },
   get: () => ({ SHIELD_PER_POINT, SHIELD_CAP, ARMOR_PER_POINT, REDUCTION_CAP }),
   set: (v) => { ({ SHIELD_PER_POINT, SHIELD_CAP, ARMOR_PER_POINT, REDUCTION_CAP } = v); },
+});
+defineTuning({
+  id: 'ataque',
+  title: "Ataque (fórmulas do Tibia global)",
+  fields: {
+    SKILL_ADD: { label: "Melee/distance: soma ao skill (wiki: 4)", unit: '', min: 0, max: 100, step: 1 },
+    SKILL_DIV: { label: "Melee/distance: divisor (wiki: 28)", unit: '', min: 1, max: 1000, step: 1 },
+    WEAPON_ATTACK_PERCENT: { label: "Ataque da arma conta (15.25: 1,2)", unit: 'x', min: 0, max: 10, step: 0.05 },
+    SHIELD_DEFENSE_PERCENT: { label: "Defesa do escudo conta (15.25: 1,3)", unit: 'x', min: 0, max: 10, step: 0.05 },
+    SPELLBOOK_DEFENSE_PERCENT: { label: "Defesa do spellbook conta (15.25: 1,6)", unit: 'x', min: 0, max: 10, step: 0.05 },
+    FIST_ATTACK: { label: "Soco: ataque", unit: '', min: 0, max: 1000, step: 1 },
+    FIST_SKILL: { label: "Soco: skill (até existir o fist)", unit: '', min: 0, max: 200, step: 1 },
+    HIT_CAP_THROW: { label: "Acerto máximo de arremesso (%)", unit: '', min: 0, max: 100, step: 1 },
+    HIT_CAP_BOW: { label: "Acerto máximo de arco e besta (%)", unit: '', min: 0, max: 100, step: 1 },
+    WAND_MANA_GENERATION: { label: "Wand: mana devolvida por tiro (parte da mana do item)", unit: '%', min: 0, max: 10, step: 0.05 },
+    MONSTER_MELEE_SKILL_FACTOR: { label: "Melee de criatura (skill e attack): fator do skill", unit: '', min: 0, max: 10, step: 0.01 },
+    MONSTER_MELEE_ATTACK_FACTOR: { label: "Melee de criatura (skill e attack): fator do attack", unit: '', min: 0, max: 10, step: 0.01 },
+  },
+  get: () => ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, FIST_SKILL, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR }),
+  set: (v) => { ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, FIST_SKILL, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR } = v); },
 });
 defineTuning({
   id: 'mapa',

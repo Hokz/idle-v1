@@ -91,7 +91,7 @@ test('offline time runs the same rules, capped at 12 h, with a summary', () => {
   assert.deepEqual(two.state, step(s, 2 * 3600000));
   assert.equal(two.summary.simulatedMs, 2 * 3600000);
   assert.equal(two.summary.xp, two.state.player.xp - s.player.xp);
-  assert.ok(two.summary.levelTo > two.summary.levelFrom);
+  assert.ok(two.summary.levelTo >= two.summary.levelFrom); // XP 1x (global): may not level in 2 h
   assert.ok(two.summary.kills > 0);
   const long = offline(s, 20 * 3600000);
   assert.equal(long.summary.simulatedMs, B.OFFLINE_MAX_MS);

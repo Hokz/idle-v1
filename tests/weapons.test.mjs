@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../src/data/weapons.js';
+import * as C from '../src/engine/combat.js';
 import { ITEMS } from '../src/data/items.js';
 import { createCharacter, selectHunt, step, basicAttackRange, STATE_VERSION } from '../src/engine/engine.js';
 import { migrate } from '../src/save/save.js';
@@ -22,29 +23,50 @@ test('every weapon item has its combat data, and every combat entry is an item',
   for (const w of Object.values(W.WEAPONS)) assert.ok(['melee', 'distance', 'wand'].includes(w.type));
 });
 
-test('melee: max = 0.085 x attack x 1.2 x skill + level/5, min = level/5; fists attack 7', () => {
-  const s = wear(char('knight', 50), 'longsword');
-  s.player.skills.melee.value = 60;
-  const r = basicAttackRange(s);
-  assert.equal(r.min, 10);
-  assert.equal(r.max, Math.round(0.085 * 17 * 1.2 * 60 + 10));
-  const f = basicAttackRange(wear(s, null));
-  assert.ok(f.w.fist);
-  assert.equal(f.max, Math.round(0.085 * 7 * 10 + 10));
+test('base damage B [WIKI]: level 100 = 20, 500 = 100, 600 = 116', () => {
+  assert.deepEqual([100, 500, 600].map(C.baseDamage), [20, 100, 116]);
+  assert.equal(C.baseDamage(495), 99, '+1 every 5 levels up to 500');
+  assert.deepEqual([505, 506, 512].map(C.baseDamage), [100, 101, 102], 'then every 6');
 });
 
-test('distance: 0.09 factor, bow takes the arrow attack and hit chance', () => {
-  const s = wear(char('paladin', 50), 'bow');
+test('melee [WIKI]: level 100, skill 80, W 40 -> average 164; range B .. 2*avg - B', () => {
+  const r = C.meleeRange(100, 80, { attack: 40 });
+  assert.deepEqual([r.avg, r.min, r.max], [164, 20, 308]);
+  const s = wear(char('knight', 100), 'longsword');
+  s.player.skills.melee.value = 80;
+  assert.equal(basicAttackRange(s).avg, 20 + Math.floor(Math.floor(1.2 * 17) * 84 / 28));
+});
+
+test('fist [CANARY]: W = 7 without the 1.2 compensation', () => {
+  const f = basicAttackRange(wear(char('knight', 100), null));
+  assert.ok(f.w.fist);
+  assert.equal(f.avg, 20 + Math.floor(7 * 14 / 28));
+});
+
+test('an element weapon splits the roll by the raw values (10 physical + 47 energy)', () => {
+  const r = C.meleeRange(100, 80, { attack: 10, elementAttack: 47 });
+  assert.equal(r.physicalShare, 10 / 57);
+  assert.equal(r.avg, 20 + Math.floor(Math.floor(1.2 * 57) * 84 / 28));
+});
+
+test('distance [WIKI]: avg = floor(1.2 * atk * (skill + 4) / 28) + B; bow = bow + arrow', () => {
+  const s = wear(char('paladin', 100), 'bow');
   s.player.skills.distance.value = 70;
   const r = basicAttackRange(s);
   assert.equal(r.w.attack, 25);
-  assert.equal(r.w.hitChance, 91);
-  assert.equal(r.max, Math.round(0.09 * 25 * 1.2 * 70 + 10));
-  assert.equal(W.weaponOf('elven_bow').hitChance, 96, 'elvish bow +5');
-  assert.equal(W.weaponOf('spear').hitChance, 76);
+  assert.equal(r.avg, Math.floor(1.2 * 25 * 74 / 28) + 20);
 });
 
-test('wand: fixed damage range, no mana cost, gives mana back per shot', () => {
+test('hit chance [WIKI]: bow at 2 SQM, skill 20 -> 64%, skill 40 -> 90%; throwing capped at 75', () => {
+  assert.equal(C.hitChance('bow', 2, 20), 64);
+  assert.equal(C.hitChance('bow', 2, 40), 90);
+  assert.equal(C.hitChance('throw', 1, 100), 75);
+  assert.equal(C.hitChance('bow', 2, 40, 5), 95, 'elvish bow +5');
+  assert.equal(W.weaponOf('elven_bow').hitBonus, 5);
+  assert.equal(W.weaponOf('spear').hitKind, 'throw');
+});
+
+test('wand: item damage range, gives the item mana back per shot (15.25)', () => {
   const s = wear(char('sorcerer', 30), 'wand_vortex');
   const r = basicAttackRange(s);
   assert.deepEqual([r.min, r.max], [8, 18]);
@@ -52,7 +74,19 @@ test('wand: fixed damage range, no mana cost, gives mana back per shot', () => {
   t.player.mana = 0;
   t = step(t, MIN);
   assert.ok(t.session.attacks > 0);
-  assert.ok(t.fx.some((f) => f.on === 'shot' && f.element === 'energy') || t.player.mana > 0);
+  assert.ok(t.player.mana > 0 || t.fx.some((f) => f.on === 'mana'));
+});
+
+test('normal_random stays in range and is concentrated in the middle', () => {
+  const s = char('knight');
+  let mid = 0;
+  for (let i = 0; i < 4000; i++) { const v = C.normal(s, 0, 100); assert.ok(v >= 0 && v <= 100); if (v >= 25 && v <= 75) mid++; }
+  assert.ok(mid / 4000 > 0.6, `middle half ${mid / 4000}`);
+});
+
+test('creature melee: explicit min/max, or ceil(skill * attack * 0.05 + attack * 0.5)', () => {
+  assert.deepEqual(C.monsterMeleeRange({ minHit: 0, maxHit: 500 }), [0, 500]);
+  assert.equal(C.monsterMeleeMax(60, 40), Math.ceil(60 * 40 * 0.05 + 20));
 });
 
 test('distance and wands shoot creatures in range before walking up to them', () => {
@@ -73,7 +107,7 @@ test('distance misses follow the hit chance', () => {
   const all = [...seen.values()];
   const miss = all.filter((f) => f.miss).length / all.length;
   assert.ok(all.length > 200);
-  assert.ok(Math.abs(miss - 0.24) < 0.06, `miss rate ${miss}`);
+  assert.ok(miss > 0.1 && miss < 0.6, `miss rate ${miss} (wiki table, throwing cap 75%)`);
 });
 
 test('melee trains the melee skill; fists and wands do not train', () => {

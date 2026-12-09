@@ -27,7 +27,7 @@ test('a change is live in the data and in the engine, and goes back to the defau
   const s = selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 1, level: 60 }), 'rats', { ignoreLevel: true });
   assert.equal(s.creatures.length, 7);
   applyTuning({});
-  assert.equal(B.XP_RATE, 34);
+  assert.equal(B.XP_RATE, 1);
   assert.equal(B.roomCreatures(1), 3);
 });
 
@@ -40,7 +40,7 @@ test('boss factors rebuild the bosses', () => {
 });
 
 test('cleanTuning drops unknown keys, non-numbers and defaults, and keeps values within limits', () => {
-  const c = cleanTuning({ combate: { XP_RATE: 34, SKILL_RATE: 700, NOPE: 1, ATTACK_INTERVAL_MS: 'x' }, other: { A: 1 }, salas: { ROOM_HP_STEP: 0.1 } });
+  const c = cleanTuning({ combate: { XP_RATE: 1, SKILL_RATE: 700, NOPE: 1, ATTACK_INTERVAL_MS: 'x' }, other: { A: 1 }, salas: { ROOM_HP_STEP: 0.1 } });
   assert.deepEqual(c, { combate: { SKILL_RATE: 100 }, salas: { ROOM_HP_STEP: 0.1 } });
 });
 
