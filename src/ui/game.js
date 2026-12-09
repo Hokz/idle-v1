@@ -1,6 +1,8 @@
 // M1 game screen. Only draws the state and forwards clicks to the engine:
 // every game rule lives in src/engine/ and src/data/.
-import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, usePotion, setSetting, potionProblem } from '../engine/engine.js';
+import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, usePotion, setSetting, potionProblem, itemName } from '../engine/engine.js';
+import { forgeView } from '../engine/forge.js';
+import { NAMES as FORGE_NAMES } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
 import { offline, OFFLINE_SUMMARY_MS, OFFLINE_MAX_MS } from '../engine/engine.js';
 import { serialize, deserialize, SAVE_KEY } from '../save/save.js';
@@ -209,7 +211,7 @@ function drawTab(force, vw = view(state)) {
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
-  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.inventory, state.gold, state.settings, state.player.level, ui.sel])}`;
+  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
@@ -260,11 +262,12 @@ function act(next) {
 }
 
 // A slot frame with an item drawn on top (or empty).
-function slotCell(itemId, { count, label, selected, onclick } = {}) {
+function slotCell(itemId, { count, tier = 0, label, selected, onclick } = {}) {
   const frame = spriteCanvas('ui.slot_frame', 3);
-  const cell = el('button', { type: 'button', class: `slot${selected ? ' on' : ''}`, title: itemId ? ITEMS[itemId].name : label ?? '', onclick }, frame);
+  const cell = el('button', { type: 'button', class: `slot${selected ? ' on' : ''}`, title: itemId ? itemName(itemId, tier) : label ?? '', onclick }, frame);
   if (itemId) cell.append(Object.assign(spriteCanvas(ITEMS[itemId].assetKey, 3), { className: 'sprite item' }));
   if (count > 1) cell.append(el('span', { class: 'count' }, String(count)));
+  if (tier > 0) cell.append(el('span', { class: 'tier' }, `T${tier}`));
   return cell;
 }
 
@@ -292,12 +295,12 @@ function compareText(it) {
   return (parts.length ? parts.join(', ') : 'igual ao que você usa') + extra;
 }
 
-function details(id, buttons, { compare = true } = {}) {
+function details(id, buttons, { compare = true, tier = 0 } = {}) {
   const it = ITEMS[id];
   const problem = it.kind === 'equipment' ? equipProblem(state, id) : null;
   return el('div', { class: 'details' },
-    el('b', {}, it.name),
-    el('small', {}, [statText(it), it.kind === 'equipment' ? `level ${it.level}` : null, `vale ${fmt(it.value)} gold`].filter(Boolean).join(' · ')),
+    el('b', {}, itemName(id, tier)),
+    el('small', {}, [statText(it), it.kind === 'equipment' ? `level ${it.level}` : null, it.kind === 'equipment' ? `classe ${it.forgeClass} · tier ${tier}` : null, `vale ${fmt(it.value)} gold`].filter(Boolean).join(' · ')),
     problem ? el('small', { class: 'bad' }, `Não pode usar: ${problem}`) : null,
     compare && it.kind === 'equipment' && !problem ? el('small', { class: 'cmp' }, `Comparado ao atual: ${compareText(it)}`) : null,
     el('div', { class: 'row' }, buttons));
@@ -313,7 +316,7 @@ function drawEquip(vw) {
   auto.checked = state.settings.autoEquip;
   const sel = ui.sel?.from === 'slot' ? ui.sel.slot : null;
   const grid = el('div', { class: 'slots' }, SLOTS.map((slot) => el('div', { class: 'slot-wrap' },
-    slotCell(state.equipment[slot], { selected: sel === slot, onclick: () => { ui.sel = state.equipment[slot] ? { from: 'slot', slot } : null; drawTab(true); } }),
+    slotCell(state.equipment[slot], { tier: state.equipmentTier[slot], selected: sel === slot, onclick: () => { ui.sel = state.equipment[slot] ? { from: 'slot', slot } : null; drawTab(true); } }),
     el('small', {}, SLOT_NAMES[slot]))));
   const id = sel && state.equipment[sel];
   show(
@@ -321,24 +324,32 @@ function drawEquip(vw) {
     grid,
     el('p', { class: 'note' }, `Dano +${c.attack}% · armadura ${c.armor} · dano recebido -${(c.reduction * 100).toFixed(1)}% (com shielding)` +
       (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
-    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false }) : null);
+    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
 }
 
 function drawBag(vw) {
-  const sel = ui.sel?.from === 'bag' ? ui.sel.id : null;
+  // a bag entry is picked by id and tier (M10: each tier is its own entry)
+  const sel = ui.sel?.from === 'bag' ? ui.sel : null;
+  const tierOf = (e) => e.tier ?? 0;
+  const isSel = (e) => sel && sel.id === e.id && sel.tier === tierOf(e);
   const grid = el('div', { class: 'bag' }, state.inventory.map((e) =>
-    slotCell(e.id, { count: e.count, selected: sel === e.id, onclick: () => { ui.sel = { from: 'bag', id: e.id }; drawTab(true); } })));
-  const id = sel && state.inventory.some((e) => e.id === sel) ? sel : null;
+    slotCell(e.id, { count: e.count, tier: tierOf(e), selected: isSel(e), onclick: () => { ui.sel = { from: 'bag', id: e.id, tier: tierOf(e) }; drawTab(true); } })));
+  const entry = state.inventory.find(isSel);
+  const id = entry?.id ?? null;
+  const tier = entry ? tierOf(entry) : 0;
   const it = id && ITEMS[id];
   const buttons = it ? [
-    it.kind === 'equipment' ? el('button', { type: 'button', disabled: Boolean(equipProblem(state, id)), onclick: () => { ui.sel = null; act(equip(state, id)); } }, 'Equipar') : null,
-    el('button', { type: 'button', onclick: () => { ui.sel = null; act(discard(state, id)); } }, 'Jogar fora'),
+    it.kind === 'equipment' ? el('button', { type: 'button', disabled: Boolean(equipProblem(state, id)), onclick: () => { ui.sel = null; act(equip(state, id, tier)); } }, 'Equipar') : null,
+    el('button', { type: 'button', onclick: () => { ui.sel = null; act(discard(state, id, Infinity, tier)); } }, 'Jogar fora'),
   ] : [];
+  const fv = forgeView(state);
   show(
     el('div', { class: 'bag-head' }, spriteCanvas('item.gold_coin', 2), el('b', {}, `${fmt(state.gold)} gold`),
       el('span', {}, `Mochila ${vw.bag.used}/${vw.bag.size}`)),
+    el('p', { class: `forge-line${fv.dustFull ? ' full' : ''}` },
+      `${FORGE_NAMES.dust} ${fv.dust}/${fv.dustLimit} · ${FORGE_NAMES.sliver} ${fv.slivers} · ${FORGE_NAMES.core} ${fv.cores}`),
     state.inventory.length ? grid : el('p', { class: 'note' }, 'A mochila está vazia. O loot aparece aqui.'),
-    it ? details(id, buttons) : el('p', { class: 'note' }, 'Gold, platinum e gemas não ocupam espaço. A venda chega no M3.'));
+    it ? details(id, buttons, { tier }) : el('p', { class: 'note' }, 'Gold, platinum, gemas e recursos da forja não ocupam espaço.'));
 }
 
 // ---------------------------------------------------------------------------
@@ -379,10 +390,10 @@ function drawShop() {
   const sellRows = sellable.map((e) => {
     const it = ITEMS[e.id];
     return el('div', { class: 'shop-row' }, spriteCanvas(it.assetKey, 2),
-      el('div', {}, el('b', {}, `${e.count}x ${it.name}`), el('small', {}, `${fmt(it.value)} gold cada`)),
+      el('div', {}, el('b', {}, `${e.count}x ${itemName(e.id, e.tier ?? 0)}`), el('small', {}, `${fmt(it.value)} gold cada`)),
       el('span', { class: 'price' }, fmt(it.value * e.count)),
-      el('button', { type: 'button', onclick: () => act(sell(state, e.id, 1)) }, '1'),
-      el('button', { type: 'button', onclick: () => act(sell(state, e.id)) }, 'Tudo'));
+      el('button', { type: 'button', onclick: () => act(sell(state, e.id, 1, e.tier ?? 0)) }, '1'),
+      el('button', { type: 'button', onclick: () => act(sell(state, e.id, Infinity, e.tier ?? 0)) }, 'Tudo'));
   });
   const toggle = (key, text) => {
     const c = el('input', { type: 'checkbox', onchange: (e) => act(setSetting(state, key, e.target.checked)) });

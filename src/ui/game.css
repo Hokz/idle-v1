@@ -143,3 +143,8 @@ button.danger { background: #5a2a2a; }
 
 /* M9: rooms */
 .room-pill { padding: .3rem .6rem; border-radius: 999px; background: #2a2f3d; font-weight: 600; white-space: nowrap; }
+
+/* Forge (M10): tier on the item and the dust line */
+.slot .tier { position: absolute; z-index: 2; left: 1px; top: 1px; padding: 0 2px; border-radius: 3px; background: rgba(0,0,0,.7); font-size: 10px; font-weight: 700; color: #ffd27a; }
+.forge-line { margin: 4px 0; font-size: 13px; opacity: .9; }
+.forge-line.full { color: #ffd27a; font-weight: 700; }
