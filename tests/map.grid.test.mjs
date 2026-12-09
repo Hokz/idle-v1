@@ -36,14 +36,13 @@ test('a hunt starts at the start SQM with every creature of room 1 already in it
   for (const c of s.creatures) assert.ok(c.x >= roomStart(1) + B.ROOM_SAFE_SQM && c.x < doorX(1));
 });
 
-test('over 10 minutes: rooms full on entry, at most MAX_ATTACKERS coming at once, one body per SQM, nobody on a tree, steps of one SQM', () => {
+test('over 10 minutes: rooms full on entry, one body per SQM, nobody on a tree, steps of one SQM', () => {
   let s = hunting(3);
   const seen = new Map();
   for (let t = 0; t < 10 * 60000; t += B.TICK_MS) {
     const px = s.pos.x;
     s = step(s, B.TICK_MS);
-    assert.ok(s.creatures.filter((c) => c.chase).length + (s.monster ? 1 : 0) <= B.MAX_ATTACKERS + 1);
-    assert.ok(s.creatures.filter((c) => c.contact).length + (s.monster ? 1 : 0) <= B.MAX_ATTACKERS + 1);
+    assert.ok(s.creatures.filter((c) => c.contact).length + (s.monster ? 1 : 0) <= 8, 'only the 8 SQM around the character');
     const keys = bodies(s).map((b) => `${b.x},${b.y}`);
     assert.equal(new Set(keys).size, keys.length, `two bodies on one SQM: ${keys}`);
     for (const b of bodies(s)) assert.ok(walkable(b.x, b.y), `on a tree or off the map: ${b.x},${b.y}`);
@@ -58,12 +57,14 @@ test('over 10 minutes: rooms full on entry, at most MAX_ATTACKERS coming at once
   assert.ok(seen.size > 50, `${seen.size} creatures`);
 });
 
-test('creatures wander in every direction on their own', () => {
+test('while the character rests, creatures wander in every direction on their own', () => {
   let s = hunting(11, 8);
   const dirs = new Set();
-  for (let t = 0; t < 5 * 60000; t += B.TICK_MS) {
+  for (let t = 0; t < 2 * 60000; t += B.TICK_MS) {
+    s.phase = 'resting';
+    s.player.hp = 1; // keeps resting
     s = step(s, B.TICK_MS);
-    for (const c of s.creatures) if (c.move && !c.chase) dirs.add(`${c.move.dx},${c.move.dy}`);
+    for (const c of s.creatures) if (c.move) dirs.add(`${c.move.dx},${c.move.dy}`);
   }
   assert.ok(dirs.size >= 6, [...dirs].join(' '));
 });

@@ -328,6 +328,7 @@ function tick(s) {
       if (rested(s, voc)) s.phase = 'walking';
       break;
     case 'fighting':
+      regen(s, voc, B.COMBAT_REGEN); // a whole room attacks at once: no stopping to rest inside it
       creaturesTick(s, true);
       fight(s, voc);
       break;
@@ -369,7 +370,7 @@ function populate(s) {
     const [x, y] = spots.splice(Math.floor(nextFloat(s) * spots.length), 1)[0];
     const m = MONSTERS[pickWeighted(s, hunt.monsters).id];
     const hp = Math.round(m.hp * B.roomHp(r.n));
-    s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: r.n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: false });
+    s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: r.n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: true });
   }
   r.spawned = s.creatures.length;
 }
@@ -523,14 +524,12 @@ function creaturesTick(s, aggro) {
   // a boss fight is one on one: no new creatures, and the others keep away
   const bossFight = Boolean(s.monster && creature(s.monster.id).boss) || s.creatures.some((c) => creature(c.id).boss);
   const r = s.room;
-  // at most MAX_ATTACKERS come for the character at once; the others wait their turn
-  let engaged = (s.monster ? 1 : 0) + s.creatures.filter((c) => c.chase).length;
   const left = roomStart(r.n), right = doorX(r.n) - 1;
   for (const c of s.creatures) {
     advance(c);
     const hunts = aggro && (!bossFight || creature(c.id).boss);
     const d = cheb(c.x, c.y, s.pos.x, s.pos.y);
-    if (hunts && d <= B.AGGRO_SQM && !c.chase && (engaged < B.MAX_ATTACKERS || creature(c.id).boss)) { c.chase = true; engaged++; }
+    if (hunts && d <= B.AGGRO_SQM) c.chase = true; // the room's creatures come for the character as soon as it enters
     const touching = hunts && c.chase && d <= 1 && !c.move && !s.move;
     if (touching && !c.contact) {
       c.contact = true;
@@ -554,13 +553,13 @@ function creaturesTick(s, aggro) {
   }
 }
 
-function regen(s, voc) {
+function regen(s, voc, factor = 1) {
   const p = s.player;
   const mh = Items.maxHpOf(s);
   const mm = Items.maxManaOf(s);
   const r = B.regenPerSecond(voc, mh, mm);
-  p.hp = Math.min(mh, p.hp + (r.hp * B.TICK_MS) / 1000);
-  p.mana = Math.min(mm, p.mana + (r.mana * B.TICK_MS) / 1000);
+  p.hp = Math.min(mh, p.hp + (factor * r.hp * B.TICK_MS) / 1000);
+  p.mana = Math.min(mm, p.mana + (factor * r.mana * B.TICK_MS) / 1000);
 }
 
 function needsRest(s, voc) {
@@ -671,12 +670,7 @@ function fight(s, voc) {
 
   // the target and every other creature already next to the character attack
   if (monsterTurn(s, voc, mon, m)) return;
-  let n = 1;
-  for (const c of s.creatures) {
-    if (!c.contact || n >= B.MAX_ATTACKERS) continue;
-    n++;
-    if (monsterTurn(s, voc, c, creature(c.id))) return;
-  }
+  for (const c of s.creatures) if (c.contact && monsterTurn(s, voc, c, creature(c.id))) return;
 }
 
 // One creature's attack timer; returns true if the character died.
@@ -685,7 +679,7 @@ function monsterTurn(s, voc, mon, m) {
   mon.attackMs -= B.TICK_MS;
   if (mon.attackMs > 0) return false;
   mon.attackMs += B.ATTACK_INTERVAL_MS;
-  const raw = range(s, 0, m.maxHit * B.roomHit(mon.lvl ?? 1));
+  const raw = range(s, 0, m.maxHit * (mon.lvl ? B.roomHit(mon.lvl) : 1));
   const dmg = Math.round(raw * (1 - reduction(s)));
   p.hp -= dmg;
   fx(s, 'player', dmg);
