@@ -21,6 +21,7 @@ import * as TierFx from './tier-effects.js';
 import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS } from '../data/forge.js';
 import * as Spells from './spells.js';
 import * as W from '../data/weapons.js';
+import * as Combat from './combat.js';
 import { ELEMENT_NAMES } from '../data/spells.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
@@ -710,7 +711,7 @@ function castSpells(s, voc) {
     p.mana -= heal.mana;
     Spells.startCooldowns(s, heal);
     const before = p.hp;
-    p.hp = Math.min(Items.maxHpOf(s), p.hp + Math.round(range(s, a, b)));
+    p.hp = Math.min(Items.maxHpOf(s), p.hp + Combat.normal(s, Math.round(a), Math.round(b)));
     fx(s, 'heal', Math.round(p.hp - before));
     log(s, 'heal', `Você usa ${heal.name} (${heal.words}) e recupera ${Math.round(p.hp - before)} de vida.`);
     s.session.heals = (s.session.heals ?? 0) + 1;
@@ -725,7 +726,7 @@ function castSpells(s, voc) {
   Spells.startCooldowns(s, sp);
   s.session.spells = (s.session.spells ?? 0) + 1;
   const [a, b] = Spells.spellRange(s, sp);
-  const roll = range(s, a, b);
+  const roll = Combat.normal(s, a, b); // spell formulas roll with normal_random (combat.cpp)
   const tfx = TierFx.onPlayerAttack(s); // Onslaught and the avatar apply to spells too
   const hits = [];
   for (const f of pick.hits) {
@@ -764,7 +765,9 @@ function monsterTurn(s, voc, mon, m) {
     log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Ruse).`);
     return false;
   }
-  const raw = tfx.factor * range(s, 0, m.maxHit * (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(mon));
+  const [lo, hi] = Combat.monsterMeleeRange(m); // explicit min/max, or skill and attack
+  const k = (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(mon);
+  const raw = tfx.factor * Combat.normal(s, Math.round(lo * k), Math.round(hi * k)); // Combat::getCombatDamage, normal_random
   const dmg = Math.round(raw * (1 - reduction(s)));
   p.hp -= dmg;
   fx(s, 'player', dmg);
@@ -777,22 +780,20 @@ function monsterTurn(s, voc, mon, m) {
   return false;
 }
 
-// --- Basic attack (M13): melee, distance, wand/rod and fists ------------------
-// Tibia global 15.25 formulas from Canary (src/data/weapons.js).
+// --- Basic attack: melee, distance, wand/rod and fists -------------------------
+// Tibia global 15.25 formulas from Canary (src/engine/combat.js, M14).
 
 // [min, max] of the basic attack with what is worn now, and the weapon.
 export function basicAttackRange(s) {
   const p = s.player;
   const voc = VOCATIONS[p.vocation];
   const w = W.weaponOf(s.equipment?.weapon);
-  if (w.type === 'wand') return { w, min: w.min * W.WEAPON_DAMAGE_FACTOR, max: w.max * W.WEAPON_DAMAGE_FACTOR };
+  if (w.type === 'wand') return { w, ...Combat.wandRange(w) };
+  if (w.fist) return { w, ...Combat.fistRange(p.level, B.FIST_SKILL) };
   const g = Items.gearStats(s);
-  const skill = w.fist ? W.FIST_SKILL : (p.skills[w.type === 'distance' ? 'distance' : 'melee']?.value ?? W.FIST_SKILL) + (voc.skill !== 'magic' ? g.skill : 0);
-  const attack = w.fist ? w.attack : w.attack * W.WEAPON_ATTACK_PERCENT;
-  const k = w.type === 'distance' ? W.DISTANCE_FACTOR : W.MELEE_FACTOR;
-  const min = Math.floor(p.level / 5);
-  const max = Math.round(k * W.ATTACK_FACTOR * attack * skill + p.level / 5);
-  return { w, min: min * W.WEAPON_DAMAGE_FACTOR, max: Math.max(min, max) * W.WEAPON_DAMAGE_FACTOR };
+  const skill = (p.skills[w.type === 'distance' ? 'distance' : 'melee']?.value ?? B.FIST_SKILL) + (voc.skill !== 'magic' ? g.skill : 0);
+  const raw = { attack: w.attack, elementAttack: w.elementAttack ?? 0 };
+  return { w, ...(w.type === 'distance' ? Combat.distanceRange(p.level, skill, raw) : Combat.meleeRange(p.level, skill, raw)) };
 }
 
 // One basic attack on `f` (the target, or a creature shot from range).
@@ -800,27 +801,30 @@ export function basicAttackRange(s) {
 function basicAttack(s, voc, f) {
   const p = s.player;
   const m = creature(f.id);
-  const { w, min, max } = basicAttackRange(s);
+  const { w, min, max, physicalShare } = basicAttackRange(s);
   s.playerAttackMs = B.ATTACK_INTERVAL_MS;
   s.session.attacks++;
   const ranged = w.type !== 'melee';
-  if (w.type === 'distance' && nextFloat(s) * 100 >= w.hitChance) {
+  // WeaponDistance::useWeapon: hit if chance >= uniform_random(1, 100)
+  if (w.type === 'distance' && w.hitChance < Combat.uniform(s, 1, 100)) {
     fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
     log(s, 'hit', `Você erra ${m.name}.`);
     train(s, voc, voc.skill, 1);
     return false;
   }
-  const raw = range(s, min, max);
+  const raw = Combat.normal(s, min, max); // normal_random: concentrated in the middle
   const tfx = TierFx.onPlayerAttack(s); // Onslaught, Transcendence (M10.4)
   let dmg;
   if (w.type === 'wand') {
     dmg = Math.max(0, Math.round(raw * tfx.factor)); // elemental: armor does not block it
     const before = p.mana;
-    p.mana = Math.min(Items.maxManaOf(s), p.mana + w.mana * W.WAND_MANA_GENERATION);
+    p.mana = Math.min(Items.maxManaOf(s), p.mana + w.mana * B.WAND_MANA_GENERATION);
     if (p.mana > before) fx(s, 'mana', Math.round(p.mana - before));
   } else {
-    const armor = m.armor * (f.elite ? B.MINIBOSS_FACTOR : 1);
-    dmg = Math.max(0, Math.round((raw - range(s, armor / 2, armor)) * tfx.factor));
+    // physical part : element part, by the raw attack values (no element weapon yet)
+    const phys = Math.trunc(raw * physicalShare), elem = raw - phys;
+    const armor = m.armor * (f.elite ? B.MINIBOSS_FACTOR : 1); // armor/defense: next block (M14.2)
+    dmg = Math.max(0, Math.round((phys - range(s, armor / 2, armor)) * tfx.factor)) + Math.round(elem * tfx.factor);
   }
   f.hp -= dmg;
   if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical' });

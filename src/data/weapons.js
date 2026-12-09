@@ -9,15 +9,11 @@
 //   data/items/items.xml  attack, range, hit chance, wand damage and mana
 //   config.lua.dist  wandManaGenerationPercent = 100
 //
-// Melee:    max = 0.085 * attackFactor * attack * skill + level/5, min = level/5
-// Distance: max = 0.09  * attackFactor * attack * skill + level/5, min = level/5
-//           (bows and crossbows: attack = bow + ammunition), hit chance per weapon
-// Fist (no weapon, melee): attack 7, not compensated; skill = START fist skill.
-// Wand/rod: damage between min and max of the item; each shot GIVES the mana the
-//           wand used to cost (15.25), and spends none (no magic level training).
-// `attack` below is the raw item value; WEAPON_ATTACK_PERCENT turns it into the
-// effective one. Damage from melee and distance is physical and blocked by armor;
-// wands are elemental and are not.
+// This file holds the weapons' data (raw item values). The formulas are in
+// src/engine/combat.js and their constants in src/data/balance.js (M14).
+// Wand/rod: each shot GIVES the mana the wand used to cost (15.25, Canary
+// wandManaGenerationPercent) and spends none.
+// Optional element of a weapon or ammunition: element + elementAttack (raw).
 //
 // Weapons of this game that Tibia does not have use, as reference, the Tibia
 // weapon of the closest level (`ref`), proposed 2026-12-09. Weapons that exist in
@@ -27,6 +23,7 @@
 // wands, druids rods (the `vocations` of each item in items.js).
 import { defineTuningLeaves, leaves } from './tuning.js';
 import { ITEMS } from './items.js';
+import * as B from './balance.js';
 
 export const WEAPON_SOURCE = 'Canary (Hokz/canary f6b81a8): weapons.cpp, items.xml';
 
@@ -74,26 +71,16 @@ export const WEAPONS = {
 // axe does not exist here, so the closest weapon of the game).
 export const STARTER_WEAPON = { knight: 'short_sword', paladin: 'spear', sorcerer: 'wand_vortex', druid: 'snakebite_rod' };
 
-export let MELEE_FACTOR = 0.085;
-export let DISTANCE_FACTOR = 0.09;
-export let ATTACK_FACTOR = 1; // fight mode; 1.0 on the modern model (no fight modes)
-export let WEAPON_ATTACK_PERCENT = 1.2; // 15.25 compensation of the weapon attack
-export let FIST_ATTACK = 7;
-export let FIST_SKILL = 10; // the game has no fist skill: the starting value of skills
-export let MELEE_RANGE = 1;
-export let WAND_MANA_GENERATION = 1; // share of the old mana cost given back per shot
-// Multiplier over the Tibia formulas (1 = as they are), for the user's rebalance.
-export let WEAPON_DAMAGE_FACTOR = 1;
-
 // Combat data of the weapon worn (null = fists).
 export function weaponOf(itemId) {
-  if (!itemId) return { type: 'melee', attack: FIST_ATTACK, fist: true, range: MELEE_RANGE };
+  if (!itemId) return { type: 'melee', attack: B.FIST_ATTACK, fist: true, range: B.MELEE_RANGE };
   const w = WEAPONS[itemId];
-  if (!w) return { type: 'melee', attack: FIST_ATTACK, fist: true, range: MELEE_RANGE };
-  if (w.type === 'melee') return { ...w, range: MELEE_RANGE };
+  if (!w) return { type: 'melee', attack: B.FIST_ATTACK, fist: true, range: B.MELEE_RANGE };
+  if (w.type === 'melee') return { ...w, range: B.MELEE_RANGE };
   if (w.type === 'distance' && w.ammo) {
     const a = AMMO[w.ammo];
-    return { ...w, attack: w.attack + a.attack, hitChance: a.hitChance + (w.hitBonus ?? 0) };
+    // Canary WeaponDistance::getWeaponDamage: ammunition + bow (+ ammunition element)
+    return { ...w, attack: w.attack + a.attack, elementAttack: a.elementAttack ?? 0, element: a.element, hitChance: a.hitChance + (w.hitBonus ?? 0) };
   }
   return { ...w };
 }
@@ -113,16 +100,8 @@ const FIELDS = {
 };
 defineTuningLeaves({
   id: 'armas',
-  title: 'Ataque básico: melee, distance e wands',
+  title: 'Armas: ataque, alcance, acerto e wands',
   items: [
-    { key: 'MELEE_FACTOR', field: NUM('Melee: fator da fórmula (0,085)', 0, 10, 0.001), get: () => MELEE_FACTOR, set: (x) => { MELEE_FACTOR = x; } },
-    { key: 'DISTANCE_FACTOR', field: NUM('Distance: fator da fórmula (0,09)', 0, 10, 0.001), get: () => DISTANCE_FACTOR, set: (x) => { DISTANCE_FACTOR = x; } },
-    { key: 'ATTACK_FACTOR', field: NUM('Fator do modo de luta', 0, 10, 0.05), get: () => ATTACK_FACTOR, set: (x) => { ATTACK_FACTOR = x; } },
-    { key: 'WEAPON_ATTACK_PERCENT', field: NUM('Ataque da arma conta (multiplicador, 15.25: 1,2)', 0, 10, 0.05), get: () => WEAPON_ATTACK_PERCENT, set: (x) => { WEAPON_ATTACK_PERCENT = x; } },
-    { key: 'FIST_ATTACK', field: NUM('Punho: ataque', 0, 1000, 1), get: () => FIST_ATTACK, set: (x) => { FIST_ATTACK = x; } },
-    { key: 'FIST_SKILL', field: NUM('Punho: skill (o jogo não tem fist)', 0, 200, 1), get: () => FIST_SKILL, set: (x) => { FIST_SKILL = x; } },
-    { key: 'WAND_MANA_GENERATION', field: { label: 'Wand: mana devolvida (parte do custo antigo)', unit: '%', min: 0, max: 10, step: 0.05 }, get: () => WAND_MANA_GENERATION, set: (x) => { WAND_MANA_GENERATION = x; } },
-    { key: 'WEAPON_DAMAGE_FACTOR', field: NUM('Multiplicador do dano do ataque básico', 0, 100, 0.1), get: () => WEAPON_DAMAGE_FACTOR, set: (x) => { WEAPON_DAMAGE_FACTOR = x; } },
     ...leaves('AMMO', AMMO, ([a, k]) => ({ ...FIELDS[k], label: `${AMMO[a].name}: ${FIELDS[k].label}` })),
     ...leaves('WEAPONS', WEAPONS, ([w, k]) => ({ ...FIELDS[k], label: `${ITEMS[w]?.name ?? w}: ${FIELDS[k].label}` })),
   ],
