@@ -106,3 +106,42 @@ export const FREE_DUST_TEST = true;
 // game has or will have, in any hunt, with or without loot. Bosses and mini
 // bosses stay out. No hunt is excluded as a starting area.
 export const STARTING_AREA_HUNTS = [];
+
+// --- Fusion and transfer (M10.3) -----------------------------------------------
+const k = 1000, kk = 1000000, kkk = 1000000000;
+
+// Fusion: two identical items of the same tier, below the class maximum.
+export const FUSION_DUST = 100;
+export const FUSION_SUCCESS = 0.5;
+export const FUSION_SUCCESS_WITH_CORE = 0.65; // 1 core in the success box
+export const FUSION_PROTECTION = 0.5; // 1 core in the protection box: chance that a failure loses nothing
+// Gold per attempt by class and by the tier the items have now (0 = 0 -> 1).
+export const FUSION_GOLD = {
+  1: [25 * k],
+  2: [750 * k, 5 * kk],
+  3: [4 * kk, 10 * kk, 20 * kk],
+  4: [8 * kk, 20 * kk, 40 * kk, 65 * kk, 100 * kk, 250 * kk, 750 * kk, 2.5 * kkk, 8 * kkk, 15 * kkk],
+};
+// PENDENTE: chance of each success bonus. While null, a success has no bonus.
+// Keys: dustKept, coresKept, goldKept, secondKept, secondLower, secondHigher.
+export const FUSION_BONUS_CHANCE = null;
+// PENDENTE: how many tiers below / above the fused tier the second item is kept
+// with in the secondLower / secondHigher bonuses.
+export const FUSION_SECOND_LOWER_BY = null;
+export const FUSION_SECOND_HIGHER_BY = null;
+
+// Transfer: source tier 2 or more, target tier 0, same class. Never fails: the
+// target gets (source tier - 1) and the source is destroyed.
+export const TRANSFER_MIN_TIER = 2;
+export const TRANSFER_DUST = 100;
+export const TRANSFER_CORES = 1;
+// Gold by class and by the source tier (2 = 2 -> 1).
+export const TRANSFER_GOLD = {
+  2: { 2: 5 * kk },
+  3: { 2: 10 * kk, 3: 20 * kk },
+  4: { 2: 20 * kk, 3: 40 * kk, 4: 65 * kk, 5: 100 * kk, 6: 250 * kk, 7: 750 * kk, 8: 2.5 * kkk, 9: 8 * kkk, 10: 15 * kkk },
+};
+// Free bag slots needed before forging, so the result never falls on the floor
+// (fusion: the result and a bonus item; transfer: the target's new tier).
+export const FUSION_FREE_SLOTS = 2;
+export const TRANSFER_FREE_SLOTS = 1;

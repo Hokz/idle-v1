@@ -181,6 +181,14 @@ Valor ainda não definido fica `null` ali e a regra que depende dele fica deslig
   o número de stacks antes do nome, ou "!" e o nome com sombra laranja na fiendish. Dust exige Premium, que
   ainda não existe: `FREE_DUST_TEST` libera para conta free enquanto isso.
 
+- **M10.3, fusão e transferência** (`src/engine/forge.js`): fusão de 2 itens iguais do mesmo tier, abaixo
+  do máximo da classe, por 100 dust + gold da tabela `FUSION_GOLD`. Sucesso 50% (65% com 1 Exalted Core):
+  um item sobe 1 tier e o outro é consumido. Falha: um item perde 1 tier, ou é destruído se era tier 0; 1
+  core de proteção evita a perda em 50% das falhas. Os bônus de sucesso ficam desligados até as chances
+  existirem (`FUSION_BONUS_CHANCE`). Transferência: origem tier 2+, destino tier 0 da mesma classe, 100 dust +
+  1 core + gold de `TRANSFER_GOLD`; o destino recebe tier da origem − 1 e a origem é destruída. Só itens da
+  mochila; a forja pede espaço livre para o resultado. A tela da forja vem no M10.6.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com
