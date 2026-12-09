@@ -403,22 +403,17 @@ function drawEquip(vw) {
     id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
 }
 
-// The tier effect of one item, in its description: "Tier 1: Onslaught 0,50% (golpe fatal, +60% de dano)".
-const TIER_EFFECT_INFO = {
-  onslaught: ['Onslaught', 'chance de golpe fatal, +60% de dano'],
-  ruse: ['Ruse', 'chance de esquivar o ataque inteiro'],
-  momentum: ['Momentum', 'a cada 2 s em combate, tira 2 s do cooldown das magias'],
-  transcendence: ['Transcendence', 'a cada 2 s com ataque, Avatar por 7 s'],
-};
+// The tier effect of one item, in its description: "Tier 1: Onslaught 0,50% de chance".
+const TIER_EFFECT_NAMES = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum', transcendence: 'Transcendence' };
 function tierEffectText(it, tier) {
   if (it.kind !== 'equipment') return null;
   const fx = itemTierEffect(it.slot, tier);
   if (!fx) return null;
   const pct = (x) => `${(x * 100).toFixed(2).replace('.', ',')}%`;
-  if (fx.effect === 'amplification') return el('small', { class: 'tierfx' }, `Tier ${tier}: Amplification +${pct(fx.bonus)} (aumenta a chance dos outros efeitos de tier)`);
-  const [name, what] = TIER_EFFECT_INFO[fx.effect];
+  if (fx.effect === 'amplification') return el('small', { class: 'tierfx' }, `Tier ${tier}: Amplification +${pct(fx.bonus)}`);
+  const name = TIER_EFFECT_NAMES[fx.effect];
   const off = fx.effect === 'transcendence' && !tierEffectsView(state).transcendenceOn ? ' · desligado em Ajustes' : '';
-  return el('small', { class: 'tierfx' }, `Tier ${tier}: ${name} ${pct(fx.chance)} (${what})${off}`);
+  return el('small', { class: 'tierfx' }, `Tier ${tier}: ${name} ${pct(fx.chance)} de chance${off}`);
 }
 
 // "Onslaught 3,30% · Ruse 1,62% · ..." for the tiered items worn (M10.4)
