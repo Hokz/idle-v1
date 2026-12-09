@@ -63,7 +63,7 @@ export function resolve(cat, ref) {
   const merged = { ...sprite };
   if (visual.facing) merged.facing = visual.facing;
   if (visual.origin) merged.origin = visual.origin;
-  return { status: 'ok', key, variant, entry, visual, pack, sprite: merged, tile: manifest.tile ?? 16 };
+  return { status: 'ok', key, variant, entry, visual, pack, sprite: merged, tile: manifest.tile ?? 16, fit: manifest.fit === true };
 }
 
 // Where to cut the source image and where to put it, in pixels, for a sprite
@@ -152,6 +152,49 @@ export async function loadGameAssets(url, readJson) {
   const cat = parseGameAssets(doc, { packManifests });
   cat.packBase = packBase;
   return cat;
+}
+
+// Local sprite override. A pack manifest with an `assets` map (assetKey -> sprite
+// name) is registered as pack `local` and repoints those keys to it; every other
+// key keeps its bundled visual. The pack lives in the gitignored local-sprites/
+// folder: it is for art the player owns on their own machine and is never
+// committed or published. Returns a new catalog; `cat` is left untouched.
+export const LOCAL_PACK = 'local';
+export function applyLocalPack(cat, manifest, baseUrl) {
+  if (!manifest || typeof manifest !== 'object' || !manifest.sprites || !manifest.assets) return cat;
+  const assets = { ...cat.assets };
+  const applied = [];
+  for (const [key, sprite] of Object.entries(manifest.assets)) {
+    const entry = assets[key];
+    if (!entry || entry.removed || !manifest.sprites[sprite]) continue;
+    assets[key] = { ...entry, visual: { pack: LOCAL_PACK, sprite }, visualStatus: 'available' };
+    applied.push(key);
+  }
+  return {
+    ...cat,
+    assets,
+    packs: { ...cat.packs, [LOCAL_PACK]: { manifest: 'local-sprites/pack.json', provenance: manifest.provenance ?? null, local: true } },
+    packManifests: { ...cat.packManifests, [LOCAL_PACK]: manifest },
+    packBase: { ...cat.packBase, [LOCAL_PACK]: new URL('.', baseUrl) },
+    localApplied: applied,
+  };
+}
+
+// Where to draw a sprite from a `fit` pack (sprites of any size, such as 32x32
+// or 64x64): scaled to fit the tile x tile cell at (tx, ty), centred
+// horizontally and resting on the cell's bottom edge.
+export function fitPlacement(sprite, { tx = 0, ty = 0, tile = 16, scale = 1, frame = 0, facing } = {}) {
+  const w = sprite.width, h = sprite.height;
+  const cell = tile * scale;
+  const s = cell / Math.max(w, h);
+  const dw = Math.round(w * s), dh = Math.round(h * s);
+  const native = sprite.facing ?? null;
+  const flipX = Boolean(facing && native && { east: 'west', west: 'east' }[facing] === native);
+  return {
+    sx: (frame % (sprite.frames ?? 1)) * w, sy: 0, sw: w, sh: h,
+    dx: tx * cell + Math.floor((cell - dw) / 2), dy: ty * cell + cell - dh, dw, dh,
+    flipX, directionFallback: false,
+  };
 }
 
 // URL of the image file that holds a resolved sprite.

@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 Thumbs.db
+# Sprites the player owns, kept only on their own machine. Never commit them.
+local-sprites/

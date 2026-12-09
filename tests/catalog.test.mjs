@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseGameAssets, resolve, validateGameAssets, IncompatibleVersionError, KEY_RE } from '../src/assets/catalog.mjs';
+import { parseGameAssets, resolve, validateGameAssets, IncompatibleVersionError, KEY_RE, applyLocalPack, fitPlacement } from '../src/assets/catalog.mjs';
 import { loadCatalog, GAME_ASSETS } from './helpers.mjs';
 
 const raw = () => JSON.parse(readFileSync(GAME_ASSETS, 'utf8'));
@@ -70,4 +70,31 @@ test('version policy: other major refused, newer minor read with unknown fields 
   const cat = parseGameAssets(newer);
   assert.equal(cat.version.minor, 7);
   assert.deepEqual(cat.doc.futureField, { a: 1 });
+});
+
+test('local pack: repoints only the keys it lists, leaves the bundle alone, ignores bad input', async () => {
+  const cat = await loadCatalog();
+  const local = {
+    tile: 32, fit: true,
+    sprites: { r: { file: 'r.png', width: 32, height: 32, frames: 2, facing: 'west' } },
+    assets: { 'creature.rat': 'r', 'creature.nope': 'r', 'creature.cave_rat': 'missing' },
+  };
+  const out = applyLocalPack(cat, local, new URL('http://x/local-sprites/pack.json'));
+  assert.deepEqual(out.localApplied, ['creature.rat']);
+  const r = resolve(out, 'creature.rat');
+  assert.equal(r.status, 'ok');
+  assert.equal(r.visual.pack, 'local');
+  assert.equal(r.fit, true);
+  assert.equal(out.packBase.local.href, 'http://x/local-sprites/');
+  assert.equal(resolve(out, 'creature.cave_rat').visual.pack, resolve(cat, 'creature.cave_rat').visual.pack);
+  assert.notEqual(resolve(cat, 'creature.rat').visual.pack, 'local');
+  assert.equal(applyLocalPack(cat, null, new URL('http://x/')), cat);
+  assert.equal(applyLocalPack(cat, { sprites: {} }, new URL('http://x/')), cat);
+});
+
+test('fitPlacement: any sprite size fits the cell, bottom-centred, mirrored by facing', () => {
+  const big = fitPlacement({ width: 64, height: 64, frames: 2, facing: 'west' }, { tile: 16, scale: 5, frame: 1, facing: 'east' });
+  assert.deepEqual([big.sx, big.dx, big.dy, big.dw, big.dh, big.flipX], [64, 0, 0, 80, 80, true]);
+  const small = fitPlacement({ width: 32, height: 32, frames: 1, facing: 'west' }, { tile: 16, scale: 2, facing: 'west' });
+  assert.deepEqual([small.dw, small.dh, small.flipX], [32, 32, false]);
 });
