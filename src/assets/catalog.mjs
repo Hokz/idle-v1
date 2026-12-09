@@ -188,10 +188,15 @@ export function fitPlacement(sprite, { tx = 0, ty = 0, tile = 16, scale = 1, fra
   const cell = tile * scale;
   const s = cell / Math.max(w, h);
   const dw = Math.round(w * s), dh = Math.round(h * s);
+  // Sprites with one row per direction (sprite.dirs): pick the row, no flipping.
+  // With walkFrames, frame 0 is standing still and the others are steps.
+  const dirs = sprite.dirs ?? null;
+  const row = dirs ? Math.max(0, dirs.indexOf(facing ?? 'south')) : 0;
+  const col = sprite.walkFrames ? 0 : frame % (sprite.frames ?? 1);
   const native = sprite.facing ?? null;
-  const flipX = Boolean(facing && native && { east: 'west', west: 'east' }[facing] === native);
+  const flipX = Boolean(!dirs && facing && native && { east: 'west', west: 'east' }[facing] === native);
   return {
-    sx: (frame % (sprite.frames ?? 1)) * w, sy: 0, sw: w, sh: h,
+    sx: col * w, sy: row * h, sw: w, sh: h,
     dx: tx * cell + Math.floor((cell - dw) / 2), dy: ty * cell + cell - dh, dw, dh,
     flipX, directionFallback: false,
   };

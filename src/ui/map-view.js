@@ -1,0 +1,140 @@
+// The hunt map on a canvas, drawn like the Tibia client: VIEW_COLS x VIEW_ROWS
+// SQM of 32 px around the character, sprites anchored at the bottom-right of
+// their SQM (big ones spill up and left), drawn row by row, with names and
+// health bars on top. Only draws: positions come from the engine (mapView).
+import { resolve } from '../assets/catalog.mjs';
+import { imageFor } from './asset-renderer.js';
+import { SQM_PX, VIEW_COLS, VIEW_ROWS, MAP_ROWS, isTree } from '../data/map.js';
+
+const RES = 2; // canvas pixels per screen pixel, for crisp text
+
+export function createMapView(cat) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'mapview';
+  canvas.width = VIEW_COLS * SQM_PX * RES;
+  canvas.height = VIEW_ROWS * SQM_PX * RES;
+  const ctx = canvas.getContext('2d');
+  const images = new Map(); // url -> HTMLImageElement | null (loading)
+  const floats = []; // { text, color, x, y, t0 }
+
+  function image(r) {
+    const key = `${r.visual.pack}/${r.visual.sprite}`;
+    if (!images.has(key)) {
+      images.set(key, null);
+      imageFor(cat, r).then((img) => images.set(key, img));
+    }
+    return images.get(key);
+  }
+
+  // Draws assetKey with its bottom-right corner at screen pixel (bx, by).
+  function sprite(key, bx, by, { facing, moving = false, anim = 0 } = {}) {
+    const r = resolve(cat, key);
+    if (r.status !== 'ok') {
+      ctx.fillStyle = '#7a2e2e';
+      ctx.fillRect(bx - SQM_PX, by - SQM_PX, SQM_PX, SQM_PX);
+      return SQM_PX;
+    }
+    const img = image(r);
+    if (!img) return SQM_PX;
+    const s = r.sprite;
+    const scale = r.fit ? SQM_PX / r.tile : SQM_PX / (r.tile ?? 16);
+    const w = s.width * scale, h = s.height * scale;
+    let frame = 0;
+    if (s.walkFrames) frame = moving ? s.walkFrames[anim % s.walkFrames.length] : 0;
+    else frame = anim % (s.frames ?? 1);
+    const row = s.dirs ? Math.max(0, s.dirs.indexOf(facing ?? 'south')) : 0;
+    const flip = !s.dirs && facing && s.facing && { east: 'west', west: 'east' }[facing] === s.facing;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    if (flip) {
+      ctx.translate(bx, by - h);
+      ctx.scale(-1, 1);
+      ctx.drawImage(img, frame * s.width, row * s.height, s.width, s.height, 0, 0, w, h);
+    } else {
+      ctx.drawImage(img, frame * s.width, row * s.height, s.width, s.height, bx - w, by - h, w, h);
+    }
+    ctx.restore();
+    return h;
+  }
+
+  function label(text, hpFrac, cx, top, { you = false, boss = false } = {}) {
+    const color = hpFrac > 0.6 ? '#3fd13f' : hpFrac > 0.3 ? '#e8d33a' : hpFrac > 0.1 ? '#e8742a' : '#d13030';
+    ctx.font = 'bold 9px Verdana, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#000';
+    const nameColor = boss ? '#ff6b6b' : you ? '#3fd13f' : color;
+    ctx.strokeText(text, cx, top - 6);
+    ctx.fillStyle = nameColor;
+    ctx.fillText(text, cx, top - 6);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(cx - 14, top - 5, 28, 4);
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - 13, top - 4, Math.max(0, Math.round(26 * hpFrac)), 2);
+  }
+
+  // m: engine mapView(); player: { name, hpFrac }; anim: animation counter.
+  function draw(m, player, anim, now) {
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
+    ctx.fillStyle = '#10131a';
+    ctx.fillRect(0, 0, VIEW_COLS * SQM_PX, VIEW_ROWS * SQM_PX);
+    const half = Math.floor(VIEW_COLS / 2);
+    const camX = m.player.x - half; // the character stays in the middle column
+    const px = (x) => Math.round((x - camX) * SQM_PX);
+    const py = (y) => Math.round(y * SQM_PX);
+    const x0 = Math.floor(camX) - 1, x1 = Math.ceil(camX + VIEW_COLS) + 2;
+
+    for (let x = x0; x <= x1; x++) for (let y = 0; y < MAP_ROWS; y++) sprite('tile.floor', px(x) + SQM_PX, py(y) + SQM_PX);
+
+    // everything standing on the map, in drawing order: by row, then column
+    const things = [];
+    for (let x = x0; x <= x1 + 1; x++) for (let y = 0; y < MAP_ROWS; y++) if (isTree(x, y)) things.push({ kind: 'tree', x, y, oy: y });
+    for (const c of m.creatures) things.push({ kind: 'creature', c, x: c.x, y: c.y, oy: Math.max(c.y, c.sqm.y) });
+    things.push({ kind: 'player', x: m.player.x, y: m.player.y, oy: Math.max(m.player.y, m.player.sqm.y) });
+    things.sort((a, b) => a.oy - b.oy || a.x - b.x);
+
+    const target = m.creatures.find((c) => c.fighting);
+    if (target) { // red square on the target, like the client
+      ctx.strokeStyle = '#ff2b2b';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px(target.x) + 0.5, py(target.y) + 0.5, SQM_PX - 1, SQM_PX - 1);
+    }
+    const labels = [];
+    for (const t of things) {
+      const bx = px(t.x) + SQM_PX, by = py(t.y) + SQM_PX;
+      if (t.kind === 'tree') sprite('object.boulder', bx, by);
+      else if (t.kind === 'creature') {
+        sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim });
+        labels.push(() => label(t.c.boss ? `Chefe ${t.c.name}` : t.c.name, t.c.hp / t.c.maxHp, bx - SQM_PX / 2, by - SQM_PX, { boss: t.c.boss }));
+      } else {
+        sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim });
+        labels.push(() => label(player.name, player.hpFrac, bx - SQM_PX / 2, by - SQM_PX, { you: true }));
+      }
+    }
+    for (const l of labels) l();
+
+    // floating numbers and loot
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      const k = (now - f.t0) / f.ms;
+      if (k >= 1) { floats.splice(i, 1); continue; }
+      ctx.globalAlpha = 1 - k * k;
+      ctx.font = 'bold 10px Verdana, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#000';
+      const x = px(f.x) + SQM_PX / 2 + f.dx, y = py(f.y) - 4 - k * 22;
+      ctx.strokeText(f.text, x, y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, x, y);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function float(text, color, at, now, ms = 1000, dx = 0) {
+    floats.push({ text, color, x: at.x, y: at.y, t0: now, ms, dx });
+  }
+
+  return { canvas, draw, float };
+}

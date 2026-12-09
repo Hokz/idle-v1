@@ -5,8 +5,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - O autor do DawnLike pede que o sprite "Platino" (Reptile0, linha 12) apareça escondido no jogo,
   como easter egg. Não é exigência da licença.
 - Sprites maiores (32x32) para bosses, ou um efeito de escala/brilho para diferenciá-los dos monstros comuns.
-- Mapa: o M5 trouxe um mapa horizontal simples (só para a frente). Ficam para depois: chão e cenário por hunt,
-  mapas de verdade com `src/map/` e `assets/maps/`, e monstros andando até o personagem.
+- Mapa: o M8 trouxe a grade 2D em SQM. Ficam para depois: chão e cenário por hunt, andares (z), mapas
+  desenhados com `src/map/` e `assets/maps/`, e magias de área.
 - Aviso de descanso automático configurável pelo jogador (limiar de HP/mana), hoje fixo em balance.js.
 - Magias de cura para Knight e Paladin usarem a mana (hoje sem uso no M1; poções e magias entram no M3).
 - Raridade e atributos aleatórios nos itens (M2 usa atributos fixos).

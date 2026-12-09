@@ -137,19 +137,6 @@ button.danger { background: #5a2a2a; }
 /* M5: horizontal map */
 .arena { display: block; justify-items: normal; }
 .arena .status { margin-bottom: .4rem; }
-.world { position: relative; width: 100%; height: 170px; overflow: hidden; border-radius: 6px; background: linear-gradient(#2a3346, #1d2230 60%); }
-.world .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background-repeat: repeat; image-rendering: pixelated; background-color: #2f4a2a; }
-.world .props { position: absolute; inset: 0; pointer-events: none; }
-.world .prop { position: absolute; bottom: 70px; transform: translateX(-50%); opacity: .9; }
-.world .fighter { position: absolute; bottom: 14px; transform: translateX(-50%); min-width: 0; width: 110px; z-index: 1; }
-.world .fighter .mname { font-size: 12px; text-shadow: 0 1px 2px #000; white-space: nowrap; }
-.world .fighter.walking canvas { animation: bob .5s steps(2) infinite; }
-.world > .float.loot { bottom: 110px; top: auto; transform: translateX(-50%); }
-@keyframes bob { 50% { transform: translateY(-3px); } }
-.world .fighter.creature .track { width: 60px; opacity: .55; }
-.world .fighter.creature.fighting .track { width: 90px; opacity: 1; }
-.world .fighter.creature:not(.fighting) .mname { opacity: .75; font-weight: 500; }
-.world .fighter.walking canvas { animation: bob .5s steps(2) infinite; }
-.world .float-anchor { position: absolute; bottom: 70px; width: 0; height: 0; z-index: 2; }
-.world .fighter.creature.attacking .track { opacity: .9; }
-.world .fighter.creature.attacking .mname { color: #ffb38a; opacity: 1; }
+/* M8: the hunt map is a canvas of 15x11 SQM (32 px each), drawn like the Tibia client */
+.world { position: relative; width: 100%; max-width: 720px; margin: 0 auto; border-radius: 6px; overflow: hidden; background: #10131a; }
+.world .mapview { display: block; width: 100%; height: auto; aspect-ratio: 15 / 11; image-rendering: pixelated; }

@@ -9,18 +9,19 @@ export const ATTACK_INTERVAL_MS = 2000; // player and monster
 export const MONSTER_FIRST_ATTACK_MS = 1000; // after the monster appears
 export const RESPAWN_MS = 1000; // next monster after a kill (walking included)
 
-// Horizontal map: the character walks right and fights the first creature
-// that gets ENGAGE_TILES from it. Creatures always appear at the right edge
-// (SPAWN_AHEAD_TILES ahead), up to MAX_CREATURES at once, and wander on their
-// own; one that comes within AGGRO_TILES walks to the character.
-export const WALK_TILES_PER_S = 4;
-export const ENGAGE_TILES = 2;
-export const SPAWN_AHEAD_TILES = 6.5;
+// Map (M8): a grid of SQM like Tibia. Everyone moves one SQM per step and
+// attacks from any of the 8 SQM around the target. Creatures always appear at
+// the right edge of the screen, up to MAX_CREATURES at once, wander on their
+// own and come for the character within AGGRO_SQM.
+export const PLAYER_STEP_MS = 250; // per SQM (diagonal steps take DIAGONAL_FACTOR times longer)
+export const CREATURE_STEP_MS = 550;
+export const DIAGONAL_FACTOR = 1.5;
+export const SPAWN_AHEAD_SQM = 8; // just past the right edge of the 15-SQM-wide screen
+export const DESPAWN_BEHIND_SQM = 9; // creatures left this far behind go away
 export const MAX_CREATURES = 2; // the one being fought included
 export const SPAWN_EVERY_MS = 1800;
-export const CREATURE_TILES_PER_S = 1.5;
-export const AGGRO_TILES = 3.5;
-export const WANDER_MIN_MS = 700; // how long a creature keeps one direction (or stands)
+export const AGGRO_SQM = 4;
+export const WANDER_MIN_MS = 700; // pause between wandering steps
 export const WANDER_MAX_MS = 2200;
 export const JOIN_FIRST_ATTACK_MS = 2000; // a creature that joins a fight already going on
 export const DEATH_RETURN_MS = 10000; // back to the same hunt after dying
