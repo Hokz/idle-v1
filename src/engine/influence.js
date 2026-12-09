@@ -10,12 +10,15 @@ import { nextFloat, pickWeighted } from './rng.js';
 import * as Items from './items.js';
 import { addDust } from './forge.js';
 
-// The numbers in use. Tests swap PENDENTE values with configure(); the game never does.
-let C = { ...F };
+// The numbers in use: read live from src/data/forge.js on every access (so an
+// edit of those values at run time is seen at once). Tests lay test values over
+// them with configure(); the game never does.
+let over = {};
+const C = new Proxy({}, { get: (_, k) => (k in over ? over[k] : F[k]) });
 export function configure(overrides) {
-  const before = C;
-  C = { ...C, ...overrides };
-  return () => { C = before; };
+  const before = over;
+  over = { ...over, ...overrides };
+  return () => { over = before; };
 }
 
 // --- Eligibility --------------------------------------------------------------
