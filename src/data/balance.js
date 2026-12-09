@@ -108,24 +108,8 @@ export function typicalSkill(voc, skill, level) {
 }
 
 // --- Damage -----------------------------------------------------------------
-// Player hit: attack of the vocation, grows with level^LEVEL_EXP and with the
-// vocation skill. Rolled between MIN_ROLL*max and max, then the target's armor
-// takes off a random amount between armor/2 and armor.
-export let LEVEL_EXP = 2;
-export let SKILL_DAMAGE = 0.02; // +2% per skill point above the start value
-export let MIN_ROLL = 0.5;
-export let NO_MANA_FACTOR = 0.3; // mana users with no mana: weak hit, no magic training
-
-export function playerMaxHit(voc, level, skillValue) {
-  const lv = (level / START_LEVEL) ** LEVEL_EXP;
-  const sk = 1 + SKILL_DAMAGE * (skillValue - START_SKILL[voc.skill]);
-  return voc.attack * lv * sk;
-}
-
-// Mana spent per attack by mana users: a fraction of the maximum mana.
-export function manaCost(voc, level) {
-  return voc.usesMana ? Math.max(1, Math.round(voc.manaCost * maxMana(voc, level))) : 0;
-}
+// The player's basic attack follows the Tibia formulas since M13: see
+// src/data/weapons.js (melee, distance, wands) and src/data/spells.js.
 
 // Monster hit: rolled between 0 and maxHit, minus shielding (a percentage).
 export let SHIELD_PER_POINT = 0.004; // 0.4% less damage per shielding point
@@ -150,10 +134,6 @@ export function damageReduction(shielding, armor) {
   return Math.min(REDUCTION_CAP, shielding * SHIELD_PER_POINT + armor * ARMOR_PER_POINT);
 }
 
-// Weapon attack is a % on top of the vocation damage.
-export function weaponFactor(attack) {
-  return 1 + attack / 100;
-}
 
 export function maxHpWithGear(voc, level, hpPct) {
   return Math.round(maxHp(voc, level) * (1 + hpPct / 100));
@@ -195,14 +175,10 @@ defineTuning({
     ATTACK_INTERVAL_MS: { label: "Intervalo entre ataques", unit: 'ms', min: 100, max: 10000, step: 100 },
     MONSTER_FIRST_ATTACK_MS: { label: "Primeiro ataque da criatura", unit: 'ms', min: 0, max: 10000, step: 100 },
     JOIN_FIRST_ATTACK_MS: { label: "Primeiro ataque de quem entra numa luta", unit: 'ms', min: 0, max: 10000, step: 100 },
-    LEVEL_EXP: { label: "Expoente do level no dano", unit: '', min: 0, max: 5, step: 0.1 },
-    SKILL_DAMAGE: { label: "Dano a mais por ponto de skill", unit: '%', min: 0, max: 1, step: 0.005 },
-    MIN_ROLL: { label: "Dano mínimo, do máximo", unit: '%', min: 0, max: 1, step: 0.05 },
-    NO_MANA_FACTOR: { label: "Dano de mago sem mana", unit: '%', min: 0, max: 1, step: 0.05 },
     SKILL_RATE: { label: "Velocidade de treino de skill", unit: 'x', min: 0.1, max: 100, step: 0.5 },
   },
-  get: () => ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, LEVEL_EXP, SKILL_DAMAGE, MIN_ROLL, NO_MANA_FACTOR, SKILL_RATE }),
-  set: (v) => { ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, LEVEL_EXP, SKILL_DAMAGE, MIN_ROLL, NO_MANA_FACTOR, SKILL_RATE } = v); },
+  get: () => ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE }),
+  set: (v) => { ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE } = v); },
 });
 defineTuning({
   id: 'defesa',

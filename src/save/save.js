@@ -4,6 +4,7 @@
 //   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
 import { STATE_VERSION } from '../engine/engine.js';
 import { newSpellState } from '../engine/spells.js';
+import { STARTER_WEAPON } from '../data/weapons.js';
 import { emptyEquipment, emptyEquipmentTier } from '../engine/items.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
@@ -110,6 +111,15 @@ const MIGRATIONS = {
   12: (s) => {
     s.player.skills.magic ??= { value: 0, tries: 0 };
     s.spells = newSpellState();
+  },
+  // M12 -> M13: melee/distance/wand attack. A character with no weapon worn or in
+  // the bag gets the starting weapon of its vocation (it would fight with fists).
+  13: (s) => {
+    if (s.equipment.weapon) return;
+    const voc = s.player.vocation;
+    if (s.inventory.some((e) => ITEMS[e.id]?.slot === 'weapon' && (!ITEMS[e.id].vocations || ITEMS[e.id].vocations.includes(voc)))) return;
+    s.equipment.weapon = STARTER_WEAPON[voc] ?? null;
+    s.equipmentTier.weapon = 0;
   },
 };
 

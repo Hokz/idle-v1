@@ -11,6 +11,7 @@ const MINIBOSS_COLOR = '#ff3bf5'; // outline and name of a mini boss
 const INFLUENCED_COLOR = '#b48cff'; // badge with the number of stacks (M10.2)
 const FIENDISH_COLOR = '#ff8a1f'; // "!" badge and orange glow on the name (M10.2)
 const FLASH_MS = 450; // how long a spell area stays lit (M12)
+const SHOT_MS = 220; // flight time of an arrow, spear or wand bolt (M13)
 const ELEMENT_COLORS = { physical: '#d9d9d9', fire: '#ff7a1a', energy: '#b06bff', earth: '#4fc94f', ice: '#7fd6ff', holy: '#ffe36b', death: '#8a1f2e', heal: '#62e862' };
 
 export function createMapView(cat) {
@@ -22,6 +23,7 @@ export function createMapView(cat) {
   const images = new Map(); // url -> HTMLImageElement | null (loading)
   const floats = []; // { text, color, x, y, t0 }
   const flashes = []; // spell areas (M12): { cells, color, t0 }
+  const shots = []; // projectiles (M13): { from, to, color, t0, miss }
 
   function image(r) {
     const key = `${r.visual.pack}/${r.visual.sprite}`;
@@ -195,6 +197,27 @@ export function createMapView(cat) {
     }
     for (const l of labels) l();
 
+    // projectiles: a short streak flying from the character to the creature
+    for (let i = shots.length - 1; i >= 0; i--) {
+      const f = shots[i];
+      const k = (now - f.t0) / SHOT_MS;
+      if (k >= 1) { shots.splice(i, 1); continue; }
+      const cx = (t) => px(f.from.x + (f.to.x - f.from.x) * t) + SQM_PX / 2;
+      const cy = (t) => py(f.from.y + (f.to.y - f.from.y) * t) + SQM_PX / 2;
+      ctx.globalAlpha = f.miss ? 0.6 : 1;
+      ctx.strokeStyle = f.color;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx(Math.max(0, k - 0.25)), cy(Math.max(0, k - 0.25)));
+      ctx.lineTo(cx(k), cy(k));
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(cx(k) - 1, cy(k) - 1, 2, 2);
+      ctx.globalAlpha = 1;
+      ctx.lineCap = 'butt';
+    }
+
     // floating numbers and loot
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
@@ -246,5 +269,9 @@ export function createMapView(cat) {
     flashes.push({ cells, color: ELEMENT_COLORS[element] ?? '#ffffff', t0: now });
   }
 
-  return { canvas, draw, float, flash };
+  function shot(from, to, element, miss, now) {
+    shots.push({ from, to, color: ELEMENT_COLORS[element] ?? '#ffffff', t0: now, miss });
+  }
+
+  return { canvas, draw, float, flash, shot };
 }

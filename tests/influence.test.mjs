@@ -181,11 +181,12 @@ test('in a real hunt: fiendish fights harder, gives +150% XP, dust and slivers',
   withConfig({ FIENDISH_ROOM_CHANCE: 1, FIENDISH_PER_ROOM: 1, SLIVER_DROP: () => 3 }, () => {
     let s = char('cyclops', 'knight', 300);
     assert.ok(s.creatures.some((c) => c.fiendish));
-    s = step(s, 10 * 60 * 1000);
+    const seen = []; // the log keeps only the last lines: read it every 10 s
+    for (let t = 0; t < 60; t++) { s = step(s, 10 * 1000); seen.push(...s.log.map((l) => l.text)); }
     assert.ok(s.session.kills > 10);
     assert.ok(s.forge.dust > 0);
     assert.ok(countOf(s, F.SLIVER_ID) >= 3);
-    assert.ok(s.log.some((l) => /\(fiendish\)/.test(l.text)));
+    assert.ok(seen.some((t) => /\(fiendish\)/.test(t)));
   });
 });
 
