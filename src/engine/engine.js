@@ -15,11 +15,12 @@ import { SHOP_SELLS, shopPrice } from '../data/shop.js';
 import { BOSSES, bossOfHunt, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
 import { nextFloat } from './rng.js';
 import * as Items from './items.js';
+import { newForge } from './forge.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 10;
+export const STATE_VERSION = 11;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -66,8 +67,10 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     playerAttackMs: 0,
     monster: null,
     gold: 0,
-    inventory: [], // [{ id, count }]
+    inventory: [], // [{ id, count }], equipment also { tier } (M10)
     equipment: Items.emptyEquipment(),
+    equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
+    forge: newForge(), // { dust, dustLimit } (M10)
     settings: { ...B.DEFAULT_SETTINGS },
     potionMs: 0,
     lastDeath: null, // { t, by, xpLost, goldLost }
@@ -91,25 +94,26 @@ function newSession() {
 
 // --- Bag and equipment actions (each returns a new state; problems go to the log)
 
-export function equip(state, itemId) {
+export function equip(state, itemId, tier = 0) {
   const s = structuredClone(state);
-  const err = Items.equipItem(s, itemId);
-  log(s, err ? 'info' : 'equip', err ? `Não deu para equipar ${ITEMS[itemId]?.name ?? itemId}: ${err}.` : `Você equipou ${ITEMS[itemId].name}.`);
+  const err = Items.equipItem(s, itemId, tier);
+  log(s, err ? 'info' : 'equip', err ? `Não deu para equipar ${ITEMS[itemId]?.name ?? itemId}: ${err}.` : `Você equipou ${itemName(itemId, tier)}.`);
   return s;
 }
 
 export function unequip(state, slot) {
   const s = structuredClone(state);
   const id = s.equipment[slot];
+  const tier = s.equipmentTier[slot] ?? 0;
   const err = Items.unequipItem(s, slot);
-  log(s, err ? 'info' : 'equip', err ? `Não deu para tirar: ${err}.` : `Você tirou ${ITEMS[id].name}.`);
+  log(s, err ? 'info' : 'equip', err ? `Não deu para tirar: ${err}.` : `Você tirou ${itemName(id, tier)}.`);
   return s;
 }
 
-export function discard(state, itemId, count = Infinity) {
+export function discard(state, itemId, count = Infinity, tier = 0) {
   const s = structuredClone(state);
-  const n = Math.min(count, Items.countOf(s, itemId));
-  if (n > 0 && Items.removeItem(s, itemId, n)) log(s, 'info', `Você jogou fora ${n}x ${ITEMS[itemId].name}.`);
+  const n = Math.min(count, Items.countOf(s, itemId, tier));
+  if (n > 0 && Items.removeItem(s, itemId, n, tier)) log(s, 'info', `Você jogou fora ${n}x ${itemName(itemId, tier)}.`);
   return s;
 }
 
@@ -146,18 +150,18 @@ export function buy(state, itemId, count = 1) {
   return s;
 }
 
-export function sell(state, itemId, count = Infinity) {
+export function sell(state, itemId, count = Infinity, tier = 0) {
   const s = structuredClone(state);
   const it = ITEMS[itemId];
-  const n = Math.min(Math.floor(count), Items.countOf(s, itemId));
+  const n = Math.min(Math.floor(count), Items.countOf(s, itemId, tier));
   if (!it || !(it.value > 0)) {
     log(s, 'info', 'A loja não compra isso.');
     return s;
   }
-  if (n < 1 || !Items.removeItem(s, itemId, n)) return s;
+  if (n < 1 || !Items.removeItem(s, itemId, n, tier)) return s;
   s.gold += it.value * n;
   s.session.gold += it.value * n;
-  log(s, 'shop', `Você vendeu ${n}x ${it.name} por ${it.value * n} gold.`);
+  log(s, 'shop', `Você vendeu ${n}x ${itemName(itemId, tier)} por ${it.value * n} gold.`);
   return s;
 }
 
@@ -226,7 +230,15 @@ function refill(s) {
 }
 
 function autoEquip(s) {
-  for (const id of Items.equipBest(s)) log(s, 'equip', `Você equipou ${ITEMS[id].name}.`);
+  for (const id of Items.equipBest(s)) {
+    const slot = ITEMS[id].slot;
+    log(s, 'equip', `Você equipou ${itemName(id, s.equipment[slot] === id ? s.equipmentTier[slot] : 0)}.`);
+  }
+}
+
+// "Sword" or "Sword (tier 2)"
+export function itemName(id, tier = 0) {
+  return tier > 0 ? `${ITEMS[id].name} (tier ${tier})` : ITEMS[id].name;
 }
 
 export function isUnlocked(state, hunt) {

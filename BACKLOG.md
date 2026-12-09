@@ -17,3 +17,5 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Trocar de hunt sozinho quando o level libera uma melhor (hoje o personagem fica na hunt escolhida, inclusive offline).
 - Stamina e eficiência menor no offline (ícones ui.icon_stamina e ui.icon_offline já existem); hoje o offline rende 100% até 12 h.
 - Chefes com ataques especiais e sprites maiores; hoje usam as mesmas regras de combate dos monstros.
+- Forja: Lasca Rúnica e Núcleo Ardente são negociáveis entre jogadores na especificação; sem market, ficam como itens comuns (dependência bloqueada).
+- Forja: Lasca Rúnica e Núcleo Ardente usam por enquanto os sprites de Small Diamond e Small Ruby; falta arte própria.

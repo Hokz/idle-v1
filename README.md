@@ -160,6 +160,18 @@ Quando uma sala enche, há um sorteio (pela seed) de uma das criaturas virar min
 XP (`MINIBOSS_FACTOR`) e loot sorteado duas vezes (`MINIBOSS_LOOT_ROLLS`). Ele aparece com contorno rosa e o nome
 "Mini boss". A chance por sala é uma configuração do jogador, de 0 a 100% (padrão 20%), na aba Loja.
 
+## Forja (M10)
+
+Regras da forja em `src/engine/forge.js` (sem DOM e sem relógio) e todos os números em `src/data/forge.js`.
+Valor ainda não definido fica `null` ali e a regra que depende dele fica desligada.
+
+- **M10.1, itens e recursos**: todo equipamento tem classe 1 a 4 (`forgeClass` em `items.js`, pelo level do
+  item: 8 e 15 → 1, 30 → 2, 60 → 3, 90 e 130 → 4) e tier por instância, começando em 0 (máximo: classe 1 → 1,
+  2 → 2, 3 → 3, 4 → 10). Na mochila, cada tier do mesmo item é uma pilha separada; o tier do que está equipado
+  fica em `state.equipmentTier`. Dust (limite inicial 100, máximo 325, +1 custa limite − 75) fica em
+  `state.forge`; Lasca Rúnica e Núcleo Ardente são itens que não ocupam espaço. Conversões: 60 dust → 3
+  lascas, 50 lascas → 1 núcleo. O save ganhou a migração 10 → 11 (tudo que já existia vira tier 0).
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

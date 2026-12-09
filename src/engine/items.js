@@ -2,11 +2,34 @@
 import * as B from '../data/balance.js';
 import { VOCATIONS } from '../data/vocations.js';
 import { ITEMS, SLOTS } from '../data/items.js';
+import { MAX_TIER } from '../data/forge.js';
 import { nextFloat } from './rng.js';
+
+// Bag entries: { id, count } and, for equipment, { id, count, tier }. The tier
+// belongs to the item instance (M10): equal items of the same tier stack, a
+// different tier takes its own entry. The tier of what is worn is in
+// s.equipmentTier[slot] (equipment[slot] keeps the id).
 
 export function emptyEquipment() {
   return Object.fromEntries(SLOTS.map((s) => [s, null]));
 }
+
+export function emptyEquipmentTier() {
+  return Object.fromEntries(SLOTS.map((s) => [s, 0]));
+}
+
+// Highest tier an item can reach (0 for anything that is not equipment).
+export function maxTier(id) {
+  const it = ITEMS[id];
+  return it?.kind === 'equipment' ? MAX_TIER[it.forgeClass] : 0;
+}
+
+export function validTier(id, tier) {
+  return Number.isInteger(tier) && tier >= 0 && tier <= maxTier(id);
+}
+
+const tierOf = (e) => e.tier ?? 0;
+const findEntry = (s, id, tier = 0) => s.inventory.find((x) => x.id === id && tierOf(x) === tier);
 
 // Sum of what the worn items give.
 export function gearStats(s) {
@@ -35,29 +58,31 @@ export function bagUsed(s) {
   return s.inventory.filter((e) => takesSlot(e.id)).length;
 }
 
-export function countOf(s, id) {
-  return s.inventory.find((e) => e.id === id)?.count ?? 0;
+export function countOf(s, id, tier = 0) {
+  return findEntry(s, id, tier)?.count ?? 0;
 }
 
 // Adds items to the bag. Returns how many fitted (0 when a new kind finds the bag full).
-export function addItem(s, id, count = 1) {
+// A tier above the item's class maximum is a bug in the caller: it throws.
+export function addItem(s, id, count = 1, tier = 0) {
   const it = ITEMS[id];
+  if (!validTier(id, tier)) throw new Error(`invalid tier ${tier} for ${id} (max ${maxTier(id)})`);
   if (it.kind === 'coin') {
     s.gold += it.coinValue * count;
     return count;
   }
-  const e = s.inventory.find((x) => x.id === id);
+  const e = findEntry(s, id, tier);
   if (e) {
     e.count += count;
     return count;
   }
   if (takesSlot(id) && bagUsed(s) >= B.BAG_SLOTS) return 0;
-  s.inventory.push({ id, count });
+  s.inventory.push(it.kind === 'equipment' ? { id, count, tier } : { id, count });
   return count;
 }
 
-export function removeItem(s, id, count = 1) {
-  const e = s.inventory.find((x) => x.id === id);
+export function removeItem(s, id, count = 1, tier = 0) {
+  const e = findEntry(s, id, tier);
   if (!e || e.count < count) return false;
   e.count -= count;
   if (e.count === 0) s.inventory.splice(s.inventory.indexOf(e), 1);
@@ -73,28 +98,36 @@ export function equipProblem(s, id) {
   return null;
 }
 
-// Puts one item from the bag on its slot. Whatever leaves the body goes to the bag.
-// Returns an error text, or null on success.
-export function equipItem(s, id) {
+// Puts one item (of that tier) from the bag on its slot. Whatever leaves the
+// body goes to the bag with its tier. Returns an error text, or null on success.
+export function equipItem(s, id, tier = 0) {
   const problem = equipProblem(s, id);
   if (problem) return problem;
-  if (countOf(s, id) < 1) return 'não está na mochila';
+  if (countOf(s, id, tier) < 1) return 'não está na mochila';
   const it = ITEMS[id];
-  const out = [s.equipment[it.slot]];
-  if (it.twoHanded) out.push(s.equipment.shield);
-  if (it.slot === 'shield' && s.equipment.weapon && ITEMS[s.equipment.weapon].twoHanded) out.push(s.equipment.weapon);
-  const leaving = out.filter(Boolean);
+  const out = [it.slot];
+  if (it.twoHanded) out.push('shield');
+  if (it.slot === 'shield' && s.equipment.weapon && ITEMS[s.equipment.weapon].twoHanded) out.push('weapon');
+  const leaving = out.filter((slot) => s.equipment[slot]).map((slot) => ({ id: s.equipment[slot], tier: s.equipmentTier[slot] ?? 0 }));
   // space check: the bag after the swap must fit
-  const after = new Map(s.inventory.map((e) => [e.id, e.count]));
-  after.set(id, after.get(id) - 1);
-  for (const o of leaving) after.set(o, (after.get(o) ?? 0) + 1);
-  const used = [...after].filter(([k, c]) => c > 0 && takesSlot(k)).length;
+  const key = (i, t) => `${i}|${t}`;
+  const after = new Map(s.inventory.map((e) => [key(e.id, tierOf(e)), { id: e.id, c: e.count }]));
+  after.get(key(id, tier)).c--;
+  for (const o of leaving) {
+    const k = key(o.id, o.tier);
+    if (after.has(k)) after.get(k).c++;
+    else after.set(k, { id: o.id, c: 1 });
+  }
+  const used = [...after.values()].filter((x) => x.c > 0 && takesSlot(x.id)).length;
   if (used > B.BAG_SLOTS) return 'mochila cheia';
-  removeItem(s, id);
-  if (it.twoHanded) s.equipment.shield = null;
-  if (it.slot === 'shield' && s.equipment.weapon && ITEMS[s.equipment.weapon].twoHanded) s.equipment.weapon = null;
+  removeItem(s, id, 1, tier);
+  for (const slot of out) {
+    s.equipment[slot] = null;
+    s.equipmentTier[slot] = 0;
+  }
   s.equipment[it.slot] = id;
-  for (const o of leaving) addItem(s, o);
+  s.equipmentTier[it.slot] = tier;
+  for (const o of leaving) addItem(s, o.id, 1, o.tier);
   clampVitals(s);
   return null;
 }
@@ -102,9 +135,11 @@ export function equipItem(s, id) {
 export function unequipItem(s, slot) {
   const id = s.equipment[slot];
   if (!id) return 'slot vazio';
-  if (countOf(s, id) === 0 && takesSlot(id) && bagUsed(s) >= B.BAG_SLOTS) return 'mochila cheia';
+  const tier = s.equipmentTier[slot] ?? 0;
+  if (countOf(s, id, tier) === 0 && takesSlot(id) && bagUsed(s) >= B.BAG_SLOTS) return 'mochila cheia';
   s.equipment[slot] = null;
-  addItem(s, id);
+  s.equipmentTier[slot] = 0;
+  addItem(s, id, 1, tier);
   clampVitals(s);
   return null;
 }
@@ -114,42 +149,50 @@ function clampVitals(s) {
   s.player.mana = Math.min(s.player.mana, maxManaOf(s));
 }
 
-// Wears the best usable items (by itemScore). Weapon and shield are chosen
-// together because a two-handed weapon takes the shield slot too.
-// Returns the ids that were equipped.
+// Wears the best usable items (by itemScore; between equal items the higher
+// tier wins). Weapon and shield are chosen together because a two-handed
+// weapon takes the shield slot too. Returns the ids that were equipped.
 export function equipBest(s) {
   const voc = VOCATIONS[s.player.vocation];
-  const score = (id) => (id ? B.itemScore(ITEMS[id], voc) : 0);
-  const usable = (slot) => s.inventory.map((e) => e.id).filter((id) => ITEMS[id].slot === slot && !equipProblem(s, id));
+  // candidates are { id, tier }
+  const score = (c) => (c ? B.itemScore(ITEMS[c.id], voc) : 0);
+  // same item, higher tier: better too (another item with the same score is not)
+  const better = (a, b) => score(a) > score(b) || (score(a) === score(b) && a?.id === b?.id && (a?.tier ?? 0) > (b?.tier ?? 0));
+  const worn = (slot) => (s.equipment[slot] ? { id: s.equipment[slot], tier: s.equipmentTier[slot] ?? 0 } : null);
+  const same = (a, b) => (a?.id ?? null) === (b?.id ?? null) && (a?.tier ?? 0) === (b?.tier ?? 0);
+  const usable = (slot) => s.inventory.filter((e) => ITEMS[e.id].slot === slot && !equipProblem(s, e.id)).map((e) => ({ id: e.id, tier: tierOf(e) }));
   const changed = [];
-  const wear = (id) => {
-    if (!equipItem(s, id)) changed.push(id);
+  const wear = (c) => {
+    if (!equipItem(s, c.id, c.tier)) changed.push(c.id);
   };
   for (const slot of ['head', 'amulet', 'armor', 'legs', 'boots', 'ring']) {
-    const best = usable(slot).sort((a, b) => score(b) - score(a))[0];
-    if (best && score(best) > score(s.equipment[slot])) wear(best);
+    const best = usable(slot).sort((a, b) => score(b) - score(a) || b.tier - a.tier)[0];
+    if (best && better(best, worn(slot))) wear(best);
   }
-  const weapons = [s.equipment.weapon, ...usable('weapon')];
-  const shields = [s.equipment.shield, ...usable('shield')];
+  const weapons = [worn('weapon'), ...usable('weapon')];
+  const shields = [worn('shield'), ...usable('shield')];
   let pick = null;
-  let bestScore = score(s.equipment.weapon) + score(s.equipment.shield);
+  let bestScore = score(worn('weapon')) + score(worn('shield'));
+  let bestTiers = (worn('weapon')?.tier ?? 0) + (worn('shield')?.tier ?? 0);
   for (const w of weapons) {
     for (const sh of shields) {
-      if (w && sh && ITEMS[w].twoHanded) continue;
+      if (w && sh && ITEMS[w.id].twoHanded) continue;
       const total = score(w) + score(sh);
-      if (total > bestScore) {
+      const tiers = (w?.tier ?? 0) + (sh?.tier ?? 0);
+      if (total > bestScore || (total === bestScore && tiers > bestTiers && (w?.id ?? null) === s.equipment.weapon && (sh?.id ?? null) === s.equipment.shield)) {
         bestScore = total;
+        bestTiers = tiers;
         pick = [w, sh];
       }
     }
   }
   if (pick) {
     const [w, sh] = pick;
-    if (w && ITEMS[w].twoHanded) {
-      if (w !== s.equipment.weapon) wear(w);
+    if (w && ITEMS[w.id].twoHanded) {
+      if (!same(w, worn('weapon'))) wear(w);
     } else {
-      if (w !== s.equipment.weapon && w) wear(w);
-      if (sh !== s.equipment.shield && sh) wear(sh);
+      if (w && !same(w, worn('weapon'))) wear(w);
+      if (sh && !same(sh, worn('shield'))) wear(sh);
     }
   }
   return changed;

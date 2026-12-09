@@ -3,7 +3,9 @@
 //
 //   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
 import { STATE_VERSION } from '../engine/engine.js';
-import { emptyEquipment } from '../engine/items.js';
+import { emptyEquipment, emptyEquipmentTier } from '../engine/items.js';
+import { ITEMS } from '../data/items.js';
+import { newForge } from '../engine/forge.js';
 import { DEFAULT_SETTINGS } from '../data/balance.js';
 
 export const SAVE_FORMAT = 'idle-v1.save';
@@ -92,6 +94,12 @@ const MIGRATIONS = {
   // M9.3 -> M9.4: mini boss chance per room (a setting)
   9: (s) => {
     s.settings.minibossChance ??= 0.2;
+  },
+  // M9.4 -> M10: forge. Every item already owned is tier 0; dust starts empty.
+  10: (s) => {
+    for (const e of s.inventory) if (ITEMS[e.id]?.kind === 'equipment') e.tier = 0;
+    s.equipmentTier = emptyEquipmentTier();
+    s.forge = newForge();
   },
 };
 

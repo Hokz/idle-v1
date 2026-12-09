@@ -9,17 +9,19 @@
 //   level      minimum level (the level of the hunt that drops it)
 //   twoHanded  blocks the shield
 // value: gold price, kept for the M3 shop.
+//   forgeClass  forge classification 1-4 (M10), from the item level tier (forge.js)
 
 export const SLOTS = ['head', 'amulet', 'armor', 'weapon', 'shield', 'legs', 'boots', 'ring'];
 export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadura', weapon: 'Arma', shield: 'Escudo', legs: 'Calça', boots: 'Bota', ring: 'Anel' };
 
 const TIER_LEVEL = [8, 15, 30, 60, 90, 130];
 const TIER_VALUE = [20, 80, 300, 1200, 4000, 12000];
+import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID } from './forge.js';
 const K = ['knight'], P = ['paladin'], S = ['sorcerer'], D = ['druid'];
 const KP = ['knight', 'paladin'], MAGES = ['sorcerer', 'druid'];
 
 function gear(id, name, slot, tier, stats, vocations = null) {
-  return { id, name, assetKey: `item.${id}`, kind: 'equipment', slot, tier, level: TIER_LEVEL[tier], value: TIER_VALUE[tier], vocations, ...stats };
+  return { id, name, assetKey: `item.${id}`, kind: 'equipment', slot, tier, level: TIER_LEVEL[tier], value: TIER_VALUE[tier], forgeClass: CLASS_BY_ITEM_TIER[tier], vocations, ...stats };
 }
 function potion(id, name, restores, healPct, level, vocations) {
   return { id, name, assetKey: `item.${id}`, kind: 'potion', restores, healPct, level, vocations, value: 0 };
@@ -115,6 +117,9 @@ const LIST = [
   loot('small_ruby', 'Small Ruby', 250, { free: true }),
   loot('small_emerald', 'Small Emerald', 250, { free: true }),
   loot('small_diamond', 'Small Diamond', 300, { free: true }),
+  // --- forge resources (M10): no bag slot, not sold
+  { id: SLIVER_ID, name: 'Lasca Rúnica', assetKey: 'item.small_diamond', kind: 'forge', value: 0, free: true },
+  { id: CORE_ID, name: 'Núcleo Ardente', assetKey: 'item.small_ruby', kind: 'forge', value: 0, free: true },
 ];
 
 export const ITEMS = Object.fromEntries(LIST.map((i) => [i.id, i]));
