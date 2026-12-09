@@ -51,3 +51,10 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Kit inicial do Dawnport [CANARY dawnport_vocation_trial.lua]: knight dagger + wooden shield; paladin bow; sorcerer The Scorcher (4-8 fire, level 1) + Spellbook of the Novice (defesa 8); druid The Chiller (4-8 ice) + spellbook. Mais um set de couro (leather helmet, leather armor, leather legs, leather boots). O global dá coat no lugar da leather armor; o usuário pediu set de couro.
 - Equipamentos tier 0 não pedem level (como no Tibia). Hunt de Rats a partir do level 1. Saves antigos não mudam.
 - Não incluído: poções iniciais do Dawnport.
+
+## M16.2 balanceamento das criaturas
+- Os valores do Tibia global de cada criatura ficam como estão. Três fatores por criatura multiplicam no jogo: vida (não mexe no XP), dano do melee, armor e defesa. Os chefes usam a média já com os fatores. Tudo editável em Ajustes > Criaturas.
+- Ajustado com tools/progress-report.mjs (personagem novo, level 1, caçando sozinho na maior hunt liberada). Antes: 18 a 36 mortes por hora em Rats e level 12-14 em 8 h. Depois: level 21-28 em 8 h e de 2 a 31 mortes no total.
+- O dano caiu para 10% do global a partir de Rotworms. O motivo principal são as salas cheias (até 21 criaturas atacando juntas).
+- Hunts de level 60+ foram calibradas com skills estimados, porque a simulação não chega lá.
+- Ainda fraco: knight sobe mais devagar que as outras vocações, e sorcerer com wand de fogo não fere Dragons e Demons (imunes a fogo).

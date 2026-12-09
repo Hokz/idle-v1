@@ -73,8 +73,8 @@ test('later rooms spawn their creatures stronger', () => {
   const s = until(hunting(), (t) => t.room.n === 5 && t.creatures.some(plain));
   const c = s.creatures.find(plain);
   assert.equal(c.lvl, 5);
-  assert.equal(c.maxHp, Math.round(MONSTERS[c.id].hp * B.roomHp(5)));
-  assert.ok(c.maxHp > MONSTERS[c.id].hp);
+  assert.equal(c.maxHp, Math.round(MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor * B.roomHp(5)));
+  assert.ok(c.maxHp > MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor);
 });
 
 test('after the last room the boss comes; killing it starts a new round from room 1', () => {
@@ -113,7 +113,7 @@ test('mini boss: with chance 100% every room has one, 10x HP; with 0% none', asy
   let s = selectHunt(setSetting(base, 'minibossChance', 1), 'rats', { ignoreLevel: true });
   const elites = s.creatures.filter((c) => c.elite);
   assert.equal(elites.length, 1);
-  assert.equal(elites[0].maxHp, Math.round(MONSTERS[elites[0].id].hp * B.roomHp(1)) * B.MINIBOSS_FACTOR);
+  assert.equal(elites[0].maxHp, Math.round(MONSTERS[elites[0].id].hp * MONSTERS[elites[0].id].hpFactor * B.roomHp(1)) * B.MINIBOSS_FACTOR);
   assert.ok(view(s).map.creatures.some((c) => c.elite));
   s = until(s, (t) => (t.session.minibosses ?? 0) > 0, 10 * 60000, 100);
   assert.ok(s.log.some((l) => l.text.startsWith('Você derrotou o mini boss')));

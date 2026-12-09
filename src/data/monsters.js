@@ -35,8 +35,22 @@ export const MONSTERS = {
   demon: { id: 'demon', name: 'Demon', assetKey: 'creature.demon', hp: 8200, xp: 6000, minHit: 0, maxHit: 500, armor: 44, defense: 55, mitigation: 1.74, elements: { physical: 25, energy: 50, earth: 40, fire: 100, ice: -12, holy: -12, death: 20 }, src: 'demons/demon.lua', loot: [gold(100, 300), item('platinum_coin', 0.6, 1, 3), item('demon_horn', 0.2), item('small_diamond', 0.05), ...gear(5, 0.08)] },
 };
 
+// Balance factors (M16, asked by the user): the Tibia values above stay as they
+// are; these multiply them in the game so the hunts fit this idle (rooms full of
+// creatures, all attacking). 1 = global. hpFactor: health (not XP);
+// dmgFactor: melee damage; defFactor: armor and defense.
+export const BALANCE = { // [hpFactor, dmgFactor, defFactor], tuned with tools/progress-report.mjs (M16.2)
+  rat: [0.5, 0.25, 0.3], cave_rat: [0.5, 0.25, 0.3],
+  rotworm: [0.7, 0.1, 0.4], carrion_worm: [0.6, 0.1, 0.4],
+  cyclops: [0.7, 0.1, 0.4], cyclops_drone: [0.6, 0.1, 0.4],
+  dragon_hatchling: [0.7, 0.1, 0.3], dragon: [0.7, 0.1, 0.3], dragon_lord: [0.6, 0.1, 0.3],
+  poison_spider: [0.7, 0.1, 0.25], giant_spider: [0.6, 0.1, 0.25],
+  fire_imp: [0.5, 0.1, 0.2], demon: [0.4, 0.1, 0.2],
+};
+for (const [id, [hp, dmg, def]] of Object.entries(BALANCE)) Object.assign(MONSTERS[id], { hpFactor: hp, dmgFactor: dmg, defFactor: def });
+
 // Editable on the "Ajustes" screen: every number of every creature.
-const STAT = { hp: ['vida', 1, 1000000, 1], xp: ['experiência', 0, 1000000, 1], minHit: ['dano mínimo do melee', 0, 100000, 1], maxHit: ['dano máximo do melee', 0, 100000, 1], armor: ['armor', 0, 1000, 1], defense: ['defesa', 0, 1000, 1], mitigation: ['mitigação (%)', 0, 100, 0.01] };
+const STAT = { hpFactor: ['fator de vida (balanceamento, 1 = global)', 0.01, 100, 0.01], dmgFactor: ['fator de dano (balanceamento, 1 = global)', 0.01, 100, 0.01], defFactor: ['fator de armor e defesa (balanceamento, 1 = global)', 0, 100, 0.01], hp: ['vida', 1, 1000000, 1], xp: ['experiência', 0, 1000000, 1], minHit: ['dano mínimo do melee', 0, 100000, 1], maxHit: ['dano máximo do melee', 0, 100000, 1], armor: ['armor', 0, 1000, 1], defense: ['defesa', 0, 1000, 1], mitigation: ['mitigação (%)', 0, 100, 0.01] };
 const ELEMENT_LABEL = { physical: 'físico', fire: 'fogo', energy: 'energia', earth: 'terra', ice: 'gelo', holy: 'sagrado', death: 'morte' };
 defineTuningLeaves({
   id: 'criaturas',
