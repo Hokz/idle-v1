@@ -144,6 +144,12 @@ export let FORGE_STACK_DEFENSE = 0.1; // [CANARY monster.cpp getDefenseMultiplie
 // Mitigable types [CANARY creature.cpp isMitigatableCombatType]:
 export const MITIGABLE = ['physical', 'earth', 'ice', 'fire', 'energy', 'holy', 'death'];
 
+// --- Critical hit (M14.3) ------------------------------------------------------
+export let CRIT_CHANCE = 500; // [WIKI] every character: 5% (units of 1/10000)
+export let CRIT_BONUS = 1000; // [WIKI] +10% damage (units of 1/10000)
+export let CRIT_ROLL = 10000; // [CANARY combat.cpp] critical if uniform_random(1, 10000) <= chance;
+// multiplier 1 + bonus/10000; Onslaught (fatal, +60%) comes after and can join it.
+
 // 15.25 compensation, the only place it is applied (raw <= 0 is not scaled):
 // effective_combat_values.hpp scaled().
 export const effectiveAttack = (raw) => (raw > 0 ? raw * WEAPON_ATTACK_PERCENT : raw);
@@ -244,6 +250,16 @@ defineTuning({
   },
   get: () => ({ DEFENSE_SKILL_ADD, DEFENSE_SKILL_DIV, BLOCKED_ATTACKERS, BLOCK_ROUND_MS, MONSTER_MITIGATION_MULTIPLIER, MONSTER_MITIGATION_CAP, FORGE_STACK_DEFENSE }),
   set: (v) => { ({ DEFENSE_SKILL_ADD, DEFENSE_SKILL_DIV, BLOCKED_ATTACKERS, BLOCK_ROUND_MS, MONSTER_MITIGATION_MULTIPLIER, MONSTER_MITIGATION_CAP, FORGE_STACK_DEFENSE } = v); },
+});
+defineTuning({
+  id: 'critico',
+  title: "Crítico (Tibia global)",
+  fields: {
+    CRIT_CHANCE: { label: "Chance de crítico (em 1/10000; wiki: 500 = 5%)", unit: '', min: 0, max: 10000, step: 10 },
+    CRIT_BONUS: { label: "Dano extra do crítico (em 1/10000; wiki: 1000 = 10%)", unit: '', min: 0, max: 100000, step: 10 },
+  },
+  get: () => ({ CRIT_CHANCE, CRIT_BONUS }),
+  set: (v) => { ({ CRIT_CHANCE, CRIT_BONUS } = v); },
 });
 defineTuning({
   id: 'mapa',

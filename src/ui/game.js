@@ -222,7 +222,7 @@ function draw() {
     }
     const heal = f.on === 'heal' || f.on === 'mana';
     const color = f.on === 'monster' || f.on === 'spellhit' ? '#ff4d4d' : f.on === 'player' ? '#ff8a3d' : f.on === 'mana' ? '#5aa8ff' : '#62e862';
-    ui.map.float(heal ? `+${f.amount}` : f.amount ? `-${f.amount}` : '0', f.amount ? color : '#9aa4b2', at, now, 1000, ((f.id * 37) % 16) - 8);
+    ui.map.float(heal ? `+${f.amount}` : f.amount ? `-${f.amount}${f.crit ? '!' : ''}` : '0', f.crit ? '#ffb020' : f.amount ? color : '#9aa4b2', at, now, f.crit ? 1300 : 1000, ((f.id * 37) % 16) - 8); // critical: orange with '!' (M14.3)
   }
   ui.lastFx = state.fxSeq;
   ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey }, Math.floor(now / 160), now, { room: vw.room, banner: vw.banner });

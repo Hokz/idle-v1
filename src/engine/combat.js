@@ -196,3 +196,11 @@ export function playerMitigation(shielding, prof, weapon, twoHanded, shield) {
   }
   return Math.ceil(((shielding * prof.skillFactor + def) / 100) * equip * 100) / 100;
 }
+
+// --- Critical hit (M14.3) -------------------------------------------------------
+// [WIKI] 5% chance, +10% damage for everyone; [CANARY combat.cpp] roll
+// uniform_random(1, 10000) <= chance, multiplier 1 + bonus / 10000.
+export function critical(s, chance = B_.CRIT_CHANCE, bonus = B_.CRIT_BONUS) {
+  const crit = chance > 0 && uniform(s, 1, B_.CRIT_ROLL) <= chance;
+  return { crit, mult: crit ? 1 + bonus / 10000 : 1 };
+}
