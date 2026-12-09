@@ -124,12 +124,14 @@ O `gallery.html` mostra o mapa de teste e todas as chaves da V1; abra com `?self
 O jogo não usa mapa na V1 (ver BACKLOG.md).
 Nenhum arquivo do cliente entra neste repositório (um teste garante isso).
 
-## Mapa horizontal (M5)
+## Mapa horizontal e criaturas (M5/M6)
 
-A luta acontece num mapa que rola para a direita. Depois de cada kill o personagem anda para a frente; o próximo
-monstro aparece `SIGHT_TILES` à frente e ele para a `ENGAGE_TILES` dele para lutar. A caminhada inteira dura
-`RESPAWN_MS`, então kills/h e o balanceamento não mudaram. Posições ficam no motor (`state.x`, `monster.x`,
-`mapView`); a tela só desenha o chão (`tile.floor`) e decorações rolando com elas.
+A luta acontece num mapa que rola para a direita. As criaturas nascem sempre no canto direito
+(`SPAWN_AHEAD_TILES`), até `MAX_CREATURES` ao mesmo tempo, e andam sozinhas: cada uma escolhe ir para a
+esquerda, para a direita ou ficar parada por um tempo sorteado pela seed, e vem atrás do personagem quando ele
+chega a `AGGRO_TILES` dela. Elas não atravessam o personagem nem umas às outras. O personagem anda para a frente
+e luta com a primeira que ficar a `ENGAGE_TILES`; enquanto descansa, as criaturas não vêm atrás dele. Tudo isso é
+do motor (`state.creatures`, `mapView`); a tela só desenha.
 
 ## Sprites locais (opcional)
 

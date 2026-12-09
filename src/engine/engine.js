@@ -18,7 +18,7 @@ import * as Items from './items.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -52,8 +52,11 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
       skills,
     },
     huntId: null,
-    phase: 'city', // city | respawn (walking) | approach (walking to the monster) | fighting | resting | dead
+    phase: 'city', // city | walking | fighting | resting | dead
     x: 0, // position on the horizontal map, in tiles
+    creatures: [], // on the map, not fighting yet: { uid, id, hp, maxHp, x, dir, wanderMs, chase }
+    spawnMs: 0,
+    uidSeq: 0,
     timerMs: 0,
     playerAttackMs: 0,
     monster: null,
@@ -228,6 +231,7 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
   if (huntId === null) {
     s.huntId = null;
     s.monster = null;
+    s.creatures = [];
     if (s.phase !== 'dead') s.phase = 'city';
     log(s, 'info', 'Você volta para a cidade.');
     return s;
@@ -237,12 +241,9 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
   if (!ignoreLevel && !isUnlocked(s, hunt)) throw new Error(`hunt ${huntId} needs level ${hunt.minLevel}`);
   s.huntId = huntId;
   s.monster = null;
-  s.x = 0;
+  enterMap(s);
   refill(s);
-  if (s.phase !== 'dead') {
-    s.phase = 'respawn';
-    s.timerMs = 0;
-  }
+  if (s.phase !== 'dead') s.phase = 'walking';
   log(s, 'info', `Indo para a hunt ${hunt.name}.`);
   return s;
 }
@@ -285,45 +286,91 @@ function tick(s) {
         p.mana = Items.maxManaOf(s);
         refill(s);
         if (s.huntId) {
-          s.phase = 'respawn';
-          s.timerMs = 0;
+          s.phase = 'walking';
+          enterMap(s);
           log(s, 'info', `Você volta para a hunt ${huntById(s.huntId).name} com HP cheio.`);
         } else {
           s.phase = 'city';
         }
       }
       break;
-    case 'respawn':
+    case 'walking':
       regen(s, voc);
+      creaturesTick(s, true);
       walk(s);
-      s.timerMs -= B.TICK_MS;
-      if (s.timerMs <= 0) {
-        if (needsRest(s, voc)) {
-          s.phase = 'resting';
-          log(s, 'info', 'Você para e descansa.');
-        } else spawn(s);
-      }
       break;
     case 'resting':
       regen(s, voc);
-      if (rested(s, voc)) spawn(s);
-      break;
-    case 'approach':
-      regen(s, voc);
-      walk(s);
-      if (s.monster.x - s.x <= B.ENGAGE_TILES + 1e-9) {
-        s.x = s.monster.x - B.ENGAGE_TILES;
-        s.phase = 'fighting';
-      }
+      creaturesTick(s, false);
+      if (rested(s, voc)) s.phase = 'walking';
       break;
     case 'fighting':
+      creaturesTick(s, true);
       fight(s, voc);
       break;
   }
 }
 
+// --- Horizontal map
+
+function enterMap(s) {
+  s.x = 0;
+  s.creatures = [];
+  s.spawnMs = 0;
+}
+
+// The character walks right until the nearest creature is ENGAGE_TILES away, then fights it.
 function walk(s) {
-  s.x = (s.x ?? 0) + (B.WALK_TILES_PER_S * B.TICK_MS) / 1000;
+  const near = nearest(s);
+  const stopAt = near ? near.x - B.ENGAGE_TILES : Infinity;
+  s.x = Math.min(stopAt, s.x + (B.WALK_TILES_PER_S * B.TICK_MS) / 1000);
+  if (near && near.x - s.x <= B.ENGAGE_TILES + 1e-9) engage(s, near);
+}
+
+function nearest(s) {
+  let best = null;
+  for (const c of s.creatures) if (!best || c.x < best.x) best = c;
+  return best;
+}
+
+function engage(s, c) {
+  s.creatures = s.creatures.filter((o) => o.uid !== c.uid);
+  s.x = c.x - B.ENGAGE_TILES;
+  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, attackMs: B.MONSTER_FIRST_ATTACK_MS, x: c.x };
+  s.phase = 'fighting';
+}
+
+// Spawning at the right edge and the creatures' own movement. `aggro` is false
+// while the character rests: creatures keep wandering but do not come for it.
+function creaturesTick(s, aggro) {
+  const onMap = s.creatures.length + (s.monster ? 1 : 0);
+  s.spawnMs -= B.TICK_MS;
+  if (s.spawnMs <= 0) {
+    if (onMap < B.MAX_CREATURES) spawn(s);
+    s.spawnMs = B.SPAWN_EVERY_MS;
+  }
+  const step = (B.CREATURE_TILES_PER_S * B.TICK_MS) / 1000;
+  const right = s.x + B.SPAWN_AHEAD_TILES + 1;
+  for (const c of s.creatures) {
+    if (aggro && c.x - s.x <= B.AGGRO_TILES) c.chase = true;
+    if (c.chase && aggro) c.dir = -1;
+    else {
+      c.wanderMs -= B.TICK_MS;
+      if (c.wanderMs <= 0) {
+        c.dir = [-1, 0, 0, 1][Math.floor(nextFloat(s) * 4)];
+        c.wanderMs = Math.round(range(s, B.WANDER_MIN_MS, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS;
+      }
+    }
+    c.x += c.dir * step;
+    if (c.x > right) { c.x = right; c.dir = -1; }
+  }
+  // nobody walks through the character, the creature being fought, or each other
+  s.creatures.sort((a, b) => a.x - b.x || a.uid - b.uid);
+  let min = s.monster ? s.monster.x + B.CREATURE_GAP_TILES : s.x + B.ENGAGE_TILES;
+  for (const c of s.creatures) {
+    if (c.x < min) c.x = min;
+    min = c.x + B.CREATURE_GAP_TILES;
+  }
 }
 
 function regen(s, voc) {
@@ -350,17 +397,21 @@ function rested(s, voc) {
 function spawn(s) {
   const hunt = huntById(s.huntId);
   const boss = bossOfHunt(hunt.id);
-  if (boss && nextFloat(s) < BOSS_SPAWN_CHANCE) return spawnCreature(s, boss);
+  if (boss && nextFloat(s) < BOSS_SPAWN_CHANCE && !bossOnMap(s, boss)) return spawnCreature(s, boss);
   spawnCreature(s, MONSTERS[pickWeighted(s, hunt.monsters).id]);
 }
 
-function spawnCreature(s, m) {
-  s.monster = { id: m.id, hp: m.hp, maxHp: m.hp, attackMs: B.MONSTER_FIRST_ATTACK_MS, x: (s.x ?? 0) + B.SIGHT_TILES };
-  s.phase = 'approach';
+function bossOnMap(s, boss) {
+  return s.monster?.id === boss.id || s.creatures.some((c) => c.id === boss.id);
+}
+
+// Always at the right edge of the map.
+function spawnCreature(s, m, { chase = false } = {}) {
+  s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp: m.hp, maxHp: m.hp, x: s.x + B.SPAWN_AHEAD_TILES, dir: -1, wanderMs: 0, chase });
   log(s, m.boss ? 'boss' : 'info', m.boss ? `O chefe ${m.name} apareceu!` : `${m.name} aparece.`);
 }
 
-// Calls the boss of the current hunt now (leaves the current monster).
+// Calls the boss of the current hunt now: it appears at the right edge and comes for you.
 // Available once every CHALLENGE_COOLDOWN_MS of game time per hunt.
 export function challengeBoss(state) {
   const s = structuredClone(state);
@@ -371,7 +422,7 @@ export function challengeBoss(state) {
     return s;
   }
   s.bossReadyAt[s.huntId] = s.timeMs + CHALLENGE_COOLDOWN_MS;
-  spawnCreature(s, boss);
+  spawnCreature(s, boss, { chase: true });
   return s;
 }
 
@@ -464,8 +515,10 @@ function kill(s, voc, m) {
     s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
   }
   s.monster = null;
-  s.phase = 'respawn';
-  s.timerMs = Math.max(0, B.RESPAWN_MS - B.APPROACH_MS);
+  if (needsRest(s, voc)) {
+    s.phase = 'resting';
+    log(s, 'info', 'Você para e descansa.');
+  } else s.phase = 'walking';
   log(s, m.boss ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : 'matou'} ${m.name} e ganhou ${gain} de XP.`);
   let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
@@ -523,6 +576,7 @@ function die(s, voc, m) {
   s.gold -= goldLost;
   s.lastDeath = { t: s.timeMs, by: m.name, xpLost: loss, goldLost };
   s.monster = null;
+  s.creatures = [];
   s.phase = 'dead';
   s.timerMs = B.DEATH_RETURN_MS;
   log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP e ${goldLost} gold. Voltando à cidade.`);
@@ -598,7 +652,7 @@ export function view(state) {
     boss: boss && {
       id: boss.id, name: boss.name, assetKey: boss.assetKey, kills: state.bossKills[boss.id] ?? 0,
       readyInMs: Math.max(0, (state.bossReadyAt[state.huntId] ?? 0) - state.timeMs),
-      fighting: state.monster?.id === boss.id,
+      fighting: state.monster?.id === boss.id || (state.creatures ?? []).some((c) => c.id === boss.id),
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
     map: mapView(state),
@@ -611,25 +665,29 @@ function statusText(state) {
     case 'city': return 'Na cidade. Escolha uma hunt.';
     case 'dead': return `Você morreu. Voltando à hunt em ${Math.ceil(state.timerMs / 1000)} s.`;
     case 'resting': return 'Descansando para recuperar HP e mana.';
-    case 'respawn': return 'Andando pela hunt...';
-    case 'approach': return `${creature(state.monster.id).name} à frente!`;
+    case 'walking': return (state.creatures ?? []).length ? `${creature(nearest(state).id).name} à frente!` : 'Andando pela hunt...';
     default: return `Caçando em ${huntById(state.huntId)?.name ?? ''}.`;
   }
 }
 
-// Where things are on the horizontal map, in tiles. `x` moves smoothly between
-// ticks (the leftover accMs) so the screen can scroll at any frame rate.
+// Where things are on the horizontal map, in tiles. Positions move smoothly
+// between ticks (the leftover accMs) so the screen can scroll at any frame rate.
 export function mapView(state) {
-  const walking = state.phase === 'respawn' || state.phase === 'approach';
+  const t = (state.accMs ?? 0) / 1000;
+  const walking = state.phase === 'walking';
+  const list = state.creatures ?? [];
+  const near = list.length ? Math.min(...list.map((c) => c.x)) : Infinity;
   let x = state.x ?? 0;
-  if (walking) x += (B.WALK_TILES_PER_S * (state.accMs ?? 0)) / 1000;
-  if (state.monster?.x !== undefined) x = Math.min(x, state.monster.x - B.ENGAGE_TILES);
-  return {
-    x,
-    walking,
-    monsterX: state.monster ? (state.monster.x ?? x + B.ENGAGE_TILES) : null,
-    sight: B.SIGHT_TILES,
-  };
+  if (walking) x = Math.min(x + B.WALK_TILES_PER_S * t, near - B.ENGAGE_TILES);
+  const info = (c) => pick(creature(c.id), ['name', 'assetKey', 'boss']);
+  const creatures = list.map((c) => ({
+    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), fighting: false,
+    x: Math.max(x + B.ENGAGE_TILES, c.x + (c.dir ?? 0) * B.CREATURE_TILES_PER_S * t),
+    dir: c.dir ?? 0,
+  }));
+  const m = state.monster;
+  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), fighting: true, x: m.x ?? x + B.ENGAGE_TILES, dir: -1 });
+  return { x, walking, creatures, spawnAhead: B.SPAWN_AHEAD_TILES };
 }
 
 function pick(o, keys) {

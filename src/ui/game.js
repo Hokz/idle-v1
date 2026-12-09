@@ -125,15 +125,13 @@ function showGame() {
   ui.status = el('div', { class: 'status' });
   ui.player = el('div', { class: 'fighter' }, spriteCanvas(v.assetKey, TILE_PX / 16, 'east'), el('div', { class: 'mname' }, state.player.name));
   ui.player.style.left = `${PLAYER_PX}px`;
-  ui.monCanvas = spriteCanvas(null, TILE_PX / 16, 'west');
-  ui.monName = el('div', { class: 'mname' });
-  ui.monFill = el('div', { class: 'fill' });
-  ui.monster = el('div', { class: 'fighter empty' }, ui.monCanvas, ui.monName, el('div', { class: 'track' }, ui.monFill));
+  ui.creatureEls = new Map(); // uid -> { root, canvas, name, fill }
+  ui.monLeft = '0px';
   ui.death = el('div', { class: 'death hidden' });
   ui.ground = el('div', { class: 'ground' });
   ui.props = el('div', { class: 'props' });
   ui.propEls = new Map();
-  ui.world = el('div', { class: 'world' }, ui.ground, ui.props, ui.player, ui.monster);
+  ui.world = el('div', { class: 'world' }, ui.ground, ui.props, ui.player);
   paintGround();
   const arena = el('section', { class: 'panel arena' }, ui.status, ui.world, ui.death);
 
@@ -188,16 +186,6 @@ function draw() {
     }
   }
   drawMap(vw.map);
-  const mon = vw.monster;
-  const key = mon?.assetKey ?? '';
-  if (ui.monCanvas.dataset.key !== key) {
-    ui.monCanvas.dataset.key = key;
-    paint(ui.monCanvas);
-  }
-  ui.monster.classList.toggle('empty', !mon);
-  ui.monName.textContent = mon ? (mon.boss ? `Chefe ${mon.name}` : mon.name) : '';
-  ui.monster.classList.toggle('boss', Boolean(mon?.boss));
-  ui.monFill.style.width = mon ? pct(mon.hp / mon.maxHp) : '0%';
 
   for (const f of state.fx) {
     if (f.id <= ui.lastFx) continue;
@@ -205,12 +193,19 @@ function draw() {
       const n = el('div', { class: 'float loot' }, f.amount ? `+${f.amount} gold` : '',
         (f.items ?? []).map(({ id }) => spriteCanvas(ITEMS[id].assetKey, 2)));
       n.addEventListener('animationend', () => n.remove());
-      n.style.left = ui.monster.style.left;
+      n.style.left = ui.monLeft;
       n.style.marginLeft = `${((f.id * 53) % 60) - 30}px`;
       ui.world.append(n);
       continue;
     }
-    const target = f.on === 'monster' ? ui.monster : ui.player;
+    let target = ui.player;
+    if (f.on === 'monster') {
+      // on the map itself, so the number stays when the creature dies
+      target = el('div', { class: 'float-anchor' });
+      target.style.left = ui.monLeft;
+      ui.world.append(target);
+      setTimeout(() => target.remove(), 1200);
+    }
     const heal = f.on === 'heal' || f.on === 'mana';
     const n = el('div', { class: `float on-${f.on}${f.amount ? '' : ' zero'}` }, heal ? `+${f.amount}` : f.amount ? `-${f.amount}` : '0');
     n.style.marginLeft = `${((f.id * 37) % 40) - 20}px`;
@@ -249,7 +244,28 @@ function drawMap(m) {
   const left = (tx) => PLAYER_PX + (tx - m.x) * TILE_PX;
   ui.ground.style.backgroundPositionX = `${Math.round(-m.x * TILE_PX)}px`;
   ui.player.classList.toggle('walking', m.walking && state.phase !== 'dead');
-  if (m.monsterX !== null) ui.monster.style.left = `${Math.round(left(m.monsterX))}px`;
+  // every creature on the map, walking on its own (positions from the engine)
+  const alive = new Set();
+  for (const c of m.creatures) {
+    alive.add(c.uid);
+    let e = ui.creatureEls.get(c.uid);
+    if (!e) {
+      const canvas = spriteCanvas(c.assetKey, TILE_PX / 16, 'west');
+      const name = el('div', { class: 'mname' }, c.boss ? `Chefe ${c.name}` : c.name);
+      const fill = el('div', { class: 'fill' });
+      e = { root: el('div', { class: `fighter creature${c.boss ? ' boss' : ''}` }, canvas, name, el('div', { class: 'track' }, fill)), canvas, fill };
+      ui.world.append(e.root);
+      ui.creatureEls.set(c.uid, e);
+    }
+    const facing = c.dir > 0 ? 'east' : 'west';
+    if (e.canvas.dataset.facing !== facing) { e.canvas.dataset.facing = facing; paint(e.canvas); }
+    e.root.style.left = `${Math.round(left(c.x))}px`;
+    e.root.classList.toggle('fighting', c.fighting);
+    e.root.classList.toggle('walking', c.dir !== 0 && !c.fighting);
+    e.fill.style.width = pct(c.hp / c.maxHp);
+    if (c.fighting) ui.monLeft = e.root.style.left;
+  }
+  for (const [uid, e] of ui.creatureEls) if (!alive.has(uid)) { e.root.remove(); ui.creatureEls.delete(uid); }
   // decorations: a fixed pseudo-random pick per tile, so they scroll with the floor
   const first = Math.floor(m.x - PLAYER_PX / TILE_PX) - 1;
   const last = first + Math.ceil(ui.world.clientWidth / TILE_PX) + 2;
