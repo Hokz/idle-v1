@@ -187,15 +187,15 @@ export let TIER_CHECK_MS = 2000;
 // Transcendence: checked only if the character attacked in those 2 s. It gives the
 // Avatar stage 3 bonuses for 7 s: 15% less damage taken and every attack a critical
 // hit with 15% extra damage; it cannot trigger while the avatar is on.
-// The game has no Avatar yet (BACKLOG): the roll is ready, the effect is off
+// On since M12 (spells): the avatar bonuses apply to attacks and spells
 // (0 = off, 1 = on, editable in Ajustes).
-export let TRANSCENDENCE_EFFECT_ON = 0;
+export let TRANSCENDENCE_EFFECT_ON = 1;
 export let TRANSCENDENCE_MS = 7000;
 export let TRANSCENDENCE_DAMAGE_REDUCTION = 0.15;
 export let TRANSCENDENCE_CRITICAL_BONUS = 0.15;
 // Momentum (helmet): on a trigger, takes 2 s off the cooldown of every spell and of
-// the secondary group (not the primary group). The game has no spells yet
-// (BACKLOG): the roll is ready, the effect does nothing.
+// the secondary groups (not the primary groups attack and healing); M12, see
+// src/engine/spells.js momentum(). Source: Canary Player::triggerMomentum.
 export let MOMENTUM_COOLDOWN_MS = 2000;
 
 // --- Convergence (M10.5) -----------------------------------------------------------

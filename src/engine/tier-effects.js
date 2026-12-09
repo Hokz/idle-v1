@@ -54,15 +54,15 @@ export function onPlayerAttack(s) {
 }
 
 // Called on every combat tick. Every TIER_CHECK_MS (2 s) Momentum is rolled, and
-// Transcendence too if the character attacked in those 2 s. Momentum has no
-// effect while the game has no spells; Transcendence turns the avatar on only
-// with TRANSCENDENCE_EFFECT_ON (the game has no Avatar yet).
+// Transcendence too if the character attacked in those 2 s. The engine applies
+// Momentum to the spell cooldowns (M12); Transcendence turns the avatar on while
+// TRANSCENDENCE_EFFECT_ON is 1.
 export function onCombatTick(s, tickMs) {
   s.tierCheckMs = (s.tierCheckMs ?? C.TIER_CHECK_MS) - tickMs;
   if (s.tierCheckMs > 0) return [];
   s.tierCheckMs += C.TIER_CHECK_MS;
   const fx = [];
-  if (rolls(s, 'momentum')) fx.push('momentum'); // effect off: no spells (BACKLOG)
+  if (rolls(s, 'momentum')) fx.push('momentum'); // the engine cuts the spell cooldowns
   if (s.tierAttacked && !avatarOn(s) && rolls(s, 'transcendence') && C.TRANSCENDENCE_EFFECT_ON) {
     s.avatarUntil = s.timeMs + C.TRANSCENDENCE_MS;
     fx.push('transcendence');

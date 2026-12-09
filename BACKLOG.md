@@ -6,9 +6,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
   como easter egg. Não é exigência da licença.
 - Sprites maiores (32x32) para bosses, ou um efeito de escala/brilho para diferenciá-los dos monstros comuns.
 - Mapa: o M8 trouxe a grade 2D em SQM. Ficam para depois: chão e cenário por hunt, andares (z), mapas
-  desenhados com `src/map/` e `assets/maps/`, e magias de área.
+  desenhados com `src/map/` e `assets/maps/`.
 - Aviso de descanso automático configurável pelo jogador (limiar de HP/mana), hoje fixo em balance.js.
-- Magias de cura para Knight e Paladin usarem a mana (hoje sem uso no M1; poções e magias entram no M3).
 - Raridade e atributos aleatórios nos itens (M2 usa atributos fixos).
 - Efeito da comida (cheese, ham, meat): hoje é só loot para vender.
 - Perder itens ao morrer: fica para o M3, junto com o resto das regras de morte.
@@ -23,7 +22,12 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Forja: influenced some no server save; o jogo não tem server save (as criaturas da sala já somem ao morrer, trocar de hunt ou recomeçar a rodada).
 - Forja: dust de party (logout block, 30 campos, andares) depende de party.
 - Forja: Premium não existe; `FREE_DUST_TEST` em `src/data/forge.js` libera o dust para conta free e deve ser desligado quando houver Premium.
-- Forja: Momentum (capacete) depende de magias. A rolagem a cada 2 s em combate já existe; falta o efeito (-2 s no cooldown de cada magia e do grupo secundário, sem mexer no grupo primário).
-- Forja: Transcendence (calça) depende do Avatar. A rolagem a cada 2 s (se houve ataque) e os bônus do Avatar estágio 3 por 7 s já existem, desligados em `TRANSCENDENCE_EFFECT_ON` (aba Ajustes).
 - Forja: a chance do bônus "Dust enchido até o limite" não existe no Canary; fica em 0 (`FUSION_BONUS_DUST_FILLED`) até o usuário decidir.
 - Forja: Exaltation Overload acontece no global em datas anunciadas; o jogo ainda não tem calendário de eventos, então é uma chave em `src/data/forge.js` (desligada).
+- Magias (M12): ficaram de fora as de suporte (haste, buffs, utamo vita, summons, invisibilidade), runas, conjurações, dano contínuo (utori), cura de outros e de party (exura sio, utura mas sio), Recovery/Intense Recovery, Shield Bash/Shield Slam (usam a defesa do escudo), as de level 300 da Wheel of Destiny e o Monk.
+- Magias: as criaturas ainda não têm resistência ou fraqueza a elementos; hoje todo elemento causa dano cheio.
+- Magias: Death Echo aplica o eco de 50% na hora; no Canary ele cai 1 s depois na mesma área.
+- Magias: áreas diagonais (AREADIAGONAL_*) não entram; o personagem só olha para 4 direções. Front Sweep e Lesser Front Sweep usam a área WAVE6 do Canary, que pega só as 2 SQM ao lado do personagem; vale conferir no Tibia global.
+- Magias: Avatar of Steel/Light/Storm/Nature (level 300, Wheel) não existem; o Avatar só vem pelo Transcendence da forja.
+- Magias: o personagem não regenera mana durante o combate (regra do M1); no Tibia a regeneração continua lutando.
+- Magias: Premium não existe; `SPELL_PREMIUM_TEST` em `src/data/spells.js` libera as magias Premium para conta free.

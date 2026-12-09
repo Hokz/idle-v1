@@ -1,0 +1,214 @@
+// Spells in combat (M12). No DOM and no clock: time is state.timeMs, randomness
+// comes from the state's RNG. The numbers are in src/data/spells.js.
+//
+// state.spells = { cd: { spellId: readyAtMs }, groups: { group: readyAtMs } }
+//
+// The engine calls, on every combat tick:
+//   pickHeal(s)            healing spell to cast now, or null
+//   pickAttack(s, foes)    { spell, hits } attack spell to cast now, or null
+//   startCooldowns(s, sp)  after a cast
+//   momentum(s, ms)        Momentum (forge): ms off every spell and secondary group
+import * as D from '../data/spells.js';
+import { VOCATIONS } from '../data/vocations.js';
+import * as Items from './items.js';
+
+// The numbers in use: read live from src/data/spells.js. Tests lay values over
+// them with configure(); the game never does.
+let over = {};
+const C = new Proxy({}, { get: (_, k) => (k in over ? over[k] : D[k]) });
+export function configure(overrides) {
+  const before = over;
+  over = { ...over, ...overrides };
+  return () => { over = before; };
+}
+
+export function newSpellState() {
+  return { cd: {}, groups: {} };
+}
+
+export function spellsOn() {
+  return Boolean(C.SPELLS_ACTIVE);
+}
+
+// Why the character cannot cast a spell now (null = it can, cooldowns apart).
+export function spellProblem(s, sp) {
+  const p = s.player;
+  if (!sp.vocations.includes(p.vocation)) return 'outra vocação';
+  if (p.level < sp.level) return `precisa de level ${sp.level}`;
+  if (sp.premium && !s.premium && !C.SPELL_PREMIUM_TEST) return 'precisa de Premium';
+  if (sp.needsWeapon && !s.equipment?.weapon) return 'precisa de arma';
+  if (p.mana < sp.mana) return 'sem mana';
+  return null;
+}
+
+export function readyAt(s, sp) {
+  const st = s.spells ?? newSpellState();
+  return Math.max(st.cd[sp.id] ?? 0, st.groups[sp.group] ?? 0, sp.secondary ? st.groups[sp.secondary] ?? 0 : 0);
+}
+
+function usable(s, sp) {
+  return C.SPELL_ON[sp.id] !== 0 && !spellProblem(s, sp) && readyAt(s, sp) <= s.timeMs;
+}
+
+// Numbers the formulas read: level, magic level, weapon skill (with gear) and
+// the attack of the equipped weapon.
+export function formulaInputs(s) {
+  const p = s.player;
+  const voc = VOCATIONS[p.vocation];
+  const g = Items.gearStats(s);
+  return {
+    level: p.level,
+    ml: p.skills.magic?.value ?? 0,
+    skill: (p.skills[voc.skill]?.value ?? 0) + (voc.skill === 'magic' ? 0 : g.skill ?? 0),
+    attack: g.attack ?? 0,
+  };
+}
+
+function term(f, x) {
+  return ((f.lv ?? 0) * x.level + (f.ml ?? 0) * x.ml + (f.sk ?? 0) * x.skill + (f.at ?? 0) * x.attack + (f.ska ?? 0) * x.skill * x.attack + (f.c ?? 0)) * (f.x ?? 1);
+}
+
+// [min, max] of a spell with the multiplier of Ajustes.
+export function spellRange(s, sp, x = formulaInputs(s)) {
+  const k = sp.group === 'healing' ? C.SPELL_HEAL_FACTOR : C.SPELL_DAMAGE_FACTOR;
+  const a = Math.max(0, term(sp.min, x) * k);
+  const b = Math.max(0, term(sp.max, x) * k);
+  return [Math.min(a, b), Math.max(a, b)];
+}
+
+export function blockedByArmor(sp) {
+  return Boolean(sp.blockArmor);
+}
+
+// --- Areas on the grid of SQM -------------------------------------------------
+
+// Offsets {dx, dy} of an area, relative to its centre, turned to `facing`
+// (areas are written looking north).
+export function areaOffsets(name, facing = 'north') {
+  const rows = D.AREAS[name];
+  let cr = 0, cc = 0;
+  rows.forEach((r, i) => { const j = r.indexOf('3'); if (j >= 0) { cr = i; cc = j; } });
+  const out = [];
+  rows.forEach((r, i) => [...r].forEach((ch, j) => {
+    if (ch !== '1' && ch !== '3') return;
+    const x = j - cc, y = i - cr;
+    const [dx, dy] = facing === 'east' ? [-y, x] : facing === 'south' ? [-x, -y] : facing === 'west' ? [y, -x] : [x, y];
+    out.push({ dx, dy, centre: ch === '3' });
+  }));
+  return out;
+}
+
+const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+// SQM the spell reaches and the foes on them. `foes` = [{ x, y, ... }], the
+// target first. Returns { cells: [{x,y}], hits: [foe] }.
+export function spellTargets(s, sp, foes) {
+  const target = foes[0];
+  if (sp.target === 'target') return target ? { cells: [{ x: target.x, y: target.y }], hits: [target] } : { cells: [], hits: [] };
+  if (sp.target === 'chain') {
+    if (!target) return { cells: [], hits: [] };
+    const hits = [target];
+    while (hits.length < sp.chainTargets) {
+      const last = hits[hits.length - 1];
+      const next = foes.filter((f) => !hits.includes(f) && cheb(f, last) <= sp.chainSqm).sort((a, b) => cheb(a, last) - cheb(b, last))[0];
+      if (!next) break;
+      hits.push(next);
+    }
+    return { cells: hits.map((f) => ({ x: f.x, y: f.y })), hits };
+  }
+  let centre, facing = 'north', skipCentre = true;
+  if (sp.target === 'targetArea') {
+    if (!target) return { cells: [], hits: [] };
+    centre = target;
+    skipCentre = false;
+  } else {
+    centre = s.pos;
+    if (sp.target === 'direction') facing = s.facing ?? 'east';
+  }
+  const cells = areaOffsets(sp.area, facing).filter((o) => !(o.centre && skipCentre)).map((o) => ({ x: centre.x + o.dx, y: centre.y + o.dy }));
+  const hits = foes.filter((f) => cells.some((c) => c.x === f.x && c.y === f.y));
+  return { cells, hits };
+}
+
+// --- Choosing what to cast ----------------------------------------------------
+
+// Below SPELL_HEAL_BELOW of max HP: the ready healing spell with the biggest
+// average heal (ties: less mana).
+export function pickHeal(s) {
+  if (!spellsOn()) return null;
+  if (s.player.hp >= C.SPELL_HEAL_BELOW * Items.maxHpOf(s)) return null;
+  const x = formulaInputs(s);
+  let best = null, bestHeal = 0;
+  for (const sp of D.spellsOf(s.player.vocation)) {
+    if (sp.group !== 'healing' || !usable(s, sp)) continue;
+    const [a, b] = spellRange(s, sp, x);
+    const avg = (a + b) / 2;
+    if (avg > bestHeal || (avg === bestHeal && best && sp.mana < best.mana)) { best = sp; bestHeal = avg; }
+  }
+  return best;
+}
+
+// The ready attack spell with the most expected damage over every foe its area
+// hits; only while the mana left stays at or above SPELL_MANA_RESERVE.
+// `armorOf(foe)` gives the armor a weapon spell has to get through.
+export function pickAttack(s, foes, armorOf = () => 0) {
+  if (!spellsOn() || !foes.length) return null;
+  const x = formulaInputs(s);
+  const keep = C.SPELL_MANA_RESERVE * Items.maxManaOf(s);
+  let best = null, bestDmg = 0;
+  for (const sp of D.spellsOf(s.player.vocation)) {
+    if (sp.group !== 'attack' || !usable(s, sp)) continue;
+    if (s.player.mana - sp.mana < keep) continue;
+    const { hits, cells } = spellTargets(s, sp, foes);
+    if (!hits.length) continue;
+    const [a, b] = spellRange(s, sp, x);
+    const avg = (a + b) / 2;
+    const blocked = blockedByArmor(sp);
+    let total = 0;
+    for (const f of hits) {
+      const armor = blocked ? 0.75 * armorOf(f) : 0; // armor takes armor/2..armor off
+      const dealt = Math.max(0, avg - armor) + (sp.echo ? Math.max(0, avg * sp.echo - armor) : 0);
+      total += Math.min(dealt, f.hp); // damage beyond the creature's HP is wasted
+    }
+    if (total > bestDmg || (total === bestDmg && best && sp.mana < best.spell.mana)) { best = { spell: sp, hits, cells }; bestDmg = total; }
+  }
+  return best;
+}
+
+export function startCooldowns(s, sp) {
+  s.spells ??= newSpellState();
+  const t = s.timeMs;
+  s.spells.cd[sp.id] = t + sp.cooldownMs;
+  s.spells.groups[sp.group] = Math.max(s.spells.groups[sp.group] ?? 0, t + sp.groupMs);
+  if (sp.secondary) s.spells.groups[sp.secondary] = Math.max(s.spells.groups[sp.secondary] ?? 0, t + sp.secondaryMs);
+}
+
+// Momentum: `ms` off the cooldown of every spell and of the secondary groups;
+// the primary groups (attack, healing) are not touched. Returns true if any
+// cooldown was running.
+export function momentum(s, ms) {
+  if (!s.spells) return false;
+  let any = false;
+  const cut = (obj, k) => {
+    if ((obj[k] ?? 0) <= s.timeMs) return;
+    any = true;
+    obj[k] = Math.max(s.timeMs, obj[k] - ms);
+  };
+  for (const id of Object.keys(s.spells.cd)) cut(s.spells.cd, id);
+  for (const g of Object.keys(s.spells.groups)) if (!D.PRIMARY_GROUPS.includes(g)) cut(s.spells.groups, g);
+  return any;
+}
+
+// For the UI: the vocation's spells with what blocks each one and when it is ready.
+export function spellsView(s) {
+  const x = formulaInputs(s);
+  return D.spellsOf(s.player.vocation).map((sp) => {
+    const [min, max] = spellRange(s, sp, x);
+    const problem = spellProblem(s, sp);
+    return {
+      id: sp.id, name: sp.name, words: sp.words, level: sp.level, mana: sp.mana, group: sp.group, secondary: sp.secondary ?? null,
+      element: sp.element, min: Math.round(min), max: Math.round(max), cooldownMs: sp.cooldownMs, on: C.SPELL_ON[sp.id] !== 0,
+      problem: problem === 'sem mana' ? null : problem, waitMs: Math.max(0, readyAt(s, sp) - s.timeMs),
+    };
+  });
+}

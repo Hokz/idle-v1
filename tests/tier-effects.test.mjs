@@ -98,13 +98,14 @@ test('Momentum and Transcendence are checked every 2 s of combat, Transcendence 
   assert.equal(s.tierAttacked, false, 'the attack window starts again');
 });
 
-test('Transcendence: effect off by default (no Avatar in the game); on, it gives the avatar for 7 s', () => {
-  assert.equal(F.TRANSCENDENCE_EFFECT_ON, 0);
+test('Transcendence: on by default since spells (M12); off, it never triggers; on, it gives the avatar for 7 s', () => {
+  assert.equal(F.TRANSCENDENCE_EFFECT_ON, 1);
+  applyTuning({ 'forja-efeitos': { TRANSCENDENCE_EFFECT_ON: 0 } });
   let s = char();
   wear(s, 'legs', 'plate_legs', 10);
   for (let i = 0; i < 20000; i++) { s.tierAttacked = true; assert.ok(!onCombatTick(s, 2000).includes('transcendence')); }
   assert.equal(avatarOn(s), false);
-  applyTuning({ 'forja-efeitos': { TRANSCENDENCE_EFFECT_ON: 1 } });
+  applyTuning({});
   try {
     s = char();
     wear(s, 'legs', 'plate_legs', 3);
@@ -127,7 +128,7 @@ test('Transcendence: effect off by default (no Avatar in the game); on, it gives
   } finally { applyTuning({}); }
 });
 
-test('Momentum rolls (ready) but does nothing (no spells yet)', () => {
+test('Momentum rolls every 2 s with the chance of its tier (the engine applies it to spells)', () => {
   assert.equal(F.MOMENTUM_COOLDOWN_MS, 2000);
   const s = char();
   wear(s, 'head', 'knight_helmet', 10);

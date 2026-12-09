@@ -1,0 +1,188 @@
+// Spells (M12). Attack spells with direct damage and healing spells on oneself,
+// for the four vocations, up to level 299.
+//
+// SOURCE: every number below was read from the Canary spell scripts (open-source
+// server that reproduces Tibia global) in the user's fork Hokz/canary, commit
+// f6b81a8 (2026-09-18), the same source as the PDF "Magias do Tibia por vocação".
+// `src` is the script under data/scripts/spells/. Formulas there:
+//   mages, paladins (magic): min = level/5 + maglevel*a + b   (healing: level*0.2)
+//   knights, paladins (weapon): by skill and weapon attack, see each spell
+// Each min/max below is written as
+//   (lv*level + ml*magicLevel + sk*skill + at*attack + ska*skill*attack + c) * x
+// (missing keys are 0, x defaults to 1). skill = the vocation weapon skill
+// (melee or distance, with gear bonus), attack = attack of the equipped weapon.
+// Ethereal Barrage: damage = 40*(skill/100)*(attack/10) + level/5 (Canary
+// Player::calculateFlatDamageHealing is ceil(level/5) below level 500), +-10%.
+//
+// target: 'target' the creature being fought; 'self' area centred on the character
+// (the character's own SQM is not hit); 'direction' wave/beam in front of the
+// character; 'targetArea' area centred on the target; 'chain' the target and up to
+// chainTargets-1 more, each within chainSqm of the previous one.
+// Armor: only spells with blockArmor are reduced by the target's armor
+// (scripts with COMBAT_PARAM_BLOCKARMOR); elemental damage is not. The game has no
+// elemental resistances yet (BACKLOG), so every element does full damage.
+// Groups: every spell has its own cooldown and puts its group (attack or healing,
+// the primary groups) on cooldown; some also use a secondary group. Momentum
+// (forge) takes time off the spell cooldowns and the secondary groups only.
+// Left for later (BACKLOG): support spells, runes, conjuring, damage over time
+// (utori), healing others/party, level 300 spells (Wheel of Destiny) and Monk.
+import { defineTuningLeaves, leaves } from './tuning.js';
+
+export const SPELL_SOURCE = 'Canary (Hokz/canary f6b81a8, 2026-09-18), data/scripts/spells/';
+
+export const GROUP_NAMES = { attack: 'Ataque', healing: 'Cura', special: 'Especial', focus: 'Focus', greatbeams: 'Great Beams', ultimatestrikes: 'Ultimate Strikes' };
+export const PRIMARY_GROUPS = ['attack', 'healing'];
+export const ELEMENT_NAMES = { physical: 'físico', fire: 'fogo', energy: 'energia', earth: 'terra', ice: 'gelo', holy: 'sagrado', death: 'morte', heal: 'cura' };
+
+// Areas (Canary data/scripts/lib/register_spells.lua; DIAMOND5 is the area written
+// in divine_barrage.lua / ethereal_barrage.lua). 1 = hit, 3 = centre: the
+// character (not hit) for 'self' and 'direction', the target (hit) for 'targetArea'.
+// Waves and beams are drawn with the character at the bottom, looking up.
+export const AREAS = {
+  SQUARE1X1: ['111', '131', '111'],
+  CIRCLE2X2: ['01110', '11111', '11311', '11111', '01110'],
+  CIRCLE3X3: ['0011100', '0111110', '1111111', '1113111', '1111111', '0111110', '0011100'],
+  CIRCLE5X5: ['00000100000', '00001110000', '00011111000', '00111111100', '01111111110', '11111311111', '01111111110', '00111111100', '00011111000', '00001110000', '00000100000'],
+  CIRCLE6X6: ['0000001000000', '0000011100000', '0000111110000', '0001111111000', '0011111111100', '0111111111110', '1111113111111', '0111111111110', '0011111111100', '0001111111000', '0000111110000', '0000011100000', '0000001000000'],
+  DIAMOND5: ['01110', '11111', '11311', '11111', '01110'],
+  WAVE4: ['11111', '01110', '01110', '00300'],
+  WAVE6: ['00000', '01310', '00000'],
+  WAVE7: ['11111', '11111', '01110', '01110', '00300'],
+  SQUAREWAVE5: ['111', '111', '111', '010', '030'],
+  SHORTWAVE3: ['111', '111', '030'],
+  BEAM5: ['1', '1', '1', '1', '3'],
+  BEAM6: ['1', '1', '1', '1', '1', '3'],
+  BEAM8: ['1', '1', '1', '1', '1', '1', '1', '3'],
+};
+
+export const SPELLS = {
+  bruise_bane: { name: "Bruise Bane", words: 'exura infir ico', vocations: ['knight'], group: 'healing', level: 1, mana: 10, premium: false, cooldownMs: 1000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0.2, ml: 1.795 }, max: { lv: 0.2, ml: 1.795, c: 5 }, src: "healing/bruise_bane.lua" },
+  wound_cleansing: { name: "Wound Cleansing", words: 'exura ico', vocations: ['knight'], group: 'healing', level: 8, mana: 60, premium: false, cooldownMs: 1000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0.2, ml: 4, c: 25 }, max: { lv: 0.2, ml: 7.95, c: 51 }, src: "healing/wound_cleansing.lua" },
+  intense_wound_cleansing: { name: "Intense Wound Cleansing", words: 'exura gran ico', vocations: ['knight'], group: 'healing', level: 80, mana: 300, premium: true, cooldownMs: 600000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0.2, ml: 70, c: 438 }, max: { lv: 0.2, ml: 92, c: 544 }, src: "healing/intense_wound_cleansing.lua" },
+  magic_patch: { name: "Magic Patch", words: 'exura infir', vocations: ['paladin', 'sorcerer', 'druid'], group: 'healing', level: 1, mana: 6, premium: false, cooldownMs: 1000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0, ml: 0.1614, c: 8 }, max: { lv: 0, ml: 0.2468, c: 15 }, src: "healing/magic_patch.lua" },
+  light_healing: { name: "Light Healing", words: 'exura', vocations: ['paladin', 'sorcerer', 'druid'], group: 'healing', level: 8, mana: 20, premium: false, cooldownMs: 1000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0.2, ml: 1.4, c: 8 }, max: { lv: 0.2, ml: 1.795, c: 11 }, src: "healing/light_healing.lua" },
+  intense_healing: { name: "Intense Healing", words: 'exura gran', vocations: ['paladin', 'sorcerer', 'druid'], group: 'healing', level: 20, mana: 70, premium: false, cooldownMs: 1000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0.2, ml: 3.184, c: 20 }, max: { lv: 0.2, ml: 5.59, c: 35 }, src: "healing/intense_healing.lua" },
+  divine_healing: { name: "Divine Healing", words: 'exura san', vocations: ['paladin'], group: 'healing', level: 35, mana: 160, premium: false, cooldownMs: 1000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0.2, ml: 7.22, c: 44 }, max: { lv: 0.2, ml: 12.79, c: 79 }, src: "healing/divine_healing.lua" },
+  salvation: { name: "Salvation", words: 'exura gran san', vocations: ['paladin'], group: 'healing', level: 60, mana: 210, premium: true, cooldownMs: 1000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0.2, ml: 15, c: 94 }, max: { lv: 0.2, ml: 25, c: 156 }, src: "healing/salvation.lua" },
+  ultimate_healing: { name: "Ultimate Healing", words: 'exura vita', vocations: ['sorcerer', 'druid'], group: 'healing', level: 30, mana: 160, premium: false, cooldownMs: 1000, groupMs: 1000, element: 'heal', target: 'self', min: { lv: 0.2, ml: 6.8, c: 42 }, max: { lv: 0.2, ml: 12.9, c: 90 }, src: "healing/ultimate_healing.lua" },
+  lesser_front_sweep: { name: "Lesser Front Sweep", words: 'exori infir min', vocations: ['knight'], group: 'attack', level: 1, mana: 6, premium: true, needsWeapon: true, cooldownMs: 6000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'direction', area: 'WAVE6', min: { ska: 0.02, c: 7, lv: 0.2, x: 1.1 }, max: { ska: 0.04, c: 14, lv: 0.2, x: 1.1 }, src: "attack/lesser_front_sweep.lua" },
+  brutal_strike: { name: "Brutal Strike", words: 'exori ico', vocations: ['knight'], group: 'attack', level: 16, mana: 30, premium: false, needsWeapon: true, cooldownMs: 6000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'target', min: { ska: 0.02, c: 4, lv: 0.2, x: 1.28 }, max: { ska: 0.04, c: 9, lv: 0.2, x: 1.28 }, src: "attack/brutal_strike.lua" },
+  whirlwind_throw: { name: "Whirlwind Throw", words: 'exori hur', vocations: ['knight'], group: 'attack', level: 28, mana: 40, premium: true, needsWeapon: true, cooldownMs: 6000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'target', min: { lv: 0.2, sk: 0.333333, at: 0.333333, x: 1.28 }, max: { lv: 0.2, sk: 1, at: 1, x: 1.28 }, src: "attack/whirlwind_throw.lua" },
+  groundshaker: { name: "Groundshaker", words: 'exori mas', vocations: ['knight'], group: 'attack', level: 33, mana: 160, premium: true, needsWeapon: true, cooldownMs: 8000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'self', area: 'CIRCLE3X3', min: { lv: 0.2, sk: 0.5, at: 0.5, x: 1.28 }, max: { lv: 0.2, sk: 1.1, at: 1.1, x: 1.28 }, src: "attack/groundshaker.lua" },
+  berserk: { name: "Berserk", words: 'exori', vocations: ['knight'], group: 'attack', level: 35, mana: 115, premium: true, needsWeapon: true, cooldownMs: 4000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'self', area: 'SQUARE1X1', min: { lv: 0.2, sk: 0.5, at: 0.5, x: 1.1 }, max: { lv: 0.2, sk: 1.5, at: 1.5, x: 1.1 }, src: "attack/berserk.lua" },
+  front_sweep: { name: "Front Sweep", words: 'exori min', vocations: ['knight'], group: 'attack', level: 70, mana: 200, premium: true, needsWeapon: true, cooldownMs: 6000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'direction', area: 'WAVE6', min: { ska: 0.04, c: 31, lv: 0.2, x: 1.1 }, max: { ska: 0.08, c: 45, lv: 0.2, x: 1.1 }, src: "attack/front_sweep.lua" },
+  fierce_berserk: { name: "Fierce Berserk", words: 'exori gran', vocations: ['knight'], group: 'attack', level: 90, mana: 340, premium: true, needsWeapon: true, cooldownMs: 6000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'self', area: 'SQUARE1X1', min: { lv: 0.2, sk: 1.1, at: 2.2, x: 1.1 }, max: { lv: 0.2, sk: 3, at: 6, x: 1.1 }, src: "attack/fierce_berserk.lua" },
+  annihilation: { name: "Annihilation", words: 'exori gran ico', vocations: ['knight'], group: 'attack', level: 110, mana: 300, premium: true, needsWeapon: true, cooldownMs: 30000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'target', min: { ska: 0.17, c: 13, lv: 0.2, x: 1.28 }, max: { ska: 0.2, c: 34, lv: 0.2, x: 1.28 }, src: "attack/annihilation.lua" },
+  lesser_ethereal_spear: { name: "Lesser Ethereal Spear", words: 'exori infir con', vocations: ['paladin'], group: 'attack', level: 1, mana: 6, premium: true, cooldownMs: 2000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'target', min: { lv: 0.2, sk: 0.333333, c: 3 }, max: { lv: 0.2, sk: 1, c: 9 }, src: "attack/lesser_ethereal_spear.lua" },
+  ethereal_spear: { name: "Ethereal Spear", words: 'exori con', vocations: ['paladin'], group: 'attack', level: 23, mana: 25, premium: true, cooldownMs: 2000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'target', min: { lv: 0.2, sk: 0.333333, c: 8.333333 }, max: { lv: 0.2, sk: 1, c: 25 }, src: "attack/ethereal_spear.lua" },
+  divine_missile: { name: "Divine Missile", words: 'exori san', vocations: ['paladin'], group: 'attack', level: 40, mana: 20, premium: true, cooldownMs: 2000, groupMs: 2000, element: 'holy', target: 'target', min: { lv: 0.2, ml: 1.79, c: 11 }, max: { lv: 0.2, ml: 3, c: 18 }, src: "attack/divine_missile.lua" },
+  divine_caldera: { name: "Divine Caldera", words: 'exevo mas san', vocations: ['paladin'], group: 'attack', level: 50, mana: 160, premium: true, cooldownMs: 4000, groupMs: 2000, element: 'holy', target: 'self', area: 'CIRCLE3X3', min: { lv: 0.2, ml: 4.3, c: 0 }, max: { lv: 0.2, ml: 6.4, c: 0 }, src: "attack/divine_caldera.lua" },
+  ethereal_barrage: { name: "Ethereal Barrage", words: 'exori dir moe', vocations: ['paladin'], group: 'attack', level: 60, mana: 135, premium: true, needsWeapon: true, cooldownMs: 4000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'targetArea', area: 'DIAMOND5', min: { ska: 0.036, lv: 0.18 }, max: { ska: 0.044, lv: 0.22 }, src: "attack/ethereal_barrage.lua" },
+  divine_barrage: { name: "Divine Barrage", words: 'exori dir san', vocations: ['paladin'], group: 'attack', level: 70, mana: 175, premium: true, cooldownMs: 4000, groupMs: 2000, element: 'holy', target: 'targetArea', area: 'DIAMOND5', min: { lv: 0.2, ml: 3.7, c: 0 }, max: { lv: 0.2, ml: 5.6, c: 0 }, src: "attack/divine_barrage.lua" },
+  strong_ethereal_spear: { name: "Strong Ethereal Spear", words: 'exori gran con', vocations: ['paladin'], group: 'attack', level: 90, mana: 55, premium: true, cooldownMs: 8000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'target', min: { lv: 0.2, sk: 4.6, at: 0.00092, c: 7 }, max: { lv: 0.2, sk: 6.6, at: 0.00176, c: 13 }, src: "attack/strong_ethereal_spear.lua" },
+  buzz: { name: "Buzz", words: 'exori infir vis', vocations: ['sorcerer'], group: 'attack', level: 1, mana: 6, premium: false, cooldownMs: 2000, groupMs: 2000, element: 'energy', target: 'target', min: { lv: 0.2, ml: 0.4, c: 3 }, max: { lv: 0.2, ml: 0.7, c: 5 }, src: "attack/buzz.lua" },
+  scorch: { name: "Scorch", words: 'exevo infir flam hur', vocations: ['sorcerer'], group: 'attack', level: 1, mana: 8, premium: false, cooldownMs: 4000, groupMs: 2000, element: 'fire', target: 'direction', area: 'WAVE4', min: { lv: 0.2, ml: 0.3, c: 2 }, max: { lv: 0.2, ml: 0.6, c: 4 }, src: "attack/scorch.lua" },
+  chill_out: { name: "Chill Out", words: 'exevo infir frigo hur', vocations: ['druid'], group: 'attack', level: 1, mana: 8, premium: false, cooldownMs: 4000, groupMs: 2000, element: 'ice', target: 'direction', area: 'WAVE4', min: { lv: 0.2, ml: 0.3, c: 2 }, max: { lv: 0.2, ml: 0.6, c: 4 }, src: "attack/chill_out.lua" },
+  mud_attack: { name: "Mud Attack", words: 'exori infir tera', vocations: ['druid'], group: 'attack', level: 1, mana: 6, premium: false, cooldownMs: 2000, groupMs: 2000, element: 'earth', target: 'target', min: { lv: 0.2, ml: 0.4, c: 3 }, max: { lv: 0.2, ml: 0.7, c: 5 }, src: "attack/mud_attack.lua" },
+  apprentices_strike: { name: "Apprentice's Strike", words: 'exori min flam', vocations: ['sorcerer', 'druid'], group: 'attack', level: 8, mana: 6, premium: false, cooldownMs: 2000, groupMs: 2000, element: 'fire', target: 'target', min: { lv: 0.2, ml: 0.4, c: 3 }, max: { lv: 0.2, ml: 0.7, c: 5 }, src: "attack/apprentice's_strike.lua" },
+  energy_strike: { name: "Energy Strike", words: 'exori vis', vocations: ['sorcerer', 'druid'], group: 'attack', level: 12, mana: 20, premium: true, cooldownMs: 2000, groupMs: 2000, element: 'energy', target: 'target', min: { lv: 0.2, ml: 1.403, c: 8 }, max: { lv: 0.2, ml: 2.203, c: 13 }, src: "attack/energy_strike.lua" },
+  terra_strike: { name: "Terra Strike", words: 'exori tera', vocations: ['sorcerer', 'druid'], group: 'attack', level: 13, mana: 20, premium: false, cooldownMs: 2000, groupMs: 2000, element: 'earth', target: 'target', min: { lv: 0.2, ml: 1.403, c: 8 }, max: { lv: 0.2, ml: 2.203, c: 13 }, src: "attack/terra_strike.lua" },
+  flame_strike: { name: "Flame Strike", words: 'exori flam', vocations: ['sorcerer', 'druid'], group: 'attack', level: 14, mana: 20, premium: true, cooldownMs: 2000, groupMs: 2000, element: 'fire', target: 'target', min: { lv: 0.2, ml: 1.403, c: 8 }, max: { lv: 0.2, ml: 2.203, c: 13 }, src: "attack/flame_strike.lua" },
+  ice_strike: { name: "Ice Strike", words: 'exori frigo', vocations: ['sorcerer', 'druid'], group: 'attack', level: 15, mana: 20, premium: true, cooldownMs: 2000, groupMs: 2000, element: 'ice', target: 'target', min: { lv: 0.2, ml: 1.403, c: 8 }, max: { lv: 0.2, ml: 2.203, c: 13 }, src: "attack/ice_strike.lua" },
+  death_strike: { name: "Death Strike", words: 'exori mort', vocations: ['sorcerer'], group: 'attack', level: 16, mana: 20, premium: true, cooldownMs: 2000, groupMs: 2000, element: 'death', target: 'target', min: { lv: 0.2, ml: 1.403, c: 8 }, max: { lv: 0.2, ml: 2.203, c: 13 }, src: "attack/death_strike.lua" },
+  physical_strike: { name: "Physical Strike", words: 'exori moe ico', vocations: ['druid'], group: 'attack', level: 16, mana: 20, premium: true, cooldownMs: 2000, groupMs: 2000, element: 'physical', blockArmor: true, target: 'target', min: { lv: 0.2, ml: 1.403, c: 8 }, max: { lv: 0.2, ml: 2.203, c: 13 }, src: "attack/physical_strike.lua" },
+  fire_wave: { name: "Fire Wave", words: 'exevo flam hur', vocations: ['sorcerer'], group: 'attack', level: 18, mana: 25, premium: true, cooldownMs: 4000, groupMs: 2000, element: 'fire', target: 'direction', area: 'WAVE4', min: { lv: 0.2, ml: 1.25, c: 4 }, max: { lv: 0.2, ml: 2, c: 12 }, src: "attack/fire_wave.lua" },
+  ice_wave: { name: "Ice Wave", words: 'exevo frigo hur', vocations: ['druid'], group: 'attack', level: 18, mana: 25, premium: false, cooldownMs: 4000, groupMs: 2000, element: 'ice', target: 'direction', area: 'WAVE4', min: { lv: 0.2, ml: 0.81, c: 4 }, max: { lv: 0.2, ml: 2, c: 12 }, src: "attack/ice_wave.lua" },
+  energy_beam: { name: "Energy Beam", words: 'exevo vis lux', vocations: ['sorcerer'], group: 'attack', level: 23, mana: 40, premium: false, cooldownMs: 4000, groupMs: 2000, element: 'energy', target: 'direction', area: 'BEAM5', min: { lv: 0.2, ml: 1.8, c: 11 }, max: { lv: 0.2, ml: 3, c: 19 }, src: "attack/energy_beam.lua" },
+  great_energy_beam: { name: "Great Energy Beam", words: 'exevo gran vis lux', vocations: ['sorcerer'], group: 'attack', secondary: 'greatbeams', level: 29, mana: 110, premium: false, cooldownMs: 6000, groupMs: 2000, secondaryMs: 6000, element: 'energy', target: 'direction', area: 'BEAM8', min: { lv: 0.2, ml: 3.65, c: 0 }, max: { lv: 0.2, ml: 6.38, c: 0 }, src: "attack/great_energy_beam.lua" },
+  energy_wave: { name: "Energy Wave", words: 'exevo vis hur', vocations: ['sorcerer'], group: 'attack', level: 38, mana: 170, premium: false, cooldownMs: 8000, groupMs: 2000, element: 'energy', target: 'direction', area: 'SQUAREWAVE5', min: { lv: 0.2, ml: 4.5, c: 0 }, max: { lv: 0.2, ml: 9, c: 0 }, src: "attack/energy_wave.lua" },
+  great_fire_wave: { name: "Great Fire Wave", words: 'exevo gran flam hur', vocations: ['sorcerer'], group: 'attack', level: 38, mana: 120, premium: true, cooldownMs: 4000, groupMs: 2000, element: 'fire', target: 'direction', area: 'WAVE7', min: { lv: 0.2, ml: 2.8, c: 16 }, max: { lv: 0.2, ml: 4.4, c: 28 }, src: "attack/great_fire_wave.lua" },
+  terra_wave: { name: "Terra Wave", words: 'exevo tera hur', vocations: ['druid'], group: 'attack', level: 38, mana: 170, premium: true, cooldownMs: 4000, groupMs: 2000, element: 'earth', target: 'direction', area: 'SQUAREWAVE5', min: { lv: 0.2, ml: 3.5, c: 0 }, max: { lv: 0.2, ml: 7, c: 0 }, src: "attack/terra_wave.lua" },
+  strong_ice_wave: { name: "Strong Ice Wave", words: 'exevo gran frigo hur', vocations: ['druid'], group: 'attack', level: 40, mana: 170, premium: false, cooldownMs: 4000, groupMs: 2000, element: 'ice', target: 'direction', area: 'SHORTWAVE3', min: { lv: 0.2, ml: 4.2, c: 18.67 }, max: { lv: 0.2, ml: 7.09, c: 44.8 }, src: "attack/strong_ice_wave.lua" },
+  lightning: { name: "Lightning", words: 'exori amp vis', vocations: ['sorcerer'], group: 'attack', secondary: 'special', level: 55, mana: 60, premium: true, cooldownMs: 8000, groupMs: 2000, secondaryMs: 8000, element: 'energy', target: 'target', min: { lv: 0.2, ml: 3.5, c: 19 }, max: { lv: 0.2, ml: 5.3, c: 33 }, src: "attack/lightning.lua" },
+  rage_of_the_skies: { name: "Rage of the Skies", words: 'exevo gran mas vis', vocations: ['sorcerer'], group: 'attack', secondary: 'focus', level: 55, mana: 600, premium: true, cooldownMs: 40000, groupMs: 4000, secondaryMs: 40000, element: 'energy', target: 'self', area: 'CIRCLE6X6', min: { lv: 0.2, ml: 7, c: 0 }, max: { lv: 0.2, ml: 14, c: 0 }, src: "attack/rage_of_the_skies.lua" },
+  wrath_of_nature: { name: "Wrath of Nature", words: 'exevo gran mas tera', vocations: ['druid'], group: 'attack', secondary: 'focus', level: 55, mana: 700, premium: true, cooldownMs: 40000, groupMs: 4000, secondaryMs: 40000, element: 'earth', target: 'self', area: 'CIRCLE6X6', min: { lv: 0.2, ml: 5.8, c: 0 }, max: { lv: 0.2, ml: 11.7, c: 0 }, src: "attack/wrath_of_nature.lua" },
+  hells_core: { name: "Hell's Core", words: 'exevo gran mas flam', vocations: ['sorcerer'], group: 'attack', secondary: 'focus', level: 60, mana: 1100, premium: true, cooldownMs: 40000, groupMs: 4000, secondaryMs: 40000, element: 'fire', target: 'self', area: 'CIRCLE5X5', min: { lv: 0.2, ml: 10, c: 0 }, max: { lv: 0.2, ml: 14, c: 0 }, src: "attack/hells_core.lua" },
+  eternal_winter: { name: "Eternal Winter", words: 'exevo gran mas frigo', vocations: ['druid'], group: 'attack', secondary: 'focus', level: 60, mana: 1050, premium: true, cooldownMs: 40000, groupMs: 4000, secondaryMs: 40000, element: 'ice', target: 'self', area: 'CIRCLE5X5', min: { lv: 0.2, ml: 6, c: 0 }, max: { lv: 0.2, ml: 12, c: 0 }, src: "attack/eternal_winter.lua" },
+  great_death_beam: { name: "Great Death Beam", words: 'exevo max mort', vocations: ['sorcerer'], group: 'attack', secondary: 'greatbeams', level: 66, mana: 140, premium: false, cooldownMs: 10000, groupMs: 2000, secondaryMs: 6000, element: 'death', target: 'direction', area: 'BEAM6', min: { lv: 0.2, ml: 5.01, c: 0 }, max: { lv: 0.2, ml: 8.21, c: 0 }, src: "attack/great_death_beam.lua" },
+  strong_flame_strike: { name: "Strong Flame Strike", words: 'exori gran flam', vocations: ['sorcerer'], group: 'attack', secondary: 'special', level: 70, mana: 60, premium: true, cooldownMs: 8000, groupMs: 2000, secondaryMs: 8000, element: 'fire', target: 'target', min: { lv: 0.2, ml: 3.9, c: 22 }, max: { lv: 0.2, ml: 6.1, c: 39 }, src: "attack/strong_flame_strike.lua" },
+  strong_terra_strike: { name: "Strong Terra Strike", words: 'exori gran tera', vocations: ['druid'], group: 'attack', secondary: 'special', level: 70, mana: 60, premium: true, cooldownMs: 8000, groupMs: 2000, secondaryMs: 8000, element: 'earth', target: 'target', min: { lv: 0.2, ml: 3.6, c: 20 }, max: { lv: 0.2, ml: 5.6, c: 36 }, src: "attack/strong_terra_strike.lua" },
+  strong_energy_strike: { name: "Strong Energy Strike", words: 'exori gran vis', vocations: ['sorcerer'], group: 'attack', secondary: 'special', level: 80, mana: 60, premium: true, cooldownMs: 8000, groupMs: 2000, secondaryMs: 8000, element: 'energy', target: 'target', min: { lv: 0.2, ml: 3.9, c: 22 }, max: { lv: 0.2, ml: 6.1, c: 39 }, src: "attack/strong_energy_strike.lua" },
+  strong_ice_strike: { name: "Strong Ice Strike", words: 'exori gran frigo', vocations: ['druid'], group: 'attack', secondary: 'special', level: 80, mana: 60, premium: true, cooldownMs: 8000, groupMs: 2000, secondaryMs: 8000, element: 'ice', target: 'target', min: { lv: 0.2, ml: 3.6, c: 20 }, max: { lv: 0.2, ml: 5.6, c: 36 }, src: "attack/strong_ice_strike.lua" },
+  forked_thorns: { name: "Forked Thorns", words: 'exevo fur tera', vocations: ['druid'], group: 'attack', level: 80, mana: 180, premium: true, cooldownMs: 6000, groupMs: 2000, element: 'earth', target: 'chain', chainTargets: 6, chainSqm: 3, min: { lv: 0.2, ml: 3.9, c: 0 }, max: { lv: 0.2, ml: 6.4, c: 0 }, src: "attack/forked_thorns.lua" },
+  forked_glacier: { name: "Forked Glacier", words: 'exevo fur frigo', vocations: ['druid'], group: 'attack', level: 90, mana: 180, premium: true, cooldownMs: 6000, groupMs: 2000, element: 'ice', target: 'chain', chainTargets: 6, chainSqm: 3, min: { lv: 0.2, ml: 3.6, c: 0 }, max: { lv: 0.2, ml: 5.9, c: 0 }, src: "attack/forked_glacier.lua" },
+  ultimate_flame_strike: { name: "Ultimate Flame Strike", words: 'exori max flam', vocations: ['sorcerer'], group: 'attack', secondary: 'ultimatestrikes', level: 90, mana: 100, premium: true, cooldownMs: 30000, groupMs: 2000, secondaryMs: 30000, element: 'fire', target: 'target', min: { lv: 0.2, ml: 6.3, c: 49 }, max: { lv: 0.2, ml: 10.2, c: 77 }, src: "attack/ultimate_flame_strike.lua" },
+  ultimate_terra_strike: { name: "Ultimate Terra Strike", words: 'exori max tera', vocations: ['druid'], group: 'attack', secondary: 'ultimatestrikes', level: 90, mana: 100, premium: true, cooldownMs: 30000, groupMs: 2000, secondaryMs: 30000, element: 'earth', target: 'target', min: { lv: 0.2, ml: 5.85, c: 45.5 }, max: { lv: 0.2, ml: 9.5, c: 71.5 }, src: "attack/ultimate_terra_strike.lua" },
+  ultimate_energy_strike: { name: "Ultimate Energy Strike", words: 'exori max vis', vocations: ['sorcerer'], group: 'attack', secondary: 'ultimatestrikes', level: 100, mana: 100, premium: true, cooldownMs: 30000, groupMs: 2000, secondaryMs: 30000, element: 'energy', target: 'target', min: { lv: 0.2, ml: 6.3, c: 49 }, max: { lv: 0.2, ml: 10.2, c: 77 }, src: "attack/ultimate_energy_strike.lua" },
+  ultimate_ice_strike: { name: "Ultimate Ice Strike", words: 'exori max frigo', vocations: ['druid'], group: 'attack', secondary: 'ultimatestrikes', level: 100, mana: 100, premium: true, cooldownMs: 30000, groupMs: 2000, secondaryMs: 30000, element: 'ice', target: 'target', min: { lv: 0.2, ml: 5.85, c: 45.5 }, max: { lv: 0.2, ml: 9.5, c: 71.5 }, src: "attack/ultimate_ice_strike.lua" },
+  death_echo: { name: "Death Echo", words: 'exevo mort ora', vocations: ['sorcerer'], group: 'attack', level: 120, mana: 150, premium: true, cooldownMs: 6000, groupMs: 2000, element: 'death', target: 'self', area: 'CIRCLE2X2', echo: 0.5, min: { lv: 0.2, ml: 3, c: 0 }, max: { lv: 0.2, ml: 4.9, c: 0 }, src: "attack/death_echo.lua" },
+};
+for (const [id, sp] of Object.entries(SPELLS)) sp.id = id;
+
+// Spells a vocation has, by level.
+export function spellsOf(vocation) {
+  return Object.values(SPELLS).filter((sp) => sp.vocations.includes(vocation)).sort((a, b) => a.level - b.level);
+}
+
+// --- Automatic use (the game is idle: the character casts on its own) ---------
+// Rule (proposed 2026-12-09, adjustable in Ajustes):
+//  1. Healing: below SPELL_HEAL_BELOW of max HP, the healing spell that is ready
+//     and heals the most on average. Potions keep their own setting.
+//  2. Attack: whenever the attack group is free, the ready attack spell with the
+//     most expected damage over every creature its area hits; cast only if the
+//     mana left after it stays at or above SPELL_MANA_RESERVE of max mana.
+// Spell "on" flags (SPELL_ON) let the player leave a spell out (1 = uses, 0 = never).
+export let SPELLS_ACTIVE = 1;
+export let SPELL_HEAL_BELOW = 0.7;
+export let SPELL_MANA_RESERVE = 0.3;
+// Multipliers over the Tibia formulas (1 = the formula as it is). The game's
+// creatures have more HP than in Tibia and its magic level grows slower; this is
+// where the damage scale is adjusted if the user decides so.
+export let SPELL_DAMAGE_FACTOR = 1;
+export let SPELL_HEAL_FACTOR = 1;
+// Premium spells need a Premium account in Tibia. The game has no Premium yet:
+// with 1, free accounts use them too (same idea as FREE_DUST_TEST in forge.js).
+export let SPELL_PREMIUM_TEST = 1;
+export const SPELL_ON = Object.fromEntries(Object.keys(SPELLS).map((id) => [id, 1]));
+
+// --- Editable numbers (Ajustes) ----------------------------------------------
+defineTuningLeaves({
+  id: 'magias-uso',
+  title: 'Magias: uso automático',
+  items: [
+    { key: 'SPELLS_ACTIVE', field: { label: 'Magias ligadas (1 = sim, 0 = não)', unit: '', min: 0, max: 1, step: 1 }, get: () => SPELLS_ACTIVE, set: (x) => { SPELLS_ACTIVE = x; } },
+    { key: 'SPELL_HEAL_BELOW', field: { label: 'Cura com magia abaixo de (HP)', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => SPELL_HEAL_BELOW, set: (x) => { SPELL_HEAL_BELOW = x; } },
+    { key: 'SPELL_MANA_RESERVE', field: { label: 'Mana guardada para cura (ataque só acima disso)', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => SPELL_MANA_RESERVE, set: (x) => { SPELL_MANA_RESERVE = x; } },
+    { key: 'SPELL_DAMAGE_FACTOR', field: { label: 'Multiplicador do dano das magias', unit: '', min: 0, max: 100, step: 0.1 }, get: () => SPELL_DAMAGE_FACTOR, set: (x) => { SPELL_DAMAGE_FACTOR = x; } },
+    { key: 'SPELL_HEAL_FACTOR', field: { label: 'Multiplicador da cura das magias', unit: '', min: 0, max: 100, step: 0.1 }, get: () => SPELL_HEAL_FACTOR, set: (x) => { SPELL_HEAL_FACTOR = x; } },
+    { key: 'SPELL_PREMIUM_TEST', field: { label: 'Magias Premium liberadas sem Premium (1 = sim)', unit: '', min: 0, max: 1, step: 1 }, get: () => SPELL_PREMIUM_TEST, set: (x) => { SPELL_PREMIUM_TEST = x; } },
+    ...leaves('SPELL_ON', SPELL_ON, ([id]) => ({ label: `${SPELLS[id].name}: usar (1 = sim, 0 = não)`, unit: '', min: 0, max: 1, step: 1 })),
+  ],
+});
+
+const COEF = { lv: 'level', ml: 'magic level', sk: 'skill', at: 'ataque da arma', ska: 'skill × ataque', c: 'constante', x: 'multiplicador' };
+const FIELD = {
+  level: { label: 'level mínimo', unit: '', min: 1, max: 2000, step: 1 },
+  mana: { label: 'mana', unit: '', min: 0, max: 100000, step: 1 },
+  cooldownMs: { label: 'cooldown da magia (ms)', unit: '', min: 0, max: 3600000, step: 100 },
+  groupMs: { label: 'cooldown do grupo (ms)', unit: '', min: 0, max: 600000, step: 100 },
+  secondaryMs: { label: 'cooldown do grupo secundário (ms)', unit: '', min: 0, max: 600000, step: 100 },
+  chainTargets: { label: 'alvos da corrente', unit: '', min: 1, max: 50, step: 1 },
+  chainSqm: { label: 'distância da corrente (SQM)', unit: '', min: 1, max: 20, step: 1 },
+  echo: { label: 'eco: fração do dano', unit: '%', min: 0, max: 10, step: 0.05 },
+};
+for (const voc of ['knight', 'paladin', 'sorcerer', 'druid']) {
+  const own = Object.values(SPELLS).filter((sp) => sp.vocations[0] === voc); // shared spells listed once, under their first vocation
+  defineTuningLeaves({
+    id: `magias-${voc}`,
+    title: `Magias: ${voc[0].toUpperCase()}${voc.slice(1)}`,
+    items: own.flatMap((sp) => {
+      const nums = Object.fromEntries(Object.keys(FIELD).filter((k) => typeof sp[k] === 'number').map((k) => [k, sp[k]]));
+      return [
+        ...leaves(sp.id, nums, ([k]) => ({ ...FIELD[k], label: `${sp.name}: ${FIELD[k].label}` })).map((l) => ({ ...l, set: (x) => { sp[l.key.split('.')[1]] = x; }, get: () => sp[l.key.split('.')[1]] })),
+        ...leaves(`${sp.id}.min`, sp.min, ([k]) => ({ label: `${sp.name}: mínimo, ${COEF[k]}`, unit: '', min: -1e6, max: 1e6, step: 0.001 })),
+        ...leaves(`${sp.id}.max`, sp.max, ([k]) => ({ label: `${sp.name}: máximo, ${COEF[k]}`, unit: '', min: -1e6, max: 1e6, step: 0.001 })),
+      ];
+    }),
+  });
+}
