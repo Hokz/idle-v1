@@ -1,6 +1,7 @@
 // Balance check: runs the real engine (no UI) and prints, for each vocation in
 // each hunt at the hunt's minimum level, XP/h, kills/h and deaths/h, then the
-// M1 balance goals.  Usage: node tools/simulate.mjs [--minutes 10] [--seeds 5] [--sem-equipamento]
+// balance references. Since M9.3 they only inform (the goal of the game is to stay
+// alive, so dying in a hard room is expected); nothing has to pass.  Usage: node tools/simulate.mjs [--minutes 10] [--seeds 5] [--sem-equipamento]
 //
 // The rates come from the first --minutes of play converted to per hour: the
 // character levels up while it hunts, so a full hour would no longer be "at the
@@ -10,7 +11,9 @@ import { bossOfHunt } from '../src/data/bosses.js';
 import { expectedGear } from './expected-gear.mjs';
 import { VOCATIONS } from '../src/data/vocations.js';
 import { HUNTS } from '../src/data/hunts.js';
-import { XP_RATE, EASY_ROOMS } from '../src/data/balance.js';
+import { XP_RATE } from '../src/data/balance.js';
+
+const FIRST_ROOMS = 3; // the 'first rooms' reference below
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? Number(args[i + 1]) : d; };
@@ -78,14 +81,14 @@ for (const [i, h] of HUNTS.entries()) {
     let attacks = 0, kills = 0, worst = null;
     for (const seed of seeds) {
       let s = at(v, h.minLevel, h.id, seed);
-      const d = firstDeath(s, 10 * MIN, EASY_ROOMS);
+      const d = firstDeath(s, 10 * MIN, FIRST_ROOMS);
       if (d !== null) worst = worst === null ? d : Math.min(worst, d);
       s = step(at(v, h.minLevel, h.id, seed), 2 * MIN);
       attacks += s.session.attacks; kills += s.session.kills;
     }
     const apk = attacks / Math.max(1, kills);
     goals.push({ meta: 'na hunt do level: 3-6 ataques/kill (2 min)', hunt: h.name, voc: VOCATIONS[v].name, valor: apk.toFixed(1), ok: apk >= 3 && apk <= 6 });
-    goals.push({ meta: `na hunt do level: salas 1-${EASY_ROOMS} sem morrer`, hunt: h.name, voc: VOCATIONS[v].name, valor: worst === null ? 'sem mortes' : `morreu em ${(worst / 1000).toFixed(0)} s`, ok: worst === null });
+    goals.push({ meta: `na hunt do level: salas 1-${FIRST_ROOMS} sem morrer`, hunt: h.name, voc: VOCATIONS[v].name, valor: worst === null ? 'sem mortes' : `morreu em ${(worst / 1000).toFixed(0)} s`, ok: worst === null });
     const up = HUNTS[i + 2];
     if (up) {
       let slowest = 0;
@@ -154,8 +157,8 @@ console.table(bossRows);
 const bossWins = bossRows.map((r) => Number(r.vitórias.split('/')[0]) / seeds.length);
 goals.push({ meta: 'chefe vencível no level mínimo (≥ 60% das vezes)', hunt: 'todas', voc: 'todas', valor: `pior: ${Math.round(Math.min(...bossWins) * 100)}%`, ok: Math.min(...bossWins) >= 0.6 });
 
-console.log(`\nMetas (${SEEDS} seeds)`);
-console.table(goals.map((g) => ({ ...g, ok: g.ok ? 'OK' : 'FALHA' })));
+console.log(`\nReferências de balanceamento, só informativas (${SEEDS} seeds)`);
+console.table(goals.map((g) => ({ ...g, ok: g.ok ? 'dentro' : 'fora' })));
 const fails = goals.filter((g) => !g.ok).length;
-console.log(fails ? `${fails} meta(s) falhando` : 'Todas as metas passam');
+console.log(fails ? `${fails} referência(s) fora (informativo)` : 'Todas as referências dentro');
 process.exitCode = 0;

@@ -144,16 +144,15 @@ isso é do motor (`state.pos`, `state.creatures`, `mapView`); a tela só desenha
 Cada hunt é dividida em 10 salas de 15 SQM, separadas por uma parede com porta (`ROOMS`, `ROOM_SQM` em
 `src/data/map.js`). Quando o personagem entra numa sala, todas as criaturas dela já estão lá, espalhadas longe da
 entrada (`roomCreatures`: 3 na sala 1, 5 na sala 2 ... 21 na sala 10). Assim que o personagem entra, a sala inteira vem para
-cima dele, e todas que couberem nos 8 SQM em volta atacam juntas. Para isso não virar morte certa, cada criatura
-bate menos quanto mais cheia é a sala (`roomHit`), mas a sala como um todo bate mais forte a cada sala, e HP e
-mana regeneram pela metade durante a luta (`COMBAT_REGEN`), já que não dá para parar e descansar no meio da sala. A porta só abre quando todas morrem, e o
-personagem passa para a próxima sala. Da sala 4 em diante as criaturas têm mais vida e dão mais XP (`roomHp`, até x1,56). Ao limpar a sala 10 aparece a mensagem e o chefe da hunt nasce; ao matá-lo começa uma nova
-rodada na sala 1.
+cima dele, e todas que couberem nos 8 SQM em volta atacam juntas, com a força real delas. A porta só abre quando
+todas morrem, e o personagem passa para a próxima sala. A cada sala as criaturas têm mais vida e dão mais XP
+(`roomHp`, até x1,54 na sala 10) e batem mais forte (`roomHit`, até x1,27). Ao limpar a sala 10 aparece a mensagem
+e o chefe da hunt nasce; ao matá-lo começa uma nova rodada na sala 1.
 
 Decisões: na morte o personagem volta para o começo da mesma sala, que recomeça do zero (se ela já estava limpa, o
 chefe volta). Offline segue as mesmas regras. O chefe não aparece mais sozinho nem pelo botão Desafiar: ele é o fim
-da rodada (`challengeBoss` continua no motor só para testes e para o simulate). O simulate confere salas 1 a 3 sem
-mortes no level mínimo e a primeira rodada completa em até 2 h com no máximo 8 mortes em média.
+da rodada (`challengeBoss` continua no motor só para testes e para o simulate). O objetivo do jogo é se manter vivo:
+desde o M9.3 não há regras que amaciem o dano para ninguém morrer, e as referências do simulate são só informativas.
 
 ## Sprites locais (opcional)
 

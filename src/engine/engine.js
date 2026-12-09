@@ -328,7 +328,6 @@ function tick(s) {
       if (rested(s, voc)) s.phase = 'walking';
       break;
     case 'fighting':
-      regen(s, voc, B.COMBAT_REGEN); // a whole room attacks at once: no stopping to rest inside it
       creaturesTick(s, true);
       fight(s, voc);
       break;
@@ -521,13 +520,11 @@ function engage(s, c) {
 // Spawning at the right edge and the creatures' own movement. `aggro` is false
 // while the character rests: creatures keep wandering but do not come for it.
 function creaturesTick(s, aggro) {
-  // a boss fight is one on one: no new creatures, and the others keep away
-  const bossFight = Boolean(s.monster && creature(s.monster.id).boss) || s.creatures.some((c) => creature(c.id).boss);
   const r = s.room;
   const left = roomStart(r.n), right = doorX(r.n) - 1;
   for (const c of s.creatures) {
     advance(c);
-    const hunts = aggro && (!bossFight || creature(c.id).boss);
+    const hunts = aggro;
     const d = cheb(c.x, c.y, s.pos.x, s.pos.y);
     if (hunts && d <= B.AGGRO_SQM) c.chase = true; // the room's creatures come for the character as soon as it enters
     const touching = hunts && c.chase && d <= 1 && !c.move && !s.move;
@@ -553,13 +550,13 @@ function creaturesTick(s, aggro) {
   }
 }
 
-function regen(s, voc, factor = 1) {
+function regen(s, voc) {
   const p = s.player;
   const mh = Items.maxHpOf(s);
   const mm = Items.maxManaOf(s);
   const r = B.regenPerSecond(voc, mh, mm);
-  p.hp = Math.min(mh, p.hp + (factor * r.hp * B.TICK_MS) / 1000);
-  p.mana = Math.min(mm, p.mana + (factor * r.mana * B.TICK_MS) / 1000);
+  p.hp = Math.min(mh, p.hp + (r.hp * B.TICK_MS) / 1000);
+  p.mana = Math.min(mm, p.mana + (r.mana * B.TICK_MS) / 1000);
 }
 
 function needsRest(s, voc) {
