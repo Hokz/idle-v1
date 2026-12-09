@@ -14,7 +14,7 @@
 export const SLOTS = ['head', 'amulet', 'armor', 'weapon', 'shield', 'legs', 'boots', 'ring'];
 export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadura', weapon: 'Arma', shield: 'Escudo', legs: 'Calça', boots: 'Bota', ring: 'Anel' };
 
-const TIER_LEVEL = [8, 15, 30, 60, 90, 130];
+const TIER_LEVEL = [0, 15, 30, 60, 90, 130]; // tier 0 (leather, dagger, wooden shield...): no level, as in Tibia (M16)
 const TIER_VALUE = [20, 80, 300, 1200, 4000, 12000];
 import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID, NAMES as FORGE_NAMES } from './forge.js';
 const K = ['knight'], P = ['paladin'], S = ['sorcerer'], D = ['druid'];
@@ -50,6 +50,9 @@ const LIST = [
   gear('royal_trident', 'Royal Trident', 'weapon', 5, { attack: 72 }, P),
   // --- weapons: mages
   // Tibia starting wands (Canary send_first_items.lua), M13; they reuse the art of the tier 1 ones
+  // Dawnport trial wands, level 1 [CANARY items.xml 21348 / 21350], M16; art of the tier 1 ones
+  { ...gear('scorcher', 'The Scorcher', 'weapon', 0, { attack: 6 }, S), assetKey: 'item.wand_spark' },
+  { ...gear('chiller', 'The Chiller', 'weapon', 0, { attack: 6 }, D), assetKey: 'item.rod_moss' },
   { ...gear('wand_vortex', 'Wand of Vortex', 'weapon', 0, { attack: 8 }, S), assetKey: 'item.wand_spark' },
   { ...gear('snakebite_rod', 'Snakebite Rod', 'weapon', 0, { attack: 8 }, D), assetKey: 'item.rod_moss' },
   gear('wand_spark', 'Wand of Sparks', 'weapon', 1, { attack: 16 }, S),
@@ -60,6 +63,8 @@ const LIST = [
   gear('rod_thorn', 'Thorn Rod', 'weapon', 5, { attack: 70 }, D),
   // --- shields. Armor and defense of the items that exist in Tibia: Canary items.xml (M14).
   gear('wooden_shield', 'Wooden Shield', 'shield', 0, { defense: 14 }),
+  // Dawnport trial spellbook [CANARY items.xml 21400: defense 8], M16; art of the leaf shield
+  { ...gear('spellbook_novice', 'Spellbook of the Novice', 'shield', 0, { defense: 8 }, MAGES), assetKey: 'item.leaf_shield' },
   gear('round_shield', 'Round Shield', 'shield', 1, { defense: 5 }),
   gear('brass_shield', 'Brass Shield', 'shield', 2, { defense: 16 }),
   gear('leaf_shield', 'Leaf Shield', 'shield', 3, { defense: 9, bonus: { manaPct: 10 } }, MAGES),
@@ -67,7 +72,7 @@ const LIST = [
   gear('steel_shield', 'Steel Shield', 'shield', 4, { defense: 21 }, KP),
   gear('crystal_shield', 'Crystal Shield', 'shield', 5, { defense: 18 }),
   // --- helmets
-  gear('leather_cap', 'Leather Cap', 'head', 0, { armor: 1 }),
+  gear('leather_cap', 'Leather Helmet', 'head', 0, { armor: 1 }),
   gear('iron_helmet', 'Iron Helmet', 'head', 1, { armor: 5 }, KP),
   gear('steel_helmet', 'Steel Helmet', 'head', 2, { armor: 6 }, KP),
   gear('wizard_hat', 'Wizard Hat', 'head', 2, { armor: 3, bonus: { manaPct: 10 } }, MAGES),

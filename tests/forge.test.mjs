@@ -17,14 +17,14 @@ const dl = (f) => ({ dust: f.dust, dustLimit: f.dustLimit });
 const EQUIPMENT = Object.values(ITEMS).filter((i) => i.kind === 'equipment');
 
 test('every equipment has a class 1-4 and the class maximum tier from the table', () => {
-  assert.equal(EQUIPMENT.length, 57);
+  assert.equal(EQUIPMENT.length, 60); // + scorcher, chiller, spellbook of the novice (M16)
   for (const it of EQUIPMENT) {
     assert.ok([1, 2, 3, 4].includes(it.forgeClass), it.id);
     assert.equal(maxTier(it.id), F.MAX_TIER[it.forgeClass], it.id);
   }
   assert.deepEqual(F.MAX_TIER, { 1: 1, 2: 2, 3: 3, 4: 10 });
   const byClass = EQUIPMENT.reduce((a, i) => ({ ...a, [i.forgeClass]: (a[i.forgeClass] ?? 0) + 1 }), {});
-  assert.deepEqual(byClass, { 1: 22, 2: 8, 3: 13, 4: 14 });
+  assert.deepEqual(byClass, { 1: 25, 2: 8, 3: 13, 4: 14 });
   assert.equal(ITEMS.sword.forgeClass, 1);
   assert.equal(ITEMS.longsword.forgeClass, 2);
   assert.equal(ITEMS.morning_star.forgeClass, 3);

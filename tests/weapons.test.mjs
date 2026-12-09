@@ -6,6 +6,7 @@ import * as W from '../src/data/weapons.js';
 import * as C from '../src/engine/combat.js';
 import { ITEMS } from '../src/data/items.js';
 import { createCharacter, selectHunt, step, basicAttackRange, STATE_VERSION } from '../src/engine/engine.js';
+import { equipProblem } from '../src/engine/items.js';
 import { migrate } from '../src/save/save.js';
 import { tuningGroups, applyTuning } from '../src/data/tuning.js';
 
@@ -122,12 +123,16 @@ test('each weapon trains its own skill [WIKI]; fists train fist; wands do not tr
   assert.equal(m.player.skills.distance.tries + m.player.skills.fist.tries, 0);
 });
 
-test('new characters start with the Tibia starting weapon of their vocation', () => {
-  for (const [voc, id] of Object.entries(W.STARTER_WEAPON)) {
-    const s = createCharacter({ name: 'T', vocation: voc, level: 8, seed: 1 });
-    assert.equal(s.equipment.weapon, id, voc);
-    assert.ok(ITEMS[id].vocations.includes(voc), voc);
+test('new characters start at level 1 with the Dawnport kit and a leather set (M16)', () => {
+  const want = { knight: ['dagger', 'wooden_shield'], paladin: ['bow', null], sorcerer: ['scorcher', 'spellbook_novice'], druid: ['chiller', 'spellbook_novice'] };
+  for (const [voc, [weapon, shield]] of Object.entries(want)) {
+    const s = createCharacter({ name: 'T', vocation: voc, seed: 1 });
+    assert.equal(s.player.level, 1);
+    assert.deepEqual([s.equipment.weapon, s.equipment.shield], [weapon, shield], voc);
+    assert.deepEqual([s.equipment.head, s.equipment.armor, s.equipment.legs, s.equipment.boots], ['leather_cap', 'leather_armor', 'leather_legs', 'leather_boots']);
+    for (const id of [weapon, shield]) if (id) assert.equal(equipProblem(s, id), null, `${voc} can use ${id} at level 1`);
   }
+  assert.deepEqual([W.WEAPONS.scorcher.min, W.WEAPONS.scorcher.max, W.WEAPONS.scorcher.level], [4, 8, 1]);
 });
 
 test('save v13 without a weapon gets the starting weapon; one with a weapon in the bag keeps it', () => {
@@ -153,7 +158,7 @@ test('weapon levels and Tibia wands follow Canary items.xml; each class uses its
   const want = { melee: ['knight'], distance: ['paladin'] };
   for (const [id, w] of Object.entries(W.WEAPONS)) {
     const v = ITEMS[id].vocations;
-    if (w.type === 'wand') assert.ok(v.length === 1 && (v[0] === 'sorcerer') === id.startsWith('wand'), id);
+    if (w.type === 'wand') assert.ok(v.length === 1 && (v[0] === 'sorcerer') === (id.startsWith('wand') || id === 'scorcher'), id);
     else assert.deepEqual(v, want[w.type], id);
   }
 });

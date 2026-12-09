@@ -35,8 +35,10 @@ test('HP and mana per level for the 4 vocations', () => {
       assert.equal(B.maxHp(v, L), 185 + (L - 8) * hp, `${id} hp ${L}`);
       assert.equal(B.maxMana(v, L), 90 + (L - 8) * mana, `${id} mana ${L}`);
     }
+    // levels 1-8 [CANARY]: 150 HP / 55 mana at level 1, +5 / +5 per level
+    for (const L of [1, 2, 5, 8]) assert.deepEqual([B.maxHp(v, L), B.maxMana(v, L)], [150 + 5 * (L - 1), 55 + 5 * (L - 1)], `${id} ${L}`);
     const s = createCharacter({ name: 'x', vocation: id });
-    assert.deepEqual([s.player.level, s.player.hp, s.player.mana, s.player.xp], [8, 185, 90, 4200]);
+    assert.deepEqual([s.player.level, s.player.hp, s.player.mana, s.player.xp], [1, 150, 55, 0]);
   }
 });
 

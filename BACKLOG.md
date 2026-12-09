@@ -45,3 +45,9 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Custo [WIKI]: skill N = A·b^(N−11), magic level N = A·b^(N−1); A: magic 1600, fist/club/sword/axe 50, distance 25, shielding 100; multiplicadores b da tabela da wiki; velocidade 1x. Tudo em Ajustes, grupo "Skills".
 - Save v15: o antigo melee vira sword, axe e club; os outros skills começam em 10.
 - Magias de knight/paladin usam o skill da arma (Canary getWeaponSkill).
+
+## M16.1 início no level 1 (Tibia global)
+- Todo personagem começa no level 1 com 150 HP e 55 mana [CANARY vocations.xml id 0 e lib/others/dawnport.lua]; até o level 8 ganha 5 HP e 5 mana por level, depois os ganhos da vocação (o level 8 continua com 185 HP e 90 mana).
+- Kit inicial do Dawnport [CANARY dawnport_vocation_trial.lua]: knight dagger + wooden shield; paladin bow; sorcerer The Scorcher (4-8 fire, level 1) + Spellbook of the Novice (defesa 8); druid The Chiller (4-8 ice) + spellbook. Mais um set de couro (leather helmet, leather armor, leather legs, leather boots). O global dá coat no lugar da leather armor; o usuário pediu set de couro.
+- Equipamentos tier 0 não pedem level (como no Tibia). Hunt de Rats a partir do level 1. Saves antigos não mudam.
+- Não incluído: poções iniciais do Dawnport.
