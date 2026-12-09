@@ -197,6 +197,35 @@ export let TRANSCENDENCE_CRITICAL_BONUS = 0.15;
 // (BACKLOG): the roll is ready, the effect does nothing.
 export let MOMENTUM_COOLDOWN_MS = 2000;
 
+// --- Convergence (M10.5) -----------------------------------------------------------
+// Class 4 only (Tibia global, Update 13.30; source: tibia.gg Exaltation Forge guide).
+// Convergence Fusion: two DIFFERENT items of the same slot and tier; the chosen
+// item goes up one tier and the other is consumed. Never fails, no bonus.
+// Convergence Transfer: a tier moves to a tier 0 item (any slot) without losing
+// a tier; the source is destroyed. Gold and cores by the tier the item gets.
+export let CONVERGENCE_CLASS = 4;
+export let CONVERGENCE_FUSION_DUST = 130;
+export let CONVERGENCE_TRANSFER_DUST = 160;
+export const CONVERGENCE_FUSION_GOLD = { 1: 55 * kk, 2: 110 * kk, 3: 170 * kk, 4: 300 * kk, 5: 875 * kk, 6: 2.35 * kkk, 7: 6.95 * kkk, 8: 21.25 * kkk, 9: 50 * kkk, 10: 125 * kkk };
+export const CONVERGENCE_TRANSFER_GOLD = { 1: 65 * kk, 2: 165 * kk, 3: 375 * kk, 4: 800 * kk, 5: 2 * kkk, 6: 5.25 * kkk, 7: 14.5 * kkk, 8: 42.5 * kkk, 9: 100 * kkk, 10: 300 * kkk };
+export const CONVERGENCE_TRANSFER_CORES = { 1: 1, 2: 2, 3: 5, 4: 10, 5: 15, 6: 25, 7: 35, 8: 50, 9: 60, 10: 85 };
+
+// --- Exaltation Overload event (M10.5) ------------------------------------------------
+// Tibia global (source: Exaltation Overload news, March 2026): every player gets
+// Onslaught +4% and Transcendence +1% on top of their gear; the peak number of
+// fiendish is doubled (here: FIENDISH_PER_ROOM x2, since fiendish are rolled per
+// room); influenced appear twice as often; XP per stack goes from 10% to 50%.
+// In the global it runs on announced dates between server saves; the game has no
+// event calendar yet, so it is a switch (0 = off, 1 = on, editable in Ajustes).
+export let EXALTATION_OVERLOAD_ACTIVE = 0;
+export const OVERLOAD = {
+  onslaught: 0.04,
+  transcendence: 0.01,
+  fiendishPerRoomFactor: 2,
+  influencedChanceFactor: 2,
+  xpPerStack: 0.5, // normal: 0.1 per stack (the XP column of STACKS; a fiendish counts as 15)
+};
+
 // --- Editable numbers (M11) -------------------------------------------------
 // Shown on the "Ajustes" screen (src/data/tuning.js); the values above are the
 // defaults. Scalars are `let` so the screen can change them; tables are changed in place.
@@ -263,5 +292,23 @@ defineTuningLeaves({
     { key: 'TRANSCENDENCE_DAMAGE_REDUCTION', field: { label: 'Avatar: dano recebido a menos', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => TRANSCENDENCE_DAMAGE_REDUCTION, set: (x) => { TRANSCENDENCE_DAMAGE_REDUCTION = x; } },
     { key: 'TRANSCENDENCE_CRITICAL_BONUS', field: { label: 'Avatar: dano a mais', unit: '%', min: 0, max: 10, step: 0.01 }, get: () => TRANSCENDENCE_CRITICAL_BONUS, set: (x) => { TRANSCENDENCE_CRITICAL_BONUS = x; } },
     { key: 'MOMENTUM_COOLDOWN_MS', field: { label: 'Momentum: cooldown a menos (ms)', unit: '', min: 0, max: 60000, step: 100 }, get: () => MOMENTUM_COOLDOWN_MS, set: (x) => { MOMENTUM_COOLDOWN_MS = x; } },
+  ],
+});
+defineTuningLeaves({
+  id: 'forja-convergencia',
+  title: 'Forja: Convergence e Exaltation Overload',
+  items: [
+    { key: 'CONVERGENCE_CLASS', field: { label: 'Classe da Convergence', unit: '', min: 1, max: 4, step: 1 }, get: () => CONVERGENCE_CLASS, set: (x) => { CONVERGENCE_CLASS = x; } },
+    { key: 'CONVERGENCE_FUSION_DUST', field: { label: 'Dust da Convergence Fusion', unit: '', min: 0, max: 100000, step: 1 }, get: () => CONVERGENCE_FUSION_DUST, set: (x) => { CONVERGENCE_FUSION_DUST = x; } },
+    { key: 'CONVERGENCE_TRANSFER_DUST', field: { label: 'Dust da Convergence Transfer', unit: '', min: 0, max: 100000, step: 1 }, get: () => CONVERGENCE_TRANSFER_DUST, set: (x) => { CONVERGENCE_TRANSFER_DUST = x; } },
+    ...leaves('CONVERGENCE_FUSION_GOLD', CONVERGENCE_FUSION_GOLD, ([t]) => ({ ...GOLD, label: `Gold da Convergence Fusion para tier ${t}` })),
+    ...leaves('CONVERGENCE_TRANSFER_GOLD', CONVERGENCE_TRANSFER_GOLD, ([t]) => ({ ...GOLD, label: `Gold da Convergence Transfer para tier ${t}` })),
+    ...leaves('CONVERGENCE_TRANSFER_CORES', CONVERGENCE_TRANSFER_CORES, ([t]) => ({ label: `Cores da Convergence Transfer para tier ${t}`, unit: '', min: 0, max: 10000, step: 1 })),
+    { key: 'EXALTATION_OVERLOAD_ACTIVE', field: { label: 'Exaltation Overload ligado (1 = sim, 0 = não)', unit: '', min: 0, max: 1, step: 1 }, get: () => EXALTATION_OVERLOAD_ACTIVE, set: (x) => { EXALTATION_OVERLOAD_ACTIVE = x; } },
+    { key: 'OVERLOAD.onslaught', field: { label: 'Overload: Onslaught a mais', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => OVERLOAD.onslaught, set: (x) => { OVERLOAD.onslaught = x; } },
+    { key: 'OVERLOAD.transcendence', field: { label: 'Overload: Transcendence a mais', unit: '%', min: 0, max: 1, step: 0.01 }, get: () => OVERLOAD.transcendence, set: (x) => { OVERLOAD.transcendence = x; } },
+    { key: 'OVERLOAD.fiendishPerRoomFactor', field: { label: 'Overload: Fiendish por sala, multiplicador', unit: '', min: 0, max: 50, step: 1 }, get: () => OVERLOAD.fiendishPerRoomFactor, set: (x) => { OVERLOAD.fiendishPerRoomFactor = x; } },
+    { key: 'OVERLOAD.influencedChanceFactor', field: { label: 'Overload: chance de Influenced, multiplicador', unit: '', min: 0, max: 50, step: 0.1 }, get: () => OVERLOAD.influencedChanceFactor, set: (x) => { OVERLOAD.influencedChanceFactor = x; } },
+    { key: 'OVERLOAD.xpPerStack', field: { label: 'Overload: XP a mais por stack', unit: '%', min: 0, max: 10, step: 0.05 }, get: () => OVERLOAD.xpPerStack, set: (x) => { OVERLOAD.xpPerStack = x; } },
   ],
 });

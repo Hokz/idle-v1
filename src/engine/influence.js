@@ -50,7 +50,13 @@ export function bonusOf(c) {
 
 export const hpFactor = (c) => 1 + (bonusOf(c)?.hp ?? 0);
 export const dmgFactor = (c) => 1 + (bonusOf(c)?.dmg ?? 0);
-export const xpFactor = (c) => 1 + (bonusOf(c)?.xp ?? 0);
+// XP: the stack table; during Exaltation Overload, OVERLOAD.xpPerStack per stack
+// (a fiendish counts as FIENDISH_STACKS).
+export function xpFactor(c) {
+  if (!bonusOf(c)) return 1;
+  if (!C.EXALTATION_OVERLOAD_ACTIVE) return 1 + bonusOf(c).xp;
+  return 1 + C.OVERLOAD.xpPerStack * (c.fiendish ? C.FIENDISH_STACKS : c.stacks);
+}
 
 // Changes a creature's HP by `factor`, keeping the fraction of HP it has left.
 function scaleHp(c, factor) {
@@ -64,6 +70,10 @@ function makeFiendish(c) {
   scaleHp(c, hpFactor(c));
 }
 
+function influencedChance() {
+  return C.INFLUENCED_CHANCE * (C.EXALTATION_OVERLOAD_ACTIVE ? C.OVERLOAD.influencedChanceFactor : 1);
+}
+
 // --- Birth: a room fills up -----------------------------------------------------
 
 // Called by the engine after a room is populated (mini boss already chosen).
@@ -73,13 +83,14 @@ export function onRoomPopulated(s) {
   if (C.INFLUENCED_CHANCE !== null && C.INFLUENCED_STACK_WEIGHTS !== null) {
     const weights = C.INFLUENCED_STACK_WEIGHTS.map((weight, i) => ({ stacks: i + 1, weight }));
     for (const c of s.creatures) {
-      if (!eligibleCreature(c, s.huntId) || nextFloat(s) >= C.INFLUENCED_CHANCE) continue;
+      if (!eligibleCreature(c, s.huntId) || nextFloat(s) >= influencedChance()) continue;
       c.stacks = pickWeighted(s, weights).stacks;
       scaleHp(c, hpFactor(c));
     }
   }
   if (C.FIENDISH_ROOM_CHANCE === null || C.FIENDISH_PER_ROOM === null) return;
-  for (let i = 0; i < C.FIENDISH_PER_ROOM; i++) {
+  const most = C.FIENDISH_PER_ROOM * (C.EXALTATION_OVERLOAD_ACTIVE ? C.OVERLOAD.fiendishPerRoomFactor : 1);
+  for (let i = 0; i < most; i++) {
     if (nextFloat(s) >= C.FIENDISH_ROOM_CHANCE) continue;
     const pool = s.creatures.filter((c) => eligibleCreature(c, s.huntId) && isNormal(c));
     if (!pool.length) return;

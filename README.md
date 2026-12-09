@@ -205,6 +205,12 @@ Cada arquivo de dados declara os seus números com `defineTuning` / `defineTunin
 nome, unidade e limites. Um número novo entra na tela declarando-o ali; os valores escritos nos arquivos de dados
 continuam sendo o padrão. Nomes, stats de criaturas e itens e a tabela de experiência seguem fixos no código.
 
+- **M10.5, Convergence e evento**: só para classe 4. Convergence Fusion junta dois itens diferentes do mesmo
+  slot e tier (130 dust + gold), nunca falha e não tem bônus; Convergence Transfer passa o tier inteiro para
+  um item tier 0 de qualquer slot (160 dust + cores + gold). Tabelas do Tibia global em `src/data/forge.js`.
+  Exaltation Overload (`EXALTATION_OVERLOAD_ACTIVE`, desligado): Onslaught +4% e Transcendence +1% para
+  todos, o dobro de influenced e de fiendish por sala, e XP de 50% por stack.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com
