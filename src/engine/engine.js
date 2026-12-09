@@ -18,7 +18,7 @@ import * as Items from './items.js';
 import { newForge } from './forge.js';
 import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
-import { NAMES as FORGE_NAMES } from '../data/forge.js';
+import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS } from '../data/forge.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
@@ -31,7 +31,8 @@ export function creature(id) {
 }
 export const MAX_FRAME_MS = B.MAX_FRAME_MS;
 export const OFFLINE_SUMMARY_MS = B.OFFLINE_SUMMARY_MS;
-export const OFFLINE_MAX_MS = B.OFFLINE_MAX_MS;
+export const OFFLINE_MAX_MS = B.OFFLINE_MAX_MS; // default; offlineMaxMs() follows the Ajustes screen
+export const offlineMaxMs = () => B.OFFLINE_MAX_MS;
 
 // ---------------------------------------------------------------------------
 // Creation and actions
@@ -672,6 +673,8 @@ function fight(s, voc) {
   const mon = s.monster;
   const m = creature(mon.id);
   autoPotion(s, voc);
+  // Momentum and Transcendence are checked every 2 s of combat (M10.4)
+  if (TierFx.onCombatTick(s, B.TICK_MS).includes('transcendence')) log(s, 'level', `Transcendence: você assume a forma de Avatar por ${TRANSCENDENCE_MS / 1000} s.`);
 
   // Player first when both are ready on the same tick.
   if (s.playerAttackMs <= 0) {
@@ -695,7 +698,6 @@ function fight(s, voc) {
     fx(s, 'monster', dmg);
     const extra = tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '';
     log(s, 'hit', dmg > 0 ? `Você ${voc.verb} ${m.name}: ${dmg} de dano${extra}.` : `${m.name} bloqueia o seu ataque.`);
-    if (tfx.fx.includes('transcendence')) log(s, 'level', 'Transcendence: você assume a forma de Avatar por 7 s.');
     if (voc.usesMana) {
       if (spent > 0) train(s, voc, 'magic', spent);
     } else train(s, voc, voc.skill, 1);

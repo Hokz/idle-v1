@@ -39,20 +39,36 @@ function rolls(s, effect) {
 }
 
 // Player attack: returns the damage factor and what happened.
-// Onslaught (fatal hit +60%) and the avatar's critical bonus multiply.
+// Onslaught (fatal hit +60%) is independent of any critical hit; the avatar's
+// critical bonus multiplies on top. The attack is also noted for Transcendence.
 export function onPlayerAttack(s) {
   let factor = 1;
   const fx = [];
+  s.tierAttacked = true;
   if (rolls(s, 'onslaught')) {
     factor *= 1 + C.ONSLAUGHT_BONUS;
     fx.push('onslaught');
   }
   if (avatarOn(s)) factor *= 1 + C.TRANSCENDENCE_CRITICAL_BONUS;
-  else if (rolls(s, 'transcendence')) {
+  return { factor, fx };
+}
+
+// Called on every combat tick. Every TIER_CHECK_MS (2 s) Momentum is rolled, and
+// Transcendence too if the character attacked in those 2 s. Momentum has no
+// effect while the game has no spells; Transcendence turns the avatar on only
+// with TRANSCENDENCE_EFFECT_ON (the game has no Avatar yet).
+export function onCombatTick(s, tickMs) {
+  s.tierCheckMs = (s.tierCheckMs ?? C.TIER_CHECK_MS) - tickMs;
+  if (s.tierCheckMs > 0) return [];
+  s.tierCheckMs += C.TIER_CHECK_MS;
+  const fx = [];
+  if (rolls(s, 'momentum')) fx.push('momentum'); // effect off: no spells (BACKLOG)
+  if (s.tierAttacked && !avatarOn(s) && rolls(s, 'transcendence') && C.TRANSCENDENCE_EFFECT_ON) {
     s.avatarUntil = s.timeMs + C.TRANSCENDENCE_MS;
     fx.push('transcendence');
   }
-  return { factor, fx };
+  s.tierAttacked = false;
+  return fx;
 }
 
 export function avatarOn(s) {
@@ -71,5 +87,6 @@ export function tierEffectsView(s) {
   for (const e of Object.keys(C.TIER_EFFECT_CHANCE)) out[e] = { tier: wornTier(s, e), chance: effectChance(s, e) };
   out.amplification = { tier: wornTier(s, 'amplification'), bonus: C.AMPLIFICATION[wornTier(s, 'amplification')] ?? 0 };
   out.avatar = avatarOn(s);
+  out.transcendenceOn = Boolean(C.TRANSCENDENCE_EFFECT_ON);
   return out;
 }

@@ -5,7 +5,9 @@ import { forgeView } from '../engine/forge.js';
 import { tierEffectsView } from '../engine/tier-effects.js';
 import { NAMES as FORGE_NAMES } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
-import { offline, OFFLINE_SUMMARY_MS, OFFLINE_MAX_MS } from '../engine/engine.js';
+import { offline, OFFLINE_SUMMARY_MS } from '../engine/engine.js';
+import { offlineMaxMs } from '../engine/engine.js';
+import { applyTuning, cleanTuning, tuningGroups } from '../data/tuning.js';
 import { serialize, deserialize, SAVE_KEY } from '../save/save.js';
 import { ITEMS, SLOTS, SLOT_NAMES } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
@@ -17,6 +19,16 @@ import { createMapView } from './map-view.js';
 import { VERSION } from '../version.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
+
+// Numbers edited on the Ajustes tab (kept in this browser, not in the save).
+const TUNING_KEY = 'idle-v1.tuning';
+let tuning = {};
+try { tuning = applyTuning(JSON.parse(localStorage.getItem(TUNING_KEY) ?? '{}')); } catch { tuning = applyTuning({}); }
+function setTuning(next) {
+  tuning = applyTuning(next);
+  if (Object.keys(tuning).length) localStorage.setItem(TUNING_KEY, JSON.stringify(tuning));
+  else localStorage.removeItem(TUNING_KEY);
+}
 
 const app = document.getElementById('app');
 const cat = await loadCatalog();
@@ -101,8 +113,8 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'log', 'game'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', log: 'Log', game: 'Jogo' };
+const TABS = ['hunts', 'equip', 'bag', 'shop', 'skills', 'log', 'game', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', shop: 'Loja', skills: 'Skills', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -210,6 +222,7 @@ function drawTab(force, vw = view(state)) {
   ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
+  else if (tab === 'tuning') key = `t${JSON.stringify(tuning)}|${ui.tuneMsg ?? ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
@@ -217,7 +230,9 @@ function drawTab(force, vw = view(state)) {
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
 
-  if (tab === 'game') {
+  if (tab === 'tuning') {
+    drawTuningTab();
+  } else if (tab === 'game') {
     drawGameTab();
   } else if (tab === 'hunts') {
     const b = vw.boss;
@@ -333,7 +348,7 @@ function drawEquip(vw) {
 function tierEffectsLine() {
   const t = tierEffectsView(state);
   const pct = (x) => `${(x * 100).toFixed(2).replace('.', ',')}%`;
-  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum (sem magias ainda)', transcendence: 'Transcendence' };
+  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum (sem magias ainda)', transcendence: t.transcendenceOn ? 'Transcendence' : 'Transcendence (sem Avatar ainda)' };
   const parts = Object.entries(names).filter(([k]) => t[k].tier > 0).map(([k, n]) => `${n} ${pct(t[k].chance)}`);
   if (t.amplification.tier > 0) parts.push(`Amplification +${pct(t.amplification.bonus)}`);
   return parts.length ? el('p', { class: 'note' }, `Efeitos de tier: ${parts.join(' · ')}`) : null;
@@ -471,7 +486,7 @@ function runOffline(ms) {
 function showSummary(sm) {
   const h = (ms) => clock(ms).replace(/s$/, 's');
   const rows = [
-    ['Tempo fora', h(sm.elapsedMs) + (sm.capped ? ` (contam só ${h(OFFLINE_MAX_MS)})` : '')],
+    ['Tempo fora', h(sm.elapsedMs) + (sm.capped ? ` (contam só ${h(offlineMaxMs())})` : '')],
     ['Level', sm.levelTo > sm.levelFrom ? `${sm.levelFrom} → ${sm.levelTo}` : String(sm.levelTo)],
     ['XP', `${sm.xp >= 0 ? '+' : ''}${fmt(sm.xp)}`],
     ['Kills', fmt(sm.kills)], ['Chefes', fmt(sm.bosses)], ['Mortes', fmt(sm.deaths)],
@@ -484,12 +499,47 @@ function showSummary(sm) {
   document.body.append(box);
 }
 
+// Every editable number of the game (src/data/tuning.js), by system.
+function drawTuningTab() {
+  const area = el('textarea', { class: 'save-text', rows: 4, placeholder: 'Cole aqui ajustes exportados (JSON)' });
+  const shown = (f, v) => (f.unit === '%' ? +(v * 100).toFixed(4) : v);
+  const stored = (f, v) => (f.unit === '%' ? Number(v) / 100 : Number(v));
+  const unit = (f) => (f.unit === '%' ? '%' : f.unit === 'x' ? 'x' : f.unit);
+  const groups = tuningGroups().map((g) => el('details', { class: 'tune-group', open: Boolean(tuning[g.id]) || ui.tuneOpen === g.id },
+    el('summary', {}, g.title, tuning[g.id] ? el('span', { class: 'tune-changed' }, ` · ${Object.keys(tuning[g.id]).length} alterado(s)`) : null),
+    Object.entries(g.fields).map(([k, f]) => {
+      const changed = g.values[k] !== g.defaults[k];
+      const input = numberInput(shown(f, g.values[k]), { min: f.min !== undefined ? shown(f, f.min) : undefined, max: f.max !== undefined ? shown(f, f.max) : undefined, stepBy: shown(f, f.step ?? 1),
+        onchange: (v) => { ui.tuneOpen = g.id; setTuning({ ...tuning, [g.id]: { ...(tuning[g.id] ?? {}), [k]: stored(f, v) } }); drawTab(true); } });
+      return el('label', { class: `tune-row${changed ? ' changed' : ''}` },
+        el('span', {}, f.label, el('small', {}, ` padrão ${shown(f, g.defaults[k])}${unit(f) ? ' ' + unit(f) : ''}`)),
+        el('span', {}, input, unit(f) ? ` ${unit(f)}` : ''));
+    })));
+  show(
+    el('h3', {}, 'Ajustes'),
+    el('p', { class: 'note' }, 'Os números do jogo. O padrão segue o Tibia global; o que você mudar fica salvo neste navegador e vale na hora, sem mexer no código.'),
+    ui.tuneMsg ? el('p', { class: 'note' }, ui.tuneMsg) : null,
+    ...groups,
+    el('div', { class: 'row' },
+      el('button', { type: 'button', disabled: !Object.keys(tuning).length, onclick: () => { if (confirm('Voltar todos os números ao padrão?')) { setTuning({}); ui.tuneMsg = 'Tudo de volta ao padrão.'; drawTab(true); } } }, 'Restaurar padrão'),
+      el('button', { type: 'button', onclick: () => { area.value = JSON.stringify(tuning, null, 1); area.select(); navigator.clipboard?.writeText(area.value).catch(() => {}); ui.tuneMsg = 'Ajustes copiados.'; } }, 'Exportar'),
+      el('button', { type: 'button', onclick: () => {
+        try {
+          const next = cleanTuning(JSON.parse(area.value));
+          setTuning(next);
+          ui.tuneMsg = `Ajustes importados (${Object.values(next).reduce((a, g) => a + Object.keys(g).length, 0)} valor(es)).`;
+        } catch { ui.tuneMsg = 'Não é um JSON de ajustes válido.'; }
+        drawTab(true);
+      } }, 'Importar')),
+    area);
+}
+
 function drawGameTab() {
   const ago = lastSave ? Math.round((Date.now() - lastSave) / 1000) : null;
   const area = el('textarea', { class: 'save-text', rows: 4, placeholder: 'Cole aqui um save exportado' });
   show(
     el('h3', {}, 'Save'),
-    el('p', { class: 'note' }, `O jogo salva sozinho neste navegador a cada 10 s e ao fechar. ${ago === null ? '' : `Último save há ${ago} s.`} Ao voltar, o tempo fora conta como offline (até ${clock(OFFLINE_MAX_MS)}).`),
+    el('p', { class: 'note' }, `O jogo salva sozinho neste navegador a cada 10 s e ao fechar. ${ago === null ? '' : `Último save há ${ago} s.`} Ao voltar, o tempo fora conta como offline (até ${clock(offlineMaxMs())}).`),
     el('div', { class: 'row' },
       el('button', { type: 'button', onclick: () => { save(); area.value = serialize(state, lastSave); area.select(); navigator.clipboard?.writeText(area.value).catch(() => {}); ui.gameMsg = 'Save copiado. Guarde o texto para levar para outro aparelho.'; drawTab(true); } }, 'Exportar'),
       el('button', { type: 'button', onclick: () => {

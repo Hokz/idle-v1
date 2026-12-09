@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import * as F from '../src/data/forge.js';
 import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
 import { addItem } from '../src/engine/items.js';
-import { effectChance, onPlayerAttack, onMonsterAttack, avatarOn } from '../src/engine/tier-effects.js';
+import { effectChance, onPlayerAttack, onMonsterAttack, onCombatTick, avatarOn } from '../src/engine/tier-effects.js';
+import { applyTuning } from '../src/data/tuning.js';
 
 const char = () => {
   const s = createCharacter({ name: 'Teste', vocation: 'knight', level: 200, seed: 11 });
@@ -76,26 +77,65 @@ test('Ruse: dodges at the table chance (tier 10 with T10 boots)', () => {
   assert.ok(Math.abs(d / N - 0.0751 * 1.574) < 0.003, `${d / N}`);
 });
 
-test('Transcendence: avatar for 7 s, 15% less damage taken, attacks +15%, no retrigger while on', () => {
+test('Amplification: tier 4 weapon with tier 3 boots = 2,67% Onslaught', () => {
   const s = char();
-  wear(s, 'legs', 'plate_legs', 3);
-  let i = 0;
-  while (!avatarOn(s)) { onPlayerAttack(s); i++; }
-  assert.ok(i > 1);
-  const until = s.avatarUntil;
-  assert.equal(until, s.timeMs + 7000);
-  assert.deepEqual(onMonsterAttack(s), { dodged: false, factor: 0.85 });
-  for (let k = 0; k < 50; k++) assert.equal(onPlayerAttack(s).factor, 1.15);
-  assert.equal(s.avatarUntil, until, 'not retriggered');
-  s.timeMs = until;
-  assert.equal(avatarOn(s), false);
+  wear(s, 'weapon', 'dark_blade', 4);
+  wear(s, 'boots', 'swift_boots', 3);
+  const c = effectChance(s, 'onslaught');
+  assert.ok(Math.abs(c - 0.0245 * 1.091) < 1e-12);
+  assert.equal((c * 100).toFixed(2), '2.67');
 });
 
-test('Momentum is in the data but does nothing (no spells yet)', () => {
+test('Momentum and Transcendence are checked every 2 s of combat, Transcendence only after an attack', () => {
+  const s = char();
+  wear(s, 'head', 'knight_helmet', 10);
+  wear(s, 'legs', 'plate_legs', 10);
+  const rng = s.rng;
+  for (let t = 0; t < 1900; t += 100) assert.deepEqual(onCombatTick(s, 100), []);
+  assert.equal(s.rng, rng, 'nothing rolled before 2 s');
+  onCombatTick(s, 100);
+  assert.notEqual(s.rng, rng, 'rolled at 2 s');
+  assert.equal(s.tierAttacked, false, 'the attack window starts again');
+});
+
+test('Transcendence: effect off by default (no Avatar in the game); on, it gives the avatar for 7 s', () => {
+  assert.equal(F.TRANSCENDENCE_EFFECT_ON, 0);
+  let s = char();
+  wear(s, 'legs', 'plate_legs', 10);
+  for (let i = 0; i < 20000; i++) { s.tierAttacked = true; assert.ok(!onCombatTick(s, 2000).includes('transcendence')); }
+  assert.equal(avatarOn(s), false);
+  applyTuning({ 'forja-efeitos': { TRANSCENDENCE_EFFECT_ON: 1 } });
+  try {
+    s = char();
+    wear(s, 'legs', 'plate_legs', 3);
+    let i = 0;
+    while (!avatarOn(s)) { onPlayerAttack(s); onCombatTick(s, 2000); i++; }
+    assert.ok(i > 1);
+    const until = s.avatarUntil;
+    assert.equal(until, s.timeMs + 7000);
+    assert.deepEqual(onMonsterAttack(s), { dodged: false, factor: 0.85 });
+    for (let k = 0; k < 50; k++) assert.equal(onPlayerAttack(s).factor, 1.15);
+    for (let k = 0; k < 50; k++) { onPlayerAttack(s); onCombatTick(s, 2000); }
+    assert.equal(s.avatarUntil, until, 'not retriggered while on');
+    s.timeMs = until;
+    assert.equal(avatarOn(s), false);
+    // without an attack in the window it never triggers
+    s = char();
+    wear(s, 'legs', 'plate_legs', 10);
+    for (let k = 0; k < 20000; k++) onCombatTick(s, 2000);
+    assert.equal(avatarOn(s), false);
+  } finally { applyTuning({}); }
+});
+
+test('Momentum rolls (ready) but does nothing (no spells yet)', () => {
   assert.equal(F.MOMENTUM_COOLDOWN_MS, 2000);
   const s = char();
   wear(s, 'head', 'knight_helmet', 10);
   assert.ok(effectChance(s, 'momentum') > 0);
+  let n = 0;
+  const N = 20000;
+  for (let i = 0; i < N; i++) if (onCombatTick(s, 2000).includes('momentum')) n++;
+  assert.ok(Math.abs(n / N - 0.2405) < 0.015, `${n / N}`);
   assert.deepEqual(onPlayerAttack(s), { factor: 1, fx: [] });
 });
 

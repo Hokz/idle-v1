@@ -31,6 +31,33 @@ test('convergence gold and cores match the global tables', () => {
   assert.equal(F.CONVERGENCE_TRANSFER_DUST, 160);
 });
 
+test('convergence costs match the user table row by row (what the forge actually charges)', () => {
+  // tier alvo | fusion gold | transfer gold | cores transf.
+  const rows = [
+    [1, 55 * kk, 65 * kk, 1], [2, 110 * kk, 165 * kk, 2], [3, 170 * kk, 375 * kk, 5], [4, 300 * kk, 800 * kk, 10],
+    [5, 875 * kk, 2 * kkk, 15], [6, 2.35 * kkk, 5.25 * kkk, 25], [7, 6.95 * kkk, 14.5 * kkk, 35],
+    [8, 21.25 * kkk, 42.5 * kkk, 50], [9, 50 * kkk, 100 * kkk, 60], [10, 125 * kkk, 300 * kkk, 85],
+  ];
+  for (const [tier, fusionGold, transferGold, cores] of rows) {
+    const s = rich();
+    addItem(s, 'dark_blade', 1, tier - 1);
+    addItem(s, 'giant_sword', 1, tier - 1);
+    const f = convergenceFusionQuote(s, 'dark_blade', 'giant_sword', tier - 1);
+    assert.equal(f.problem, undefined, `fusion to ${tier}`);
+    assert.equal(f.gold, fusionGold, `fusion gold to ${tier}`);
+    assert.equal(f.dust, 130);
+    const t = rich();
+    addItem(t, 'dark_blade', 1, tier);
+    addItem(t, 'crystal_plate', 1, 0);
+    addItem(t, F.CORE_ID, cores);
+    const q = convergenceTransferQuote(t, 'dark_blade', tier, 'crystal_plate');
+    assert.equal(q.problem, undefined, `transfer to ${tier}`);
+    assert.equal(q.gold, transferGold, `transfer gold to ${tier}`);
+    assert.equal(q.cores, cores, `transfer cores to ${tier}`);
+    assert.equal(q.dust, 160);
+  }
+});
+
 test('Convergence Fusion: different class 4 items of the same slot and tier; always works; 130 dust + gold', () => {
   for (let i = 0; i < 100; i++) {
     let s = rich();
@@ -80,7 +107,7 @@ test('Convergence Transfer: no tier lost, any slot, source destroyed; 160 dust +
 });
 
 test('Exaltation Overload is off by default', () => {
-  assert.equal(F.EXALTATION_OVERLOAD_ACTIVE, false);
+  assert.equal(F.EXALTATION_OVERLOAD_ACTIVE, 0);
   assert.equal(TierFx.overloadOn(), false);
 });
 
