@@ -124,6 +124,13 @@ O `gallery.html` mostra o mapa de teste e todas as chaves da V1; abra com `?self
 O jogo não usa mapa na V1 (ver BACKLOG.md).
 Nenhum arquivo do cliente entra neste repositório (um teste garante isso).
 
+## Mapa horizontal (M5)
+
+A luta acontece num mapa que rola para a direita. Depois de cada kill o personagem anda para a frente; o próximo
+monstro aparece `SIGHT_TILES` à frente e ele para a `ENGAGE_TILES` dele para lutar. A caminhada inteira dura
+`RESPAWN_MS`, então kills/h e o balanceamento não mudaram. Posições ficam no motor (`state.x`, `monster.x`,
+`mapView`); a tela só desenha o chão (`tile.floor`) e decorações rolando com elas.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

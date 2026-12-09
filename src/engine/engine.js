@@ -18,7 +18,7 @@ import * as Items from './items.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 4;
+export const STATE_VERSION = 5;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -52,7 +52,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
       skills,
     },
     huntId: null,
-    phase: 'city', // city | respawn | fighting | resting | dead
+    phase: 'city', // city | respawn (walking) | approach (walking to the monster) | fighting | resting | dead
+    x: 0, // position on the horizontal map, in tiles
     timerMs: 0,
     playerAttackMs: 0,
     monster: null,
@@ -236,6 +237,7 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
   if (!ignoreLevel && !isUnlocked(s, hunt)) throw new Error(`hunt ${huntId} needs level ${hunt.minLevel}`);
   s.huntId = huntId;
   s.monster = null;
+  s.x = 0;
   refill(s);
   if (s.phase !== 'dead') {
     s.phase = 'respawn';
@@ -293,6 +295,7 @@ function tick(s) {
       break;
     case 'respawn':
       regen(s, voc);
+      walk(s);
       s.timerMs -= B.TICK_MS;
       if (s.timerMs <= 0) {
         if (needsRest(s, voc)) {
@@ -305,10 +308,22 @@ function tick(s) {
       regen(s, voc);
       if (rested(s, voc)) spawn(s);
       break;
+    case 'approach':
+      regen(s, voc);
+      walk(s);
+      if (s.monster.x - s.x <= B.ENGAGE_TILES + 1e-9) {
+        s.x = s.monster.x - B.ENGAGE_TILES;
+        s.phase = 'fighting';
+      }
+      break;
     case 'fighting':
       fight(s, voc);
       break;
   }
+}
+
+function walk(s) {
+  s.x = (s.x ?? 0) + (B.WALK_TILES_PER_S * B.TICK_MS) / 1000;
 }
 
 function regen(s, voc) {
@@ -340,8 +355,8 @@ function spawn(s) {
 }
 
 function spawnCreature(s, m) {
-  s.monster = { id: m.id, hp: m.hp, maxHp: m.hp, attackMs: B.MONSTER_FIRST_ATTACK_MS };
-  s.phase = 'fighting';
+  s.monster = { id: m.id, hp: m.hp, maxHp: m.hp, attackMs: B.MONSTER_FIRST_ATTACK_MS, x: (s.x ?? 0) + B.SIGHT_TILES };
+  s.phase = 'approach';
   log(s, m.boss ? 'boss' : 'info', m.boss ? `O chefe ${m.name} apareceu!` : `${m.name} aparece.`);
 }
 
@@ -450,7 +465,7 @@ function kill(s, voc, m) {
   }
   s.monster = null;
   s.phase = 'respawn';
-  s.timerMs = B.RESPAWN_MS;
+  s.timerMs = Math.max(0, B.RESPAWN_MS - B.APPROACH_MS);
   log(s, m.boss ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : 'matou'} ${m.name} e ganhou ${gain} de XP.`);
   let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
@@ -586,6 +601,7 @@ export function view(state) {
       fighting: state.monster?.id === boss.id,
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
+    map: mapView(state),
     status: statusText(state),
   };
 }
@@ -595,9 +611,25 @@ function statusText(state) {
     case 'city': return 'Na cidade. Escolha uma hunt.';
     case 'dead': return `Você morreu. Voltando à hunt em ${Math.ceil(state.timerMs / 1000)} s.`;
     case 'resting': return 'Descansando para recuperar HP e mana.';
-    case 'respawn': return 'Procurando o próximo monstro...';
+    case 'respawn': return 'Andando pela hunt...';
+    case 'approach': return `${creature(state.monster.id).name} à frente!`;
     default: return `Caçando em ${huntById(state.huntId)?.name ?? ''}.`;
   }
+}
+
+// Where things are on the horizontal map, in tiles. `x` moves smoothly between
+// ticks (the leftover accMs) so the screen can scroll at any frame rate.
+export function mapView(state) {
+  const walking = state.phase === 'respawn' || state.phase === 'approach';
+  let x = state.x ?? 0;
+  if (walking) x += (B.WALK_TILES_PER_S * (state.accMs ?? 0)) / 1000;
+  if (state.monster?.x !== undefined) x = Math.min(x, state.monster.x - B.ENGAGE_TILES);
+  return {
+    x,
+    walking,
+    monsterX: state.monster ? (state.monster.x ?? x + B.ENGAGE_TILES) : null,
+    sight: B.SIGHT_TILES,
+  };
 }
 
 function pick(o, keys) {
