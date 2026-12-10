@@ -140,6 +140,16 @@
     "x": 0,
     "y": 0
    }
+  },
+  "magic_blue": {
+   "file": "magic_blue.png",
+   "width": 16,
+   "height": 16,
+   "frames": 6,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
   }
  }
 }

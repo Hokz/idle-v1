@@ -102,3 +102,35 @@ export function stackPattern(count, patterns = 8) {
   if (patterns < 8) return 0;
   return count < 5 ? Math.max(0, count - 1) : count < 10 ? 4 : count < 25 ? 5 : count < 50 ? 6 : 7;
 }
+
+// What the character says over its head (spell words, "Aaaah..." of a potion),
+// as the client's static text [OTCLIENT src/client/statictext.cpp, data/setup.otml]:
+// orange (a spell and a potion: MESSAGE_COLOR2 254,101,0), no "says:", each line
+// stays max(60 ms per character, 3000 ms); a new line from the same SQM goes
+// under the others in the same block (up to 10 lines, the oldest leaves first).
+export const SAY_COLOR = '#FE6500';
+export const SAY_MS_PER_CHAR = 60; // static-duration-per-character
+export const SAY_MIN_MS = 3000; // min-static-text-duration
+export const SAY_MAX_LINES = 10;
+export const sayMs = (text) => Math.max(SAY_MS_PER_CHAR * text.length, SAY_MIN_MS);
+export function addSay(list, text, at, now) {
+  let b = list.find((x) => x.x === at.x && x.y === at.y);
+  if (!b) list.push((b = { x: at.x, y: at.y, lines: [] }));
+  if (b.lines.length > SAY_MAX_LINES) b.lines.shift();
+  b.lines.push({ text, until: now + sayMs(text) });
+  return b;
+}
+// Drops the lines whose time ended (each line waits for the one above it, as
+// the client removes them in order) and the empty blocks. Returns the list.
+export function sayTick(list, now) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const b = list[i];
+    while (b.lines.length && b.lines[0].until <= now) b.lines.shift();
+    if (!b.lines.length) list.splice(i, 1);
+  }
+  return list;
+}
+
+// A magic effect over a SQM (CONST_ME_*), frame by frame [OTCLIENT effect-ticks-per-frame 75].
+export const EFFECT_FRAME_MS = 75;
+export const effectFrame = (t, frames) => (t < 0 || t >= frames * EFFECT_FRAME_MS ? null : Math.floor(t / EFFECT_FRAME_MS));
