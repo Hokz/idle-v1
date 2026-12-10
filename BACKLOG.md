@@ -120,3 +120,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Peso (oz): nenhum item tem peso nos dados ainda; a linha aparece sozinha quando `weight` existir (junto com a capacidade).
 - O balão que segue o mouse não recebe clique (some ao sair do item). Os botões "Não pegar este item" / "Nunca vender" ficam no balão aberto: pressão longa no toque, Alt+clique no PC.
 - Bônus de tier (Onslaught, Ruse...) não aparecem no balão; continuam na linha de efeitos do Equipamento.
+
+## M23.6 (editor de hotkeys)
+- No toque, arrastar da Mochila para a barra não funciona (a célula da mochila precisa rolar a página). No celular: aba Hotkeys (arrastar ou tocar no atalho e depois na magia/item) ou "Pôr na barra" na Mochila.
+- Runas ainda não existem no jogo; a aba Itens lista poções e comida da mochila.
+- Os comandos antigos setHotkey/moveHotkey saíram (a tela usa hotkeySet/hotkeySwap/hotkeyClear); as funções do motor continuam para os testes e o uso interno.

@@ -86,8 +86,10 @@ export const COMMANDS = {
   sell: { cap: 'play', where: 'lobby', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.sell(s, a.id, a.count ?? Infinity, a.tier ?? 0) }; } },
   sellBatch: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: engineCall(() => E.sellBatch(s, a.items)) }) }, // Vender tudo (M23.2)
   useHotkey: { cap: 'play', run: (s, a) => { need(isInt(a.i), 'atalho inválido'); return { state: E.useHotkey(s, a.i) }; } },
-  setHotkey: { cap: 'play', run: (s, a) => ({ state: E.setHotkey(s, a.i, a.entry ?? null) }) },
-  moveHotkey: { cap: 'play', run: (s, a) => ({ state: E.moveHotkey(s, a.from, a.to) }) },
+  // editor of hotkeys (M23.6): assign, swap, clear; refused edits are errors
+  hotkeySet: { cap: 'play', run: (s, a) => { need(isInt(a.slot), 'atalho inválido'); need(a.ref && typeof a.ref === 'object', 'nada para pôr'); return { state: engineCall(() => E.hotkeySet(s, a.slot, a.ref)) }; } },
+  hotkeySwap: { cap: 'play', run: (s, a) => { need(isInt(a.a) && isInt(a.b), 'atalho inválido'); return { state: engineCall(() => E.hotkeySwap(s, a.a, a.b)) }; } },
+  hotkeyClear: { cap: 'play', run: (s, a) => { need(isInt(a.slot), 'atalho inválido'); return { state: engineCall(() => E.hotkeyClear(s, a.slot)) }; } },
   setHotkeyAuto: { cap: 'play', run: (s, a) => ({ state: E.setHotkeyAuto(s, a.i, Boolean(a.on)) }) },
   resetHotbar: { cap: 'play', run: (s) => ({ state: E.resetHotbar(s) }) },
   addItemToHotbar: { cap: 'play', run: (s, a) => ({ state: E.addItemToHotbar(s, a.id) }) },
