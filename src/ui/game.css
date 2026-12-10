@@ -390,3 +390,17 @@ button.cslot { cursor: pointer; }
 #app.frame .win[data-win="bag"] .win-head, #app.frame .win[data-win="loot"] .win-head, #app.frame .win[data-win="shop"] .win-head { background: var(--win-title); }
 #app.frame .win[data-win="bag"] .win-body, #app.frame .win[data-win="loot"] .win-body, #app.frame .win[data-win="shop"] .win-body { padding: 2px 2px 2px 3px; scrollbar-width: thin; scrollbar-gutter: stable; }
 .win-icon { flex: none; width: 16px; height: 16px; margin-right: 3px; }
+
+/* M21.4: equipment in the Tibia arrangement */
+.epanel { display: flex; gap: 6px; align-items: flex-start; }
+.egrid { display: grid; grid-template-columns: repeat(3, 34px); gap: 3px; }
+.eslot img.silhouette { position: absolute; left: 0; top: 0; width: 32px; height: 32px; pointer-events: none; }
+.eslot img.silhouette.lit { filter: brightness(1.6); }
+.eslot.ammo canvas.sprite { opacity: .6; }
+.ebox { width: 34px; height: 34px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--slot-bg);
+  border: 1px solid; border-color: var(--slot-edge-dark) var(--slot-edge-light) var(--slot-edge-light) var(--slot-edge-dark); line-height: 1; }
+.ebox small { font-size: 8px !important; color: #bbb; }
+.ebox b { font-size: 10px; }
+.ebtns { display: grid; grid-template-columns: 32px; gap: 3px; }
+.ebtns .ebtn { width: 32px; height: 21px; padding: 0; font-size: 10px !important; line-height: 1; border-radius: 2px; }
+.ebtns .ebtn:disabled { opacity: .45; cursor: default; }

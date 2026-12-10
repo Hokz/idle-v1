@@ -81,6 +81,26 @@
     "y": 0
    }
   },
+  "arrow": {
+   "file": "arrow.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "bolt": {
+   "file": "bolt.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
   "merchant": {
    "file": "merchant.png",
    "width": 16,

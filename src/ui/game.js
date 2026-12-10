@@ -10,7 +10,7 @@ import { GROUP_NAMES, ELEMENT_NAMES, SPELL_HEAL_BELOW, SPELL_MANA_RESERVE } from
 import { weaponOf } from '../data/weapons.js';
 import { NAMES as FORGE_NAMES, DUST_TO_SLIVERS, SLIVERS_TO_CORE, DUST_LIMIT_MAX, DUST_LIMIT_STEP, CONVERGENCE_CLASS, TRANSFER_MIN_TIER } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
-import { ITEMS, SLOTS, SLOT_NAMES } from '../data/items.js';
+import { ITEMS } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
 import { HUNTS } from '../data/hunts.js';
 import { ACCOUNT_TYPES, CAPABILITY_NAMES } from '../data/capabilities.js';
@@ -25,6 +25,7 @@ import { el, numberInput, fmt } from './dom.js';
 import { settingsView } from './settings-view.js';
 import { shopView } from './shop-view.js';
 import { containerGrid, containerColumns } from './container-view.js';
+import { equipView } from './equip-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, windowAllowed, normalizeLayout, defaultLayout, findWindow, isOpen, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars } from '../data/layout.js';
 
@@ -895,16 +896,6 @@ addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------------------
 // Equipment and bag
 
-// A slot frame with an item drawn on top (or empty).
-function slotCell(itemId, { count, tier = 0, label, selected, onclick } = {}) {
-  const frame = spriteCanvas('ui.slot_frame', 3);
-  const cell = el('button', { type: 'button', class: `slot${selected ? ' on' : ''}`, title: itemId ? itemName(itemId, tier) : label ?? '', onclick }, frame);
-  if (itemId) cell.append(Object.assign(spriteCanvas(ITEMS[itemId].assetKey, 3), { className: 'sprite item' }));
-  if (count > 1) cell.append(el('span', { class: 'count' }, String(count)));
-  if (tier > 0) cell.append(el('span', { class: 'tier' }, `T${tier}`));
-  return cell;
-}
-
 // Weapons (M13): what the basic attack does with it.
 function weaponText(it) {
   if (it.slot !== 'weapon') return null;
@@ -967,20 +958,17 @@ function show(...children) {
 
 function drawEquip(vw) {
   const c = vw.combat;
-  const auto = el('input', { type: 'checkbox', onchange: (e) => act('setSetting', { key: 'autoEquip', value: e.target.checked }) });
-  auto.checked = state.settings.autoEquip;
   const sel = ui.sel?.from === 'slot' ? ui.sel.slot : null;
-  const grid = el('div', { class: 'slots' }, SLOTS.map((slot) => el('div', { class: 'slot-wrap' },
-    slotCell(state.equipment[slot], { tier: state.equipmentTier[slot], selected: sel === slot, onclick: () => { ui.sel = state.equipment[slot] ? { from: 'slot', slot } : null; drawTab(true); } }),
-    el('small', {}, SLOT_NAMES[slot]))));
-  const id = sel && state.equipment[sel];
-  show(
-    el('label', { class: 'auto' }, auto, ' Equipar automaticamente o que for melhor'),
-    grid,
-    el('p', { class: 'note' }, `${basicText()} · defesa ${c.defense} · armadura ${c.armorTotal} · mitigação ${c.mitigation}%` +
-      (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
-    tierEffectsLine(),
-    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act('unequip', { slot: sel }); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
+  show(...equipView({
+    state, sprite: spriteCanvas, selected: sel, act, inHunt: Boolean(state.huntId), details,
+    onSlot: (slot) => { ui.sel = !slot || sel === slot ? null : { from: 'slot', slot }; drawTab(true); },
+    onBackpack: () => openStation('bag'),
+    below: [
+      el('p', { class: 'note' }, `${basicText()} · defesa ${c.defense} · armadura ${c.armorTotal} · mitigação ${c.mitigation}%` +
+        (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
+      tierEffectsLine(),
+    ],
+  }));
 }
 
 // The tier effect of one item, in its description: "Tier 1: Onslaught 0,50% de chance".

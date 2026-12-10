@@ -71,6 +71,6 @@ export function settingsView({ state, act, sprite = () => null, view = {} }) {
     el('h4', { class: 'sec' }, 'Reabastecer'),
     ...refillSection({ state, act, sprite, view }),
     el('h4', { class: 'sec' }, 'Automação'),
-    el('div', { class: 'settings' }, toggle('autoSell', 'Vender loot de criatura e gemas automaticamente')),
+    el('div', { class: 'settings' }, toggle('autoSell', 'Vender loot de criatura e gemas automaticamente'), toggle('autoEquip', 'Equipar automaticamente o que for melhor')),
   ];
 }

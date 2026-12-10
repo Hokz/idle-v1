@@ -69,3 +69,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Reorganização (M20.5): lobby com andar na diagonal, caminho desenhado ao clicar, destaque da célula sob o mouse e nomes maiores na tela do celular.
 - Reorganização (M20.5): "Jogadores no lobby" e a aba "Local" do console ficam reservadas e desligadas até o jogo online; outros jogadores andando no lobby entram aí.
 - Reorganização (M20.5): editor de mapas abrir assets/maps/lobby.json (gi.map 1.1 com camada collision) e o jogo ler o lobby do arquivo em vez de src/data/lobby.js.
+- M21.2: runas como itens e munição consumível com slot de verdade; o reabastecimento já aceita os tipos 'rune' e 'ammo' (src/data/supplies.js), falta a loja vender.
+- M21.2: a lista de reabastecimento não troca sozinha para a poção melhor ao subir de level (antes seguia a barra padrão); talvez um aviso "há poção melhor disponível".
+- M21.3: arrastar itens entre containers (mochila, loot, loja, equipamento).
+- M21.4: Soul points e capacidade (Cap) não existem no motor; as caixas do equipamento mostram "—".
+- M21.4: posturas de combate (ofensivo/equilibrado/defensivo), seguir/parado e PvP: botões no equipamento ficam desligados ("Em breve"). As Vocation Adjustments de 2026 removeram os modos de combate do global; decidir junto com a revisão da fórmula de combate.

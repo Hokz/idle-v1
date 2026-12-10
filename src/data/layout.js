@@ -22,7 +22,7 @@ export const SCENE_NAMES = { lobby: 'Lobby', hunt: 'Hunt' };
 export const WINDOWS = {
   character: { name: 'Personagem', fit: true },
   skills: { name: 'Skills' },
-  equip: { name: 'Equipamento' },
+  equip: { name: 'Equipamento', fit: true }, // M21.4: the panel takes its own height
   bag: { name: 'Mochila', icon: 'ui.icon_bag' },
   shop: { name: 'Loja', icon: 'ui.icon_shop', scenes: ['lobby'] }, // not during a hunt (M20.4)
   forge: { name: 'Forja', scenes: ['lobby'] }, // not during a hunt (M20.4)
