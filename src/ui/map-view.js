@@ -12,10 +12,9 @@ const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp
 const LOGICAL_W = VIEW_COLS * SQM_PX; // 480 (M20.1: the logical resolution of every scene)
 const LOGICAL_H = VIEW_ROWS * SQM_PX; // 352
 export const MINIBOSS_COLOR = '#ff3bf5'; // outline and name of a mini boss
-const MINIBOSS_SCALE = 2; // a mini boss is drawn 2x (64x64 for a 32x32 sprite)
 
 // The name over a creature on the map: a boss is "Chefe X"; a mini boss is only
-// its name (the pink colour, outline and size tell it apart, M22.5).
+// its name (M24.3: normal size, told apart by the pink outline and pink name).
 export function creatureLabel(c) {
   return c.boss ? `Chefe ${c.name}` : c.name;
 }
@@ -71,20 +70,18 @@ export function createMapView(cat) {
   }
 
   // Draws assetKey with its bottom-right corner at screen pixel (bx, by).
-  // `outline` draws a coloured border around the sprite (mini boss); `size`
-  // scales it (mini boss 2x, M22.5): it grows up and left from the same corner,
-  // so it stays on its SQM, and the silhouette is drawn at the new size.
-  function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null, size = 1 } = {}) {
+  // `outline` draws a coloured border around the sprite (mini boss, M22.5).
+  function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null } = {}) {
     const r = resolve(cat, key);
     if (r.status !== 'ok') {
       ctx.fillStyle = '#7a2e2e';
-      ctx.fillRect(bx - SQM_PX * size, by - SQM_PX * size, SQM_PX * size, SQM_PX * size);
-      return SQM_PX * size;
+      ctx.fillRect(bx - SQM_PX, by - SQM_PX, SQM_PX, SQM_PX);
+      return SQM_PX;
     }
     const img = image(r);
-    if (!img) return SQM_PX * size;
+    if (!img) return SQM_PX;
     const s = r.sprite;
-    const scale = (r.fit ? SQM_PX / r.tile : SQM_PX / (r.tile ?? 16)) * size;
+    const scale = r.fit ? SQM_PX / r.tile : SQM_PX / (r.tile ?? 16);
     const w = s.width * scale, h = s.height * scale;
     let frame = 0;
     if (s.walkFrames) frame = moving ? s.walkFrames[anim % s.walkFrames.length] : 0;
@@ -208,10 +205,10 @@ export function createMapView(cat) {
       if (t.kind === 'tree') sprite('object.boulder', bx, by);
       else if (t.kind === 'wall') sprite(t.key, bx, by);
       else if (t.kind === 'creature') {
-        const size = t.c.elite ? MINIBOSS_SCALE : 1; // mini boss: 2x, pink outline, plain name (M22.5)
-        sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim, outline: t.c.elite ? MINIBOSS_COLOR : null, size });
+        // mini boss (M24.3): normal size and anchor, only the pink outline and pink name
+        sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim, outline: t.c.elite ? MINIBOSS_COLOR : null });
         const name = creatureLabel(t.c);
-        labels.push(() => label(name, t.c.hp / t.c.maxHp, bx - (SQM_PX * size) / 2, by - SQM_PX * size, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish }));
+        labels.push(() => label(name, t.c.hp / t.c.maxHp, bx - SQM_PX / 2, by - SQM_PX, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish }));
       } else {
         sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim });
         labels.push(() => label(player.name, player.hpFrac, bx - SQM_PX / 2, by - SQM_PX, { you: true }));
