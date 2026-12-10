@@ -27,6 +27,9 @@ import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
 import * as Lobby from './lobby.js';
 import * as Targeting from './targeting.js';
+import * as Charms from './charms.js';
+import * as Prey from './prey.js';
+import * as Tasks from './tasks.js';
 
 export class CommandError extends Error {
   constructor(message, code = 'invalid') {
@@ -114,6 +117,18 @@ export const COMMANDS = {
   lobbyWalk: { cap: 'play', where: 'lobby', run: (s, a) => lobbyCmd(s, (n) => Lobby.walk(n, a.dir), 'invalid') },
   lobbyUse: { cap: 'play', where: 'lobby', run: (s, a) => lobbyCmd(s, (n) => Lobby.useEntity(n, String(a.id ?? '')), 'blocked') },
   raiseDustLimit: { cap: 'play', run: (s) => ({ state: Forge.raiseDustLimit(s) }) },
+  // Charms (C4/C5): unlock or raise a stage (charm points or echoes), put on / take off a creature
+  charmUpgrade: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.upgrade(n, String(a.id ?? ''))); }) },
+  charmAssign: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.assign(n, String(a.monsterId ?? ''), String(a.id ?? ''))); }) },
+  // Prey (C6): choose a creature of a slot's list, or a new list (free once a day, else gold)
+  preySelect: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Prey.select(n, a.slot, String(a.monsterId ?? ''))); }) },
+  preyReroll: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Prey.reroll(n, a.slot)); }) },
+  // Task Board (C7): take or reroll a bounty task, deliver a weekly task (lobby), talisman upgrades
+  bountyTake: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Tasks.takeBounty(n, String(a.difficulty ?? ''))); }) },
+  bountyReroll: { cap: 'play', run: (s) => change(s, (n) => { engineCall(() => Tasks.rerollBounty(n)); }) },
+  deliverTask: { cap: 'play', where: 'lobby', whereError: 'Entregue no lobby.', run: (s, a) => ({ state: engineCall(() => E.deliverTask(s, a.i)) }) },
+  talismanUpgrade: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Tasks.upgradeTalisman(n, String(a.kind ?? ''))); }) },
+  charmRemove: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.remove(n, String(a.monsterId ?? ''), a.tier === 'minor' ? 'minor' : 'major')); }) },
   // read-only previews with parameters (cost and chance of a forge action)
   query: { cap: 'play', run: (s, a) => {
     const q = QUERIES[a.name];

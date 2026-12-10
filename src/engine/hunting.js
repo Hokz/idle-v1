@@ -6,6 +6,7 @@
 // creature; in this single player game every death that reaches reward() does.
 // Offline progress runs step(), so it goes through here once (no double count).
 import * as Bestiary from './bestiary.js';
+import * as Tasks from './tasks.js';
 
 export function newBestiary() {
   return { kills: {}, charmPoints: 0, charmPointsEarned: 0, completed: {}, seenLoot: {} };
@@ -19,7 +20,9 @@ export function onCreatureKilled(s, monster, ctx = {}) { // eslint-disable-line 
   if (monster.boss) return events;
   const b = (s.bestiary ??= newBestiary());
   // a mini boss is one kill of its base creature [REGRA DO JOGO]
-  b.kills[monster.id] = (b.kills[monster.id] ?? 0) + 1;
-  Bestiary.onKill(s, monster.id, events); // C2: stages and charm points
+  const n = Tasks.bestiaryKills(s, monster.id); // C7: the talisman may count 2 for the bounty creature
+  b.kills[monster.id] = (b.kills[monster.id] ?? 0) + n;
+  Bestiary.onKill(s, monster.id, events, n); // C2: stages and charm points
+  Tasks.onKill(s, monster.id, events); // C7: bounty and weekly kill tasks
   return events;
 }

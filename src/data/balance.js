@@ -352,3 +352,59 @@ defineTuning({
   get: () => ({ LIGHT_ON, AMBIENT_LIGHT, LIGHT_SCALE }),
   set: (v) => { ({ LIGHT_ON, AMBIENT_LIGHT, LIGHT_SCALE } = v); },
 });
+
+// --- Charms (C4) -------------------------------------------------------------
+// Slots for charms [CANARY iobestiary.cpp sendBuyCharmRune]: free 2, premium 6,
+// Charm Expansion (Store) all. The game has no Premium nor Store: CHARM_EXPANSION_TEST
+// = 1 gives the Charm Expansion (all slots, 25% off the removal fee) (BACKLOG).
+export let CHARM_EXPANSION_TEST = 1; // [INFERIDO sem Store no jogo] 1 = Charm Expansion liberada
+export let CHARM_SLOTS_FREE = 2; // [CANARY iobestiary.cpp limitRunes = 2] without Premium nor Charm Expansion
+export let CHARM_REMOVE_FEE_PER_LEVEL = 100; // [CANARY iobestiary.cpp action 2: fee = level * 100]
+defineTuning({
+  id: 'charms',
+  title: 'Charms (C4)',
+  fields: {
+    CHARM_EXPANSION_TEST: { label: 'Charm Expansion liberada sem Store (1 = sim)', unit: '', min: 0, max: 1, step: 1 },
+    CHARM_SLOTS_FREE: { label: 'Charms ativos sem Charm Expansion', unit: '', min: 0, max: 25, step: 1 },
+    CHARM_REMOVE_FEE_PER_LEVEL: { label: 'Gold por level para remover um charm', unit: 'gp', min: 0, max: 10000, step: 10 },
+  },
+  get: () => ({ CHARM_EXPANSION_TEST, CHARM_SLOTS_FREE, CHARM_REMOVE_FEE_PER_LEVEL }),
+  set: (v) => { ({ CHARM_EXPANSION_TEST, CHARM_SLOTS_FREE, CHARM_REMOVE_FEE_PER_LEVEL } = v); },
+});
+
+// --- Prey (C6) [WIKI Prey_System] ---------------------------------------------
+export let PREY_SLOTS_TEST = 1; // [INFERIDO sem Premium nem Store no jogo] 1 = os 3 slots abertos; 0 = só o slot free
+export let PREY_REROLL_GOLD_PER_LEVEL = 150; // [WIKI Prey_System] 150 gold por level desde 17/12/2019 (o Canary usa 200)
+export let PREY_FREE_REROLL_DAYS = 1; // [INFERIDO 20 h ~ 1 server save] dias entre listas grátis de um slot
+defineTuning({
+  id: 'prey',
+  title: 'Prey (C6)',
+  fields: {
+    PREY_SLOTS_TEST: { label: 'Os 3 slots de prey sem Premium/Store (1 = sim)', unit: '', min: 0, max: 1, step: 1 },
+    PREY_REROLL_GOLD_PER_LEVEL: { label: 'Gold por level para uma lista nova', unit: 'gp', min: 0, max: 10000, step: 10 },
+    PREY_FREE_REROLL_DAYS: { label: 'Dias (server saves) entre listas grátis', unit: '', min: 0, max: 30, step: 1 },
+  },
+  get: () => ({ PREY_SLOTS_TEST, PREY_REROLL_GOLD_PER_LEVEL, PREY_FREE_REROLL_DAYS }),
+  set: (v) => { ({ PREY_SLOTS_TEST, PREY_REROLL_GOLD_PER_LEVEL, PREY_FREE_REROLL_DAYS } = v); },
+});
+
+// --- Task Board e Bounty Talisman (C7) [WIKI Task_Board] [WIKI Bounty_Talisman] ---
+export let BOUNTY_SILVER_CHANCE = 0.10; // [DESCONHECIDO a wiki não publica] chance de task silver (2x)
+export let BOUNTY_GOLD_CHANCE = 0.03; // [DESCONHECIDO a wiki não publica] chance de task gold (4x)
+export let BOUNTY_REROLL_POINTS = 5; // [DESCONHECIDO] bounty points para trocar a task sem reroll token
+export let TALISMAN_STEPS = 10; // [DESCONHECIDO] degraus de cada melhoria do talismã até o teto da wiki
+export let TALISMAN_STEP_COST = 10; // [DESCONHECIDO] o degrau n custa n x isto em bounty points (escala linear)
+export const DELIVERY_COUNT = [10, 20]; // [INFERIDO a menor faixa da wiki Delivery_Task: 10-20] itens por entrega
+defineTuning({
+  id: 'taskboard',
+  title: 'Task Board (C7)',
+  fields: {
+    BOUNTY_SILVER_CHANCE: { label: 'Chance de task silver (2x)', unit: '%', min: 0, max: 1, step: 0.01 },
+    BOUNTY_GOLD_CHANCE: { label: 'Chance de task gold (4x)', unit: '%', min: 0, max: 1, step: 0.01 },
+    BOUNTY_REROLL_POINTS: { label: 'Bounty points para trocar a task sem token', unit: '', min: 0, max: 1000, step: 1 },
+    TALISMAN_STEPS: { label: 'Degraus de cada melhoria do talismã', unit: '', min: 1, max: 100, step: 1 },
+    TALISMAN_STEP_COST: { label: 'Custo do degrau n do talismã (n x isto)', unit: '', min: 0, max: 1000, step: 1 },
+  },
+  get: () => ({ BOUNTY_SILVER_CHANCE, BOUNTY_GOLD_CHANCE, BOUNTY_REROLL_POINTS, TALISMAN_STEPS, TALISMAN_STEP_COST }),
+  set: (v) => { ({ BOUNTY_SILVER_CHANCE, BOUNTY_GOLD_CHANCE, BOUNTY_REROLL_POINTS, TALISMAN_STEPS, TALISMAN_STEP_COST } = v); },
+});

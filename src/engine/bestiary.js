@@ -14,13 +14,13 @@ export function stageOf(entry, kills) {
 
 // After kills[id] went up by one: pushes { kind:'bestiaryStage', id, stage, charmPoints? }
 // when a stage opens. The charm points come once per creature, at stage 3.
-export function onKill(s, id, events) {
+export function onKill(s, id, events, added = 1) {
   const e = BESTIARY[id];
   if (!e) return;
   const b = s.bestiary;
   const k = b.kills[id] ?? 0;
   const stage = stageOf(e, k);
-  if (stage <= stageOf(e, k - 1)) return;
+  if (stage <= stageOf(e, k - added)) return;
   const ev = { kind: 'bestiaryStage', id, stage };
   if (stage === 3 && !b.completed[id]) {
     b.completed[id] = true;

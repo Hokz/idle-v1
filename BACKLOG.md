@@ -152,3 +152,34 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Abas da Cyclopedia ainda sem sistema, com o lugar reservado na ordem do cliente: Itens, Charms (C4), Mapa, Casas (fora de escopo), Bosstiary (C9).
 - Ícones 20x20 de cooldown e os 11 ícones de grupo (spellgroup-icons-20x20) quando a janela de magias mostrar grupo e cooldown lado a lado.
 - Arquivo Mágico: texto de descrição de cada magia (hoje é gerado dos dados), runas e magias de suporte (os filtros já existem).
+
+## Charms (C4)
+- Minor Charms (Cripple, Numb, Cleanse, Bless, Scavenge, Gut, Adrenaline Burst, Fatal Hold, Void Inversion, Vampiric Embrace, Void's Call): bloco C5. Mesmo com o C5, ficam sem efeito até existir o sistema de que dependem: Cripple, Numb e Cleanse dependem das condições (SYS-03.04); Bless depende da penalidade de morte com skills (SYS-01.10); Scavenge e Gut dependem de skinning, que não existe; Fatal Hold depende de criaturas que fogem com pouca vida por tempo; Void Inversion depende do mana drain com charm; Vampiric Embrace e Void's Call dependem de life/mana leech em equipamento (SYS-02.06). Adrenaline Burst depende de velocidade do personagem na hunt.
+- Premium e Store não existem: `CHARM_EXPANSION_TEST` (Ajustes > Charms) dá a Charm Expansion (todos os charms ativos e 25% de desconto para remover). Sem ela, 2 charms ativos (`CHARM_SLOTS_FREE`); o limite de 6 do Premium não existe.
+- Charm Upgrade (poção do Tibiadrome, +5% na chance dos ofensivos) e "Reset all charms" do Canary não existem.
+- Magias de área: o charm ofensivo dispara uma vez por magia, só no alvo principal (a criatura atacada, ou a primeira atingida), como pede a especificação do C4. No Canary cada criatura atingida rola a sua chance (game.cpp applyCharmRune é chamado por criatura); a 15.25 só limitou a munição de área do auto-ataque, que o jogo não tem.
+- Chances de Dodge, Parry e Carnage: rolagem uniforme com a chance da wiki (5/10/11%). O Canary usa normal_random(1, 10000), que concentra no meio e deixa a chance real bem menor que a publicada.
+- Wound, Enflame e os outros elementais usam o limite do Canary (2x o level do personagem, antes da resistência). Overpower e Overflux: 8% da vida da criatura. Carnage: 6x o level. Parry reflete o dano que o personagem tomou (depois da defesa e armadura dele), neutro, sem armadura da criatura (o Canary passa checkArmor = false; a wiki diz que a armadura reduz).
+
+## Minor Charms (C5)
+- Personagem promovido ganha 100 Minor Charm Echoes [WIKI Minor_Charms]: o jogo não tem promoção, então ninguém recebe.
+- Os 11 minor charms já são comprados com echoes e atribuídos (estágio 2 do Bestiary, um minor + um major por criatura), mas nenhum tem efeito ainda: veja em "Charms (C4)" o sistema de que cada um depende.
+- Saves do C4 recebem na migração os echoes dos estágios de major já comprados (50/100/200 por estágio).
+
+## Prey (C6)
+- Premium e Store não existem: `PREY_SLOTS_TEST` (Ajustes > Prey) abre os 3 slots; com 0 fica só o slot free.
+- Prey Wildcards não existem (Store e recompensa diária): sem troca de bônus, sem escolher a criatura fora da lista, sem reroll automático nem trava do bônus. O bônus de um slot é sorteado como no Canary (tipo qualquer dos 4, valor 2 a 10) e fica até o fim das 2 horas.
+- Lista grátis: a wiki diz 20 horas por slot; aqui é uma por dia de server save em cada slot (`PREY_FREE_REROLL_DAYS`), porque o motor não lê relógio. Paga: 150 gold por level (a wiki; o Canary usa 200).
+- Faixas de level baixo, médio e alto da lista: as criaturas elegíveis (as do boosted) por XP em 3 terços. A wiki não publica o critério; o Canary usa as estrelas do Bestiary e o level do personagem.
+- Prey Hunting Tasks antigas e os pontos de hunting task foram substituídos pelo Task Board (C7).
+
+## Task Board (C7)
+- Chance de Silver (10%) e Gold (3%) de uma bounty task: a wiki não publica; `BOUNTY_SILVER_CHANCE` e `BOUNTY_GOLD_CHANCE` em Ajustes > Task Board.
+- Reroll de bounty: primeiro o reroll token; sem token custa `BOUNTY_REROLL_POINTS` (5, [DESCONHECIDO]) bounty points.
+- Upgrades do Bounty Talisman: custo linear [DESCONHECIDO] (`TALISMAN_STEP_COST` x nível, `TALISMAN_STEPS` passos até o teto da wiki: +50% dano, +50% life leech, +50% loot, +100% progresso no Bestiary).
+- Life leech do talismã: o jogo ainda não tem life leech; o upgrade compra, aparece na janela e fica sem efeito até existir.
+- Preferir e evitar criaturas no sorteio da bounty: não implementado.
+- XP da bounty task [INFERIDO]: a fórmula da wiki da weekly (por level) com teto por dificuldade (200k, 800k, 3M, sem teto).
+- Weekly: 6 kill + 6 entrega; com Store seriam 9 de cada. Quantidade de kills das weekly kill tasks [DESCONHECIDO]: a faixa da bounty da dificuldade. Quantidade das entregas: `DELIVERY_COUNT` (10 a 20).
+- Entrega de weekly no lobby [PROPOSTA]: dá a XP na hora; sem Soulseals, Hunting Task Points nem loja de tasks.
+- O slot extra do talismã ocupa o lugar do Soul box na grade do equipamento; a arte do talismã é provisória (bone amulet).

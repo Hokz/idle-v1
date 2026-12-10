@@ -2,6 +2,9 @@
 // (localStorage) and passes the real time; nothing here reads a clock.
 //
 //   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
+import { newCharms } from '../engine/charms.js';
+import { newPrey } from '../engine/prey.js';
+import { newTasks } from '../engine/tasks.js';
 import { STATE_VERSION } from '../engine/engine.js';
 import { newSpellState } from '../engine/spells.js';
 import { STARTER_WEAPON, WEAPONS } from '../data/weapons.js';
@@ -299,6 +302,27 @@ const MIGRATIONS = {
     s.weaponCount = s.equipment?.weapon ? 1 : 0;
     s.notice ??= null;
     stackHand(s);
+  },
+  // Q3 -> C4: Major Charms, nothing unlocked nor assigned yet
+  34: (s) => {
+    s.charms ??= newCharms();
+  },
+  // C4 -> C5: Minor Charms. The echoes the majors already bought would have given
+  // [CANARY iobestiary.cpp: 25t² + 25t + 50 per major stage]
+  35: (s) => {
+    s.charms.minor ??= {};
+    s.charms.echoes ??= Object.values(s.charms.unlocked ?? {}).reduce((sum, stage) => sum + [0, 50, 150, 350][stage], 0);
+  },
+  // C5 -> C6: Prey, three slots with today's lists
+  36: (s) => {
+    s.prey ??= newPrey(s);
+  },
+  // C6 -> C7: Task Board (this week's tasks) and the extra slot (Bounty Talisman)
+  37: (s) => {
+    s.tasks ??= newTasks(s);
+    s.equipment.extra ??= null;
+    if (s.equipmentTier) s.equipmentTier.extra ??= 0;
+    if (s.equipmentUid) s.equipmentUid.extra ??= null;
   },
 };
 

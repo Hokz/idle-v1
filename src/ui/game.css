@@ -611,3 +611,22 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .map-editor-view { flex: 1; overflow: auto; background: #000; }
 .map-editor-canvas { image-rendering: pixelated; cursor: crosshair; display: block; }
 .map-editor-issues { max-height: 6em; overflow-y: auto; color: #ff8a8a; }
+
+/* Charms tab (C4) */
+.charm-row.locked b { opacity: .6; }
+.charm-row.on { outline: 1px solid #c9a227; }
+.cy-glyph { font-size: 18px; line-height: 24px; }
+/* Prey window (C6) */
+.prey-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.prey-slot { display: grid; gap: 4px; align-content: start; justify-items: center; padding: 4px; border: 1px solid #ffffff22; }
+.prey-slot.locked { opacity: .55; }
+.prey-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 100%; }
+.prey-pick { display: grid; justify-items: center; padding: 2px; }
+.prey-stars { color: #ffd34d; font-size: 10px; letter-spacing: -1px; }
+/* Task Board (C7) */
+.task-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+.task-tabs .on { outline: 1px solid #c9a227; }
+.task-diffs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.task-take { display: grid; text-align: left; }
+.task-card { display: grid; gap: 2px; padding: 4px; border: 1px solid #ffffff22; margin-bottom: 4px; }
+.task-card.done { opacity: .6; }

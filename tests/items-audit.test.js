@@ -16,7 +16,7 @@ test('every equipment item matches the wiki or items.xml (differences only in AL
 });
 
 test('every equipment name exists in Tibia', () => {
-  for (const it of Object.values(ITEMS).filter((i) => i.kind === 'equipment')) assert.ok(tibiaOf(it.name, refs), it.name);
+  for (const it of Object.values(ITEMS).filter((i) => i.kind === 'equipment' && i.slot !== 'extra')) assert.ok(tibiaOf(it.name, refs), it.name); // Bounty Talisman: 15.20, see Bounty_Talisman.txt
 });
 
 test('no invented bonus is left', () => {

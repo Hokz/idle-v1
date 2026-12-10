@@ -11,6 +11,7 @@ const SHAPES = {
   boots: '<path d="M7 9h7v11l5 1c3 1 6 2 6 5v2H7z"/>',
   ring: '<path fill-rule="evenodd" d="M16 10a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M13 5h6l-1 4h-4z"/>',
   backpack: '<path d="M11 8a5 5 0 0 1 10 0v1h2c2 0 3 1 3 3v15H6V12c0-2 1-3 3-3h2zm2 0v1h6V8a3 3 0 0 0-6 0z"/><rect x="10" y="17" width="12" height="6" fill="#3a3a3a"/>',
+  extra: '<path d="M16 5l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z"/>',
   ammo: '<path d="M25 4h3v3L12 23l-3-3z"/><path d="M5 20l4 3 0 5-2-2-3 1 1-3-2-2z"/>',
 };
 export const SILHOUETTE_SLOTS = Object.keys(SHAPES);

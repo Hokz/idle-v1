@@ -6,6 +6,9 @@ import { forgeView } from '../engine/forge.js';
 import { spellsView } from '../engine/spells.js';
 import { bestiaryView, bestiaryOverview } from '../engine/bestiary.js';
 import { BESTIARY } from '../data/bestiary.js';
+import { charmsView } from '../engine/charms.js';
+import { preyView } from '../engine/prey.js';
+import { tasksView } from '../engine/tasks.js';
 import { tierEffectsView, itemTierEffect } from '../engine/tier-effects.js';
 import { isUsable, itemProblem } from '../engine/hotbar.js';
 import { capabilitiesOf, can } from '../engine/access.js';
@@ -68,6 +71,9 @@ export function buildSnapshot({ state: s, account, tuning, speed, lastSave }) {
     items,
     maxTier: MAX_TIER,
     bestiary: { overview: bestiaryOverview(s), entries: Object.fromEntries(Object.keys(BESTIARY).map((id) => [id, bestiaryView(s, id)])) }, // C2
+    charms: charmsView(s), // C4
+    prey: preyView(s), // C6
+    tasks: tasksView(s), // C7
   };
   if (can(account, 'dev.balance')) snap.tuning = { values: tuning, groups: tuningGroups() };
   if (can(account, 'world.rates')) {
