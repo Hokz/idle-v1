@@ -1814,7 +1814,9 @@ export function mapView(state) {
     x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
   const corpses = (state.corpses ?? []).map((c) => ({ x: c.x, y: c.y, assetKey: Corpses.corpseKey(c.id, Corpses.corpseStage(state.timeMs - c.t)) }));
   return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, corpses, walking: state.phase === 'walking',
-    openThrough: state.room ? openThrough(state.room) : 0 };
+    openThrough: state.room ? openThrough(state.room) : 0,
+    // E3: how the map is lit (Ajustes > Luz); only the screen uses it
+    light: { on: B.LIGHT_ON, ambient: B.AMBIENT_LIGHT, color: B.AMBIENT_LIGHT_COLOR, scale: B.LIGHT_SCALE, player: B.PLAYER_LIGHT } };
 }
 
 function pick(o, keys) {

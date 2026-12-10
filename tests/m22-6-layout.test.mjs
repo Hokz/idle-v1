@@ -108,7 +108,7 @@ test('zoom is a preference checked by the engine', () => {
 
 // A recording canvas: enough of the 2D context for map-view and lobby-view.
 function fakeDom() {
-  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'measureText' ? (t) => ({ width: String(t).length * 6 }) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'measureText' ? (t) => ({ width: String(t).length * 6 }) : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
   globalThis.document = { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) }) };
   globalThis.Image = class { set src(v) { this._src = v; this.width = 32; this.height = 32; queueMicrotask(() => this.onload?.()); } get src() { return this._src; } };
 }

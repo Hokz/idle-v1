@@ -10,6 +10,7 @@ import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, addLoot, stack
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, objectAt, groundKey, terrainAt, TERRAIN_RANK } from '../data/map.js';
 import { bordersAt } from '../map/borders.mjs';
 import { stackOrder, phaseFrame, stripFrame } from './tile-stack.mjs';
+import { createLight } from './light.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
 const LOGICAL_W = VIEW_COLS * SQM_PX; // 480 (M20.1: the logical resolution of every scene)
@@ -114,6 +115,7 @@ export function createMapView(cat) {
   // (x, y): the map SQM, for the client's position patterns (E2).
   const phases = new Map(); // assetKey -> { frame, until }: animation by phase (E2)
   let drawNow = 0;
+  const light = createLight(() => document.createElement('canvas')); // E3
   const fixed = new Map(); // "x,y" -> stack of a SQM with no door nor corpse (E2)
   let fixedMeta = null;
   function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null, x = 0, y = 0, quiet = false } = {}) {
@@ -295,6 +297,20 @@ export function createMapView(cat) {
     for (let i = magics.length - 1; i >= 0; i--) {
       const e = magics[i];
       if (!magicEffect(e, now - e.t0, px(e.x) + SQM_PX, py(e.y) + SQM_PX)) magics.splice(i, 1);
+    }
+    // E3: the light map over everything on the map, under the names and texts
+    const L = m.light; // from the engine's mapView (balance.js: AMBIENT_LIGHT, LIGHT_SCALE, LIGHT_ON)
+    if (L?.on && L.ambient < 255) {
+      const sources = [];
+      const at = (x, y, lift, l) => sources.push({ x: px(x) + SQM_PX / 2, y: py(y) + SQM_PX / 2 - lift, brightness: l.brightness, color: l.color });
+      if (meta) {
+        for (const t of tiles.values()) for (const it of t.order) if (meta[it.key]?.light) at(t.x, t.y, it.lift, meta[it.key].light);
+        for (const c of m.creatures) if (meta[c.assetKey]?.light) at(c.x, c.y, 0, meta[c.assetKey].light);
+        for (const e of magics) if (meta[e.key]?.light) at(e.x, e.y, 0, meta[e.key].light);
+      }
+      const own = meta?.[player.assetKey]?.light;
+      at(m.player.x, m.player.y, liftAt(m.player.x, m.player.y), own && own.brightness > L.player.brightness ? own : L.player);
+      light.draw(ctx, sources, { ...L, sqmPx: SQM_PX, w: viewW, h: viewH });
     }
     for (const l of labels) l();
     // what the character says, where the client puts it; the numbers are drawn on top of it
