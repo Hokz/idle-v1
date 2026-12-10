@@ -430,7 +430,7 @@ function potionUsed(s, id, gain) {
   fx(s, ITEMS[id].restores === 'hp' ? 'heal' : 'mana', gain);
   // Tibia: blue sparkles and "Aaaah..." over the one who drank [CANARY data/scripts/actions/items/potions.lua]
   fx(s, 'magic', 0, undefined, { effect: 'magic_blue' });
-  fx(s, 'say', 0, undefined, { text: 'Aaaah...' });
+  fx(s, 'say', 0, undefined, { text: 'Aaaah...', kind: 'potion' });
   log(s, 'potion', `Você usou ${ITEMS[id].name} (+${gain} ${ITEMS[id].restores === 'hp' ? 'HP' : 'mana'}).`);
 }
 
@@ -1045,7 +1045,7 @@ function castHeal(s, voc, heal) {
   p.hp = Math.min(Items.maxHpOf(s), p.hp + Combat.normal(s, Math.round(a), Math.round(b)));
   fx(s, 'heal', Math.round(p.hp - before));
   fx(s, 'magic', 0, undefined, { effect: 'magic_blue' }); // every healing spell here: CONST_ME_MAGIC_BLUE [CANARY spells/healing/*.lua]
-  fx(s, 'say', 0, undefined, { text: heal.words }); // the words over the caster, as the client shows a spell
+  fx(s, 'say', 0, undefined, { text: heal.words, kind: 'spell' }); // the words over the caster, as the client shows a spell
   log(s, 'heal', `Você usa ${heal.name} (${heal.words}) e recupera ${Math.round(p.hp - before)} de vida.`);
   s.session.heals = (s.session.heals ?? 0) + 1;
   train(s, voc, 'magic', heal.mana);
@@ -1084,7 +1084,7 @@ function castAttack(s, voc, sp, pick) {
     fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0, element: sp.element, race: m.race ?? 'blood' });
   }
   fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element });
-  fx(s, 'say', 0, undefined, { text: sp.words });
+  fx(s, 'say', 0, undefined, { text: sp.words, kind: 'spell' });
   const extra = (crit.crit ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '');
   log(s, 'hit', `Você usa ${sp.name} (${sp.words}, ${ELEMENT_NAMES[sp.element]}): ${hits.join(', ')}${extra}.`);
   train(s, voc, 'magic', sp.mana);

@@ -104,19 +104,20 @@ export function stackPattern(count, patterns = 8) {
 
 // What the character says over its head (spell words, "Aaaah..." of a potion),
 // as the client's static text [OTCLIENT src/client/statictext.cpp, data/setup.otml]:
-// orange (a spell and a potion: MESSAGE_COLOR2 254,101,0), no "says:", each line
+// spell words in yellow, as the player's own speech in Tibia (MESSAGE_COLOR1
+// 239,239,0); a potion's "Aaaah..." in orange (MESSAGE_COLOR2 254,101,0). No "says:"; each line
 // stays max(60 ms per character, 3000 ms); a new line from the same SQM goes
 // under the others in the same block (up to 10 lines, the oldest leaves first).
-export const SAY_COLOR = '#FE6500';
+export const SAY_COLORS = { spell: '#EFEF00', potion: '#FE6500' };
 export const SAY_MS_PER_CHAR = 60; // static-duration-per-character
 export const SAY_MIN_MS = 3000; // min-static-text-duration
 export const SAY_MAX_LINES = 10;
 export const sayMs = (text) => Math.max(SAY_MS_PER_CHAR * text.length, SAY_MIN_MS);
-export function addSay(list, text, at, now) {
+export function addSay(list, text, at, now, color = SAY_COLORS.spell) {
   let b = list.find((x) => x.x === at.x && x.y === at.y);
   if (!b) list.push((b = { x: at.x, y: at.y, lines: [] }));
   if (b.lines.length > SAY_MAX_LINES) b.lines.shift();
-  b.lines.push({ text, until: now + sayMs(text) });
+  b.lines.push({ text, color, until: now + sayMs(text) });
   return b;
 }
 // Drops the lines whose time ended (each line waits for the one above it, as
