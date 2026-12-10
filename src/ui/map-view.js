@@ -81,6 +81,7 @@ export function createMapView(cat) {
   // M22.6: canvas pixels per logical pixel (a whole number on the desktop) and
   // the logical size seen: 480 x 352 on the phone, more map on a big screen.
   let scale = RES, viewW = LOGICAL_W, viewH = LOGICAL_H;
+  let textScale = RES; // device px per text px: the screen's own pixel on the desktop
   let last = null; // what the last draw showed, for creatureAt
 
   function image(r) {
@@ -198,6 +199,19 @@ export function createMapView(cat) {
     if (m) marker(m);
   }
 
+  // Names, health bars, numbers and spoken text are drawn in screen pixels, as
+  // the client does [OTCLIENT mapview.cpp drawTexts after the map is scaled]:
+  // the map grows with the zoom, the text keeps its size. fn(f) gets f, the
+  // factor from logical map px to text px. On the phone (one canvas scaled by
+  // the page) text and map keep growing together, as before.
+  function inText(fn) {
+    const f = scale / textScale;
+    ctx.save();
+    ctx.setTransform(textScale, 0, 0, textScale, 0, 0);
+    fn(f);
+    ctx.restore();
+  }
+
   // m: engine mapView(); player: { name, hpFrac }; anim: animation counter;
   // hud: { room, banner } from view().
   function draw(m, player, anim, now, hud = {}) {
@@ -286,10 +300,10 @@ export function createMapView(cat) {
         // mini boss (M24.3): normal size and anchor, only the pink outline and pink name
         sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim, outline: t.c.elite ? MINIBOSS_COLOR : null });
         const name = creatureLabel(t.c);
-        labels.push(() => label(name, t.c.hp / t.c.maxHp, bx - SQM_PX / 2, by - SQM_PX, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish }));
+        labels.push((f) => label(name, t.c.hp / t.c.maxHp, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish }));
       } else {
         sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim });
-        labels.push(() => label(player.name, player.hpFrac, bx - SQM_PX / 2, by - SQM_PX, { you: true }));
+        labels.push((f) => label(player.name, player.hpFrac, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { you: true }));
       }
     }
     for (const t of tiles.values()) draw1(t, ['top']);
@@ -312,12 +326,12 @@ export function createMapView(cat) {
       at(m.player.x, m.player.y, liftAt(m.player.x, m.player.y), own && own.brightness > L.player.brightness ? own : L.player);
       light.draw(ctx, sources, { ...L, sqmPx: SQM_PX, w: viewW, h: viewH });
     }
-    for (const l of labels) l();
+    inText((f) => { for (const l of labels) l(f); });
     // what the character says, where the client puts it; the numbers are drawn on top of it
     sayTick(says, now);
     // [OTCLIENT statictext.cpp drawText + creature.cpp drawInformation]: the block's bottom
     // is 27 px below the top of the name (SQM top + 5 in the client), so it sits over the bar
-    for (const b of says) sayBlock(b, px(b.x) + SQM_PX / 2, py(b.y) + SAY_BOTTOM);
+    inText((f) => { for (const b of says) sayBlock(b, (px(b.x) + SQM_PX / 2) * f, py(b.y) * f + SAY_BOTTOM); });
 
     // projectiles: a short streak flying from the character to the creature
     for (let i = shots.length - 1; i >= 0; i--) {
@@ -373,18 +387,20 @@ export function createMapView(cat) {
 
     // floating numbers [OTCLIENT animatedtext.cpp] (M24.2): 1 s, up 48 px in a
     // straight line, fading after 833 ms; a critical hit gets a short burst
-    for (let i = floats.length - 1; i >= 0; i--) {
-      const f = floats[i];
-      const t = now - f.t0;
-      if (t >= FLOAT_MS) { floats.splice(i, 1); continue; }
-      if (t < 0) continue; // waits its turn behind the number before it on this SQM
-      const w = font.measure(ctx, f.text);
-      const at = floatPos(t, px(f.x), py(f.y), SQM_PX, w);
-      if (f.crit && t < 300) critBurst(px(f.x) + SQM_PX / 2, py(f.y) + SQM_PX / 2, t / 300);
-      ctx.globalAlpha = at.alpha;
-      font.draw(ctx, f.text, at.x, at.y, f.color);
-      ctx.globalAlpha = 1;
-    }
+    inText((k) => {
+      for (let i = floats.length - 1; i >= 0; i--) {
+        const f = floats[i];
+        const t = now - f.t0;
+        if (t >= FLOAT_MS) { floats.splice(i, 1); continue; }
+        if (t < 0) continue; // waits its turn behind the number before it on this SQM
+        const w = font.measure(ctx, f.text);
+        const at = floatPos(t, px(f.x) * k, py(f.y) * k, SQM_PX * k, w);
+        if (f.crit && t < 300) critBurst((px(f.x) + SQM_PX / 2) * k, (py(f.y) + SQM_PX / 2) * k, t / 300);
+        ctx.globalAlpha = at.alpha;
+        font.draw(ctx, f.text, at.x, at.y, f.color);
+        ctx.globalAlpha = 1;
+      }
+    });
     // loot rising from the corpse: coin + gold, then the items picked up
     for (let i = loots.length - 1; i >= 0; i--) {
       const f = loots[i];
@@ -552,6 +568,7 @@ export function createMapView(cat) {
   // devW/k x devH/k logical px: more map on a bigger screen, never a fraction.
   function resize(k = RES, dev = null) {
     scale = k;
+    textScale = dev ? Math.max(1, Math.round(globalThis.devicePixelRatio || 1)) : k;
     const w = Math.max(1, Math.round(dev ? dev.devW : LOGICAL_W * k));
     const h = Math.max(1, Math.round(dev ? dev.devH : LOGICAL_H * k));
     viewW = w / k;
