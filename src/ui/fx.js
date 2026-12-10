@@ -26,7 +26,7 @@ export function floatFor(f) {
   const el = f.element ?? 'physical';
   return n(el === 'physical' ? physicalColor(race) : DAMAGE_COLORS[el] ?? physicalColor(race));
 }
-export const floatText = (kind, amount) => String(amount);
+export const floatText = (kind, amount) => String(Math.round(amount)); // never "300.9999…" on screen
 
 // Animation [OTCLIENT src/client/animatedtext.cpp]: 1000 ms; from the top of
 // the SQM + 8 px it rises 48 px in a straight line; full alpha until 1000/1.2 ms,
