@@ -15,8 +15,11 @@ export const SHOP_SELLS = [
   { id: 'arrow', price: 3 },
   { id: 'bolt', price: 4 },
   { id: 'quiver', price: 400 },
+  // throwing weapons break, so they are bought as supplies (Q2) [CANARY shops.lua]
+  { id: 'spear', price: 5 },
+  { id: 'assassin_star', price: 100 },
   // basic equipment only (Rats and Rotworms tiers); the rest comes from loot
-  ...[...tierGear(0), ...tierGear(1)].map((id) => ({ id, price: ITEMS[id].value * GEAR_PRICE_FACTOR })),
+  ...[...tierGear(0), ...tierGear(1)].filter((id) => id !== 'spear').map((id) => ({ id, price: ITEMS[id].value * GEAR_PRICE_FACTOR })),
 ];
 
 export function shopPrice(id) {

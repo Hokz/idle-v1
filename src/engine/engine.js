@@ -42,7 +42,7 @@ import * as Corpses from '../data/corpses.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 32;
+export const STATE_VERSION = 33;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -128,6 +128,10 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
   for (const slot of Object.keys(s.equipment)) if (s.equipment[slot]) s.equipmentUid[slot] = Items.newItemUid(s);
   Hotbar.refreshDefault(s, spendsMana(voc));
   s.settings.refillList = Supplies.defaultRefillList(); // M21.2
+  if (s.equipment.weapon === 'spear') { // spares for when it breaks (Q2)
+    s.settings.refillList.unshift({ id: 'spear', qty: Supplies.SPARE_SPEARS });
+    Items.addItem(s, 'spear', Supplies.SPARE_SPEARS);
+  }
   return s;
 }
 
@@ -452,6 +456,7 @@ function refill(s) {
     if (!price || !ITEMS[id]) continue;
     if (!Supplies.vocationUses(s.player.vocation, id)) continue;
     if (ITEMS[id].kind === 'potion' && Items.potionProblem(s, id)) continue;
+    if (ITEMS[id].kind === 'equipment' && Items.equipProblem(s, id)) continue; // spare spears/stars: only once usable (Q2)
     const have = Items.countOf(s, id);
     if (have >= qty) continue;
     const want = Math.min(qty - have, Math.floor(s.gold / price));
@@ -1355,6 +1360,9 @@ function basicAttack(s, voc, f) {
 // [CANARY weapons.cpp onUsedWeapon, removeWeaponAmmunition = true]. With none
 // left the shot does not happen and the character goes to refill (tick).
 function useAmmo(s) {
+  const wid = s.equipment?.weapon;
+  const bc = W.WEAPONS[wid]?.breakChance;
+  if (bc && Combat.uniform(s, 1, 100) <= bc) breakWeapon(s, wid); // this throw still happens
   const a = Items.ammoNeeded(s);
   if (!a) return true;
   if (!Items.canShoot(s)) {
@@ -1366,17 +1374,34 @@ function useAmmo(s) {
   return true;
 }
 
-// Out of ammunition in a hunt (Q1): back to the lobby (sells, refills by the
-// list), and straight back to room 1 of the same hunt if the quiver got its
-// ammunition; otherwise it stays in the lobby. Offline does the same.
+// A spear or star breaks [CANARY breakChance] (Q2): gone with its tier; a spare
+// from the bag goes to the hand, else the character goes to refill (tick).
+function breakWeapon(s, id) {
+  s.equipment.weapon = null;
+  s.equipmentTier.weapon = 0;
+  if (s.equipmentUid) s.equipmentUid.weapon = null;
+  s.session.spent += shopPrice(id) ?? 0; // a supply, like ammunition
+  if (Items.countOf(s, id) > 0 && !Items.equipItem(s, id)) return log(s, 'info', `Sua ${ITEMS[id].name} quebrou: pegou outra da mochila (${Items.countOf(s, id)} de reserva).`);
+  log(s, 'info', `Sua ${ITEMS[id].name} quebrou e não há outra na mochila.`);
+  s.brokeWeapon = id;
+  s.ammoOut = true;
+}
+
+// Out of ammunition in a hunt (Q1), or the last spear broke (Q2): back to the
+// lobby (sells, refills by the list), and straight back to room 1 of the same
+// hunt if it can shoot again; otherwise it stays in the lobby. Offline too.
 function ammoTrip(s) {
   s.ammoOut = false;
+  const broke = s.brokeWeapon;
+  s.brokeWeapon = null;
   const huntId = s.huntId;
   if (!huntId || s.phase === 'dead') return;
-  const name = ITEMS[Items.ammoNeeded(s)]?.name ?? 'munição';
-  log(s, 'info', `Acabou a munição (${name}) no quiver: voltando ao lobby para reabastecer.`);
+  const name = ITEMS[broke ?? Items.ammoNeeded(s)]?.name ?? 'munição';
+  log(s, 'info', broke ? `Sem ${name} de reserva: voltando ao lobby para reabastecer.` : `Acabou a munição (${name}) no quiver: voltando ao lobby para reabastecer.`);
   goLobby(s);
-  if (Items.canShoot(s)) goHunt(s, huntId);
+  if (broke && !s.equipment.weapon && Items.countOf(s, broke) > 0) Items.equipItem(s, broke);
+  if (broke ? s.equipment.weapon === broke : Items.canShoot(s)) goHunt(s, huntId);
+  else if (broke) log(s, 'info', `Sem ${name}: coloque ${name} na lista de reabastecimento (e tenha gold) para voltar a caçar.`);
   else log(s, 'info', `Sem ${name} no quiver: coloque ${name} na lista de reabastecimento (e tenha gold e um quiver) para voltar a caçar.`);
 }
 

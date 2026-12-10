@@ -7,6 +7,7 @@
 // are accepted already, but the shop sells none yet (BACKLOG).
 import { SHOP_SELLS } from './shop.js';
 import { ITEMS } from './items.js';
+import { WEAPONS } from './weapons.js';
 
 export const REFILL_KINDS = ['potion', 'rune', 'ammo'];
 export const REFILL_KIND_NAMES = { potion: 'Poções', rune: 'Runas', ammo: 'Munição' };
@@ -15,6 +16,10 @@ export const REFILL_ADD_QTY = 50; // quantity of an item added from the list of 
 export const DEFAULT_REFILL_QTY = 20; // the old 'refill' default
 // A new character: the first potions of the shop up to 20 (no level needed
 // since C3.1, as in Tibia global).
+// Spare spears a new paladin starts with in the bag and keeps on the refill list
+// (Q2) [INFERIDO: the spear breaks 3% of the throws, ~1 every 33; Canary gives
+// one spear, but a level 1 character has no gold to replace it].
+export const SPARE_SPEARS = 10;
 export const defaultRefillList = () => [{ id: 'health_potion', qty: DEFAULT_REFILL_QTY }, { id: 'mana_potion', qty: DEFAULT_REFILL_QTY }];
 
 // May this vocation use the item at all? (Items.potionProblem without the level.)
@@ -27,8 +32,9 @@ export function refillOptions(state) {
   const out = Object.fromEntries(REFILL_KINDS.map((k) => [k, []]));
   for (const { id, price } of SHOP_SELLS) {
     const it = ITEMS[id];
-    if (!it || !REFILL_KINDS.includes(it.kind) || !vocationUses(state.player.vocation, id)) continue;
-    out[it.kind].push({ id, price });
+    const kind = WEAPONS[id]?.breakChance ? 'ammo' : it?.kind; // spears and stars break: spares are supplies (Q2)
+    if (!it || !REFILL_KINDS.includes(kind) || !vocationUses(state.player.vocation, id)) continue;
+    out[kind].push({ id, price });
   }
   return out;
 }

@@ -17,7 +17,7 @@ import { newHotbar, refreshDefault } from '../engine/hotbar.js';
 import { renamedItem } from '../data/item-renames.js';
 import { newFood } from '../engine/food.js';
 import { DEFAULT_SETTINGS } from '../data/balance.js';
-import { listFromHotbar, defaultRefillList, DEFAULT_REFILL_QTY } from '../data/supplies.js';
+import { listFromHotbar, defaultRefillList, DEFAULT_REFILL_QTY, SPARE_SPEARS } from '../data/supplies.js';
 
 export const SAVE_FORMAT = 'idle-v1.save';
 export const SAVE_KEY = 'idle-v1.save';
@@ -287,6 +287,12 @@ const MIGRATIONS = {
     if (q) q.count = Math.max(q.count, full); else s.quiver.push({ id: ammo, count: full });
     const list = (s.settings.refillList ??= []);
     if (!list.some((x) => x.id === ammo)) list.push({ id: ammo, qty: full });
+  },
+  // Q1 -> Q2: spears break now. A character with a spear in hand gets spares on
+  // the refill list (first), bought on its next visit to the lobby.
+  32: (s) => {
+    const list = (s.settings.refillList ??= []);
+    if (s.equipment?.weapon === 'spear' && !list.some((x) => x.id === 'spear')) list.unshift({ id: 'spear', qty: SPARE_SPEARS });
   },
 };
 

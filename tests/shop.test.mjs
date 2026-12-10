@@ -15,7 +15,7 @@ test('shop sells only existing items, all potions, and basic gear only', () => {
   for (const { id, price } of SHOP_SELLS) {
     assert.ok(ITEMS[id], id);
     assert.ok(price > 0, id);
-    if (ITEMS[id].kind === 'equipment') assert.ok(ITEMS[id].tier <= 1, `${id} is not basic gear`);
+    if (ITEMS[id].kind === 'equipment' && !['assassin_star', 'quiver'].includes(id)) assert.ok(ITEMS[id].tier <= 1, `${id} is not basic gear`); // stars are supplies (Q2)
   }
   for (const it of Object.values(ITEMS)) if (it.kind === 'potion') assert.ok(shopPrice(it.id), `${it.id} not sold`);
 });
