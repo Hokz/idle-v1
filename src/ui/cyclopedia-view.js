@@ -23,7 +23,7 @@ export const SPELL_LIST_W = 210; // [OTCLIENT modules/gamelib/spells.lua] Spelll
 export const CYCLOPEDIA_TABS = [
   { id: 'items', name: 'Itens', backlog: true },
   { id: 'bestiary', name: 'Bestiary' },
-  { id: 'charms', name: 'Charms', backlog: true }, // C4
+  { id: 'charms', name: 'Charms' }, // C4
   { id: 'map', name: 'Mapa', backlog: true },
   { id: 'houses', name: 'Casas', backlog: true }, // out of scope
   { id: 'character', name: 'Personagem' },

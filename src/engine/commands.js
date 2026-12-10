@@ -27,6 +27,7 @@ import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
 import * as Lobby from './lobby.js';
 import * as Targeting from './targeting.js';
+import * as Charms from './charms.js';
 
 export class CommandError extends Error {
   constructor(message, code = 'invalid') {
@@ -114,6 +115,10 @@ export const COMMANDS = {
   lobbyWalk: { cap: 'play', where: 'lobby', run: (s, a) => lobbyCmd(s, (n) => Lobby.walk(n, a.dir), 'invalid') },
   lobbyUse: { cap: 'play', where: 'lobby', run: (s, a) => lobbyCmd(s, (n) => Lobby.useEntity(n, String(a.id ?? '')), 'blocked') },
   raiseDustLimit: { cap: 'play', run: (s) => ({ state: Forge.raiseDustLimit(s) }) },
+  // Charms (C4): unlock or raise a stage with charm points, put on / take off a creature
+  charmUpgrade: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.upgrade(n, String(a.id ?? ''))); }) },
+  charmAssign: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.assign(n, String(a.monsterId ?? ''), String(a.id ?? ''))); }) },
+  charmRemove: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.remove(n, String(a.monsterId ?? ''))); }) },
   // read-only previews with parameters (cost and chance of a forge action)
   query: { cap: 'play', run: (s, a) => {
     const q = QUERIES[a.name];

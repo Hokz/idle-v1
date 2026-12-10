@@ -352,3 +352,22 @@ defineTuning({
   get: () => ({ LIGHT_ON, AMBIENT_LIGHT, LIGHT_SCALE }),
   set: (v) => { ({ LIGHT_ON, AMBIENT_LIGHT, LIGHT_SCALE } = v); },
 });
+
+// --- Charms (C4) -------------------------------------------------------------
+// Slots for charms [CANARY iobestiary.cpp sendBuyCharmRune]: free 2, premium 6,
+// Charm Expansion (Store) all. The game has no Premium nor Store: CHARM_EXPANSION_TEST
+// = 1 gives the Charm Expansion (all slots, 25% off the removal fee) (BACKLOG).
+export let CHARM_EXPANSION_TEST = 1; // [INFERIDO sem Store no jogo] 1 = Charm Expansion liberada
+export let CHARM_SLOTS_FREE = 2; // [CANARY iobestiary.cpp limitRunes = 2] without Premium nor Charm Expansion
+export let CHARM_REMOVE_FEE_PER_LEVEL = 100; // [CANARY iobestiary.cpp action 2: fee = level * 100]
+defineTuning({
+  id: 'charms',
+  title: 'Charms (C4)',
+  fields: {
+    CHARM_EXPANSION_TEST: { label: 'Charm Expansion liberada sem Store (1 = sim)', unit: '', min: 0, max: 1, step: 1 },
+    CHARM_SLOTS_FREE: { label: 'Charms ativos sem Charm Expansion', unit: '', min: 0, max: 25, step: 1 },
+    CHARM_REMOVE_FEE_PER_LEVEL: { label: 'Gold por level para remover um charm', unit: 'gp', min: 0, max: 10000, step: 10 },
+  },
+  get: () => ({ CHARM_EXPANSION_TEST, CHARM_SLOTS_FREE, CHARM_REMOVE_FEE_PER_LEVEL }),
+  set: (v) => { ({ CHARM_EXPANSION_TEST, CHARM_SLOTS_FREE, CHARM_REMOVE_FEE_PER_LEVEL } = v); },
+});

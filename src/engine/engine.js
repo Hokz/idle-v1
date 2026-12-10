@@ -20,6 +20,7 @@ import { experienceFor, lowLevelBonus } from './experience.js';
 import { newForge } from './forge.js';
 import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
+import * as Charms from './charms.js';
 import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS, FIENDISH_STACKS } from '../data/forge.js';
 import * as Spells from './spells.js';
 import * as W from '../data/weapons.js';
@@ -42,7 +43,7 @@ import * as Corpses from '../data/corpses.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 34;
+export const STATE_VERSION = 35;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -121,6 +122,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     bossKills: {}, // bossId -> count
     world: newWorld(), // day of the world and its boosted creature, set by serverSave (C3)
     bestiary: Hunting.newBestiary(), // kills per creature, stages, charm points (C1/C2)
+    charms: Charms.newCharms(), // unlocked stages and the charm on each creature (C4)
     session: newSession(),
     log: [],
     fx: [],
@@ -1077,11 +1079,16 @@ function castAttack(s, voc, sp, pick) {
   s.session.spells = (s.session.spells ?? 0) + 1;
   const [a, b] = Spells.spellRange(s, sp);
   const roll = Combat.normal(s, a, b); // spell formulas roll with normal_random (combat.cpp)
-  const crit = Combat.critical(s); // one roll per cast, as Canary (M14.3)
+  const first = Combat.critical(s); // one roll per cast, as Canary (M14.3)
   const tfx = TierFx.onPlayerAttack(s); // Onslaught and the avatar apply to spells too
   const hits = [];
+  // C4: offensive charms trigger once per cast, on the main target only (the
+  // creature being fought, else the first hit) [INFERIDO from WIKI Updates/15.25.3a4a52]
+  const main = pick.hits.includes(s.monster) ? s.monster : pick.hits[0];
+  let anyCrit = false;
   for (const f of pick.hits) {
     const m = creature(f.id);
+    const crit = Charms.critical(s, f.id, first); // Low Blow / Savage Blow of this creature (C4)
     let dmg = 0, block = 'none';
     for (const part of sp.echo ? [1, sp.echo] : [1]) {
       const r = Combat.blockHit(s, Math.round(roll * part * crit.mult * tfx.factor), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element, who: f });
@@ -1092,6 +1099,8 @@ function castAttack(s, voc, sp, pick) {
     noteDamage(s, 'dealt', sp.name, sp.element, dmg);
     hits.push(`${m.name} ${dmg}`);
     fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0, element: sp.element, race: m.race ?? 'blood' });
+    if (crit.crit && dmg > 0) anyCrit = true;
+    if (f === main && dmg > 0) charmHit(s, f, m);
   }
   // E4: the client's effect on each SQM hit and the missile to the target, by name
   const sfx = SPELL_FX[sp.id] ?? {};
@@ -1099,7 +1108,7 @@ function castAttack(s, voc, sp, pick) {
   fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element, effect: sfx.effect ?? null,
     ...(aimed && sfx.missile ? { missile: sfx.missile, from: { ...s.pos }, to: { x: pick.hits[0].x, y: pick.hits[0].y } } : {}) });
   fx(s, 'say', 0, undefined, { text: sp.words, kind: 'spell' });
-  const extra = (crit.crit ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '');
+  const extra = (anyCrit ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '');
   log(s, 'hit', `Você usa ${sp.name} (${sp.words}, ${ELEMENT_NAMES[sp.element]}): ${hits.join(', ')}${extra}.`);
   train(s, voc, 'magic', sp.mana);
   // creatures killed by the spell: the others first, the target last
@@ -1202,6 +1211,7 @@ function creaturesAttack(s, voc) {
   const list = [...(s.monster ? [s.monster] : []), ...s.creatures.filter((c) => c.chase)];
   for (const c of list) {
     if (s.phase === 'dead') return true;
+    if (c.hp <= 0) continue; // died this tick (Parry, Carnage)
     if (creatureThink(s, voc, c)) return true;
   }
   return false;
@@ -1233,6 +1243,7 @@ function creatureThink(s, voc, c) {
     if (melee) c.extraMelee = false; // lastMelee is set only while a melee is pending [CANARY canUseSpell]
     if (!c.move) c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y); // mid-step it keeps looking where it walks
     if (creatureCast(s, voc, c, m, at, d)) return true;
+    if (c.hp <= 0) return false; // killed by Parry (C4)
   }
   if (reset) c.attackTicks = 0;
   return false;
@@ -1260,6 +1271,12 @@ function creatureCast(s, voc, c, m, at, d) {
     log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Ruse).`);
     return false;
   }
+  const charm = Charms.onCreatureAttack(s, c.id); // C4: Dodge or Parry on this creature
+  if (charm === 'dodge') { // [CANARY game.cpp combatChangeHealth: CHARM_DODGE returns before any damage]
+    fx(s, 'player', 0, undefined, { block: 'miss', element: el });
+    log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Dodge).`);
+    return false;
+  }
   const k = (m.dmgFactor ?? 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c);
   const raw = Math.round(tfx.factor * Combat.normal(s, Math.round(at.min * k), Math.round(at.max * k)));
   const { dmg, block } = Combat.blockHit(s, raw, playerBlock(s), { defense: melee, armor: melee || el === 'physical', element: el, who: p });
@@ -1270,6 +1287,7 @@ function creatureCast(s, voc, c, m, at, d) {
     noteDamage(s, 'taken', m.name, el, lost);
     if (lost || block !== 'none') fx(s, 'player', lost, undefined, { block: lost ? 'none' : block, element: el });
     log(s, 'hurt', lost ? `${m.name} drena ${lost} de mana.` : `O ataque de ${m.name} não drena mana.`);
+    if (charm === 'parry') parry(s, voc, c, m, lost);
     return false;
   }
   p.hp -= dmg;
@@ -1285,7 +1303,48 @@ function creatureCast(s, voc, c, m, at, d) {
     die(s, voc, m);
     return true;
   }
+  if (charm === 'parry') parry(s, voc, c, m, dmg);
   return false;
+}
+
+// --- Charms (C4) ------------------------------------------------------------------
+
+// An offensive charm on the creature just hit (the main target): its own number,
+// in the charm's element colour, after the hit's.
+function charmHit(s, f, m) {
+  const h = Charms.onPlayerHit(s, f, { hp: Items.maxHpOf(s), mana: Items.maxManaOf(s) });
+  if (!h) return;
+  f.hp -= h.dmg;
+  noteDamage(s, 'dealt', `Charm ${h.charm.name}`, h.element, h.dmg);
+  fx(s, f === s.monster ? 'monster' : 'spellhit', h.dmg, undefined, { x: f.x, y: f.y, block: h.dmg ? 'none' : 'immune', element: h.element, race: m.race ?? 'blood' });
+  log(s, 'hit', h.dmg ? `${h.charm.name} (charm): ${h.dmg} de dano ${ELEMENT_NAMES[h.element] ?? 'neutro'} em ${m.name}.` : `${h.charm.name} (charm): ${m.name} não sofre dano desse elemento.`);
+}
+
+// Parry [CANARY bestiary_charms.lua "Any damage taken is reflected to the aggressor"]
+// [CANARY game.cpp combatBlockHit: reflects damage.primary + secondary after the
+// character's blockHit; the character still takes it]. Neutral damage, no armor.
+function parry(s, voc, c, m, taken) {
+  if (taken <= 0 || c.hp <= 0) return;
+  c.hp -= taken;
+  noteDamage(s, 'dealt', 'Charm Parry', 'neutral', taken);
+  fx(s, c === s.monster ? 'monster' : 'spellhit', taken, undefined, { x: c.x, y: c.y, block: 'none', element: 'neutral', race: m.race ?? 'blood' });
+  log(s, 'hit', `Parry (charm): ${taken} de dano refletido em ${m.name}.`);
+  if (c.hp <= 0) reward(s, voc, c, m, c === s.monster);
+}
+
+// Carnage [WIKI Carnage] on the creature that died: neutral damage on the 4
+// squares next to it. A creature killed by it does not trigger another.
+function carnage(s, voc, dead) {
+  const dmg = Charms.onKill(s, dead);
+  if (!dmg) return;
+  const hit = [s.monster, ...s.creatures].filter((c) => c && c.hp > 0 && Math.abs(c.x - dead.x) + Math.abs(c.y - dead.y) === 1);
+  log(s, 'hit', `Carnage (charm): ${dmg} de dano em volta de ${creature(dead.id).name}${hit.length ? '' : ' (ninguém perto)'}.`);
+  for (const c of hit) {
+    c.hp -= dmg;
+    noteDamage(s, 'dealt', 'Charm Carnage', 'neutral', dmg);
+    fx(s, c === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: c.x, y: c.y, block: 'none', element: 'neutral', race: creature(c.id).race ?? 'blood' });
+  }
+  for (const c of hit) if (c.hp <= 0) reward(s, voc, c, creature(c.id), c === s.monster, { carnage: true });
 }
 
 // --- Basic attack: melee, distance, wand/rod and fists -------------------------
@@ -1327,7 +1386,7 @@ function basicAttack(s, voc, f) {
     train(s, voc, W.weaponSkill(w), B.SKILL_TRIES_MISS);
     return false;
   }
-  const crit = Combat.critical(s); // 5% for +10% [WIKI], before Onslaught (M14.3)
+  const crit = Charms.critical(s, f.id); // 5% for +10% [WIKI], before Onslaught (M14.3); Low/Savage Blow (C4)
   const raw = Combat.normal(s, min, max) * crit.mult; // normal_random: concentrated in the middle
   const tfx = TierFx.onPlayerAttack(s); // Onslaught, Transcendence (M10.4)
   let dmg;
@@ -1361,6 +1420,7 @@ function basicAttack(s, voc, f) {
   log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
     : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : block === 'armor' ? `Seu ataque bate na armadura de ${m.name}.`
     : block === 'immune' ? `${m.name} não sofre dano desse elemento.` : `Seu ataque não causa dano em ${m.name}.`);
+  if (dmg > 0) charmHit(s, f, m); // C4: a separate number, after the hit [CANARY game.cpp applyCharmRune]
   if (w.type !== 'wand') train(s, voc, W.weaponSkill(w), dmg > 0 ? B.SKILL_TRIES_HIT : B.SKILL_TRIES_MISS); // the weapon's skill; fists train fist (M14.4); blocked = miss
   return f.hp <= 0;
 }
@@ -1514,8 +1574,15 @@ function kill(s, voc, m) {
 // A creature died: XP, loot, room progress and forge. `isTarget`: it was the
 // creature being fought (the character then picks the next one or rests); else
 // it was hit by an area spell and the fight goes on (M12).
-export { reward as _rewardForTests };
-function reward(s, voc, dead, m, isTarget) {
+export { reward as _rewardForTests, castAttack as _castForTests };
+function reward(s, voc, dead, m, isTarget, opts = {}) {
+  if (dead) { // a creature dies once, even when two effects kill it in the same tick (C4)
+    if (dead.rewarded) {
+      if (s.monster === dead) s.monster = null;
+      return;
+    }
+    dead.rewarded = true;
+  }
   const p = s.player;
   const elite = Boolean(dead?.elite);
   const { raw, final: gain, parts } = experienceFor(s, m, dead); // M24.1: Tibia global
@@ -1565,6 +1632,7 @@ function reward(s, voc, dead, m, isTarget) {
   }
   if (leveled && s.settings.autoEquip) autoEquip(s);
   refill(s);
+  if (dead && !opts.carnage) carnage(s, voc, dead);
 }
 
 // Room progress after a kill: the door opens when the room is empty, the boss

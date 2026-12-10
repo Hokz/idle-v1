@@ -11,6 +11,7 @@ import { weaponOf } from '../data/weapons.js';
 import { NAMES as FORGE_NAMES, DUST_TO_SLIVERS, SLIVERS_TO_CORE, DUST_LIMIT_MAX, DUST_LIMIT_STEP, CONVERGENCE_CLASS, TRANSFER_MIN_TIER } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
 import { ITEMS } from '../data/items.js';
+import { MONSTERS } from '../data/monsters.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
 import { HUNTS } from '../data/hunts.js';
 import { ACCOUNT_TYPES, CAPABILITY_NAMES } from '../data/capabilities.js';
@@ -35,6 +36,7 @@ import { resetControl } from './reset-control.js';
 import { hotkeyEditorView } from './hotkey-editor.js';
 import { bestiaryWindowView } from './bestiary-view.js';
 import { cyclopediaView, magicArchiveView } from './cyclopedia-view.js';
+import { charmsTabView } from './charms-view.js';
 import { installHotkeyDrag } from './hotkey-drag.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen, middleBox } from '../data/layout.js';
@@ -810,7 +812,7 @@ function drawOne(force, vw) {
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
   else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
   else if (tab === 'bestiary') key = `y${JSON.stringify([state.bestiary, ui.bestiaryView])}`;
-  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
+  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'charms' ? [ui.charmsView, snap.charms, state.gold] : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
@@ -842,6 +844,7 @@ function drawOne(force, vw) {
   } else if (tab === 'cyclopedia') {
     show(...cyclopediaView({ view: ui.cyclo, icon: cyclopediaIcon, redraw: () => drawTab(true), pane: (id) => (
       id === 'bestiary' ? bestiaryWindowView({ data: snap.bestiary, sprite: spriteCanvas, itemName, view: (ui.bestiaryView ??= {}), redraw: () => drawTab(true) })
+        : id === 'charms' ? charmsTabView({ data: snap.charms, names: Object.fromEntries(Object.entries(MONSTERS).map(([k, m]) => [k, m.name])), act, view: (ui.charmsView ??= {}), redraw: () => drawTab(true) })
         : id === 'character' ? skillsNodes(vw)
           : magicArchiveView({ view: (ui.magicView ??= {}), me: { vocation: state.player.vocation, level: state.player.level }, mine: snap.spells, slots: state.hotbar?.slots ?? [], keys: HOTBAR_KEYS, icon: spellIconUrl, act, openHotkeys: () => changeLayout((l) => openWindow(l, 'hotkeys')), close: () => changeLayout((l) => closeWindow(l, 'cyclopedia')), redraw: () => drawTab(true) })) }));
   } else if (tab === 'spells') {
@@ -882,6 +885,7 @@ function skillsNodes(vw) {
 // Icon of a Cyclopedia tab button (D3): the game's own art.
 function cyclopediaIcon(id) {
   if (id === 'magic') return el('img', { src: spellIconUrl('fire_wave'), alt: '', width: 24, height: 24 });
+  if (id === 'charms') return el('span', { class: 'cy-glyph', 'aria-hidden': 'true' }, '✦');
   const key = id === 'bestiary' ? 'creature.rat' : VOCATIONS[state.player.vocation]?.assetKey;
   return Object.assign(spriteCanvas(key, 1.5), { className: 'sprite' });
 }
