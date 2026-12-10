@@ -4,6 +4,7 @@
 //   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
 import { newCharms } from '../engine/charms.js';
 import { newPrey } from '../engine/prey.js';
+import { newTasks } from '../engine/tasks.js';
 import { STATE_VERSION } from '../engine/engine.js';
 import { newSpellState } from '../engine/spells.js';
 import { STARTER_WEAPON, WEAPONS } from '../data/weapons.js';
@@ -315,6 +316,13 @@ const MIGRATIONS = {
   // C5 -> C6: Prey, three slots with today's lists
   36: (s) => {
     s.prey ??= newPrey(s);
+  },
+  // C6 -> C7: Task Board (this week's tasks) and the extra slot (Bounty Talisman)
+  37: (s) => {
+    s.tasks ??= newTasks(s);
+    s.equipment.extra ??= null;
+    if (s.equipmentTier) s.equipmentTier.extra ??= 0;
+    if (s.equipmentUid) s.equipmentUid.extra ??= null;
   },
 };
 

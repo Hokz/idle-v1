@@ -14,7 +14,7 @@ const char = (vocation = 'knight', level = 8) => {
   return s;
 };
 const dl = (f) => ({ dust: f.dust, dustLimit: f.dustLimit });
-const EQUIPMENT = Object.values(ITEMS).filter((i) => i.kind === 'equipment' && i.slot !== 'ammo'); // quivers are not forged (Q1)
+const EQUIPMENT = Object.values(ITEMS).filter((i) => i.kind === 'equipment' && i.slot !== 'ammo' && i.slot !== 'extra'); // quivers (Q1) and the Bounty Talisman (C7) are not forged
 
 test('every equipment has a class 1-4 and the class maximum tier from the table', () => {
   assert.equal(EQUIPMENT.length, 117); // 61 of the game (Q1: dwarven shield) + 56 real items that only the creatures' loot brings (M22.4)

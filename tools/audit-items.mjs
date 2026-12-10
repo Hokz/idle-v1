@@ -126,7 +126,8 @@ export function fieldsOf(it, t) {
 // Every difference: [{ id, name, field, game, tibia }]; an item with no match counts too.
 export function auditItems(refs = loadRefs()) {
   const out = [];
-  for (const it of Object.values(ITEMS).filter((i) => i.kind === 'equipment')) {
+  // the Bounty Talisman (C7, 15.20) is newer than these item dumps: its numbers come from docs/ref/tibia/fontes/wiki_txt/Bounty_Talisman.txt
+  for (const it of Object.values(ITEMS).filter((i) => i.kind === 'equipment' && i.slot !== 'extra')) {
     const t = tibiaOf(it.name, refs);
     if (!t) { out.push({ id: it.id, name: it.name, field: 'nome', game: it.name, tibia: '(não existe no wiki nem no items.xml)' }); continue; }
     for (const [field, game, tibia] of fieldsOf(it, t)) {

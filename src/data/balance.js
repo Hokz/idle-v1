@@ -387,3 +387,24 @@ defineTuning({
   get: () => ({ PREY_SLOTS_TEST, PREY_REROLL_GOLD_PER_LEVEL, PREY_FREE_REROLL_DAYS }),
   set: (v) => { ({ PREY_SLOTS_TEST, PREY_REROLL_GOLD_PER_LEVEL, PREY_FREE_REROLL_DAYS } = v); },
 });
+
+// --- Task Board e Bounty Talisman (C7) [WIKI Task_Board] [WIKI Bounty_Talisman] ---
+export let BOUNTY_SILVER_CHANCE = 0.10; // [DESCONHECIDO a wiki não publica] chance de task silver (2x)
+export let BOUNTY_GOLD_CHANCE = 0.03; // [DESCONHECIDO a wiki não publica] chance de task gold (4x)
+export let BOUNTY_REROLL_POINTS = 5; // [DESCONHECIDO] bounty points para trocar a task sem reroll token
+export let TALISMAN_STEPS = 10; // [DESCONHECIDO] degraus de cada melhoria do talismã até o teto da wiki
+export let TALISMAN_STEP_COST = 10; // [DESCONHECIDO] o degrau n custa n x isto em bounty points (escala linear)
+export const DELIVERY_COUNT = [10, 20]; // [INFERIDO a menor faixa da wiki Delivery_Task: 10-20] itens por entrega
+defineTuning({
+  id: 'taskboard',
+  title: 'Task Board (C7)',
+  fields: {
+    BOUNTY_SILVER_CHANCE: { label: 'Chance de task silver (2x)', unit: '%', min: 0, max: 1, step: 0.01 },
+    BOUNTY_GOLD_CHANCE: { label: 'Chance de task gold (4x)', unit: '%', min: 0, max: 1, step: 0.01 },
+    BOUNTY_REROLL_POINTS: { label: 'Bounty points para trocar a task sem token', unit: '', min: 0, max: 1000, step: 1 },
+    TALISMAN_STEPS: { label: 'Degraus de cada melhoria do talismã', unit: '', min: 1, max: 100, step: 1 },
+    TALISMAN_STEP_COST: { label: 'Custo do degrau n do talismã (n x isto)', unit: '', min: 0, max: 1000, step: 1 },
+  },
+  get: () => ({ BOUNTY_SILVER_CHANCE, BOUNTY_GOLD_CHANCE, BOUNTY_REROLL_POINTS, TALISMAN_STEPS, TALISMAN_STEP_COST }),
+  set: (v) => { ({ BOUNTY_SILVER_CHANCE, BOUNTY_GOLD_CHANCE, BOUNTY_REROLL_POINTS, TALISMAN_STEPS, TALISMAN_STEP_COST } = v); },
+});
