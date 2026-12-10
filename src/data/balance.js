@@ -110,6 +110,10 @@ export function deathXpLoss(level, xp) {
 // level counts mana spent. SKILL_RATE 1 = global (M14.4).
 export let SKILL_RATE = 1; // [WIKI] global servers train at 1x
 export const SKILL_BASE = { magic: 1600, fist: 50, club: 50, sword: 50, axe: 50, distance: 25, shielding: 100 }; // [WIKI] constant A
+// Tries per basic attack: a hit that does damage 2, a miss or a hit the armor
+// or defense took 1 [CANARY weapons.cpp WeaponDistance::getSkillType, distance
+// only; user 2026-12-10: melee too, and a block counts as a miss]
+export const SKILL_TRIES_HIT = 2, SKILL_TRIES_MISS = 1;
 export const SKILL_OFFSET = { magic: 0, fist: 10, club: 10, sword: 10, axe: 10, distance: 10, shielding: 10 }; // [WIKI]
 
 export function skillTriesFor(voc, skill, value) {

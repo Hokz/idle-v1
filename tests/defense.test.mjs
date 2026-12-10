@@ -70,9 +70,8 @@ test('mitigation [CANARY calculateMitigation]: knight, shielding 80, Steel Shiel
   assert.equal(C.playerMitigation(80, VOCATIONS.knight.mitigation, sword, false, { defense: 21 }), 1.5);
   assert.equal(C.playerMitigation(80, VOCATIONS.knight.mitigation, sword, false, { defense: 21 }, 'offensive'), Math.ceil(149.1 * 0.8) / 100);
   assert.equal(C.playerMitigation(80, VOCATIONS.knight.mitigation, sword, false, { defense: 21 }, 'defensive'), Math.ceil(149.1 * 1.2) / 100);
-  // a bow: distance factor secondaryShield
-  const p = C.playerMitigation(50, VOCATIONS.paladin.mitigation, { type: 'distance', ammo: 'arrow' }, true, null);
-  assert.equal(p, Math.ceil(50 * 1.28 / 100 * 1.2 * 100) / 100);
+  // a bow, no shield: shielding does not count (user 2026-12-10; Canary would give ceil(50 * 1.28 * 1.2) / 100)
+  assert.equal(C.playerMitigation(50, VOCATIONS.paladin.mitigation, { type: 'distance', ammo: 'arrow' }, true, null), 0);
 });
 
 test('mitigation only on mitigable types; the creature element comes last', () => {

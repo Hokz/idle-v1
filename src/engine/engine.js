@@ -1256,7 +1256,7 @@ function creatureCast(s, voc, c, m, at, d) {
   const what = melee ? 'ataque' : `ataque de ${ELEMENT_NAMES[el] ?? el}`;
   log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você${melee ? '' : ` (${ELEMENT_NAMES[el] ?? el})`}.`
     : block === 'defense' ? `Você bloqueia o ${what} de ${m.name}.` : block === 'armor' ? `O ${what} de ${m.name} bate na sua armadura.` : block === 'immune' ? `O ${what} de ${m.name} não causa dano.` : `${m.name} erra o ataque.`);
-  if (melee) train(s, voc, 'shielding', 1);
+  if (melee && hasShield(s)) train(s, voc, 'shielding', 1); // only with a shield, never with a two-handed weapon
   if (p.hp <= 0) {
     die(s, voc, m);
     return true;
@@ -1299,7 +1299,7 @@ function basicAttack(s, voc, f) {
     fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
     fx(s, f === s.monster ? 'monster' : 'spellhit', 0, undefined, { x: f.x, y: f.y, block: 'miss', element: 'physical', race: m.race ?? 'blood' }); // grey puff (M22.2)
     log(s, 'hit', `Você erra ${m.name}.`);
-    train(s, voc, W.weaponSkill(w), 1);
+    train(s, voc, W.weaponSkill(w), B.SKILL_TRIES_MISS);
     return false;
   }
   const crit = Combat.critical(s); // 5% for +10% [WIKI], before Onslaught (M14.3)
@@ -1336,7 +1336,7 @@ function basicAttack(s, voc, f) {
   log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
     : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : block === 'armor' ? `Seu ataque bate na armadura de ${m.name}.`
     : block === 'immune' ? `${m.name} não sofre dano desse elemento.` : `Seu ataque não causa dano em ${m.name}.`);
-  if (w.type !== 'wand') train(s, voc, W.weaponSkill(w), 1); // the weapon's skill; fists train fist (M14.4)
+  if (w.type !== 'wand') train(s, voc, W.weaponSkill(w), dmg > 0 ? B.SKILL_TRIES_HIT : B.SKILL_TRIES_MISS); // the weapon's skill; fists train fist (M14.4); blocked = miss
   return f.hp <= 0;
 }
 
@@ -1371,6 +1371,9 @@ function playerMaxHit(s) {
 }
 
 // The player's defense numbers (M23.1) [CANARY player.cpp]: getDefense with the fight
+// A shield (or spellbook) in hand: shielding trains and defends only then.
+const hasShield = (s) => Boolean(s.equipment?.shield) && !ITEMS[s.equipment?.weapon]?.twoHanded;
+
 // mode (the defense factor drops while it attacked within its attack interval),
 // armor of the worn items (getArmor), mitigation (calculateMitigation), protections.
 function playerBlock(s) {
@@ -1378,7 +1381,7 @@ function playerBlock(s) {
   const voc = VOCATIONS[p.vocation];
   const w = W.weaponOf(s.equipment?.weapon);
   const g = Items.gearStats(s);
-  const shield = s.equipment?.shield ? { ...ITEMS[s.equipment.shield], spellbook: /spellbook/.test(s.equipment.shield) } : null;
+  const shield = hasShield(s) ? { ...ITEMS[s.equipment.shield], spellbook: /spellbook/.test(s.equipment.shield) } : null;
   const skillOf = (k) => (p.skills[k]?.value ?? 0) + (g.skills[k] ?? 0);
   const twoHanded = Boolean(s.equipment?.weapon && ITEMS[s.equipment.weapon]?.twoHanded);
   const mode = fightModeOf(s);
