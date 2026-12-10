@@ -110,6 +110,7 @@ export const COMMANDS = {
   } },
 
   // --- play.automation (type 0): how the character plays by itself ---
+  setFightMode: { cap: 'play', run: (s, a) => ({ state: engineCall(() => E.setFightMode(s, a.mode)) }) },
   setAutoEquip: { cap: 'play.automation', run: (s, a) => ({ state: E.setAutoEquip(s, Boolean(a.on)) }) },
   setSetting: { cap: 'play.automation', run: (s, a) => {
     if (a.key === 'minibossChance') fail('a chance de mini boss é uma taxa do mundo', 'forbidden');

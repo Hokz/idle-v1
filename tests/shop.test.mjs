@@ -88,10 +88,12 @@ test('refill tops each item of the list back up to its quantity, as far as the g
 });
 
 test('auto-sell turns creature loot into gold; off keeps it in the bag; food is never auto-sold', () => {
-  const on = step(selectHunt(setRefillList(char('knight', 20, 3), []), 'rotworms'), 10 * MIN);
-  assert.equal(countOf(on, 'worm'), 0);
-  const off = step(selectHunt(setSetting(setRefillList(char('knight', 20, 3), []), 'autoSell', false), 'rotworms'), 10 * MIN);
-  assert.ok(countOf(off, 'worm') > 0);
+  // M23.1: Canary combat kills slower (balanced mode, block charges): 20 minutes, any creature loot
+  const loot = (s) => s.inventory.filter((e) => ITEMS[e.id].kind === 'loot').length;
+  const on = step(selectHunt(setRefillList(char('knight', 20, 3), []), 'rotworms'), 20 * MIN);
+  assert.equal(loot(on), 0);
+  const off = step(selectHunt(setSetting(setRefillList(char('knight', 20, 3), []), 'autoSell', false), 'rotworms'), 20 * MIN);
+  assert.ok(loot(off) > 0);
   assert.ok(on.gold > off.gold);
   const rats = step(selectHunt(setRefillList(char('knight', 8, 3), []), 'rats'), 10 * MIN);
   assert.ok(countOf(rats, 'cheese') + rats.food.line.length > 0, 'cheese (food, M17) is kept');

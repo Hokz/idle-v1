@@ -73,7 +73,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - M21.2: a lista de reabastecimento não troca sozinha para a poção melhor ao subir de level (antes seguia a barra padrão); talvez um aviso "há poção melhor disponível".
 - M21.3: arrastar itens entre containers (mochila, loot, loja, equipamento).
 - M21.4: Soul points e capacidade (Cap) não existem no motor; as caixas do equipamento mostram "—".
-- M21.4: posturas de combate (ofensivo/equilibrado/defensivo), seguir/parado e PvP: botões no equipamento ficam desligados ("Em breve"). As Vocation Adjustments de 2026 removeram os modos de combate do global; decidir junto com a revisão da fórmula de combate.
+- M21.4: seguir/parado e PvP: botões no equipamento ficam desligados ("Em breve"). As posturas passaram a funcionar no M23.1 (modos de luta do Canary).
 - M21.5: magias de ataque e cura do wiki que o jogo ainda não tem (docs/ref/auditoria_magias.md, seção 3): Shield Bash, Shield Slam, Fair Wound Cleansing, Inflict Wound, Executioner's Throw, Recovery, Intense Recovery, Heal Friend, Mass Healing, Nature's Embrace, Restoration, Gift of Life, Curse, Electrify, Ignite, Envenom, Holy Flash, Divine Grenade, Ice Burst, Terra Burst e as curas de status (Cure Poison, Cure Bleeding, Cure Burning, Cure Curse, Cure Electrification). E a vocação Monk.
 - M21.5: as Vocation Adjustments de 2026 removeram os modos de combate (ofensivo/balanceado/defensivo) e deram +20% de ataque a todos, +30% de defesa de escudo e +60% de spellbook. Mexe na fórmula de combate do M14: fazer como marco próprio.
 - M21.5: fórmula de dano pela base power: a CipSoft não publicou a conta base power -> dano; o jogo segue com as fórmulas do Canary. docs/ref/dano_vs_basepower.md mostra as magias mais longe da mediana da vocação, para decidir depois.
@@ -82,8 +82,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - M22.3: defesa de escudos e spellbooks veio do TibiaWiki, que já traz os valores depois das Vocation Adjustments (+30% escudo, +60% spellbook). Quando o marco das Vocation Adjustments for feito, NÃO aplicar esse aumento de novo.
 - M22.3: preço de venda dos equipamentos continua o do tier (TIER_VALUE); o preço real de NPC vem com os preços de loot (M22.4).
 - M22.3: a sprite real de cada equipamento (tibiaId no item) só existe no modo local; na versão pública fica a arte provisória da chave antiga (item.dark_blade etc.).
-- M22.4: magias e habilidades das criaturas (ondas, bolas de fogo, beams, cura, invocação, campos, paralisia) já estão em `abilities` de cada criatura (TibiaWiki), mas o motor só usa o melee. Criaturas sem melee no wiki (nenhuma das atuais) ficariam sem ataque até isso existir. Minotaur Archer e Orc Spearman, por exemplo, hoje só batem com o melee do wiki (0-25), sem os tiros.
-- M22.4: `speed` das criaturas está nos dados, mas o motor ainda não usa velocidade de criatura.
+- M22.4: magias das criaturas: feito no M23.1 (ataques do script Canary, src/data/monster-attacks.js); o que ficou de fora está na seção M23.1.
+- M22.4: `speed` das criaturas: usada desde o M23.1 no passo (Creature::getStepDuration).
 - M22.4: comidas que agora caem do loot (Cherry, Cookie, Dragon Ham, Fish, Fire Mushroom, Green Mushroom) entram como loot comum; só o Cheese é comida no sistema de alimentação.
 - M22.4: itens só de Monk (Light Bandana, Monk Robe) caem como loot comum, porque o jogo ainda não tem Monk.
 - M22.4: Ice Rapier tem 1 carga no Tibia; aqui não quebra.
@@ -93,3 +93,14 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 ## M22.6 (tela inteira e janelas)
 - Tema de borda por hunt (água, terreno próprio): hoje a borda decorativa usa parede + chão com pedras para todas as hunts e grama com pedras no lobby, porque o catálogo só tem tile.floor, object.wall e object.boulder. Trocar por arte de tema quando houver.
 - Recolher o console (o spec permite): hoje ele fica sempre visível embaixo; Ctrl+H esconde barras, janelas soltas e o painel central.
+
+## M23.1 (combate pelo Canary main 666a60f6)
+- Ataques de criatura não importados (listados em docs/ref/ataques_divergencias.md): condições (veneno do melee de Snake, Wasp, Tarantula, Giant Spider...), campos (firefield, poisonfield), speed/paralyze, invisibilidade, magias com nome (ex.: "diabolic imp skill reducer"), cura das criaturas (monster.defenses) e invocações.
+- Área das magias das criaturas simplificada: onda/raio acerta se o personagem está até `length` SQM; bola em volta da criatura, até `radius`; magia com alvo, até `range`. Sem desenho da área na tela (só o tiro).
+- A criatura que o personagem está atacando (alvo) fica parada no SQM dela: não foge, não dança nem recua para manter distância; as outras seguem as flags do script.
+- Skill shielding: continua +1 por melee recebido (o Canary treina em onBlockHit/shieldBlockCount); conferir junto com a revisão de treino.
+- O contador de bloqueios começa em 2 (pedido do spec); no Canary começa em 0 e enche em 2 s.
+- runHealth é proporcional à vida da criatura no jogo (fatores de balanceamento, sala, mini boss), não o número absoluto do script.
+- Magias sem script na main 666a60f6 (Death Echo, Divine Barrage, Ethereal Barrage, Forked Glacier, Forked Thorns) mantêm a fórmula anterior.
+- Os fatores BALANCE (vida, dano, defesa) de src/data/monsters.js continuam os do usuário; com as magias das criaturas e as fórmulas novas o dano recebido mudou (tabela no PR do M23.1), rebalancear se ele quiser.
+- Velocidade do chão fixa em 150 (grama) para o passo das criaturas; o personagem continua com PLAYER_STEP_MS.

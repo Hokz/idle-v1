@@ -8,20 +8,28 @@ export let XP_RATE = 1; // Tibia global has no rate (user chose 1x, 2026-12-09)
 export let LOOT_RATE = 1; // multiplies every drop chance (capped at 100%); 1 = global (M20.2, world rate of a CM)
 
 // Combat cadence
-export let ATTACK_INTERVAL_MS = 2000; // player and monster
-export let MONSTER_FIRST_ATTACK_MS = 1000; // after the monster appears
+export let ATTACK_INTERVAL_MS = 2000; // the player's attack speed
+// Creatures think every second and check each attack of their script against its
+// own interval [CANARY monster.cpp onThink, EVENT_CREATURE_THINK_INTERVAL 1000].
+export let CREATURE_THINK_MS = 1000;
+export let MELEE_MIN_GAP_MS = 1500; // [CANARY monster.cpp canUseSpell] melee at most once per 1.5 s
 
 // Map (M8): a grid of SQM like Tibia. Everyone moves one SQM per step and
 // attacks from any of the 8 SQM around the target. Creatures appear on the
 // room when the character enters it (below), wander on their own and come for
 // the character within AGGRO_SQM (a room's creatures come all at once, below).
 export let PLAYER_STEP_MS = 250; // per SQM (diagonal steps take DIAGONAL_FACTOR times longer)
-export let CREATURE_STEP_MS = 550;
+// A creature's step comes from its speed [CANARY creature.cpp getStepDuration]
+// (src/engine/combat.js stepDuration): ground speed 150 (grass), server beat 50 ms.
+export let GROUND_SPEED = 150; // [CANARY items.xml: speed of grass/most hunting grounds]
+export const SPEED_A = 857.36, SPEED_B = 261.29, SPEED_C = -4795.01; // [CANARY creature.hpp]
+export const SERVER_BEAT = 50; // [CANARY game.hpp SERVER_BEAT 0x32]
+export let DEFAULT_CREATURE_SPEED = 110; // [CANARY monsters.hpp baseSpeed 110] creatures without a speed (bosses)
+export let TARGET_NEARBY_STEP_COST = 2; // [CANARY creature.hpp WALK_TARGET_NEARBY_EXTRA_COST] a dance step next to the target
 export let DIAGONAL_FACTOR = 1.5;
 export let AGGRO_SQM = 4;
 export let WANDER_MIN_MS = 700; // pause between wandering steps
 export let WANDER_MAX_MS = 2200;
-export let JOIN_FIRST_ATTACK_MS = 2000; // a creature that joins a fight already going on
 // Rooms (M9): each room has more creatures, already standing in it when the
 // character comes in, and stronger ones; the next room opens only when every creature of this one is dead, and
 // the boss of the hunt appears after the last room. Later rooms also make the
@@ -123,41 +131,51 @@ export function typicalSkill(voc, skill, level) {
   return Math.round(START_SKILL[skill] + Math.max(0, level - SKILL_REF_LEVEL) * gain);
 }
 
-// --- Attack (M14): Tibia global. Formulas in src/engine/combat.js. Each constant
-// carries its source: [WIKI] TibiaWiki Formulae (Sep 2026), [CANARY] Hokz/canary
-// f6b81a8 (file named), [ESTIMADO] not published by the global.
-export let SKILL_ADD = 4; // [WIKI] melee/distance: (skill + 4) / 28
-export let SKILL_DIV = 28; // [WIKI]
-export let WEAPON_ATTACK_PERCENT = 1.2; // [WIKI + CANARY effective_combat_values.hpp WEAPON_ATTACK_PERCENT 120]
-export let SHIELD_DEFENSE_PERCENT = 1.3; // [CANARY effective_combat_values.hpp SHIELD_DEFENSE_PERCENT 130]
-export let SPELLBOOK_DEFENSE_PERCENT = 1.6; // [CANARY effective_combat_values.hpp SPELLBOOK_DEFENSE_PERCENT 160]
-export let FIST_ATTACK = 7; // [CANARY weapons.cpp Weapon::useFist] no 1.2 compensation
+// --- Attack (M23.1): Canary main 666a60f6 (Hokz/canary). Formulas in
+// src/engine/combat.js; each constant names its source.
+export let MELEE_FACTOR = 0.085; // [CANARY weapons.cpp Weapons::getMaxWeaponDamage] melee
+export let DISTANCE_FACTOR = 0.09; // [CANARY weapons.cpp Weapons::getMaxWeaponDamage / WeaponDistance] distance
+export let MELEE_DAMAGE_MULTIPLIER = 1; // [CANARY vocations.xml meleeDamageMultiplier] 1.0 for every vocation
+export let DIST_DAMAGE_MULTIPLIER = 1; // [CANARY vocations.xml distDamageMultiplier] 1.0
+export let FIST_ATTACK = 7; // [CANARY weapons.cpp Weapon::useFist]
 export let MELEE_RANGE = 1;
-export let HIT_CAP_THROW = 75; // [WIKI] one-handed throwing weapons
-export let HIT_CAP_BOW = 90; // [WIKI] bows and crossbows
 export let WAND_MANA_GENERATION = 1; // [CANARY config.lua wandManaGenerationPercent 100] a shot gives back the item's mana (user, 2026-12-09)
 export let MONSTER_MELEE_SKILL_FACTOR = 0.05; // [CANARY weapons.cpp Weapons::getMaxMeleeDamage]
 export let MONSTER_MELEE_ATTACK_FACTOR = 0.5; // [CANARY weapons.cpp Weapons::getMaxMeleeDamage]
-// [ESTIMADO] damage range: B .. 2*average - B, rolled with Canary normal_random
-// (src/utils/tools.cpp: mean 0.5, sd 0.25, cut to 0..1).
+// Fight modes [CANARY player.cpp getAttackFactor / getDefenseFactor / getCombatTacticsMitigation]
+export const FIGHT_ATTACK_FACTOR = { offensive: 1, balanced: 0.75, defensive: 0.5 };
+export const FIGHT_DEFENSE_FACTOR = { offensive: 0.5, balanced: 0.75, defensive: 1 }; // while it attacked within its attack speed
+export const FIGHT_MITIGATION_FACTOR = { offensive: 0.8, balanced: 1, defensive: 1.2 };
+export const DEFAULT_FIGHT_MODE = 'balanced';
 
-// --- Defense (M14.2) -----------------------------------------------------------
-export let DEFENSE_SKILL_ADD = 10; // [WIKI] defense = floor(D * (skill + 10) / 40)
-export let DEFENSE_SKILL_DIV = 40; // [WIKI]
-export let BLOCKED_ATTACKERS = 2; // [WIKI] defense only works against 2 creatures per round
-export let BLOCK_ROUND_MS = 2000; // [ESTIMADO] one round = one attack interval
-export let MONSTER_MITIGATION_MULTIPLIER = 1.5; // [CANARY config.lua monsterMitigationMultiplier] [ESTIMADO]
-export let MONSTER_MITIGATION_CAP = 45; // [CANARY config.lua monsterMitigationCap, %] [ESTIMADO]
+// --- Defense (M23.1) ------------------------------------------------------------
+// Player [CANARY player.cpp Player::getDefense]: (skill/4 + 2.23) * value * defense
+// factor * scale * defenseMultiplier; scale 0.16 with a shield, 0.146 with a weapon
+// that has defense, else 0.15.
+export let DEFENSE_SCALE_SHIELD = 0.16;
+export let DEFENSE_SCALE_WEAPON = 0.146;
+export let DEFENSE_SCALE_NONE = 0.15;
+export let DEFENSE_MULTIPLIER = 1; // [CANARY vocations.xml defenseMultiplier] 1.0
+export let ARMOR_MULTIPLIER = 1; // [CANARY vocations.xml armorMultiplier] 1.0 (Player::getArmor)
+// Block charges [CANARY creature.cpp onThink blockTicks / blockHit blockCount]: up to
+// 2, +1 per second; a hit that checks defense or armor takes one; the defense
+// needs it. Start full (spec; Canary starts at 0).
+export let BLOCK_MAX = 2;
+export let BLOCK_RECHARGE_MS = 1000;
+// Creatures [CANARY monster.cpp getDefense/getArmor/getMitigation, getDefenseMultiplier]:
+// x (1 + 0.1 * forge stacks), mitigation up to 30%.
+export let MONSTER_MITIGATION_MAX = 30; // [CANARY monster.cpp getMitigation std::min(30.f)]
 export let FORGE_STACK_DEFENSE = 0.1; // [CANARY monster.cpp getDefenseMultiplier] +10% per forge stack
-// The defense roll (defense/2 .. defense) is [ESTIMADO] (Canary's application).
+// attack x (1.35 + (stacks - 1) * 0.1) [CANARY monster.cpp getAttackMultiplier]; in the
+// game the forge table src/data/forge.js STACKS (dmg) gives the same numbers.
+export let FORGE_ATTACK_BASE = 1.35;
+export let FORGE_ATTACK_PER_STACK = 0.1;
 // Player mitigation [CANARY player_wheel.cpp calculateMitigation], the vocation
 // factors in src/data/vocations.js:
-//   mit% = ceil((shielding * skillFactor + defense part) / 100 * equipment * 100) / 100
-//   defense part: shield (effective, x1.3) * primaryShield + one-handed weapon
-//   (defense + modifier) * primaryShield; a two-handed weapon alone: (defense +
-//   modifier) * secondaryShield. equipment: secondaryShield with a bow/crossbow, else 1.
-// Mitigable types [CANARY creature.cpp isMitigatableCombatType]:
-export const MITIGABLE = ['physical', 'earth', 'ice', 'fire', 'energy', 'holy', 'death'];
+//   mit% = ceil((shielding * skillFactor + shieldFactor * defense) / 100 * fight factor * distanceFactor * 100) / 100
+// Not mitigated [CANARY creature.cpp mitigateDamage]: life drain, mana drain, agony.
+export const NOT_MITIGABLE = ['lifedrain', 'manadrain', 'agony'];
+export const MITIGABLE = ['physical', 'earth', 'ice', 'fire', 'energy', 'holy', 'death', 'drown'];
 
 // --- Critical hit (M14.3) ------------------------------------------------------
 export let CRIT_CHANCE = 500; // [WIKI] every character: 5% (units of 1/10000)
@@ -165,10 +183,6 @@ export let CRIT_BONUS = 1000; // [WIKI] +10% damage (units of 1/10000)
 export let CRIT_ROLL = 10000; // [CANARY combat.cpp] critical if uniform_random(1, 10000) <= chance;
 // multiplier 1 + bonus/10000; Onslaught (fatal, +60%) comes after and can join it.
 
-// 15.25 compensation, the only place it is applied (raw <= 0 is not scaled):
-// effective_combat_values.hpp scaled().
-export const effectiveAttack = (raw) => (raw > 0 ? raw * WEAPON_ATTACK_PERCENT : raw);
-export const effectiveOffhandDefense = (raw, spellbook = false) => (raw > 0 ? raw * (spellbook ? SPELLBOOK_DEFENSE_PERCENT : SHIELD_DEFENSE_PERCENT) : raw);
 
 // --- Damage -----------------------------------------------------------------
 // The player's basic attack follows the Tibia formulas since M13: see
@@ -218,48 +232,46 @@ defineTuning({
   title: "Combate",
   fields: {
     XP_RATE: { label: "Multiplicador de experiência", unit: 'x', min: 1, max: 1000, step: 1 },
-    ATTACK_INTERVAL_MS: { label: "Intervalo entre ataques", unit: 'ms', min: 100, max: 10000, step: 100 },
-    MONSTER_FIRST_ATTACK_MS: { label: "Primeiro ataque da criatura", unit: 'ms', min: 0, max: 10000, step: 100 },
-    JOIN_FIRST_ATTACK_MS: { label: "Primeiro ataque de quem entra numa luta", unit: 'ms', min: 0, max: 10000, step: 100 },
+    ATTACK_INTERVAL_MS: { label: "Intervalo entre ataques do personagem", unit: 'ms', min: 100, max: 10000, step: 100 },
+    CREATURE_THINK_MS: { label: "Criaturas: intervalo de decisão (Canary: 1000)", unit: 'ms', min: 100, max: 10000, step: 100 },
+    MELEE_MIN_GAP_MS: { label: "Criaturas: tempo mínimo entre dois melees (Canary: 1500)", unit: 'ms', min: 0, max: 10000, step: 100 },
     SKILL_RATE: { label: "Velocidade de treino de skill", unit: 'x', min: 0.1, max: 100, step: 0.5 },
     LOOT_RATE: { label: "Multiplicador de loot (chance de cada drop)", unit: 'x', min: 0.1, max: 100, step: 0.5 },
   },
-  get: () => ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE, LOOT_RATE }),
-  set: (v) => { ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE, LOOT_RATE } = v); },
+  get: () => ({ XP_RATE, ATTACK_INTERVAL_MS, CREATURE_THINK_MS, MELEE_MIN_GAP_MS, SKILL_RATE, LOOT_RATE }),
+  set: (v) => { ({ XP_RATE, ATTACK_INTERVAL_MS, CREATURE_THINK_MS, MELEE_MIN_GAP_MS, SKILL_RATE, LOOT_RATE } = v); },
 });
 defineTuning({
   id: 'ataque',
-  title: "Ataque (fórmulas do Tibia global)",
+  title: "Ataque (fórmulas do Canary)",
   fields: {
-    SKILL_ADD: { label: "Melee/distance: soma ao skill (wiki: 4)", unit: '', min: 0, max: 100, step: 1 },
-    SKILL_DIV: { label: "Melee/distance: divisor (wiki: 28)", unit: '', min: 1, max: 1000, step: 1 },
-    WEAPON_ATTACK_PERCENT: { label: "Ataque da arma conta (15.25: 1,2)", unit: 'x', min: 0, max: 10, step: 0.05 },
-    SHIELD_DEFENSE_PERCENT: { label: "Defesa do escudo conta (15.25: 1,3)", unit: 'x', min: 0, max: 10, step: 0.05 },
-    SPELLBOOK_DEFENSE_PERCENT: { label: "Defesa do spellbook conta (15.25: 1,6)", unit: 'x', min: 0, max: 10, step: 0.05 },
+    MELEE_FACTOR: { label: "Melee: fator (Canary: 0,085)", unit: '', min: 0, max: 1, step: 0.001 },
+    DISTANCE_FACTOR: { label: "Distância: fator (Canary: 0,09)", unit: '', min: 0, max: 1, step: 0.001 },
+    MELEE_DAMAGE_MULTIPLIER: { label: "Multiplicador de dano melee (vocations.xml: 1)", unit: 'x', min: 0, max: 10, step: 0.05 },
+    DIST_DAMAGE_MULTIPLIER: { label: "Multiplicador de dano de distância (vocations.xml: 1)", unit: 'x', min: 0, max: 10, step: 0.05 },
     FIST_ATTACK: { label: "Soco: ataque", unit: '', min: 0, max: 1000, step: 1 },
-    HIT_CAP_THROW: { label: "Acerto máximo de arremesso (%)", unit: '', min: 0, max: 100, step: 1 },
-    HIT_CAP_BOW: { label: "Acerto máximo de arco e besta (%)", unit: '', min: 0, max: 100, step: 1 },
     WAND_MANA_GENERATION: { label: "Wand: mana devolvida por tiro (parte da mana do item)", unit: '%', min: 0, max: 10, step: 0.05 },
     MONSTER_MELEE_SKILL_FACTOR: { label: "Melee de criatura (skill e attack): fator do skill", unit: '', min: 0, max: 10, step: 0.01 },
     MONSTER_MELEE_ATTACK_FACTOR: { label: "Melee de criatura (skill e attack): fator do attack", unit: '', min: 0, max: 10, step: 0.01 },
   },
-  get: () => ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR }),
-  set: (v) => { ({ SKILL_ADD, SKILL_DIV, WEAPON_ATTACK_PERCENT, SHIELD_DEFENSE_PERCENT, SPELLBOOK_DEFENSE_PERCENT, FIST_ATTACK, HIT_CAP_THROW, HIT_CAP_BOW, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR } = v); },
+  get: () => ({ MELEE_FACTOR, DISTANCE_FACTOR, MELEE_DAMAGE_MULTIPLIER, DIST_DAMAGE_MULTIPLIER, FIST_ATTACK, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR }),
+  set: (v) => { ({ MELEE_FACTOR, DISTANCE_FACTOR, MELEE_DAMAGE_MULTIPLIER, DIST_DAMAGE_MULTIPLIER, FIST_ATTACK, WAND_MANA_GENERATION, MONSTER_MELEE_SKILL_FACTOR, MONSTER_MELEE_ATTACK_FACTOR } = v); },
 });
 defineTuning({
   id: 'defesa',
-  title: "Defesa, armadura e mitigação (fórmulas do Tibia global)",
+  title: "Defesa, armadura e mitigação (fórmulas do Canary)",
   fields: {
-    DEFENSE_SKILL_ADD: { label: "Defesa: soma ao skill (wiki: 10)", unit: '', min: 0, max: 100, step: 1 },
-    DEFENSE_SKILL_DIV: { label: "Defesa: divisor (wiki: 40)", unit: '', min: 1, max: 1000, step: 1 },
-    BLOCKED_ATTACKERS: { label: "Criaturas bloqueadas pela defesa por rodada", unit: '', min: 0, max: 20, step: 1 },
-    BLOCK_ROUND_MS: { label: "Duração da rodada", unit: 'ms', min: 100, max: 10000, step: 100 },
-    MONSTER_MITIGATION_MULTIPLIER: { label: "Mitigação das criaturas: multiplicador", unit: 'x', min: 0, max: 10, step: 0.05 },
-    MONSTER_MITIGATION_CAP: { label: "Mitigação das criaturas: máximo (%)", unit: '', min: 0, max: 100, step: 1 },
+    DEFENSE_SCALE_SHIELD: { label: "Defesa: escala com escudo (Canary: 0,16)", unit: '', min: 0, max: 2, step: 0.001 },
+    DEFENSE_SCALE_WEAPON: { label: "Defesa: escala com arma (Canary: 0,146)", unit: '', min: 0, max: 2, step: 0.001 },
+    DEFENSE_SCALE_NONE: { label: "Defesa: escala sem escudo nem defesa (Canary: 0,15)", unit: '', min: 0, max: 2, step: 0.001 },
+    DEFENSE_MULTIPLIER: { label: "Multiplicador de defesa (vocations.xml: 1)", unit: 'x', min: 0, max: 10, step: 0.05 },
+    BLOCK_MAX: { label: "Bloqueios guardados (Canary: 2)", unit: '', min: 0, max: 20, step: 1 },
+    BLOCK_RECHARGE_MS: { label: "Tempo para recarregar 1 bloqueio (Canary: 1000)", unit: 'ms', min: 100, max: 10000, step: 100 },
+    MONSTER_MITIGATION_MAX: { label: "Mitigação das criaturas: máximo (Canary: 30%)", unit: '', min: 0, max: 100, step: 1 },
     FORGE_STACK_DEFENSE: { label: "Forge: defesa, armor e mitigação a mais por stack", unit: '%', min: 0, max: 2, step: 0.01 },
   },
-  get: () => ({ DEFENSE_SKILL_ADD, DEFENSE_SKILL_DIV, BLOCKED_ATTACKERS, BLOCK_ROUND_MS, MONSTER_MITIGATION_MULTIPLIER, MONSTER_MITIGATION_CAP, FORGE_STACK_DEFENSE }),
-  set: (v) => { ({ DEFENSE_SKILL_ADD, DEFENSE_SKILL_DIV, BLOCKED_ATTACKERS, BLOCK_ROUND_MS, MONSTER_MITIGATION_MULTIPLIER, MONSTER_MITIGATION_CAP, FORGE_STACK_DEFENSE } = v); },
+  get: () => ({ DEFENSE_SCALE_SHIELD, DEFENSE_SCALE_WEAPON, DEFENSE_SCALE_NONE, DEFENSE_MULTIPLIER, BLOCK_MAX, BLOCK_RECHARGE_MS, MONSTER_MITIGATION_MAX, FORGE_STACK_DEFENSE }),
+  set: (v) => { ({ DEFENSE_SCALE_SHIELD, DEFENSE_SCALE_WEAPON, DEFENSE_SCALE_NONE, DEFENSE_MULTIPLIER, BLOCK_MAX, BLOCK_RECHARGE_MS, MONSTER_MITIGATION_MAX, FORGE_STACK_DEFENSE } = v); },
 });
 defineTuning({
   id: 'critico',
@@ -276,14 +288,14 @@ defineTuning({
   title: "Mapa e movimento",
   fields: {
     PLAYER_STEP_MS: { label: "Passo do personagem (por SQM)", unit: 'ms', min: 50, max: 5000, step: 50 },
-    CREATURE_STEP_MS: { label: "Passo das criaturas (por SQM)", unit: 'ms', min: 50, max: 5000, step: 50 },
+    GROUND_SPEED: { label: "Velocidade do chão (passo das criaturas; grama: 150)", unit: '', min: 10, max: 1000, step: 10 },
     DIAGONAL_FACTOR: { label: "Custo do passo diagonal", unit: 'x', min: 1, max: 5, step: 0.1 },
     AGGRO_SQM: { label: "Distância de agro", unit: 'SQM', min: 0, max: 20, step: 1 },
     WANDER_MIN_MS: { label: "Pausa mínima ao vagar", unit: 'ms', min: 0, max: 20000, step: 100 },
     WANDER_MAX_MS: { label: "Pausa máxima ao vagar", unit: 'ms', min: 0, max: 20000, step: 100 },
   },
-  get: () => ({ PLAYER_STEP_MS, CREATURE_STEP_MS, DIAGONAL_FACTOR, AGGRO_SQM, WANDER_MIN_MS, WANDER_MAX_MS }),
-  set: (v) => { ({ PLAYER_STEP_MS, CREATURE_STEP_MS, DIAGONAL_FACTOR, AGGRO_SQM, WANDER_MIN_MS, WANDER_MAX_MS } = v); },
+  get: () => ({ PLAYER_STEP_MS, GROUND_SPEED, DIAGONAL_FACTOR, AGGRO_SQM, WANDER_MIN_MS, WANDER_MAX_MS }),
+  set: (v) => { ({ PLAYER_STEP_MS, GROUND_SPEED, DIAGONAL_FACTOR, AGGRO_SQM, WANDER_MIN_MS, WANDER_MAX_MS } = v); },
 });
 defineTuning({
   id: 'salas',

@@ -27,20 +27,20 @@ test('every spell has its vocations, numbers and the Canary script it came from'
   }
 });
 
-test('formulas give the Tibia values (PDF reference: level 300, magic level 100)', () => {
+test('formulas give the Canary main values (level 300, magic level 100), truncated to int32 (M23.1)', () => {
   const x = { level: 300, ml: 100, skill: 110, attack: 50 };
   const s = char('sorcerer');
-  const r = (id) => Sp.spellRange(s, SPELLS[id], x).map(Math.round);
-  assert.deepEqual(r('strong_flame_strike'), [472, 709]);
+  const r = (id) => Sp.spellRange(s, SPELLS[id], x);
+  assert.deepEqual(r('strong_flame_strike'), [356, 528]); // main 666a60f6: 2.8/4.4 + 16/28 (was 3.9/6.1 + 22/39)
   assert.deepEqual(r('ultimate_healing'), [782, 1440]);
   assert.deepEqual(r('fire_wave'), [189, 272]);
   assert.deepEqual(r('rage_of_the_skies'), [760, 1460]);
-  assert.deepEqual(r('divine_caldera'), [490, 700]);
-  assert.deepEqual(r('lesser_front_sweep'), [195, 323]);
-  assert.deepEqual(r('brutal_strike'), [223, 370]);
-  assert.deepEqual(r('whirlwind_throw'), [145, 282]);
+  assert.deepEqual(r('divine_caldera'), [460, 660]); // main: 4/6 (was 4.3/6.4)
+  assert.deepEqual(r('lesser_front_sweep'), [194, 323]);
+  assert.deepEqual(r('brutal_strike'), [222, 369]);
+  assert.deepEqual(r('whirlwind_throw'), [145, 281]);
   assert.deepEqual(r('berserk'), [154, 330]);
-  assert.deepEqual(r('ethereal_spear'), [105, 195]);
+  assert.deepEqual(r('ethereal_spear'), [104, 195]);
 });
 
 test('areas turn with the direction the character faces', () => {
@@ -150,5 +150,5 @@ test('spell numbers are on the Ajustes screen and editable', () => {
     assert.equal(SPELLS.strong_flame_strike.min.ml, 1);
   } finally { applyTuning({}); }
   assert.equal(SPELLS.strong_flame_strike.mana, 60);
-  assert.equal(SPELLS.strong_flame_strike.min.ml, 3.9);
+  assert.equal(SPELLS.strong_flame_strike.min.ml, 2.8); // Canary main (M23.1)
 });

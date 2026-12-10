@@ -10,7 +10,6 @@
 //   startCooldowns(s, sp)  after a cast
 //   momentum(s, ms)        Momentum (forge): ms off every spell and secondary group
 import * as D from '../data/spells.js';
-import { baseDamage } from './combat.js';
 import * as W from '../data/weapons.js';
 import { VOCATIONS } from '../data/vocations.js';
 import * as Items from './items.js';
@@ -73,16 +72,17 @@ export function formulaInputs(s) {
 }
 
 function term(f, x) {
-  // level/5 of the Canary scripts is the base damage B of the wiki (same up to level 500)
-  const lvl = f.lv === 0.2 ? baseDamage(x.level) : (f.lv ?? 0) * x.level;
+  // the Canary script's onGetFormulaValues (M23.1): level/5 is lv 0.2 x level
+  const lvl = (f.lv ?? 0) * x.level;
   return (lvl + (f.ml ?? 0) * x.ml + (f.sk ?? 0) * x.skill + (f.at ?? 0) * x.attack + (f.ska ?? 0) * x.skill * x.attack + (f.c ?? 0)) * (f.x ?? 1);
 }
 
 // [min, max] of a spell with the multiplier of Ajustes.
 export function spellRange(s, sp, x = formulaInputs(s)) {
   const k = sp.group === 'healing' ? C.SPELL_HEAL_FACTOR : C.SPELL_DAMAGE_FACTOR;
-  const a = Math.max(0, term(sp.min, x) * k);
-  const b = Math.max(0, term(sp.max, x) * k);
+  // the script's numbers become int32 [CANARY combat.cpp ValueCallback getNumber<int32_t>]
+  const a = Math.max(0, Math.trunc(term(sp.min, x) * k));
+  const b = Math.max(0, Math.trunc(term(sp.max, x) * k));
   return [Math.min(a, b), Math.max(a, b)];
 }
 

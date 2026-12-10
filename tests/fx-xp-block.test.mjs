@@ -9,13 +9,15 @@ const rngState = () => createCharacter({ name: 'T', vocation: 'knight', seed: 3 
 
 test('blockHit says why nothing got through', () => {
   const s = rngState();
-  assert.deepEqual(blockHit(s, 0, { armor: 10 }, { armor: true }), { dmg: 0, block: 'miss' }, 'rolled 0');
-  assert.deepEqual(blockHit(s, 5, { defense: 100 }, { defense: true, blocks: true }), { dmg: 0, block: 'defense' }, 'shield took it');
-  assert.deepEqual(blockHit(s, 3, { armor: 40 }, { armor: true }), { dmg: 0, block: 'armor' }, 'armor took it');
-  assert.deepEqual(blockHit(s, 50, { elements: { fire: 100 } }, { element: 'fire' }), { dmg: 0, block: 'immune' }, 'immune to the element');
-  assert.deepEqual(blockHit(s, 50, { protections: { physical: [100] } }, {}), { dmg: 0, block: 'immune' }, 'protection took it all');
-  assert.deepEqual(blockHit(s, 1, { mitigation: 50 }, {}), { dmg: 0, block: 'defense' }, 'mitigation zeroed it');
-  assert.equal(blockHit(s, 50, {}, {}).block, 'none');
+  const bh = (...a) => { const { dmg, block } = blockHit(s, ...a); return { dmg, block }; }; // M23.1 also returns `charged`
+  assert.deepEqual(bh(0, { armor: 10 }, { armor: true }), { dmg: 0, block: 'miss' }, 'rolled 0');
+  assert.deepEqual(bh(5, { defense: 100 }, { defense: true, blocks: true }), { dmg: 0, block: 'defense' }, 'shield took it');
+  assert.deepEqual(bh(3, { armor: 40 }, { armor: true }), { dmg: 0, block: 'armor' }, 'armor took it');
+  assert.deepEqual(bh(50, { elements: { fire: 100 } }, { element: 'fire' }), { dmg: 0, block: 'immune' }, 'immune to the element');
+  assert.deepEqual(bh(50, { protections: { physical: [100] } }, {}), { dmg: 0, block: 'immune' }, 'protection took it all');
+  // M23.1: mitigation that zeroes a hit is BLOCK_ARMOR [CANARY creature.cpp mitigateDamage]
+  assert.deepEqual(bh(1, { mitigation: 50 }, {}), { dmg: 0, block: 'armor' }, 'mitigation zeroed it');
+  assert.equal(bh(50, {}, {}).block, 'none');
 });
 
 test('in real fights no damage fx has amount 0 with block none, and every kill emits its XP', () => {

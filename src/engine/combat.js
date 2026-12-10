@@ -1,9 +1,9 @@
-// Combat formulas of the Tibia global (M14): TibiaWiki Formulae [WIKI] first,
-// Canary (Hokz/canary f6b81a8) where the wiki has none [CANARY], [ESTIMADO] where
-// the global publishes nothing. Pure: numbers in, numbers out; rolls use the state's
-// seeded RNG. Constants in src/data/balance.js.
+// Combat formulas of the Tibia global, ported from Canary main 666a60f6
+// (Hokz/canary) in M23.1: each constant names its source [CANARY file:function].
+// Hit chance and critical keep the TibiaWiki values [WIKI] the Canary also uses.
+// Pure: numbers in, numbers out; rolls use the state's seeded RNG. Constants in
+// src/data/balance.js.
 import * as B_ from '../data/balance.js';
-const B_eff = (raw) => B_.effectiveAttack(raw);
 import { nextFloat } from './rng.js';
 
 // --- Rolls (src/utils/tools.cpp) -----------------------------------------------
@@ -15,8 +15,9 @@ export function uniform(s, a, b) {
   return lo + Math.min(hi - lo, Math.floor(nextFloat(s) * (hi - lo + 1)));
 }
 
-// normal_random(a, b): v from a normal distribution (mean 0.5, sd 0.25), drawn
-// again while outside 0..1; result a + lround(v * (b - a)). Box-Muller here.
+// normal_random(a, b) [CANARY tools.cpp normal_random]: v from a normal
+// distribution (mean 0.5, sd 0.25), drawn again while outside 0..1; result
+// min(a, b) + round(v * |b - a|). Box-Muller here.
 export function normal(s, a, b) {
   let v;
   do {
@@ -26,65 +27,75 @@ export function normal(s, a, b) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
   return lo + Math.round(v * (hi - lo));
 }
+export const normalRandom = normal;
+export const uniformRandom = uniform;
 
-// --- Base damage by level [WIKI Formulae] ---------------------------------------
-// S = floor((sqrt(2L + 2025) + 5) / 10); B = floor((L + 1000) / S) + 50S - 450.
-// +1 every 5 levels up to 500, every 6 up to 1100, every 7 up to 1800...
-export function baseDamage(level) {
-  const S = Math.floor((Math.sqrt(2 * level + 2025) + 5) / 10);
-  return Math.floor((level + 1000) / S) + 50 * S - 450;
+// --- Fight modes [CANARY player.cpp] ---------------------------------------------
+export const FIGHT_MODES = ['offensive', 'balanced', 'defensive'];
+// getAttackFactor: offensive 1, balanced 0.75, defensive 0.5
+export const attackFactor = (mode) => B_.FIGHT_ATTACK_FACTOR[mode] ?? 1;
+// getDefenseFactor: offensive 0.5 and balanced 0.75 while the player attacked
+// within its attack interval, else 1; defensive 1
+export const defenseFactor = (mode, attackedRecently) => (attackedRecently ? B_.FIGHT_DEFENSE_FACTOR[mode] ?? 1 : 1);
+// getCombatTacticsMitigation: offensive 0.8, balanced 1, defensive 1.2
+export const mitigationFactor = (mode) => B_.FIGHT_MITIGATION_FACTOR[mode] ?? 1;
+
+// --- Player attack [CANARY weapons.cpp] -------------------------------------------
+
+// Weapons::getMaxWeaponDamage: melee round(0.085 * factor * attack * skill + level/5),
+// 0 without attack; distance 0.09. level / 5 is an integer division.
+export function maxWeaponDamage(level, skill, attack, factor, melee) {
+  const lv = Math.floor(level / 5);
+  if (melee) return attack > 0 ? Math.round(B_.MELEE_FACTOR * factor * attack * skill + lv) : 0;
+  return Math.round(B_.DISTANCE_FACTOR * factor * attack * skill + lv);
 }
 
-// [ESTIMADO] damage range around the published average: B .. 2*avg - B, rolled
-// with normal_random (concentrated in the middle).
-const spread = (B, avg) => ({ min: B, max: Math.max(B, 2 * avg - B) });
-
-// --- Player attack [WIKI Formulae] -----------------------------------------------
-
-// Melee: avg = B + floor(floor(1.2 * W) * (skill + 4) / 28). W = physical +
-// elemental attack of the weapon [CANARY]; the roll is split by the raw values.
-export function meleeRange(level, skill, raw) {
+// WeaponMelee::getWeaponDamage: attack = physical + elemental of the weapon;
+// max x meleeDamageMultiplier; min level/5 when the weapon has physical attack,
+// else 0. The roll is split into physical and elemental parts by the attack values
+// (Weapon::internalUseWeapon).
+export function meleeRange(level, skill, raw, factor = 1, mult = B_.MELEE_DAMAGE_MULTIPLIER) {
   const phys = Math.max(0, raw.attack ?? 0), elem = raw.elementAttack ?? 0;
   const total = phys + elem;
-  const B = baseDamage(level);
-  const avg = B + Math.floor(Math.floor(B_eff(total)) * (skill + B_.SKILL_ADD) / B_.SKILL_DIV);
-  return { ...spread(B, avg), avg, physicalShare: total > 0 ? phys / total : 1 };
+  const max = Math.trunc(maxWeaponDamage(level, skill, total, factor, true) * mult);
+  const min = phys > 0 ? Math.min(max, Math.floor(level / 5)) : 0;
+  return { min, max, physicalShare: total > 0 ? phys / total : 1 };
 }
 
-// Fist [CANARY Weapon::useFist]: W = 7 without the 1.2 compensation.
-export function fistRange(level, fistSkill) {
-  const B = baseDamage(level);
-  const avg = B + Math.floor(B_.FIST_ATTACK * (fistSkill + B_.SKILL_ADD) / B_.SKILL_DIV);
-  return { ...spread(B, avg), avg, physicalShare: 1 };
+// Weapon::useFist: attack 7, skill fist, normal_random(0, max).
+export function fistRange(level, fistSkill, factor = 1) {
+  return { min: 0, max: maxWeaponDamage(level, fistSkill, B_.FIST_ATTACK, factor, true), physicalShare: 1 };
 }
 
-// Distance: avg = floor(1.2 * atk * (skill + 4) / 28) + B + extra; atk =
-// ammunition + bow modifier (throwing weapons: their own attack), extra = 0
-// (no proficiency in the game). Element split as in melee.
-export function distanceRange(level, skill, raw) {
+// WeaponDistance::getWeaponDamage: attack = ammunition + bow (+ the element of the
+// ammunition); min = level/5, max = round(0.09 * factor * skill * attack + min);
+// with an element, against a creature, both halved; max x distDamageMultiplier.
+export function distanceRange(level, skill, raw, factor = 1, mult = B_.DIST_DAMAGE_MULTIPLIER) {
   const phys = Math.max(0, raw.attack ?? 0), elem = raw.elementAttack ?? 0;
   const total = phys + elem;
-  const B = baseDamage(level);
-  const avg = Math.floor(B_eff(total) * (skill + B_.SKILL_ADD) / B_.SKILL_DIV) + B;
-  return { ...spread(B, avg), avg, physicalShare: total > 0 ? phys / total : 1 };
+  let min = Math.floor(level / 5);
+  let max = Math.round(B_.DISTANCE_FACTOR * factor * skill * total + min);
+  if (elem) { max = Math.trunc(max / 2); min = Math.trunc(min / 2); }
+  max = Math.trunc(max * mult);
+  return { min: Math.min(min, max), max, physicalShare: total > 0 ? phys / total : 1 };
 }
 
-// Hit chance (%) by distance and distance skill [WIKI Formulae]; 7 SQM [CANARY
-// WeaponDistance::useWeapon]. kind: 'throw' (one-handed, cap 75) or 'bow' (cap 90).
-// The bow's hit modifier is added on top.
+// Hit chance (%) by distance and distance skill [CANARY weapons.cpp
+// WeaponDistance::useWeapon], up to 7 SQM. kind: 'throw' (one-handed, max 75) or
+// 'bow' (bows and crossbows, max 90). The bow's own hit chance is added on top.
+const cap = (s, n) => Math.min(s, n);
 const HIT = {
-  throw: [null, (s) => s + 1, (s) => 2.4 * s + 8, (s) => 1.55 * s + 6, (s) => 1.25 * s + 3, (s) => s + 1, (s) => 0.8 * s + 3, (s) => Math.floor(Math.min(s, 104) * 0.7) + 2],
-  bow: [null, (s) => 1.2 * s + 1, (s) => 3.2 * s, (s) => 2 * s, (s) => 1.55 * s, (s) => 1.2 * s + 1, (s) => s, (s) => Math.min(s, 90)],
+  throw: [null, (s) => cap(s, 74) + 1, (s) => Math.trunc(cap(s, 28) * 2.4) + 8, (s) => Math.trunc(cap(s, 45) * 1.55) + 6, (s) => Math.trunc(cap(s, 58) * 1.25) + 3, (s) => cap(s, 74) + 1, (s) => Math.trunc(cap(s, 90) * 0.8) + 3, (s) => Math.trunc(cap(s, 104) * 0.7) + 2],
+  bow: [null, (s) => Math.trunc(cap(s, 74) * 1.2) + 1, (s) => Math.trunc(cap(s, 28) * 3.2), (s) => cap(s, 45) * 2, (s) => Math.trunc(cap(s, 58) * 1.55), (s) => Math.trunc(cap(s, 74) * 1.2) + 1, (s) => cap(s, 90), (s) => cap(s, 90)],
 };
 export function hitChance(kind, distance, skill, modifier = 0) {
-  const cap = kind === 'bow' ? B_.HIT_CAP_BOW : B_.HIT_CAP_THROW;
   const f = HIT[kind][Math.max(1, Math.min(7, distance))];
-  return Math.min(cap, Math.floor(f(skill))) + modifier;
+  return f(skill) + modifier;
 }
 
-// Wands and rods: the item's own range [CANARY WeaponWand].
+// Wands and rods: normal_random(minChange, maxChange) of the item [CANARY WeaponWand].
 export function wandRange(w) {
-  return { min: w.min, max: w.max, avg: (w.min + w.max) / 2, physicalShare: 0 };
+  return { min: w.min, max: w.max, physicalShare: 0 };
 }
 
 // --- Monster attack -----------------------------------------------------------
@@ -94,116 +105,151 @@ export function monsterMeleeMax(skill, attack) {
   return Math.ceil(skill * attack * B_.MONSTER_MELEE_SKILL_FACTOR + attack * B_.MONSTER_MELEE_ATTACK_FACTOR);
 }
 
-// [min, max] of a creature's melee: explicit min/max, else skill and attack.
-export function monsterMeleeRange(m) {
-  const k = m.dmgFactor ?? 1; // balance factor (M16)
-  if (m.meleeSkill && m.meleeAttack) return [0, Math.round(monsterMeleeMax(m.meleeSkill, m.meleeAttack) * k)];
-  return [Math.round((m.minHit ?? 0) * k), Math.round((m.maxHit ?? 0) * k)];
+// Monster::getAttackMultiplier [CANARY monster.cpp]: x (1.35 + (stacks - 1) * 0.1)
+// with forge stacks; 1 without.
+export function forgeAttackMultiplier(stacks) {
+  return stacks > 0 ? B_.FORGE_ATTACK_BASE + (stacks - 1) * B_.FORGE_ATTACK_PER_STACK : 1;
 }
 
-// --- Defense (M14.2) ----------------------------------------------------------
-// Order of a hit: (a) item protections, (b) defense, (c) armor, (d) mitigation,
-// then (creatures) the element resistance [CANARY Monster::blockHit]. Never negative.
+// Creature::getStepDuration [CANARY creature.cpp/.hpp]: step speed
+// floor(857.36 * ln(speed + 261.29) - 4795.01 + 0.5), duration
+// floor(1000 * groundSpeed / stepSpeed) rounded up to the server beat (50 ms).
+export function stepDuration(speed, groundSpeed = B_.GROUND_SPEED) {
+  let step = 1;
+  if (speed > -B_.SPEED_B) step = Math.max(1, Math.floor(B_.SPEED_A * Math.log(speed + B_.SPEED_B) + B_.SPEED_C + 0.5));
+  const d = Math.floor((1000 * groundSpeed) / step);
+  return Math.ceil(d / B_.SERVER_BEAT) * B_.SERVER_BEAT;
+}
 
-// (a) [WIKI] each item with p% protection, in sequence: d = floor((100 - p)/100 * d).
+// --- Defense [CANARY creature.cpp Creature::blockHit] -------------------------------
+// Order of a hit: (1) absorption % of items, (2) immunity to the element, (3)
+// defense (needs a block charge), (4) armor, (5) mitigation (not life/mana drain,
+// agony), (6) creatures: the element modifier last. Never negative.
+
+// (1) absorption [CANARY creature.cpp applyAbsorbDamageModifications]: the items'
+// % for the type are added up (getAbsorbPercent) and d -= round(d * total / 100).
 export function applyProtections(d, percents) {
-  for (const p of percents) d = Math.floor(((100 - p) / 100) * d);
-  return d;
+  const total = percents.reduce((a, p) => a + p, 0);
+  return total ? d - Math.round((d * total) / 100) : d;
 }
 
-// (c) [WIKI] armor t: takes floor(t/2) .. floor(t/2)*2 - 1.
+// (4) armor > 3: uniform(armor/2, armor - (armor % 2 + 1)); 1 to 3: 1.
 export function armorRange(t) {
-  const lo = Math.floor(t / 2);
-  return [lo, Math.max(lo, lo * 2 - 1)];
+  t = Math.floor(t);
+  if (t > 3) return [Math.floor(t / 2), t - ((t % 2) + 1)];
+  return t > 0 ? [1, 1] : [0, 0];
 }
 
-// [WIKI] defense value: floor(D * (skill + 10) / 40).
-export function defenseValue(D, skill) {
-  return Math.floor(D * (skill + B_.DEFENSE_SKILL_ADD) / B_.DEFENSE_SKILL_DIV);
-}
-
-// [WIKI] the defense works against BLOCKED_ATTACKERS creatures per round.
-// who.blocks = { round, uids }. Returns true if attacker `uid` is blocked this round.
-export function canBlock(s, who, uid) {
-  const round = Math.floor(s.timeMs / B_.BLOCK_ROUND_MS);
-  if (!who.blocks || who.blocks.round !== round) who.blocks = { round, uids: [] };
-  if (who.blocks.uids.includes(uid)) return true;
-  if (who.blocks.uids.length >= B_.BLOCKED_ATTACKERS) return false;
-  who.blocks.uids.push(uid);
+// Block counter [CANARY creature.cpp onAttacked/blockTicks]: every creature and
+// the player have up to 2 charges, +1 per 1000 ms of game time; a hit that allows
+// defense takes one, if any. Starts full (2; the spec's choice, Canary starts at 0).
+// who.block = { n, at }. Returns true if a charge was used.
+export function useBlock(s, who) {
+  const b = (who.block ??= { n: B_.BLOCK_MAX, at: s.timeMs });
+  const gained = Math.floor((s.timeMs - b.at) / B_.BLOCK_RECHARGE_MS);
+  if (gained > 0) { b.n = Math.min(B_.BLOCK_MAX, b.n + gained); b.at += gained * B_.BLOCK_RECHARGE_MS; }
+  if (b.n >= B_.BLOCK_MAX) b.at = s.timeMs;
+  if (b.n <= 0) return false;
+  b.n--;
   return true;
 }
 
 /**
  * One hit. stats: { defense, armor, mitigation (%), protections: { type: [p...] },
- * elements: { type: % } }. opts: { defense: bool, armor: bool, element, blocks: bool }.
- * Returns { dmg, block }: block is 'none' when dmg > 0, else why nothing got
- * through (M22.2, Tibia's effects): 'miss' (rolled 0), 'defense' (shield or
+ * elements: { type: % } }. opts: { defense: bool, armor: bool, element, who }:
+ * a hit that checks defense or armor takes a block charge of `who` (useBlock);
+ * the defense needs one (tests may pass blocks: true/false instead of who).
+ * Returns { dmg, block, charged }: block is 'none' when dmg > 0, else why nothing
+ * got through (M22.2, Tibia's effects): 'miss' (rolled 0), 'defense' (shield or
  * weapon defense, or mitigation), 'armor' (armor: yellow spark), 'immune'
  * (protection or element resistance took it all). Never dmg 0 with 'none'.
  */
 export function blockHit(s, d, stats, opts) {
   const type = opts.element ?? 'physical';
-  // the order and the dice stay as before (determinism); only the reason changes
-  const rolled0 = d <= 0;
-  d = applyProtections(d, stats.protections?.[type] ?? []);
-  const protected0 = d <= 0;
-  const why = (stage) => (rolled0 ? 'miss' : protected0 ? 'immune' : stage);
-  if (opts.defense && opts.blocks && stats.defense > 0) {
-    const def = Math.floor(stats.defense);
-    d -= uniform(s, Math.floor(def / 2), def); // [ESTIMADO, CANARY]
-    if (d <= 0) return { dmg: 0, block: why('defense') };
-  }
-  if (opts.armor && stats.armor > 0) {
-    const [lo, hi] = armorRange(Math.floor(stats.armor));
-    d -= uniform(s, lo, hi);
-    if (d <= 0) return { dmg: 0, block: why('armor') };
-  }
-  if (d <= 0) return { dmg: 0, block: why('miss') };
-  if (stats.mitigation && B_.MITIGABLE.includes(type)) d = Math.floor(d - (d * stats.mitigation) / 100);
-  if (d <= 0) return { dmg: 0, block: 'defense' };
+  if (d <= 0) return { dmg: 0, block: 'miss', charged: false };
+  d = applyProtections(d, stats.protections?.[type] ?? []); // (1) absorption
+  if (d <= 0) return { dmg: 0, block: 'immune', charged: false };
   const mod = stats.elements?.[type] ?? 0;
-  if (mod) d = Math.round(d * ((100 - mod) / 100));
-  if (d <= 0) return { dmg: 0, block: 'immune' };
-  return { dmg: d, block: 'none' };
+  if (mod >= 100) return { dmg: 0, block: 'immune', charged: false }; // (2) immune: puff
+  let charged = false;
+  if (opts.defense || opts.armor) charged = opts.who ? useBlock(s, opts.who) : opts.blocks ?? true;
+  if (opts.defense && charged && stats.defense > 0) { // (3)
+    const def = Math.floor(stats.defense);
+    d -= uniform(s, Math.floor(def / 2), def);
+    if (d <= 0) return { dmg: 0, block: 'defense', charged }; // skips the armor
+  }
+  if (opts.armor && stats.armor > 0) { // (4)
+    const [lo, hi] = armorRange(stats.armor);
+    d -= lo === hi ? lo : uniform(s, lo, hi);
+    if (d <= 0) return { dmg: 0, block: 'armor', charged };
+  }
+  // (5) mitigation [CANARY creature.cpp mitigateDamage]: not life/mana drain, agony
+  if (stats.mitigation && !B_.NOT_MITIGABLE.includes(type)) d = Math.trunc(d - (d * stats.mitigation) / 100);
+  if (d <= 0) return { dmg: 0, block: 'armor', charged };
+  if (mod) d = Math.round(d * ((100 - mod) / 100)); // (6) the creature's element modifier
+  if (d <= 0) return { dmg: 0, block: 'immune', charged };
+  return { dmg: d, block: 'none', charged };
 }
 
-// A creature's numbers: mini boss factor and forge stacks [CANARY getDefenseMultiplier].
-export function creatureDefense(m, c, elite = 1, fiendishStacks = 15) {
+// A creature's numbers [CANARY monster.cpp getDefense/getArmor/getMitigation]:
+// defense, armor and mitigation x (1 + 0.1 * forge stacks), mitigation up to 30%.
+// The mini boss is not here: it multiplies only HP, damage and XP.
+// defFactor is the balance factor of the creature (M16, the user's).
+export function creatureDefense(m, c, fiendishStacks = 15) {
   const stacks = c?.fiendish ? fiendishStacks : c?.stacks ?? 0;
   const k = 1 + B_.FORGE_STACK_DEFENSE * stacks;
   return {
-    defense: (m.defense ?? 0) * k * (m.defFactor ?? 1), // the mini boss factor is for HP, damage and armor (user's rule)
-    armor: (m.armor ?? 0) * k * elite * (m.defFactor ?? 1), // defFactor: balance (M16)
-    mitigation: Math.min(B_.MONSTER_MITIGATION_CAP, (m.mitigation ?? 0) * k * B_.MONSTER_MITIGATION_MULTIPLIER),
+    defense: (m.defense ?? 0) * k * (m.defFactor ?? 1),
+    armor: (m.armor ?? 0) * k * (m.defFactor ?? 1),
+    mitigation: Math.min(B_.MONSTER_MITIGATION_MAX, (m.mitigation ?? 0) * k),
     elements: m.elements ?? {},
   };
 }
 
 /**
- * The player's defense value [WIKI]. weapon: weaponOf(); shield: item or null;
- * skillOf(name) -> skill. With a shield: D = shield + weapon modifier, skill
- * shielding. Without: D = weapon defense (no modifier), weapon skill; fists: 7.
+ * The player's defense [CANARY player.cpp Player::getDefense]. weapon: weaponOf();
+ * shield: item or null; skillOf(name) -> skill; factor: defenseFactor().
+ *   shield: shield + weapon extra defense, skill shielding, scale 0.16
+ *   weapon with defense: defense + extra, its skill, scale 0.146 (0.15 at 0 defense)
+ *   no weapon: 7, skill fist, scale 0.15
+ * def = trunc((skill / 4 + 2.23) * value * factor * scale * defenseMultiplier)
  */
-export function playerDefense(skillOf, weapon, shield) {
-  if (shield) return defenseValue((shield.defense ?? 0) + (weapon.extraDefense ?? 0), skillOf('shielding'));
-  if (weapon.fist) return defenseValue(B_.FIST_ATTACK, skillOf('fist'));
-  return defenseValue(weapon.defense ?? 0, skillOf(weapon.type === 'distance' ? 'distance' : weapon.skill ?? 'sword'));
+export function playerDefense(skillOf, weapon, shield, factor = 1, mode = 'balanced') {
+  let value = B_.FIST_ATTACK, skill = skillOf('fist'), scale = B_.DEFENSE_SCALE_NONE;
+  if (!weapon.fist) {
+    value = (weapon.defense ?? 0) + (weapon.extraDefense ?? 0);
+    skill = weapon.type === 'wand' ? 0 : skillOf(weapon.type === 'distance' ? 'distance' : weapon.skill ?? 'sword'); // getWeaponSkill: wands 0
+    if ((weapon.defense ?? 0) > 0) scale = B_.DEFENSE_SCALE_WEAPON;
+  }
+  if (shield) {
+    value = (shield.defense ?? 0) + (weapon.fist ? 0 : weapon.extraDefense ?? 0);
+    skill = skillOf('shielding');
+    scale = B_.DEFENSE_SCALE_SHIELD;
+  }
+  if (skill === 0) return mode === 'defensive' ? 2 : 1;
+  return Math.trunc((skill / 4 + 2.23) * value * factor * scale * B_.DEFENSE_MULTIPLIER);
 }
 
 /**
- * The player's mitigation in % [CANARY calculateMitigation]. prof: the vocation's
- * { skillFactor, primaryShield, secondaryShield }.
+ * The player's mitigation in % [CANARY player_wheel.cpp calculateMitigation]. prof:
+ * the vocation's { skillFactor, primaryShield, secondaryShield }; mode: fight mode.
+ * Shield: its defense x primary (a spellbook: secondary as distance factor);
+ * one-handed weapon: + extra defense, primary; two-handed: defense + extra,
+ * secondary; bow/crossbow: secondary as distance factor.
  */
-export function playerMitigation(shielding, prof, weapon, twoHanded, shield) {
-  let def = 0, equip = 1;
-  if (shield) def += B_.effectiveOffhandDefense(shield.defense ?? 0) * prof.primaryShield;
-  if (!weapon.fist) {
-    const wd = (weapon.defense ?? 0) + (weapon.extraDefense ?? 0);
-    if (weapon.type === 'distance' && weapon.ammo) equip = prof.secondaryShield; // bow / crossbow
-    else if (twoHanded) def = wd * prof.secondaryShield;
-    else def += wd * prof.primaryShield;
+export function playerMitigation(shielding, prof, weapon, twoHanded, shield, mode = 'balanced') {
+  let def = 0, shieldF = 1, distF = 1;
+  if (shield) {
+    if (shield.spellbook) distF = prof.secondaryShield;
+    else shieldF = prof.primaryShield;
+    def = shield.defense ?? 0;
   }
-  return Math.ceil(((shielding * prof.skillFactor + def) / 100) * equip * 100) / 100;
+  if (!weapon.fist) {
+    if (weapon.type === 'distance' && weapon.ammo) distF = prof.secondaryShield; // bow / crossbow
+    else if (twoHanded) { def = (weapon.defense ?? 0) + (weapon.extraDefense ?? 0); shieldF = prof.secondaryShield; }
+    else { def += weapon.extraDefense ?? 0; shieldF = prof.primaryShield; }
+  }
+  return Math.ceil(((shielding * prof.skillFactor + shieldF * def) / 100) * mitigationFactor(mode) * distF * 100) / 100;
 }
 
 // --- Critical hit (M14.3) -------------------------------------------------------

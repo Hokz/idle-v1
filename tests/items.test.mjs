@@ -137,10 +137,10 @@ test('equipment changes damage, damage taken and max HP/mana', () => {
   const naked = setAutoEquip(bare(char('knight', 30)), false);
   const geared = equip(equip(equip(withItems(naked, 'longsword', 'plate_armor', 'protection_amulet'), 'longsword'), 'plate_armor'), 'protection_amulet');
   const a = combatStats(naked), b = combatStats(geared);
-  // wiki melee: avg = B + floor(floor(1.2 W) (skill + 4) / 28), max = 2 avg - B (B = 6 at level 30)
+  // Canary melee (M23.1): max = round(0.085 * 0.75 (balanced) * attack * skill + level/5), level/5 = 6
   const sk = naked.player.skills.sword.value; // longsword: sword fighting
-  assert.equal(a.maxHit, 2 * (6 + Math.floor(7 * 14 / 28)) - 6);
-  assert.equal(b.maxHit, 2 * (6 + Math.floor(Math.floor(1.2 * 17) * (sk + 4) / 28)) - 6);
+  assert.equal(a.maxHit, Math.round(0.085 * 0.75 * 7 * naked.player.skills.fist.value + 6));
+  assert.equal(b.maxHit, Math.round(0.085 * 0.75 * 17 * sk + 6));
   assert.equal(b.armorTotal - a.armorTotal, 10, 'plate armor 10 (Tibia)');
   assert.ok(b.defense > a.defense, 'longsword defense 14 vs fists 7');
   assert.equal(b.maxHp, a.maxHp, 'no real item gives % of HP (M22.3)');
