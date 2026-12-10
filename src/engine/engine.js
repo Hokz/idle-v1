@@ -46,10 +46,12 @@ import { BOOSTED_BOSS_LOOT_BONUS, BOOSTED_BOSS_KILL_BONUS } from '../data/bossti
 import * as Targeting from './targeting.js';
 import * as Corpses from '../data/corpses.js';
 import * as Echo from './echo.js';
+import * as Soulpit from './soulpit.js';
+import { SOULPIT_WAVES, SOULPIT_TIME_MS, SOULPIT_WAVE_DELAY_MS, SOULPIT_BOSS_STACKS, SOULPIT_ABILITIES, ABILITY_NAMES } from '../data/soulpit.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 40;
+export const STATE_VERSION = 41;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -127,6 +129,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
     bossKills: {}, // bossId -> count (the boosted boss counts 3, C8)
     bosstiary: Bosstiary.newBosstiary(), // boss points and the stage paid per boss (C8)
+    soulpit: Soulpit.newSoulpit(), // Animus Masteries, wins and the challenge under way (C9)
     world: newWorld(), // day of the world and its boosted creature, set by serverSave (C3)
     echo: Echo.newEcho(), // Echo Raids (F1): area cooldowns, Wardens defeated, raid of the day
     bestiary: Hunting.newBestiary(), // kills per creature, stages, charm points (C1/C2)
@@ -527,6 +530,7 @@ export function selectHunt(state, huntId) {
 }
 
 function goLobby(s) {
+  if (s.soulpit?.run) { endSoulpit(s, false, 'left'); return; } // C9: leaving the pit loses it (the core is gone)
   s.huntId = null;
   s.monster = null;
   s.creatures = [];
@@ -560,6 +564,10 @@ function endRun(s, choice) {
     s.phase = 'city';
   }
   if (s.room) s.room.restartMs = 0;
+  if (s.soulpit?.exitToLobby) { // C9: a death in the Soulpit never restarts the pit nor its hunt
+    s.soulpit.exitToLobby = false;
+    choice = 'lobby';
+  }
   if (choice === 'lobby' || !s.huntId) {
     if (s.huntId) goLobby(s);
     s.phase = 'city';
@@ -631,6 +639,7 @@ function tick(s) {
       if (s.timerMs <= 0) endRun(s, s.settings.deathToLobby ? 'lobby' : 'restart');
       break;
     case 'walking':
+      if (s.soulpit?.run && soulpitTick(s)) break; // C9: waves and the 10 minutes
       echoTick(s);
       regen(s, voc);
       if (s.room.refill) { // an old save (M9) in the middle of a room: start it again, full
@@ -646,9 +655,11 @@ function tick(s) {
       if (creaturesAttack(s, voc)) break; // ranged creatures shoot while it walks (M23.1)
       // finish the step under way first, so a ranged weapon can stop and shoot
       if (s.move) { s.move.ms -= B.TICK_MS; if (s.move.ms > 0) break; s.move = null; }
+      if (s.soulpit?.run && !s.creatures.some((c) => c.soulpit)) { regen(s, voc); break; } // C9: waits for the next wave
       if (!shootFromRange(s, voc)) walk(s);
       break;
     case 'fighting':
+      if (s.soulpit?.run && soulpitTick(s)) break;
       if (echoTick(s)) break;
       creaturesTick(s, true);
       fight(s, voc);
@@ -699,7 +710,7 @@ function enterMap(s, n = 1) {
 function populate(s) {
   const r = s.room;
   const hunt = huntById(s.huntId);
-  if (!hunt) return;
+  if (!hunt || s.soulpit?.run) return; // C9: the Soulpit brings its own waves
   const G = geo(s);
   if (G.spawns) placeSpawns(s, G, r);
   else {
@@ -1071,6 +1082,126 @@ export function challengeBoss(state) {
   return s;
 }
 
+// --- Soulpit (C9) [WIKI Soulpit] ---------------------------------------------------
+// From the lobby [PROPOSTA: the game has no obelisk]: the core is consumed and the
+// character goes to room 1 of the hunt of that species; the room gets the pit's waves
+// instead of its creatures. Same combat, map and clock (s.timeMs) as any hunt.
+export function startSoulpit(state, coreId) {
+  const s = structuredClone(state);
+  if (s.huntId || s.phase !== 'city') throw new Error('O Soulpit só começa no lobby.');
+  const it = ITEMS[coreId];
+  if (it?.kind !== 'soulcore' || Items.countOf(s, coreId) < 1) throw new Error('Esse Soul Core não está na mochila.');
+  const hunt = HUNTS.find((h) => h.monsters.some((x) => x.id === it.species));
+  if (!hunt) throw new Error(`Nenhuma hunt tem ${MONSTERS[it.species]?.name ?? it.species}.`);
+  Items.removeItem(s, coreId, 1);
+  (s.soulpit ??= Soulpit.newSoulpit()).run = { species: it.species, wave: 0, endsAt: s.timeMs + SOULPIT_TIME_MS, spawnInMs: SOULPIT_WAVE_DELAY_MS, ability: null };
+  goHunt(s, hunt.id);
+  log(s, 'boss', `Soulpit: o ${it.name} se desfaz e as almas de ${MONSTERS[it.species].name} despertam. 4 ondas, 10 minutos.`);
+  banner(s, 'Soulpit!');
+  return s;
+}
+
+export function exaltSoulCore(state, coreId) {
+  const s = structuredClone(state);
+  const got = Soulpit.exalt(s, coreId);
+  log(s, 'loot', `Exalted Core: o ${ITEMS[coreId].name} virou ${ITEMS[got].name}.`);
+  return s;
+}
+
+// Each tick of the pit: the clock, the resilience of its creatures and the next wave
+// when the last one is clear. Returns true when the challenge ended.
+function soulpitTick(s) {
+  const r = s.soulpit.run;
+  if (s.timeMs >= r.endsAt) {
+    endSoulpit(s, false, 'time');
+    return true;
+  }
+  const pit = [s.monster, ...s.creatures].filter((c) => c?.soulpit);
+  for (const c of pit) c.takenK = Soulpit.takenFactor(c, s.timeMs);
+  if (pit.length) return false;
+  if (r.spawnInMs === null) {
+    if (r.wave >= SOULPIT_WAVES.length) {
+      endSoulpit(s, true);
+      return true;
+    }
+    r.spawnInMs = SOULPIT_WAVE_DELAY_MS; // the wave is clear: a short countdown [WIKI Soulpit]
+  }
+  r.spawnInMs -= B.TICK_MS;
+  if (r.spawnInMs <= 0) {
+    r.spawnInMs = null;
+    spawnWave(s);
+  }
+  return false;
+}
+
+function spawnWave(s) {
+  const r = s.soulpit.run;
+  const m = MONSTERS[r.species];
+  const G = geo(s);
+  const spots = [];
+  for (let x = G.roomStart(1) + B.ROOM_SAFE_SQM; x < G.doorX(1); x++) for (let y = 0; y < G.rows; y++) if (free(s, x, y)) spots.push([x, y]);
+  r.wave++;
+  for (const stacks of Soulpit.waveStacks(r.wave - 1)) {
+    if (!spots.length) break;
+    const [x, y] = spots.splice(Math.floor(nextFloat(s) * spots.length), 1)[0];
+    const c = newRoomCreature(s, m, 1, x, y);
+    Object.assign(c, { soulpit: true, stacks, bornMs: s.timeMs });
+    Influence.scaleHp(c, Influence.hpFactor(c)); // Sinister Embrace [CANARY monster.cpp applyStacks]
+    if (stacks === SOULPIT_BOSS_STACKS) {
+      c.soulpitBoss = true;
+      c.ability = r.ability = SOULPIT_ABILITIES[Math.floor(nextFloat(s) * SOULPIT_ABILITIES.length)];
+    }
+    c.takenK = Soulpit.takenFactor(c, s.timeMs);
+    s.creatures.push(c);
+  }
+  log(s, 'boss', `Soulpit: onda ${r.wave} de ${SOULPIT_WAVES.length}${r.ability && r.wave === SOULPIT_WAVES.length ? ` (a criatura final tem ${ABILITY_NAMES[r.ability]})` : ''}.`);
+  banner(s, `Soulpit: onda ${r.wave}/${SOULPIT_WAVES.length}`);
+}
+
+// won: the Animus Mastery of the species to whoever is alive at the end [WIKI Animus_Mastery].
+function endSoulpit(s, won, why = null) {
+  const sp = s.soulpit;
+  const r = sp.run;
+  sp.run = null;
+  sp.last = { species: r.species, won, why, t: s.timeMs };
+  const name = MONSTERS[r.species].name;
+  if (won) {
+    sp.masteries[r.species] = true;
+    sp.runs++;
+    log(s, 'level', `Soulpit vencido! Animus Mastery de ${name}: +${Math.round(Soulpit.animusFor(s, r.species) * 1000) / 10}% de XP contra ela.`);
+    banner(s, `Animus Mastery: ${name}!`);
+  } else log(s, 'info', `Soulpit perdido: ${{ death: 'você morreu', time: 'os 10 minutos acabaram', left: 'você saiu' }[why]}. O Soul Core de ${name} foi consumido.`);
+  if (why === 'death') {
+    sp.exitToLobby = true; // the death penalty runs as usual; then the lobby
+    return;
+  }
+  s.monster = null;
+  s.creatures = [];
+  goLobby(s);
+}
+
+// A creature of the pit died: XP only (the final one 29x [WIKI Soulpit]); no loot, no kill
+// count, no bestiary, no forge drops [WIKI Soulpit] [CANARY player.cpp onKilledMonster].
+function soulpitReward(s, voc, dead, m, isTarget) {
+  const { final: gain } = experienceFor(s, m, dead);
+  s.player.xp += gain;
+  s.session.xp += gain;
+  (s.corpses ??= []).push({ id: m.id, x: dead.x ?? s.pos.x + 1, y: dead.y ?? s.pos.y, t: s.timeMs });
+  if (isTarget) s.monster = null;
+  else s.creatures = s.creatures.filter((c) => c !== dead);
+  if (isTarget) {
+    const next = Targeting.pick(s, s.creatures);
+    if (next?.contact) engage(s, next);
+    else s.phase = 'walking';
+  }
+  log(s, dead.soulpitBoss ? 'boss' : 'kill', `Você ${dead.soulpitBoss ? 'derrotou a alma final de' : 'dissipou'} ${m.name}.`);
+  if (gain) {
+    fx(s, 'xp', gain);
+    log(s, 'kill', `Você ganhou ${thousands(gain)} pontos de experiência.`);
+  }
+  if (levelUp(s) && s.settings.autoEquip) autoEquip(s);
+}
+
 // Offline progress lives in its own module (M20.2): ./offline.js
 export { offline } from './offline.js';
 export { serverSave } from './world.js';
@@ -1366,7 +1497,8 @@ function creatureCast(s, voc, c, m, at, d) {
     log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Dodge).`);
     return false;
   }
-  const k = (m.dmgFactor ?? 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c) * Echo.dmgFactor(c);
+  const k = (m.dmgFactor ?? 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c) * Echo.dmgFactor(c)
+    * (c.soulpit ? Soulpit.damageFactor(c) * Soulpit.critFactor(s, c) : 1); // C9: Enrage, Overpower
   const raw = Prey.damageDown(s, c.id, Math.round(tfx.factor * Combat.normal(s, Math.round(at.min * k), Math.round(at.max * k)))); // C6: prey defense
   const { dmg, block } = Combat.blockHit(s, raw, playerBlock(s), { defense: melee, armor: melee || el === 'physical', element: el, who: p });
   if (el === 'manadrain') {
@@ -1639,7 +1771,10 @@ function playerBlock(s) {
 
 // A creature's defense numbers: forge stacks (never the mini boss factor, M23.1).
 function creatureDefense(f, m = creature(f.id)) {
-  return Combat.creatureDefense(m, f, FIENDISH_STACKS);
+  const st = Combat.creatureDefense(m, f, FIENDISH_STACKS);
+  // C9: Soulpit resilience and Enrage (f.takenK, set each tick): damage taken x takenK, after the mitigation cap
+  if (f.soulpit && f.takenK !== undefined && f.takenK !== 1) st.mitigation = 100 - (100 - st.mitigation) * f.takenK;
+  return st;
 }
 
 // Damage a spell is expected to leave on `f` (to choose the spell).
@@ -1672,6 +1807,7 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
     }
     dead.rewarded = true;
   }
+  if (dead?.soulpit) { soulpitReward(s, voc, dead, m, isTarget); return; }
   const p = s.player;
   const elite = Boolean(dead?.elite);
   const { raw, final: gain, parts } = experienceFor(s, m, dead); // M24.1: Tibia global
@@ -1712,6 +1848,8 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
   const preyLoot = m.boss ? 0 : Prey.extraLootRolls(s, m.id) + Tasks.extraLootRolls(s, m.id); // C6: a whole second table [WIKI Prey_System]; C7: talisman
   const bossEquip = m.boss ? Bosstiary.extraEquipmentRolls(s, m) : 0; // C8: boss points / boosted boss [CANARY reward_chest.lua]
   takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body, bossEquip);
+  const core = Soulpit.rollCore(s, m, dead); // C9
+  if (core && Items.addItem(s, core, 1)) log(s, 'loot', `Soul Core: ${ITEMS[core].name}!`);
   if (ward) log(s, 'loot', `Echo Warden: ${ITEMS[ward.scroll].name} e ${ITEMS[ward.catalyst].name}${ward.charmPoints ? `; primeiro Warden de ${m.name}: ${ward.charmPoints} charm points` : ''}.`);
   const forged = Influence.onKill(s, dead, m);
   if (forged.dust || forged.slivers) {
@@ -1844,6 +1982,7 @@ function die(s, voc, m) {
   s.creatures = [];
   s.phase = 'dead';
   s.timerMs = B.DEATH_RETURN_MS;
+  if (s.soulpit?.run) endSoulpit(s, false, 'death'); // C9: no mastery, the core is gone
   log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP e ${goldLost} gold.`);
 }
 

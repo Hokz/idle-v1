@@ -12,7 +12,7 @@ const at = (level) => createCharacter({ name: 'T', vocation: 'knight', level, se
 
 test('Demon: 9000 for a level 30 (low level bonus +50%), 6000 for a level 51', () => {
   assert.equal(MONSTERS.demon.xp, 6000);
-  assert.deepEqual(experienceFor(at(30), MONSTERS.demon), { raw: 6000, final: 9000, parts: { forge: 1, miniBoss: 1, boosted: 1, lowLevel: 0.5, boost: 0, prey: 0, stamina: 1, rate: 1 } });
+  assert.deepEqual(experienceFor(at(30), MONSTERS.demon), { raw: 6000, final: 9000, parts: { animus: 0, forge: 1, miniBoss: 1, boosted: 1, lowLevel: 0.5, boost: 0, prey: 0, stamina: 1, rate: 1 } });
   assert.equal(experienceFor(at(50), MONSTERS.demon).final, 9000);
   assert.equal(experienceFor(at(51), MONSTERS.demon).final, 6000);
   assert.equal(lowLevelBonus(1), 0.5);

@@ -51,13 +51,14 @@ export function bestiaryView(state, id) {
   if (!e) return null;
   const b = state.bestiary;
   const kills = b?.kills?.[id] ?? 0;
-  if (!kills) return { id, known: false, kills: 0, stage: 0, cls: e.cls };
+  if (!kills) return { id, known: false, kills: 0, stage: 0, cls: e.cls, animus: Boolean(state.soulpit?.masteries?.[id]) }; // C9: a mastery needs no bestiary [WIKI Soulpit]
   const stage = stageOf(e, kills);
   const v = {
     id, known: true, name: e.name, cls: e.cls, difficulty: e.difficulty, occurrence: e.occurrence,
     kills, stage, stages: e.stages, next: e.stages[stage] ?? null, charmPoints: e.charmPoints, completed: Boolean(b.completed?.[id]),
     // F1: has its Echo Warden fallen? like Animus Mastery [WIKI Echo_Warden]
     warden: { defeated: Boolean(state.echo?.wardensKilled?.[id]), charmPoints: WARDEN_CHARM_POINTS[e.difficulty] ?? 0 },
+    animus: Boolean(state.soulpit?.masteries?.[id]), // C9: Animus Mastery [WIKI Animus_Mastery#Display]
   };
   if (stage < 1) return v;
   const m = MONSTERS[id];

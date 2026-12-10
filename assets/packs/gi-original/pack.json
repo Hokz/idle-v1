@@ -151,6 +151,16 @@
     "y": 0
    }
   },
+  "soul_core": {
+   "file": "soul_core.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
   "icon_influenced": {
    "file": "icon_influenced.png",
    "width": 11,

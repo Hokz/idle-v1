@@ -205,3 +205,18 @@ Outras lacunas e decisões:
 - Como o bônus entra [CANARY reward_chest.lua]: 1 + bônus/100 rolagens; a fração é a chance de mais uma; as rolagens extras só pegam equipamento (o ouro não muda).
 - Saves antigos: o Bosstiary começa vazio; as mortes que já estavam em `bossKills` pagam os estágios na próxima morte daquele boss.
 - Sem troca de boss points por nada (remoção de slot, Boss Bonus da loja): o jogo não tem slots.
+## Soulpit, Soul Cores e Animus Mastery (C9, 2026-12-10)
+Valores que a wiki não publica; constantes em `src/data/balance.js` (Ajustes > Soulpit):
+- Chance de Soul Core por kill de criatura comum: `SOUL_CORE_CHANCE` 0,5% [DESCONHECIDO]. A wiki e o Canary só dão core em kill de fiendish; a fiendish usa `SOUL_CORE_FIENDISH_CHANCE` 15% [WIKI Soul_Core "15% a 20%"]. O Canary sorteia < 5% e, em 85% dos casos, um core de outra criatura da mesma classe; aqui é sempre da própria espécie (a "chance rara" de outra espécie fica para depois).
+- Resiliência inicial: a wiki só diz que começa alta e cai até o normal. `SOULPIT_RESILIENCE_START` 3 (dano recebido dividido por 3 ao nascer) caindo linear até 1 em `SOULPIT_RESILIENCE_MS` 30 s [DESCONHECIDO]. Aplicada como dano recebido, depois do teto de 30% de mitigação (com 3x a mitigação a criatura de 40 stacks já bateria no teto).
+- Enrage: as faixas de resistência por vida são do Canary (90% / 75% / 60% / 40% do dano recebido; a última faixa do Canary nunca é usada por um teste invertido, aqui vale). O dano a mais é [DESCONHECIDO]: `SOULPIT_ENRAGE_DAMAGE` +50% com a vida em 0, linear.
+- Overpower: 50% de chance de crítico e +25% de dano [CANARY soulpit.lua], editáveis.
+- Oppressor (Hexed, Feared+Rooted, Powerless) não existe: o jogo não tem condições (SYS-03.04). O boss sorteia entre Enrage e Overpower.
+- Prêmio das 758 vitórias (Large Obelisk): só o contador e `SOULPIT_LARGE_OBELISK_RUNS`; o item não existe no jogo.
+Outras decisões:
+- Acesso pelo lobby [PROPOSTA] (sem obelisco de Hrodmir): a janela Soulpit (também aba da Cyclopedia) começa o desafio; o personagem vai para a sala 1 da hunt da criatura e as ondas nascem ali. Sair para o lobby durante o desafio conta como derrota.
+- XP: a criatura final dá 29x (wiki: +2800%; o Canary usa 28x). As das ondas não dão XP, como no Canary (`setSkillLoss` só na de 40 stacks).
+- Pausa entre ondas: 4 s [CANARY timeToSpawnMonsters].
+- Stacks 15 e 40: vida, dano e defesa pela fórmula do Canary (vida +(15n+35)%, dano +0,35+0,1(n−1), defesa +10% por stack), que dá a mesma tabela de 1 a 5 stacks e de fiendish do jogo.
+- Soul Prism, fusão de dois Soul Cores, conquista Soul Crusher, título Master of Souls e níveis de referência das criaturas do pit: não implementados.
+- Soul Cores sem id no items.xml do Canary (Wolf, Winter Wolf, Wasp, Troll): sem tibiaId; o pack local mostra a arte própria.

@@ -8,6 +8,7 @@ import { bestiaryView, bestiaryOverview } from '../engine/bestiary.js';
 import { BESTIARY } from '../data/bestiary.js';
 import { charmsView } from '../engine/charms.js';
 import { bosstiaryView } from '../engine/bosstiary.js';
+import { soulpitView } from '../engine/soulpit.js';
 import { preyView } from '../engine/prey.js';
 import { tasksView } from '../engine/tasks.js';
 import { tierEffectsView, itemTierEffect } from '../engine/tier-effects.js';
@@ -74,6 +75,7 @@ export function buildSnapshot({ state: s, account, tuning, speed, lastSave }) {
     bestiary: { overview: bestiaryOverview(s), entries: Object.fromEntries(Object.keys(BESTIARY).map((id) => [id, bestiaryView(s, id)])) }, // C2
     charms: charmsView(s), // C4
     bosstiary: bosstiaryView(s), // C8
+    soulpit: soulpitView(s), // C9
     prey: preyView(s), // C6
     tasks: tasksView(s), // C7
   };
