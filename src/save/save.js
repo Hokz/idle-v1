@@ -12,6 +12,7 @@ import { newLobby } from '../engine/lobby.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar, refreshDefault } from '../engine/hotbar.js';
+import { renamedItem } from '../data/item-renames.js';
 import { newFood } from '../engine/food.js';
 import { DEFAULT_SETTINGS } from '../data/balance.js';
 import { listFromHotbar, defaultRefillList, DEFAULT_REFILL_QTY } from '../data/supplies.js';
@@ -185,6 +186,17 @@ const MIGRATIONS = {
     // and refill them: keep that with the list a new character gets
     if (n > 0 && !s.settings.refillList.length && !s.hotbar?.custom) s.settings.refillList = defaultRefillList().map((x) => ({ ...x, qty: n }));
     delete s.settings.refill;
+  },
+  // M21.5 -> M22.3: invented equipment becomes real Tibia items (ITEM_RENAMES):
+  // bag (tiers of the forge kept on each entry), equipment (tiers stay per
+  // slot), Loot da sessão, hotkeys and the refill list.
+  21: (s) => {
+    const r = (x) => (x && typeof x.id === 'string' ? { ...x, id: renamedItem(x.id) } : x);
+    s.inventory = (s.inventory ?? []).map(r);
+    for (const slot of Object.keys(s.equipment ?? {})) if (s.equipment[slot]) s.equipment[slot] = renamedItem(s.equipment[slot]);
+    if (s.session?.loot) s.session.loot = s.session.loot.map(r);
+    if (s.hotbar?.slots) s.hotbar.slots = s.hotbar.slots.map(r);
+    if (s.settings?.refillList) s.settings.refillList = s.settings.refillList.map(r);
   },
 };
 

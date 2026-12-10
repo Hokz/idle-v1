@@ -46,7 +46,8 @@ const findEntry = (s, id, tier = 0) => s.inventory.find((x) => x.id === id && ti
 
 // Sum of what the worn items give.
 export function gearStats(s) {
-  const t = { attack: 0, armor: 0, defense: 0, skill: 0, hpPct: 0, manaPct: 0, protections: {} };
+  // skills: +N per skill from the items (sword ring, ML of wands...), M22.3
+  const t = { attack: 0, armor: 0, defense: 0, skills: {}, protections: {} };
   for (const id of Object.values(s.equipment)) {
     if (!id) continue;
     const it = ITEMS[id];
@@ -56,17 +57,17 @@ export function gearStats(s) {
     if (it.slot === 'shield') t.defense += it.defense ?? 0;
     // % protection by damage type, one entry per item: { fire: 5 } (M14.2)
     for (const [type, pct] of Object.entries(it.protection ?? {})) (t.protections[type] ??= []).push(pct);
-    for (const k of ['skill', 'hpPct', 'manaPct']) t[k] += it.bonus?.[k] ?? 0;
+    for (const [k, n] of Object.entries(it.skills ?? {})) t.skills[k] = (t.skills[k] ?? 0) + n;
   }
   return t;
 }
 
 export function maxHpOf(s) {
-  return B.maxHpWithGear(VOCATIONS[s.player.vocation], s.player.level, gearStats(s).hpPct);
+  return B.maxHp(VOCATIONS[s.player.vocation], s.player.level); // no real item gives % HP (M22.3)
 }
 
 export function maxManaOf(s) {
-  return B.maxManaWithGear(VOCATIONS[s.player.vocation], s.player.level, gearStats(s).manaPct);
+  return B.maxMana(VOCATIONS[s.player.vocation], s.player.level);
 }
 
 const takesSlot = (id) => ITEMS[id].kind !== 'coin' && !ITEMS[id].free;

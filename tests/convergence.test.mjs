@@ -40,17 +40,17 @@ test('convergence costs match the user table row by row (what the forge actually
   ];
   for (const [tier, fusionGold, transferGold, cores] of rows) {
     const s = rich();
-    addItem(s, 'dark_blade', 1, tier - 1);
+    addItem(s, 'umbral_blade', 1, tier - 1);
     addItem(s, 'giant_sword', 1, tier - 1);
-    const f = convergenceFusionQuote(s, 'dark_blade', 'giant_sword', tier - 1);
+    const f = convergenceFusionQuote(s, 'umbral_blade', 'giant_sword', tier - 1);
     assert.equal(f.problem, undefined, `fusion to ${tier}`);
     assert.equal(f.gold, fusionGold, `fusion gold to ${tier}`);
     assert.equal(f.dust, 130);
     const t = rich();
-    addItem(t, 'dark_blade', 1, tier);
-    addItem(t, 'crystal_plate', 1, 0);
+    addItem(t, 'umbral_blade', 1, tier);
+    addItem(t, 'magic_plate_armor', 1, 0);
     addItem(t, F.CORE_ID, cores);
-    const q = convergenceTransferQuote(t, 'dark_blade', tier, 'crystal_plate');
+    const q = convergenceTransferQuote(t, 'umbral_blade', tier, 'magic_plate_armor');
     assert.equal(q.problem, undefined, `transfer to ${tier}`);
     assert.equal(q.gold, transferGold, `transfer gold to ${tier}`);
     assert.equal(q.cores, cores, `transfer cores to ${tier}`);
@@ -61,11 +61,11 @@ test('convergence costs match the user table row by row (what the forge actually
 test('Convergence Fusion: different class 4 items of the same slot and tier; always works; 130 dust + gold', () => {
   for (let i = 0; i < 100; i++) {
     let s = rich();
-    addItem(s, 'dark_blade', 1, 4);
+    addItem(s, 'umbral_blade', 1, 4);
     addItem(s, 'giant_sword', 1, 4);
     const g = s.gold;
-    s = convergenceFuse(s, 'dark_blade', 'giant_sword', 4);
-    assert.equal(countOf(s, 'dark_blade', 5), 1);
+    s = convergenceFuse(s, 'umbral_blade', 'giant_sword', 4);
+    assert.equal(countOf(s, 'umbral_blade', 5), 1);
     assert.equal(countOf(s, 'giant_sword', 4), 0);
     assert.equal(s.forge.dust, 4470);
     assert.equal(s.gold, g - 875 * kk);
@@ -76,26 +76,26 @@ test('Convergence Fusion: different class 4 items of the same slot and tier; alw
 
 test('Convergence Fusion refuses: same item, other slot, other class, other tier', () => {
   const s = rich();
-  addItem(s, 'dark_blade', 2, 1);
-  addItem(s, 'crystal_plate', 1, 1);
+  addItem(s, 'umbral_blade', 2, 1);
+  addItem(s, 'magic_plate_armor', 1, 1);
   addItem(s, 'morning_star', 1, 1);
   addItem(s, 'giant_sword', 1, 2);
-  assert.match(convergenceFusionQuote(s, 'dark_blade', 'dark_blade', 1).problem, /diferentes/);
-  assert.match(convergenceFusionQuote(s, 'dark_blade', 'crystal_plate', 1).problem, /mesmo slot/);
-  assert.match(convergenceFusionQuote(s, 'dark_blade', 'morning_star', 1).problem, /classe 4/);
-  assert.match(convergenceFusionQuote(s, 'dark_blade', 'giant_sword', 1).problem, /tier 1/);
+  assert.match(convergenceFusionQuote(s, 'umbral_blade', 'umbral_blade', 1).problem, /diferentes/);
+  assert.match(convergenceFusionQuote(s, 'umbral_blade', 'magic_plate_armor', 1).problem, /mesmo slot/);
+  assert.match(convergenceFusionQuote(s, 'umbral_blade', 'morning_star', 1).problem, /classe 4/);
+  assert.match(convergenceFusionQuote(s, 'umbral_blade', 'giant_sword', 1).problem, /tier 1/);
 });
 
 test('Convergence Transfer: no tier lost, any slot, source destroyed; 160 dust + cores + gold', () => {
   let s = rich();
-  addItem(s, 'dark_blade', 1, 6);
-  addItem(s, 'crystal_plate', 1, 0);
+  addItem(s, 'umbral_blade', 1, 6);
+  addItem(s, 'magic_plate_armor', 1, 0);
   addItem(s, F.CORE_ID, 25);
   const g = s.gold;
-  assert.equal(convergenceTransferQuote(s, 'dark_blade', 6, 'crystal_plate').cores, 25);
-  s = convergenceTransfer(s, 'dark_blade', 6, 'crystal_plate');
-  assert.equal(countOf(s, 'crystal_plate', 6), 1);
-  assert.equal(countOf(s, 'dark_blade', 6), 0);
+  assert.equal(convergenceTransferQuote(s, 'umbral_blade', 6, 'magic_plate_armor').cores, 25);
+  s = convergenceTransfer(s, 'umbral_blade', 6, 'magic_plate_armor');
+  assert.equal(countOf(s, 'magic_plate_armor', 6), 1);
+  assert.equal(countOf(s, 'umbral_blade', 6), 0);
   assert.equal(countOf(s, F.CORE_ID), 0);
   assert.equal(s.forge.dust, 4440);
   assert.equal(s.gold, g - 5.25 * kkk);
@@ -152,7 +152,7 @@ test('Overload: Onslaught +4% and Transcendence +1% for everyone, on top of gear
     assert.equal(TierFx.effectChance(s, 'onslaught'), 0.04);
     assert.equal(TierFx.effectChance(s, 'transcendence'), 0.01);
     assert.equal(TierFx.effectChance(s, 'ruse'), 0);
-    s.equipment.weapon = 'dark_blade';
+    s.equipment.weapon = 'umbral_blade';
     s.equipmentTier.weapon = 5;
     assert.ok(Math.abs(TierFx.effectChance(s, 'onslaught') - (0.033 + 0.04)) < 1e-12);
   });

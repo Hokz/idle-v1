@@ -66,8 +66,8 @@ export function formulaInputs(s) {
   const g = Items.gearStats(s);
   return {
     level: p.level,
-    ml: p.skills.magic?.value ?? 0,
-    skill: voc.skill === 'magic' ? (p.skills.magic?.value ?? 0) : (p.skills[W.weaponSkill(W.weaponOf(s.equipment?.weapon))]?.value ?? 0) + (g.skill ?? 0), // getWeaponSkill (M14.4)
+    ml: (p.skills.magic?.value ?? 0) + (g.skills.magic ?? 0), // + magic level of the items (M22.3)
+    skill: voc.skill === 'magic' ? (p.skills.magic?.value ?? 0) + (g.skills.magic ?? 0) : (p.skills[W.weaponSkill(W.weaponOf(s.equipment?.weapon))]?.value ?? 0) + (g.skills[W.weaponSkill(W.weaponOf(s.equipment?.weapon))] ?? 0), // getWeaponSkill (M14.4)
     attack: g.attack ?? 0,
   };
 }

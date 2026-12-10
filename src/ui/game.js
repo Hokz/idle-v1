@@ -934,10 +934,13 @@ function weaponText(it) {
   if (w.type === 'distance') return `distance · ataque ${w.attack}${w.ammo ? ` (com ${w.ammo === 'arrow' ? 'flecha' : 'bolt'})` : ''} · alcance ${w.range}${w.hitBonus ? ` · acerto +${w.hitBonus}%` : ''}`;
   return `melee · ataque ${w.attack}`;
 }
-const weaponPower = (id) => { if (!id || ITEMS[id]?.slot !== 'weapon') return 0; const w = weaponOf(id); return w.type === 'wand' ? (w.min + w.max) / 2 : w.attack; };
+const SKILL_TEXT = { sword: 'sword', axe: 'axe', club: 'club', fist: 'fist', distance: 'distance', shielding: 'shielding', magic: 'magic level' };
+const ELEMENT_TEXT = { physical: 'físico', fire: 'fogo', earth: 'terra', energy: 'energia', ice: 'gelo', holy: 'sagrado', death: 'morte' };
+// "sword +4, magic level +1" and "proteção fogo +8%" of an item (M22.3)
+const skillsText = (sk = {}) => Object.entries(sk).map(([k, n]) => `${SKILL_TEXT[k] ?? k} ${n > 0 ? '+' : ''}${n}`).join(', ');
+const protText = (pr = {}) => Object.entries(pr).map(([k, n]) => `${ELEMENT_TEXT[k] ?? k} ${n > 0 ? '+' : ''}${n}%`).join(', ');
 
 function statText(it) {
-  const b = it.bonus ?? {};
   const f = FOODS[it.id];
   if (f) return `comida · +${f.hp} vida, +${f.mana} mana a cada 2 s por ${mmss(f.durationMs)}`;
   if (it.kind === 'potion') return `poção · ${it.restores === 'hp' ? 'vida' : 'mana'} +${Math.round(it.healPct * 100)}% · level ${it.level}`;
@@ -945,9 +948,9 @@ function statText(it) {
     weaponText(it),
     it.armor ? `armadura ${it.armor}` : null,
     it.defense ? `defesa ${it.defense}` : null,
-    b.skill ? `+${b.skill} skill` : null,
-    b.hpPct ? `+${b.hpPct}% HP` : null,
-    b.manaPct ? `+${b.manaPct}% mana` : null,
+    it.skills ? skillsText(it.skills) : null,
+    it.protection ? `proteção ${protText(it.protection)}` : null,
+    it.level ? `level ${it.level}` : null,
     it.twoHanded ? 'duas mãos' : null,
   ].filter(Boolean).join(' · ');
 }
@@ -962,8 +965,9 @@ function basicText() {
 // "+12 ataque, -2 armadura" against what is worn on the same slot.
 function compareText(it) {
   const cur = state.equipment[it.slot] ? ITEMS[state.equipment[it.slot]] : {};
-  const val = (x, k) => (k === 'attack' ? weaponPower(x.id) : k === 'def' ? (x.armor ?? 0) + (x.defense ?? 0) : k in (x.bonus ?? {}) ? x.bonus[k] : (x[k] ?? 0));
-  const names = { attack: it.slot === 'weapon' && weaponOf(it.id).type === 'wand' ? ' dano médio' : ' ataque', def: ' armadura', skill: ' skill', hpPct: '% HP', manaPct: '% mana' };
+  const val = (x, k) => (k === 'attack' ? (x.slot === 'weapon' ? x.attack ?? 0 : 0) : k === 'def' ? (x.armor ?? 0) + (x.defense ?? 0) : (x.skills?.[k] ?? 0));
+  const names = { attack: it.slot === 'weapon' && weaponOf(it.id).type === 'wand' ? ' dano médio' : ' ataque', def: ' armadura',
+    ...Object.fromEntries(Object.keys(SKILL_TEXT).map((k) => [k, ` ${SKILL_TEXT[k]}`])) };
   const parts = Object.entries(names).map(([k, n]) => [val(it, k) - val(cur, k), n]).filter(([d]) => d)
     .map(([d, n]) => `${d > 0 ? '+' : ''}${d}${n}`);
   const extra = it.twoHanded && state.equipment.shield ? ' (tira o escudo)' : '';
@@ -995,7 +999,7 @@ function drawEquip(vw) {
     onBackpack: () => openStation('bag'),
     below: [
       el('p', { class: 'note' }, `${basicText()} · defesa ${c.defense} · armadura ${c.armorTotal} · mitigação ${c.mitigation}%` +
-        (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
+        (Object.keys(c.skills ?? {}).length ? ` · ${skillsText(c.skills)}` : '')),
       tierEffectsLine(),
     ],
   }));

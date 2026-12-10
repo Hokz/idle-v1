@@ -186,20 +186,14 @@ export function regenPerSecond(voc, maxHpValue, maxManaValue) {
 export let BAG_SLOTS = 40; // stacks of the same item take one slot; coins and gems take none
 
 
-export function maxHpWithGear(voc, level, hpPct) {
-  return Math.round(maxHp(voc, level) * (1 + hpPct / 100));
-}
-
-export function maxManaWithGear(voc, level, manaPct) {
-  return Math.round(maxMana(voc, level) * (1 + manaPct / 100));
-}
-
 // How good an item is for a vocation; auto-equip keeps the highest score.
 export function itemScore(item, voc) {
   if (!item) return 0;
-  const b = item.bonus ?? {};
-  return (item.attack ?? 0) + 2 * ((item.armor ?? 0) + (item.defense ?? 0)) + 3 * (b.skill ?? 0) +
-    (b.hpPct ?? 0) + (voc.usesMana ? (b.manaPct ?? 0) : 0);
+  // skills of the item: the vocation's own skill counts (magic for mages), M22.3
+  const sk = item.skills ?? {};
+  const own = voc.skill === 'magic' ? (sk.magic ?? 0) : Object.entries(sk).filter(([k]) => k !== 'magic').reduce((a, [, n]) => a + n, 0);
+  const prot = Object.values(item.protection ?? {}).reduce((a, n) => a + n, 0);
+  return (item.attack ?? 0) + 2 * ((item.armor ?? 0) + (item.defense ?? 0)) + 3 * own + prot;
 }
 
 // --- Shop, potions and death (M3) ------------------------------------------

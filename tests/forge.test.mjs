@@ -29,7 +29,7 @@ test('every equipment has a class 1-4 and the class maximum tier from the table'
   assert.equal(ITEMS.longsword.forgeClass, 2);
   assert.equal(ITEMS.morning_star.forgeClass, 3);
   assert.equal(ITEMS.giant_sword.forgeClass, 4);
-  assert.equal(ITEMS.dark_blade.forgeClass, 4);
+  assert.equal(ITEMS.umbral_blade.forgeClass, 4);
 });
 
 test('tier never passes the class maximum (bag refuses it)', () => {
@@ -57,19 +57,19 @@ test('tier belongs to the instance: same item, different tier = different bag en
 
 test('equipping keeps the tier; unequipping and swapping give it back to the bag', () => {
   let s = char('knight', 130);
-  addItem(s, 'dark_blade', 1, 4);
-  addItem(s, 'dark_blade', 1, 0);
-  s = equip(s, 'dark_blade', 4);
-  assert.equal(s.equipment.weapon, 'dark_blade');
+  addItem(s, 'umbral_blade', 1, 4);
+  addItem(s, 'umbral_blade', 1, 0);
+  s = equip(s, 'umbral_blade', 4);
+  assert.equal(s.equipment.weapon, 'umbral_blade');
   assert.equal(s.equipmentTier.weapon, 4);
-  assert.equal(countOf(s, 'dark_blade', 4), 0);
-  s = equip(s, 'dark_blade', 0);
+  assert.equal(countOf(s, 'umbral_blade', 4), 0);
+  s = equip(s, 'umbral_blade', 0);
   assert.equal(s.equipmentTier.weapon, 0);
-  assert.equal(countOf(s, 'dark_blade', 4), 1);
+  assert.equal(countOf(s, 'umbral_blade', 4), 1);
   s = unequip(s, 'weapon');
   assert.equal(s.equipment.weapon, null);
-  assert.equal(countOf(s, 'dark_blade', 0), 1);
-  assert.match(s.log.at(-1).text, /Dark Blade/);
+  assert.equal(countOf(s, 'umbral_blade', 0), 1);
+  assert.match(s.log.at(-1).text, /Umbral Blade/);
   // a two-handed weapon sends the shield back with its tier
   addItem(s, 'steel_shield', 1, 2);
   addItem(s, 'giant_sword', 1, 1);
@@ -84,21 +84,21 @@ test('equipping keeps the tier; unequipping and swapping give it back to the bag
 
 test('auto-equip prefers the higher tier of the same item, never a worse item for a tier', () => {
   const s = char('knight', 130);
-  addItem(s, 'knight_helmet', 1, 0);
-  addItem(s, 'knight_helmet', 1, 5);
-  addItem(s, 'crested_helmet', 1, 3); // worse item, tier does not make it better
+  addItem(s, 'royal_helmet', 1, 0);
+  addItem(s, 'royal_helmet', 1, 5);
+  addItem(s, 'crusader_helmet', 1, 3); // worse item, tier does not make it better
   equipBest(s);
-  assert.equal(s.equipment.head, 'knight_helmet');
+  assert.equal(s.equipment.head, 'royal_helmet');
   assert.equal(s.equipmentTier.head, 5);
   // weapon and shield: same pair, higher tier wins
-  addItem(s, 'dark_blade', 1, 0);
-  addItem(s, 'crystal_shield', 1, 0);
+  addItem(s, 'umbral_blade', 1, 0);
+  addItem(s, 'great_shield', 1, 0);
   equipBest(s);
-  addItem(s, 'dark_blade', 1, 2);
+  addItem(s, 'umbral_blade', 1, 2);
   equipBest(s);
-  assert.equal(s.equipment.weapon, 'dark_blade');
+  assert.equal(s.equipment.weapon, 'umbral_blade');
   assert.equal(s.equipmentTier.weapon, 2);
-  assert.equal(s.equipment.shield, 'crystal_shield');
+  assert.equal(s.equipment.shield, 'great_shield');
   // setAutoEquip goes through the same rule
   const t = setAutoEquip(s, true);
   assert.equal(t.equipmentTier.weapon, 2);
