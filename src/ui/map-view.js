@@ -297,9 +297,11 @@ export function createMapView(cat) {
       if (!magicEffect(e, now - e.t0, px(e.x) + SQM_PX, py(e.y) + SQM_PX)) magics.splice(i, 1);
     }
     for (const l of labels) l();
-    // what the character says, above its name; the numbers are drawn on top of it
+    // what the character says, where the client puts it; the numbers are drawn on top of it
     sayTick(says, now);
-    for (const b of says) sayBlock(b, px(b.x) + SQM_PX / 2, py(b.y) - 21);
+    // [OTCLIENT statictext.cpp drawText + creature.cpp drawInformation]: the block's bottom
+    // is 27 px below the top of the name (SQM top + 5 in the client), so it sits over the bar
+    for (const b of says) sayBlock(b, px(b.x) + SQM_PX / 2, py(b.y) + SAY_BOTTOM);
 
     // projectiles: a short streak flying from the character to the creature
     for (let i = shots.length - 1; i >= 0; i--) {
@@ -454,7 +456,8 @@ export function createMapView(cat) {
 
   // Lines of one block centred on cx, the last one with its bottom at `bottom`,
   // kept inside the map like the client's (rect.bind).
-  const SAY_LINE = 14;
+  const SAY_LINE = 16; // the font's height: one line of the client's text box
+  const SAY_BOTTOM = -20 + 27; // name top (label) + 27
   function sayBlock(b, cx, bottom) {
     const top0 = Math.max(0, bottom - b.lines.length * SAY_LINE);
     b.lines.forEach((l, i) => {
