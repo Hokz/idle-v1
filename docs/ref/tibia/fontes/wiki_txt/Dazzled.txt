@@ -1,0 +1,14 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 8.10
+| seealso        = Holy Damage
+}}
+ Dazzled is a Special Condition that causes a character or creature to receive holy damage over time, as long as it is active. This condition is indicated by the dazzled icon on your character's status bar.
+This effect is caused by an aggression of holy power, and will eventually wear off on its own.
+=== How to get dazzled ===
+* By attacks of holy creatures like Fernfang.
+* By Paladins via Holy Flash spell.
+=== How to get rid of Dazzle ===
+* Asking a NPC in a Temple to heal you.
+* Waiting for the effect to naturally disappear.
+* Swimming.
+{{Special Conditions}}

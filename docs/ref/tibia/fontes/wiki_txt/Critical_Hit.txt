@@ -1,0 +1,72 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 10.94
+}}
+{{Ilink|Critical Hit Effect}} Critical Hits, introduced with Summer Update 2016, is a way to deal more damage than usual. Critical Hits have a certain chance to be triggered and a certain amount of extra damage. The chance to trigger a Critical Hit can be increased by the Low Blow Charm and by Strike Imbuements. Since the Summer Update 2025, every character has intrinsic 5% chance to deal 10% extra critical damage. 
+Some specific creatures are capable of doing critical hits against players.
+The known sources that influence Critical Hits are:
+* weapons imbued with Basic, Intricate or Powerful Strike
+* equipment with additional Critical Hit Chance attributes
+* Wheel of Destiny Augments for characters, or equipment that grants critical related augments
+== Weapons ==
+The following weapons have additional Critical Hit chance or damage:
+=== Rods and Wands ===
+{{#dpl:
+| noresultsheader=There are no results to display.
+| resultsheader=
+| category=Rods¦Wands
+| category=Critical Hits Booster
+| titlematch=
+| nottitlematch=%Mayhem%
+| mode=userformat
+| tablesortcol=3
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+=== Melee Weapons ===
+{{#dpl:
+| noresultsheader=There are no results to display.
+| resultsheader=
+| category=Melee Weapons
+| category=Critical Hits Booster
+| titlematch=
+| nottitlematch=%Mayhem%
+| mode=userformat
+| tablesortcol=3
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+=== Bows and Crossbows ===
+{{#dpl:
+| noresultsheader=There are no results to display.
+| resultsheader=
+| category=Bows¦Crossbows
+| category=Critical Hits Booster
+| titlematch=
+| nottitlematch=%Mayhem%
+| mode=userformat
+| tablesortcol=3
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow=
+| allowcachedresults=true
+}}
+== Monsters ==
+The following monsters can deal critical hits:
+{{#dpl:
+| noresultsheader=There are no results to display.
+| resultsheader=
+| category=Creatures that Deal Critical Hits
+| titlematch=
+| nottitlematch=
+| mode=userformat
+| tablesortcol=3
+| include={{DPLPARM Creature.include}}
+| table={{DPLPARM Creature.table}}
+| tablerow={{DPLPARM Creature.tablerow}}
+| allowcachedresults=true
+}}
+{{seealso|usage=article|Mana Leech|Hit Points Leech|Onslaught}}

@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Scorch
+| actualname    = Basic Scorch
+| prefix        = Basic
+| type          = Scorch
+| category      = Fire Damage
+| effect        = {{Imbuement Effect/Scorch|10%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Fiery Heart: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Scorch Scroll}}{{Ilink|Basic Scorch Scroll}}
+}}

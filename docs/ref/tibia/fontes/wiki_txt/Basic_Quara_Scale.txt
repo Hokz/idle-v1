@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Quara Scale
+| actualname    = Basic Quara Scale
+| prefix        = Basic
+| type          = Quara Scale
+| category      = Ice Damage
+| effect        = {{Imbuement Effect/Quara Scale|3%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Winter Wolf Fur: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Quara Scale Scroll}}{{Ilink|Basic Quara Scale Scroll}}
+}}

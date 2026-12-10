@@ -1,0 +1,77 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented = 15.25.3a4a52
+}}
+Stance Spells were introduced with the Vocation Adjustments 2026, building on top of the concept of Monks "virtues" and expanding on it to bring it to all vocations.
+All vocations can only have one stance active at a time. The only exceptions are Sorcerers, that can have one crippling stance and one elemental stance active at the same time.
+== Monk Stances ==
+{{#dpl:
+| category = Stance Spells
+| category = Spells
+| category = Monk Spells
+| notcategory = Deprecated
+| tablesortcol = 1
+| ordermethod = title
+| noresultsheader = No virtue spells found.
+| mode = userformat
+| include = {{DPLPARM Spell.include}}
+| table = {{DPLPARM Spell.table}}
+| tablerow = {{DPLPARM Spell.tablerow}}
+| allowcachedresults = true
+}}
+== Knight Stances ==
+{{#dpl:
+| category = Knight Spells
+| category = Stance Spells
+| notcategory = Deprecated
+| tablesortcol = 1
+| ordermethod = title
+| noresultsheader = No stance spells found for Knights.
+| mode = userformat
+| include = {{DPLPARM Spell.include}}
+| table = {{DPLPARM Spell.table}}
+| tablerow = {{DPLPARM Spell.tablerow}}
+| allowcachedresults = true
+}}
+== Paladin Stances ==
+{{#dpl:
+| category = Paladin Spells
+| category = Stance Spells
+| notcategory = Deprecated
+| tablesortcol = 1
+| ordermethod = title
+| noresultsheader = No stance spells found for Paladins.
+| mode = userformat
+| include = {{DPLPARM Spell.include}}
+| table = {{DPLPARM Spell.table}}
+| tablerow = {{DPLPARM Spell.tablerow}}
+| allowcachedresults = true
+}}
+== Sorcerer Stances ==
+{{#dpl:
+| category = Sorcerer Spells
+| category = Stance Spells¦Crippling Spells
+| notcategory = Deprecated
+| tablesortcol = 1
+| ordermethod = title
+| noresultsheader = No stance spells found for Sorcerers.
+| mode = userformat
+| include = {{DPLPARM Spell.include}}
+| table = {{DPLPARM Spell.table}}
+| tablerow = {{DPLPARM Spell.tablerow}}
+| allowcachedresults = true
+}}
+== Druid Stances ==
+{{#dpl:
+| category = Druid Spells
+| category = Stance Spells
+| notcategory = Deprecated
+| tablesortcol = 1
+| ordermethod = title
+| noresultsheader = No stance spells found for Druids.
+| mode = userformat
+| include = {{DPLPARM Spell.include}}
+| table = {{DPLPARM Spell.table}}
+| tablerow = {{DPLPARM Spell.tablerow}}
+| allowcachedresults = true
+}}
+{{Spells}}

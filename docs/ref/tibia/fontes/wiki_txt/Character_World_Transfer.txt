@@ -1,0 +1,91 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 8.53
+| image        = World Transfer.png
+| seealso      = 
+}}
+A Character World Transfer enables you to switch Game Worlds for a fee. If you do no longer want to be a part of a certain community, you are now able to leave this community and become part of a new one. There are, however, several restrictions which ensure that character world transfers are only made after due consideration.
+Character World Transfers were initially announced on {{OfficialNewsArchive|1112|October 30, 2009}} and released with the Autumn Patch 2009. After that, however, the rules about World Transferring were changed a few times. 
+=== General restrictions and transfer requirements ===
+* A character can only be transferred once within 6 months with a regular Character World Transfer. An Express Character World Transfer allows you to transfer a character which has already been transferred within the last 6 months. This service may be of interest to you if you recently transferred your character to another world but would like to move it again without having to wait six months.
+* A regular world transfer costs 750 Tibia Coins, while an express character world transfer costs 1500 Tibia Coins.
+* The character must not have a red or black skull at the time of the transfer.
+* Before doing a world transfer, the character has to give up its rented house and guild leadership on its current game world.
+* A character that should be transferred may not have any open offers in the Tibia Market which include Tibia Coins. This includes sell offers as well as buy offers.
+* Everything else belonging to a character will be transferred together with the character.
+* A character may only be transferred to worlds of the same type or to worlds with more limited PvP possibilities: from Optional PvP only to Optional PvP, from (Retro) Open PvP to (Retro) Open PvP or Optional PvP, and from (Retro) Hardcore PvP to all game worlds.
+** Some game worlds might be marked as "closed". In this case, a transfer to this world is not possible at the moment. However, you are able to leave a "blocked" game world if you meet all transfer conditions.
+** Characters on a Hardcore PvP game world cannot be transferred to another Hardcore PvP game world if they have been to Calva or Calvera at some point in the past.
+** Characters can only move to a game world which has been initially protected by BattlEye if they also come from a game world which has been protected by BattlEye right from the start.
+** Characters from all game worlds may move to "locked" game worlds (e.g. Experimental Game Worlds). However, once on a "locked" game world, characters can only move to other "locked" game worlds.
+** See also the table below.
+* The character world transfer is available for both premium and free account players. In order to move to a premium game world (i.e Premia), however, the account the character is assigned to has to be premium at the time of the transfer.
+* Characters be on the main continent, so characters on Dawnport or Rookgaard cannot be transferred.
+During the purchase further requirements will be checked and if needed adjusted as soon as the character is transferred:
+* Characters that are only members of a guild will be removed from their guild. Characters should make sure to pick up all their items from the Guildhall or these items will remain with the guild.
+* Characters that are married will be divorced.
+* All of your open Market offers will be cancelled. This includes sell offers as well as buy offers. Items from sell offers will be sent to Your Inbox.
+* A pending bid on a house or a pending house transfer will be cancelled.
+{| class="wikitable" style="text-align: center;height: 100px;"
+!Transfer from ↓ !!style="background:#0f31d8;"|Tranfer to** →!!(Retro) Hardcore PvP!!(Retro) Open PvP!!Optional PvP!!Experimental Game World
+|-
+|style="text-align: left;" colspan="2"|(Retro) Hardcore PvP||align="center"{{!}} {{Yes No|Yes}}*||align="center"{{!}} {{Yes No|Yes}}||align="center"{{!}} {{Yes No|Yes}} ||align="center"{{!}} {{Yes No|Yes}}
+|- 
+|style="text-align: left;" colspan="2"|(Retro) Open PvP||align="center"{{!}} {{Yes No|No}}||align="center"{{!}} {{Yes No|Yes}}||align="center"{{!}} {{Yes No|Yes}}||align="center"{{!}} {{Yes No|Yes}}
+|-
+|style="text-align: left;" colspan="2"|Optional PvP||align="center"{{!}} {{Yes No|No}}||align="center"{{!}} {{Yes No|No}}||align="center"{{!}} {{Yes No|Yes}}||align="center"{{!}} {{Yes No|Yes}}
+|-
+|style="text-align: left;" colspan="2"|Experimental Game World||align="center"{{!}} {{Yes No|No}}||align="center"{{!}} {{Yes No|No}}||align="center"{{!}} {{Yes No|No}}||align="center"{{!}} {{Yes No|Yes}}
+|-
+| colspan="7" style="text-align: left;background:#fdd1d2;" |* unless the character has been in Calva or Calvera in the past
+|-
+| colspan="7" style="text-align: left;background:#cda186;" |** if a server is blocked from transfer you can transfer from it but not to it
+|}
+===How will the character world transfer work===
+====Step 1: Payment====
+* Enter the game with the character you want to transfer.
+* Open the Inventory.
+* Open the store in top left of the Inventory.
+* Click on "Extra Services". 
+* Buy the "World Transfer" for 750 Tibia Coins or the "Express World Transfer" for 1500 Tibia Coins.
+====Step 2: Commission the service====
+* Login to tibia.com and press button "My Account" that opens the Account Management page. You find the text:
+   "Purchased Service ready to use!
+        Character World Transfer:  1 available  [use for a character]"
+* Press the link "use for a character".
+* Select the character that should transfer to another game world.
+* Press button "Continue"
+The system instantly checks if your character meets the basic transfer requirements. A text appears describing the conditions for a character world transfer and if the selected character fulfills those conditions. If everything is ok, you may continue.
+* Select your new game world
+* Press button "Continue"
+* Press button "Submit"
+* Press button "Complete"
+Now the text: "Service Successfully Completed" and "The service was successfully completed." is displayed and you are done.
+====Step 3: Prepare your character in-game====
+*Go to Travora and talk to NPC Sharon. Step by step she will check if you meet the requirements for the transfer.
+* If everything is alright, you get teleported to a special platform on which you can trigger the world transfer by logging out there. A teleporter flame brings you back to Travora in case you are still uncertain whether to leave right now or later.
+* If you have logged out on the platform and paid for the world transfer, you will be transferred during the next server save.
+When the transfer successfully completed you may set foot on the new world. Your character spawns in the temple of your home town upon your next login. Everything you obtained in your previous world has been retained. Now, your character's new life begins.
+{
+Captain Breezelda: Hello Player. Where do you want to sail?
+Player: sail
+Captain Breezelda: Where do you want to go? To Carlin, Venore or Thais? Or to Travora - the island between the worlds?
+Player: Travora
+Captain Breezelda: Travora is the island for the character world transfer, so if you travel there make sure you actually do want to change worlds. Do you want to purchase a new daily ticket for 1000 gold?
+Player: yes
+Captain Breezelda: Set the sails!
+}}
+{
+Player: hi
+Sharon: Welcome to Travora, Player! I suppose you're here for the Character World Transfer.
+Player: Character World Transfer
+Sharon: Character World Transfer means that you will leave this world and move to a new one to live there. If you need detailed information just ask me. I can also check if you're ready and if you are, I can teleport you to the transfer platform.
+Player: check
+Sharon: You meet all in-game requirements for a Character World Transfer. Have you also paid in the Store and set everything correctly - the character and world you wish to transfer to - in your account on the Tibia website?
+Player: yes
+Sharon: I can now teleport you to the departure platform. If you log out there AND have paid in the Store AND set the character and world in your account on the website, your character will be transferred to the chosen world on the next server save. ...
+Sharon: So, it's time for the big question: DO YOU REALLY WANT TO LEAVE THIS WORLD?
+Player: yes
+Sharon: Here you go! Just log out on this platform and you will be transferred to your new world on the next server save. I wish you a new and happy life!
+}}
+== External Links ==
+* 

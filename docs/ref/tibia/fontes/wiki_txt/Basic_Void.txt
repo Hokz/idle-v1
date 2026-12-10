@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Void
+| actualname    = Basic Void
+| prefix        = Basic
+| type          = Void
+| category      = Mana Leech
+| effect        = {{Imbuement Effect/Void|3%|100%}}
+| slots         = helmets, swords, clubs, axes, bows, crossbows, wands, rods, fists
+| astralsources = Rope Belt: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Void Scroll}}{{Ilink|Basic Void Scroll}}
+}}

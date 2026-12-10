@@ -9,6 +9,7 @@ import { emptyEquipment, emptyEquipmentTier, emptyEquipmentUid, newItemUid } fro
 import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
 import { newLobby } from '../engine/lobby.js';
+import { newBestiary } from '../engine/hunting.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar, refreshDefault } from '../engine/hotbar.js';
@@ -241,6 +242,11 @@ const MIGRATIONS = {
   // M24.3 -> M24.4: no more resting between creatures (old REST_* tuning keys are dropped by cleanTuning)
   27: (s) => {
     if (s.phase === 'resting') s.phase = 'walking';
+  },
+  // M24.4 -> C1: kills per creature (bestiary). Old saves start at 0: the kills
+  // before this version were never recorded (BACKLOG).
+  28: (s) => {
+    s.bestiary ??= newBestiary();
   },
 };
 

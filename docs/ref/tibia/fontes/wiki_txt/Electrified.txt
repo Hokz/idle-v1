@@ -1,0 +1,10 @@
+ Electrified is a Special Condition where a creature or character receives 25 energy damage  over time, as long as the condition is active. This condition is indicated by the electrified icon on your character's status bar. The damage ticks every 11 seconds. 
+==How to get Electrified==
+* Standing on an Energy Field
+* Being attacked by players by Electrify spell or by some creatures
+==How to get rid of the Electrified Condition==
+* Druids using the Cure Electrification spell.
+* Asking an NPC in a Temple to heal you.
+* Wait until it disappears.
+* Go Swimming
+{{Special Conditions}}

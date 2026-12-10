@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Cloud Fabric
+| actualname    = Basic Cloud Fabric
+| prefix        = Basic
+| type          = Cloud Fabric
+| category      = Energy Damage
+| effect        = {{Imbuement Effect/Cloud Fabric|3%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Wyvern Talisman: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Cloud Fabric Scroll}}{{Ilink|Basic Cloud Fabric Scroll}}
+}}

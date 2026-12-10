@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Strike
+| actualname    = Intricate Strike
+| prefix        = Intricate
+| type          = Strike
+| category      = Critical Hit
+| effect        = {{Imbuement Effect/Strike|15%|5%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Protective Charm: 20, Sabretooth: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Strike Scroll}}{{Ilink|Intricate Strike Scroll}}
+| history       = * On {{OfficialNewsArchive|8436|July 21, 2025}}, the Summer Update 2025 changed the chance from 10% to 5%, and additional damage from 25% to 15%, with the introduction of Weapon Proficiency.
+}}

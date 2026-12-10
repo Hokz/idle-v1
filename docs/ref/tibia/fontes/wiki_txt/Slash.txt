@@ -1,0 +1,11 @@
+
+Slash is an imbuement that can be applied to some swords and helmets. It increases your Sword Fighting skill.
+Three Slash imbuements are available:
+#Basic Slash
+#Intricate Slash
+#Powerful Slash
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating The Enraged Thorn Knight  during the same quest.
+Related Astral Sources:
+*Lion's Mane
+*Mooh'tah Shell
+*War Crystal

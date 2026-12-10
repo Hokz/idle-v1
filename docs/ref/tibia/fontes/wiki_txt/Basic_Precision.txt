@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Precision
+| actualname    = Basic Precision
+| prefix        = Basic
+| type          = Precision
+| category      = Distance Fighting
+| effect        = {{Imbuement Effect/Precision|1}}
+| slots         = helmets, bows, crossbows
+| astralsources = Elven Scouting Glass: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Precision Scroll}}{{Ilink|Basic Precision Scroll}}
+}}

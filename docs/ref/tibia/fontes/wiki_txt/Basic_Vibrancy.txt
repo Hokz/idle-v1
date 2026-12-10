@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Vibrancy
+| actualname    = Basic Vibrancy
+| prefix        = Basic
+| type          = Vibrancy
+| category      = Paralysis Deflection
+| effect        = {{Imbuement Effect/Vibrancy|15%}}
+| slots         = boots
+| astralsources = Wereboar Hooves: 20
+| implemented   = 12.00.7695
+| notes         = This Imbuement is obtained in the first part of the Forgotten Knowledge Quest.
+{{Seealso|Basic Vibrancy Scroll}}{{Ilink|Basic Vibrancy Scroll}}
+}}

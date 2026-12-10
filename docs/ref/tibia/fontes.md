@@ -1,0 +1,165 @@
+# Fontes
+
+Data de acesso: 09–10/12/2026.
+
+## Primárias
+- TibiaWiki (tibia.fandom.com), API MediaWiki `action=query&prop=revisions` — 425 páginas de mecânica/updates (texto limpo em `fontes/wiki_txt/`), 2.228 criaturas, 218 magias, armas/munições, 179 preços de loot.
+- Versão: Updates/15.40.bc14e9 (Winter Update 2026, 30/11/2026).
+- Canary: github.com/Hokz/canary, commit `666a60f6` (05/11/2026) — `config.lua.dist`, `data/XML/vocations.xml`, `data/XML/imbuements.xml`, `data/scripts/systems/bestiary_charms.lua`, `src/creatures/**`, `src/game/game.cpp`, `data/events/scripts/player.lua`.
+- OTClient: github.com/opentibiabr/otclient — `data/setup.otml`, `src/client/animatedtext.cpp`.
+- Imprensa oficial do Winter Update 2026 (gamespress.com, 30/11/2026).
+
+## Citações por ficha (contagem)
+
+- [INFERIDO] — 7
+- [WIKI] Temple, Travelling, Boat, Teleporters, Adventurer's Stone, No-Logout Zone, Light, Day, Night, Outfits, Mounts — 5
+- [WIKI] Updates/15.25.3a4a52 — 2
+- [WIKI] Exaltation Forge — 2
+- [CANARY] data/XML/vocations.xml — 1
+- [WIKI] Vocation, Monk, Premium Time, Updates/15.25.3a4a52 — 1
+- [WIKI] Formulae#Experience — 1
+- [CANARY] Player::getExpForLevel — 1
+- [CANARY] data/events/scripts/player.lua onGainExperience; config.lua.dist — 1
+- [WIKI] Experience Point, Stamina, Boosted Creature, Animus Mastery, Party — 1
+- [WIKI] Formulae#Skills — 1
+- [CANARY] vocations.xml, Player::addSkillAdvance — 1
+- [WIKI] Formulae#Hitpoints, Mana, and Capacity; #Speed — 1
+- [CANARY] vocations.xml; condition.cpp CONDITION_REGENERATION — 1
+- [WIKI] Regeneration, Food — 1
+- [WIKI] Stamina — 1
+- [CANARY] Player::useStamina; config staminaTrainer/staminaPz — 1
+- [WIKI] Soul Point — 1
+- [CANARY] vocations.xml — 1
+- [WIKI] Exercise Weapons, Training — 1
+- [CANARY] consumables_exercise_weapons.lua, beds.lua — 1
+- [WIKI] Death — 1
+- [CANARY] Player::getLostPercent, Player::onDeath — 1
+- [WIKI] Blessings, Twist of Fate — 1
+- [CANARY] blessing.lua — 1
+- [WIKI] Wheel of Destiny, Revelation Perks, Gem — 1
+- [CANARY] player_wheel.cpp, wheel_gems.cpp, io_wheel.cpp — 1
+- [OFICIAL] newsid 8849 — 1
+- [WIKI] Weapon Proficiency — 1
+- [CANARY] components/weapon_proficiency.cpp — 1
+- [WIKI] Animus Mastery — 1
+- [WIKI] Premium Time, Loyalty System — 1
+- [WIKI] Formulae#Melee — 1
+- [CANARY] weapons.cpp WeaponMelee::getWeaponDamage; combat.cpp — 1
+- [WIKI] Formulae#Distance, Hit Chance — 1
+- [CANARY] WeaponDistance — 1
+- [CANARY] WeaponWand — 1
+- [CANARY] creature.cpp blockHit; player.cpp getDefense/getArmor — 1
+- [WIKI] Mitigation, Formulae#Defense Value — 1
+- [WIKI] Damage Modifiers, Damage — 1
+- [WIKI] Critical Hit, Life Leech, Formulae#Mana Leech — 1
+- [CANARY] combat.cpp — 1
+- [WIKI] Onslaught, Ruse, Momentum, Transcendence, Amplification — 1
+- [WIKI] Exhaust, Cooldown — 1
+- [WIKI] Player Killing, Protection Zone, Game Worlds — 1
+- [CANARY] player_pvp.cpp — 1
+- [CANARY] dispatcher.cpp, creature.cpp onThink — 1
+- [WIKI] Spells, Formulae#Spell Damage, Updates/15.25.3a4a52 — 1
+- [CANARY] data/scripts/spells — 1
+- [WIKI] Formulae#Speed, #Magic Shield — 1
+- [WIKI] Cooldown, Exhaust — 1
+- [WIKI] Special Conditions e páginas por condição — 1
+- [CANARY] condition.cpp — 1
+- [WIKI] Runes, Updates/15.25.3a4a52 — 1
+- [WIKI] Rune Making, Soul Point — 1
+- [WIKI] Familiars, Summon Creature — 1
+- [WIKI] Fields, Magic Wall — 1
+- [WIKI] Monk, Harmony, Serene, Mantra — 1
+- [WIKI] Infobox Creature — 1
+- [CANARY] monsters.cpp — 1
+- [CANARY] monster.cpp, monsters.cpp, scripts de monstros — 1
+- [CANARY] monster_targeting.cpp, monster_combat_intention.cpp — 1
+- [CANARY] monster_pathfinding.cpp, astarnodes.cpp — 1
+- [WIKI] Spawn, Respawn, Daily Respawns — 1
+- [CANARY] spawn_monster.cpp — 1
+- [WIKI] Bestiary — 1
+- [WIKI] Raid, Echo Raid — 1
+- [CANARY] hazard.lua, hazard_primal.lua — 1
+- [WIKI] Primal Ordeal Quest — 1
+- [WIKI] Infobox Item — 1
+- [WIKI] itens — 1
+- [WIKI] Containers — 1
+- [WIKI] Capacity — 1
+- [WIKI] Imbuing — 1
+- [CANARY] imbuements.xml — 1
+- [CANARY] exaltation_forge.lua — 1
+- [WIKI] Item Decay — 1
+- [CANARY] decay.cpp — 1
+- [WIKI] Charges — 1
+- [WIKI] Potions, Updates/15.25.3a4a52 — 1
+- [WIKI] Ammunition — 1
+- [WIKI] Food — 1
+- [CANARY] concoctions.lua, boost.lua — 1
+- [WIKI] Gem, Equipment Upgrade — 1
+- [WIKI] Loot, páginas de criatura — 1
+- [CANARY] monster loot — 1
+- [WIKI] Quick Looting — 1
+- [WIKI] NPC Trade — 1
+- [WIKI] The Market (Object) — 1
+- [CANARY] iomarket.cpp — 1
+- [WIKI] Depot, Your Supply Stash, Mailbox — 1
+- [WIKI] Bank Account — 1
+- [CANARY] bank.cpp — 1
+- [WIKI] Store — 1
+- [WIKI] House — 1
+- [WIKI] Hireling — 1
+- [WIKI] Reward Chest — 1
+- [CANARY] reward_boss.lua — 1
+- [WIKI] Bestiary/Difficulties — 1
+- [CANARY] bestiary_charms.lua — 1
+- [WIKI] Minor Charms, Cyclopedia — 1
+- [WIKI] Formulae#Bosstiary, Bosstiary/Categories — 1
+- [WIKI] Prey System, Formulae#Prey — 1
+- [CANARY] ioprey.cpp, config — 1
+- [WIKI] Task Board — 1
+- [WIKI] Bounty Talisman, Task Board — 1
+- [WIKI] Boosted Creature — 1
+- [WIKI] Soulpit — 1
+- [WIKI] Hunting Session Analyser — 1
+- [CANARY] map.cpp, tile.cpp — 1
+- [WIKI] Formulae#Speed breakpoints — 1
+- [CANARY] spawn files — 1
+- [WIKI] páginas de quest — 1
+- [CANARY] scripts/quests, questtrack.lua — 1
+- [WIKI] Achievements — 1
+- [CANARY] player_achievement.cpp, player_title.cpp, player_badge.cpp — 1
+- [WIKI] Bosses, Boss Cooldowns, Boss Difficulty System — 1
+- [CANARY] encounters.lua — 1
+- [WIKI] Daily Reward System — 1
+- [CANARY] daily_reward.lua — 1
+- [WIKI] Events — 1
+- [OFICIAL via imprensa] Winter Update 2026 — 1
+- [WIKI] World Changes — 1
+- [WIKI] Cyclopedia — 1
+- [WIKI] Dawnport — 1
+- [CANARY] lib/others/dawnport.lua — 1
+- [WIKI] Account, Game Worlds — 1
+- [CANARY] account.cpp — 1
+- [WIKI] Party, Updates/15.25.3a4a52 — 1
+- [CANARY] party.cpp — 1
+- [WIKI] Guild, War System — 1
+- [WIKI] Social — 1
+- [WIKI] Trade, World Trade — 1
+- [WIKI] Server Save — 1
+- [CANARY] kv.cpp, storages.cpp, game_migrations — 1
+- [WIKI] Banishment, Final Warning — 1
+- [WIKI] Highscores — 1
+- [CLIENTE] OTClient modules — 1
+- [WIKI] Chase Opponent — 1
+- [CLIENTE] game_actionbar — 1
+- [WIKI] Automap — 1
+- [CLIENTE] inspection — 1
+- [CLIENTE] client_options — 1
+- [WIKI] Tibia 11, Sound update 13.00 — 1
+- [CANARY] game.cpp combatGetTypeInfo — 1
+- [CLIENTE] OTClient animatedtext.cpp, setup.otml — 1
+- [CANARY] tools.cpp normal_random — 1
+- [CANARY] maxPacketsPerSecond=25 — 1
+
+## Páginas da wiki incluídas
+
+Achievements, Adrenaline_Burst, Adventurer_s_Stone, Agony, Air, Ammunition, Amplification, Ancestral_Charge, Animus_Mastery, Armors, Augments, Automap, Bakragore_s_Burden, Banishment, Bank_Account, Barrier, Bash, Basic_Bash, Basic_Blockade, Basic_Chop, Basic_Cloud_Fabric, Basic_Demon_Presence, Basic_Dragon_Hide, Basic_Electrify, Basic_Epiphany, Basic_Featherweight, Basic_Frost, Basic_Lich_Shroud, Basic_Mod, Basic_Precision, Basic_Punch, Basic_Quara_Scale, Basic_Reap, Basic_Scorch, Basic_Slash, Basic_Snake_Skin, Basic_Strike, Basic_Swiftness, Basic_Vampirism, Basic_Venom, Basic_Vibrancy, Basic_Void, Bestiary_All, Bestiary_Classes, Bestiary_Difficulties, Blacklist, Bleeding, Bless, Blessings, Blockade, Boat, Boosted_Creature, Boss_Cooldowns, Boss_Difficulty_System, Bosses, Bosstiary_Categories, Bounty_Talisman, Browse_Field, Burning, Capacity, Carnage, Character_Auctions, Character_World_Transfer, Charges, Charging, Charm_Expansion, Charm_Upgrade, Chase_Opponent, Chop, Cleanse, Cleave, Client, Cloud_Fabric, Conduct_Level, Containers, Cooking, Cooldown, Creatures, Criminal_Record, Crimson_Offering, Cripple, Critical_Heal, Critical_Hit, Currency, Curse_Charm_, Cursed, Cyclopedia, Daily_Respawns, Daily_Reward_System, Damage, Damage_Modifiers, Dawnport, Day, Dazzled, Death, Death_Damage, Death_List, Defense_Modifier, Delivery_Task, Demon_Presence, Depot, Distance_Fighting, Distributed_Denial_of_Service, Divine_Wrath, Dodge, Doomforge, Dragon_Hide, Draining, Drowning, Drunk, Earth, Echo_Raid, Echo_Warden, Electrified, Electrify_Imbuement, Elemental_Pierce, Enchanting, Energy, Enflame, Epiphany, Equipment_Upgrade, Events, Exaltation_Forge, Exercise_Weapons, Exhaust, Experience_Formula, Experience_Point, Experience_Table, Familiars, Fatal_Hold, Favour_of_the_Ancients, Fear, Festival_of_Initiates, Fields, Final_Warning, Fire, Fishing, Fist_Fighting, Flash_Client, Floor_Reset, Food, Formulae, Free_Account_Bestiary, Free_Account_Bosstiary, Freeze, Freezing, Frietsiek, Frost, Game_Worlds, Gem, Greater_Gem, Guild, Guild_Activity_Log, Guild_Bank, Guild_Board, Guild_Events, Gut, Hacking, Hardcore_Hunting, Harmony, Haste, Healing_Immune, Healing_Neutral, Highscores, Hireling, Hit_Point, Holy, Horse_Station, House, Hunt, Hunted, Hunting_Session_Analyser, Ice_Damage, Imbuing, Immunity, Instant_Reward_Access, Intricate_Bash, Intricate_Blockade, Intricate_Chop, Intricate_Cloud_Fabric, Intricate_Demon_Presence, Intricate_Dragon_Hide, Intricate_Electrify, Intricate_Epiphany, Intricate_Featherweight, Intricate_Frost, Intricate_Lich_Shroud, Intricate_Precision, Intricate_Punch, Intricate_Quara_Scale, Intricate_Reap, Intricate_Scorch, Intricate_Slash, Intricate_Snake_Skin, Intricate_Strike, Intricate_Swiftness, Intricate_Vampirism, Intricate_Venom, Intricate_Vibrancy, Intricate_Void, Invisibility, Item_Decay, Lesser_Gem, Lich_Shroud, Life_Drain, Life_Leech, Light, Linux_Client, Loot, Low_Blow, Loyalty_System, Magic_Level, Magic_Wall, Mail_System, Mailbox, Main_Character, Mana_Drain, Mana_Leech, Mana_Point, Mana_Sitting, Mantra, Midnight_Shard_Table, Minor_Charms, Mitigation, Momentum, Monk, Mounts, Mute, NPC_Trade, Namelock, Night, No-Logout_Zone, Numb, Official_Resellers, Old_Client, Onslaught, Open_PvP, Outfits, Overflux, Overpower, Parry, Party, Party_Buffs, Party_Hunt_Analyser, Perfect_Shot, Physical_Damage, Player_Killing, Poison, Poisoned, Portal_of_Citizenship, Potions, Powerful_Bash, Powerful_Blockade, Powerful_Chop, Powerful_Cloud_Fabric, Powerful_Demon_Presence, Powerful_Dragon_Hide, Powerful_Electrify, Powerful_Epiphany, Powerful_Featherweight, Powerful_Frost, Powerful_Lich_Shroud, Powerful_Precision, Powerful_Punch, Powerful_Quara_Scale, Powerful_Reap, Powerful_Scorch, Powerful_Slash, Powerful_Snake_Skin, Powerful_Strike, Powerful_Swiftness, Powerful_Vampirism, Powerful_Venom, Powerful_Vibrancy, Powerful_Void, Precision, Premium_Time, Prey_System, Prey_System_Creature_List, Primal_Ordeal_Quest, Protection_Zone, Protection_Zone_Block, Punch, Push, Quara_Scale, Quest_Conditions, Quick_Looting, Raid, Reap, Recovery_Key, Regeneration, Regular_Gem, Rending, Repeatable_Tasks, Respawn, Resting_Area, Reward_Chest, Rookgaard, Rooted, Rotten_Charge_Counter_, Royalty_of_Hazard, Rune_Making, Runes, Ruse, Savage_Blow, Scam, Scavenge, Scorch_Imbuement, Serene, Server_Save, Shielding, Siphoning, Skills, Skinning, Skull, Slash, Sleeping, Snake_Skin_Imbuement, Social, Soul_Core, Soul_Point, Soulpit, Spawn, Special_Conditions, Speed, Spells, Stamina, Stance_Spells, Store, Strike_Imbuement, Summon_Creature, Supreme_Mod, Swiftness, Task_Board, Teleportation_Hub, Teleporters, Teleporting, Temple, The_Market_Object_, TibiCam, Tibia_10, Tibia_11, Tibia_Coins, Tibiadrome, Tibiadrome_Rotation, Trade, Training, Training_School, Transcendence, Travelling, Treasure_Digging, Tutor_Exam, Twist_of_Fate, Umbral_Creation, Unrusting, Updates_13.11.12997, Updates_15.20.7a5cc9, Updates_15.21.1b752f, Updates_15.23.05daf3, Updates_15.23.1d12c3, Updates_15.23.8d75ff, Updates_15.23.bd141c, Updates_15.23.bf9553, Updates_15.23.cfa1fb, Updates_15.23.fb0341, Updates_15.24.102f89, Updates_15.24.6d181b, Updates_15.24.83c48a, Updates_15.24.845104, Updates_15.24.95dcf3, Updates_15.24.984a9e, Updates_15.24.c50b3f, Updates_15.24.cf6eb8, Updates_15.24.d0c720, Updates_15.24.d57fb2, Updates_15.24.e96518, Updates_15.24.eb0021, Updates_15.24.ff830d, Updates_15.25.0a00a0, Updates_15.25.3a4a52, Updates_15.25.4202a3, Updates_15.25.a360ec, Updates_15.25.bd5a04, Updates_15.30.004fb1, Updates_15.30.358f69, Updates_15.30.a30dad, Updates_15.31.69f220, Updates_15.32.75d4a0, Updates_15.32.bf29ac, Updates_15.32.dd3c32, Updates_15.32.df7b29, Updates_15.32.f84c0e, Updates_15.32.fc9100, Updates_15.33.7d7e7b, Updates_15.33.8f27df, Updates_15.33.98dba5, Updates_15.33.df9fa3, Updates_15.40.bc14e9, User_RockyLaRo_Temp_Only, Vampiric_Embrace, Vampirism, Varying_Monster_Spawn, Venom, Version_15_Updates, Vibrancy, Virtue_Healing, Vocation, Vocation_Adjustment_Updates, Void_Imbuement, Void_Inversion, Void_s_Call, Walking, War, War_System, Weapon_Proficiency, Wheel_of_Destiny, Wheel_of_Destiny_Revelation_Perks, Whispering, World_Changes, World_Trade, Wound, XP_Boost, Your_Supply_Stash, Zap

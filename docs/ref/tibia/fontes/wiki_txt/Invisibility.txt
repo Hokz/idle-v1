@@ -1,0 +1,43 @@
+Using the Invisible spell will turn you invisible and many creatures will not see you.  This is a useful spell.
+Some creatures are also able to become invisible and some creatures are able to see invisibility.
+Note that invisible creatures do not appear at the battle window and only area attacks affect them. The best choice is usually GFB.
+To make a creature visible again, you need to cast the Cancel Invisibility spell or cause damage to them (for example, creatures that are immune to Fire will not be made visible by GFB runes).
+__TOC__
+==Creatures==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Creatures
+| uses=Template:Infobox Creature
+| linksto=Invisibility
+| resultsheader=Creatures that can become Invisible\n
+| noresultsheader=There are no creatures in TibiaWiki that can go invisible.
+| namespace=
+| includematch={{DPLPARM Regex.templateparmlink|abilities|(Invisibility{{!}}Invisible)}}
+| include={Infobox Creature}/Wikitable
+| table={table}}
+}}
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Creatures
+| category=Creatures Immune to Invisibility
+| resultsheader=Creatures able to see Invisibility\n
+| noresultsheader=&nbsp;
+| namespace=
+| uses=Template:Infobox Creature
+| include={Infobox Creature}/Wikitable
+| table={table}}
+}}
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Creatures
+| category=Creatures Not Immune to Invisibility
+| resultsheader=Creatures unable to see Invisibility\n
+| noresultsheader=&nbsp;
+| namespace=
+| uses=Template:Infobox Creature
+| include={Infobox Creature}/Wikitable
+| table={table}}
+}}

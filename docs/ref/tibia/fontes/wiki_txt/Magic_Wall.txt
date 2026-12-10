@@ -1,0 +1,27 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Magic Wall
+| spellid       = 86
+| type          = Rune
+| subclass      = Support
+| runegroup     = Attack
+| words         = adevo grav tera
+| premium       = yes
+| mana          = 750
+| levelrequired = 32
+| damagetype    = 
+| cooldown      = 2
+| cooldowngroup = 2
+| voc           = Sorcerers
+| soul          = 5
+| amount        = 3
+| implemented   = 6.4
+| effect        = Makes 3 Magic Wall Runes (requiring 1 Blank Rune). Makes an indestructible wall.
+| notes         = See Notes from Magic Wall Rune. Casting this spell causes a Magic Wall Effect or Magic Wall (Neutral).
+| animation     = Magic Wall (Object).gif
+| history       = Before the 2005 Summer Update, this rune had 4 charges when created by sorcerers. After this update, the number of charges was reduced to 3.
+On Optional PvP Worlds, since the 10.01 Update, they get destroyed if a player walks over them.
+| libraryname   = magicwallrune
+| librarytext   = This spell causes all particles that are contained in the surrounding air to quickly gather and contract until a solid wall is formed that covers one full square metre. The wall that is formed that way is impenetrable to any missiles or to light and no creature or character can walk through it. However, the wall will only last for a couple of seconds before it evaporates just as though it had never existed. It is always a good idea to have a magic wall rune or two in your backpack in case you are chased by a monster you just cannot hope to defeat.
+On open PvP game world, magic walls can also be yellowish. The yellow tone appears to all characters who are not in a PvP situation with the casting character. Characters can simply walk through these yellowish walls.
+On optional PvP game worlds, magic walls are mostly yellowish and will collapse if somebody walks on a field with a magic wall. The only exception are magic walls cast by one of your opponents if you are involved in a guild war. These magic walls will last just as long as on other game world types, or until somebody who is not a war opponent of the casting character walks against it.
+}}

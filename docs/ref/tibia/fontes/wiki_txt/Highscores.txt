@@ -1,0 +1,19 @@
+ The Highscores is a client window released with the Summer Update 2020. It shows the top players in 16 different categories, by Game World or for all Game Worlds combined, and can be filtered by all Vocations. It is an in-client version of the same feature that has been available on the Official Website for many years. 
+The client highscores update every 30 minutes, whereas the website highscores only once every hour.
+The following categories can be checked on the highscores:
+* Achievement Points 
+* Axe Fighting
+* Boss Points
+* Charm Points
+* Club Fighting
+* Distance Fighting
+* Drome
+* Experience
+* Fishing
+* Fist Fighting
+* Goshnar's Taint
+* Loyalty Bonus
+* Magic Level
+* Phosphorus Record
+* Shielding
+* Sword Fighting

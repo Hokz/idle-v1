@@ -1,0 +1,69 @@
+
+Umbral Creation is a technique, introduced in the Winter Update 2013 which enables characters to create, improve and transform certain Clubs, Swords, Axes, Fist Fighting Weapons, Spellbooks, Bows, and Crossbows.
+== The process ==
+The process consists of creating, improving and transformation, requiring one Dream Matter and 245 Clusters of Solace at minimum. On average, 12.7 Dream Matter and 2100 Clusters of Solace are spent on creating an umbral master item, according to Umbral Creation/Statistics. However, before you can use these, your world needs to have killed Gaz'haragoth, after which Eruaran will appear in Upper Roshamuul. He is the only one who knows what to do with these items.
+===Creating===
+To create a crude umbral piece - blade, slayer, axe, chopper, mace, hammer, katar, bow, crossbow, or spellbook - bring Eruaran a Dream Matter and 20 Clusters of Solace. You can choose any weapon type, no matter your vocation.
+===Improving===
+The improving step depends on the item you bring. Unlike the first step, no dream matter is required here. Only your crude umbral piece and 75 Clusters of Solace are required to improve your item to umbral state. The chance of failing is higher here, and if so you will lose either your crude piece and keep your Clusters or keep your weapon but lose all the required Clusters.
+===Transformation===
+The transformation step is the most valuable one and will take some effort, but the outcome is tremendous. Bring your umbral equipment piece and 150 Clusters of Solace in order to transform them to master state. If you are unlucky the following things may occur: you lose your umbral item and keep all Clusters or your umbral item is downgraded to a crude umbral item and you lose half of your Clusters (75).
+The outcome of each single step is permanent.
+{{Seealso|Umbral Creation/Statistics}}
+== Items ==
+{{ItemList|type=ItemList/Sorted|caption=Distance Weapons
+ |Crude Umbral Crossbow
+ |Umbral Crossbow
+ |Umbral Master Crossbow
+ |Crude Umbral Bow
+ |Umbral Bow
+ |Umbral Master Bow
+}}
+{{ItemList|type=ItemList/Sorted|caption=Sword Weapons
+ |Crude Umbral Blade
+ |Umbral Blade
+ |Umbral Masterblade
+ |Crude Umbral Slayer
+ |Umbral Slayer
+ |Umbral Master Slayer
+}}
+{{ItemList|type=ItemList/Sorted|caption=Axe Weapons
+ |Crude Umbral Axe
+ |Umbral Axe
+ |Umbral Master Axe
+ |Crude Umbral Chopper
+ |Umbral Chopper
+ |Umbral Master Chopper
+}}
+{{ItemList|type=ItemList/Sorted|caption=Club Weapons
+ |Crude Umbral Mace
+ |Umbral Mace
+ |Umbral Master Mace
+ |Crude Umbral Hammer
+ |Umbral Hammer
+ |Umbral Master Hammer
+}}
+{{ItemList|type=ItemList/Sorted|caption=Fist Fighting Weapons
+ |Crude Umbral Katar
+ |Umbral Katar
+ |Umbral Master Katar
+}}
+{{ItemList|type=ItemList/Sorted|caption=Spellbooks
+ |Crude Umbral Spellbook
+ |Umbral Spellbook
+ |Umbral Master Spellbook
+}}
+== Achievements ==
+{{Achievement List|caption=Umbral Achievements
+ |Umbral Archer
+ |Umbral Berserker
+ |Umbral Bladelord
+ |Umbral Brawler
+ |Umbral Executioner
+ |Umbral Harbinger
+ |Umbral Headsman
+ |Umbral Marksman
+ |Umbral Swordsman
+ |Umbral Redeemer
+ |Umbral Master
+}}

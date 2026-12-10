@@ -1,0 +1,8 @@
+{{seealso|Holy Damage|usage=article}}
+Holy is a new element added in the Winter Update of 2007. It can only be used by Paladins. 
+There are 4 holy spells:
+* Divine Missile, pretty much like mages Exori Vis, Exori Frigo etc. It will shoot a missile to your target.
+* Holy Missile, runic version of Divine Missile.
+* Divine Caldera, which is like Knight's Groundshaker
+* Divine Healing, which heals you quite a lot but costs a lot of mana.
+Undead creatures are weak against Holy spells.

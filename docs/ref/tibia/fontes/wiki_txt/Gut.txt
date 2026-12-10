@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Gut
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = Gutting the creature yields 6% / 9% / 12% more creature products.
+| implemented   = 11.50.6055
+| notes         = By activating this Charm on a creature, the chances of looting the Creature Products it drops are increased. In other words, there is 6% / 9% / 12% chance that an extra loot roll is generated for the creature products.
+| history       = With the Summer 2020 Update, this charms effect was adjusted from 10% to 20% and its cost was decreased from 2000 to 800 charm points.
+| status        = active
+}}

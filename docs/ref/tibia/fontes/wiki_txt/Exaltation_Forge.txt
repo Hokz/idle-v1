@@ -1,0 +1,21 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Exaltation Forge
+| article       = an
+| actualname    = exaltation forge
+| plural        = exaltation forge
+| itemid        = 37115, 37116, 37117, 37118, 37119, 37120, 37121, 37122, 37123, 37124, 37125, 37126, 37127, 37128, 37129, 37130, 37131, 37132, 37133, 37134, 37135, 37136, 37137, 37138, 37139, 37140, 37141, 37142, 37143, 37144, 37145, 37146, 37147, 37148, 37149, 37150, 37151, 37152, 37153, 37154, 37155, 37156, 37157, 37158, 37159
+| objectclass   = Constructions
+| primarytype   = Constructions
+| secondarytype =  
+| flavortext    =  
+| implemented   = 12.80.11430
+| lightradius   =  
+| lightcolor    =  
+| immobile      = yes
+| walkable      = no
+| pickupable    = no
+| usable        = yes
+| mapcolor      = 186
+| location      = Adventurers' Guild, {{Mapper Coords|text=here|125.207|126.21|7|2|1|0.50.5}}.
+| notes         = The Forge is used on the Equipment Upgrade system.
+}}

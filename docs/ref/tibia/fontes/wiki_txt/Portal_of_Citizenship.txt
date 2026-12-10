@@ -1,0 +1,19 @@
+A Portal of Citizenship allows you to declare a city your hometown, and are usually found near each city's temple. When a character dies, they will revive in their chosen city's temple.
+They can be found in the following places:
+* Ab'Dendriel, in the maze, {{Mapper Coords|127.95|123.196|7|4|text=here}}. You will need a machete to get there.
+* Ankrahmun, on the first floor of the temple, {{Mapper Coords|129.171|128.83|6|4|text=here}}.
+* Carlin, beneath the temple, {{Mapper Coords|126.104|124.37|8|4|text=here}}.
+* Darashia, high above the depot, {{Mapper Coords|129.190|126.198|2|4|text=here}}.
+* Edron, in the temple, {{Mapper Coords|129.192|124.69|8|4|text=here}}.
+* Farmine, downstairs north of the steamship, {{Mapper Coords|129.0|123.35|11|4|text=here}}. You will need to have completed the first 3 missions of The New Frontier Quest to be able to use it.
+* Gray Beach, beneath the depot, {{Mapper Coords|130.167|122.88|9|4|text=here}}.
+* Issavi, in the temple, {{Mapper Coords|text=here|132.134|122.246|5|4|1|0.250.25}}. You will need to have finished the first four missions of the Kilmaresh Quest to be able to use it. 
+* Kazordoon, in the Hall of the Ancients, {{Mapper Coords|127.131|124.182|12|4|text=here}}.
+* Liberty Bay, in the temple, {{Mapper Coords|126.57|128.51|7|4|text=here}}.
+* Port Hope, above the temple, {{Mapper Coords|127.83|127.232|6|4|text=here}}.
+* Rathleton, in the temple, {{Mapper Coords|131.51|124.156|6|8|text=here}}.
+* Roshamuul, in the temple, {{Mapper Coords|130.233|126.106|7|4|text=here}}.
+* Svargrond, in the temple, {{Mapper Coords|125.211|121.158|7|4|text=here}}. You will need to have finished the Barbarian Test Quest to be able to use it.
+* Thais, above the temple, {{Mapper Coords|126.113|125.242|6|4|text=here}}.
+* Venore, near the boat, one level down {{Mapper Coords|128.186|125.40|7|4|text=here}}.
+* Yalahar, in the temple, {{Mapper Coords|128.18|122.45|7|4|text=here}}.

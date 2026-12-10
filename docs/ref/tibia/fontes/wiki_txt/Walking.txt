@@ -1,0 +1,22 @@
+Tibia is a tile-based game where you can walk in discrete steps. Every surface tile of the ground modifies your Speed.
+There are certain Achievements which can be obtained by walking on certain grounds.
+{| class="wikitable sortable"
+!Tile
+!Image
+!Achievement
+|-
+|Snow
+|style="border: 1px solid #AAA; width:32px;{{!}} 
+|Snowbunny
+|-
+|Ocean Floor
+|style="border: 1px solid #AAA; width:32px;{{!}} 
+|Deep Sea Diver
+|-
+|Glowing Switch
+|style="border: 1px solid #AAA; width:32px;{{!}}
+|Safely Stored Away
+|}
+It is possible there are other undiscovered secret achievements which can be obtained by walking on certain Floor Tiles.
+== External Links ==
+*some insight in speed by Craban on the Test Server Forum

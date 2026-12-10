@@ -1,0 +1,12 @@
+Mana is the power behind all magic in Tibia. Every spell that is cast requires mana to be effective (except house spells). Mana is also required to create runes, and in some cases, mana is required to use runes (Paralyze).
+Mana is regained over time, when you eat any kind of food, or by using some special items, like mana potion. See the page on Regeneration and the pages for each vocation (Knight, Paladin, Druid, Sorcerer, Monk) for more information on mana regeneration.
+In the Game Console, you can see the amount of mana you recovered through potions or through the imbuement Void as a number in Sky Blue Text.
+=== Mana gain per level ===
+* No Vocation (Rookgaard): 5
+* Knight: 5
+* Paladin: 15
+* Druid/Sorcerer: 30
+* Monk: 10
+=== Formula ===
+To calculate the maximum amount of mana a player has at a specific level, see the Formula page.
+{{combat}}

@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Precision
+| actualname    = Intricate Precision
+| prefix        = Intricate
+| type          = Precision
+| category      = Distance Fighting
+| effect        = {{Imbuement Effect/Precision|2}}
+| slots         = helmets, bows, crossbows
+| astralsources = Elven Scouting Glass: 25, Elven Hoof: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Precision Scroll}}{{Ilink|Intricate Precision Scroll}}
+| history       = Before {{OfficialNewsArchive|4039|April 25, 2017}}, the amount of needed Elven Hoofs for this imbuement was 25 instead of 20.
+}}

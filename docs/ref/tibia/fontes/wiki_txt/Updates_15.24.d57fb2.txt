@@ -1,0 +1,20 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.d57fb2
+| date             = June 2, 2026
+| primarytype      = Patch
+| newsid           = 8836
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.ff830d
+| next             = 15.24.83c48a
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue where switching the sound device could lead to client crashes.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

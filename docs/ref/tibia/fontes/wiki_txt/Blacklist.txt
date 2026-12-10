@@ -1,0 +1,6 @@
+==Introduction==
+A system used in Non-PvP worlds to keep thieves, scammers, lurers, looters and other bad-behaving players under control.
+==About blacklists==
+All blacklists are player made. Usually you have to report someone on the Tibia forum, an external website where you can look up the names of the characters who are reported.
+Blacklisted players could have disadvantages when trying to get into a guild or into an event, etcetera.
+Blacklists usually exist on Non-PvP worlds because that's the only way on non-pvp worlds to make someone "suffer" for what they've done. Unfortunately, most players don't mind the blacklist.

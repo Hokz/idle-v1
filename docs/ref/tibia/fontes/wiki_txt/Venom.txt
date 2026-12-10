@@ -1,0 +1,11 @@
+
+Venom is an imbuement that can be applied to melee weapons. It converts a percentage of the physical damage into Earth Damage.
+Three Venom imbuements are available:
+#Basic Venom
+#Intricate Venom
+#Powerful Venom
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating The Enraged Thorn Knight during the same quest.
+Related Astral Sources:
+*Swamp Grass
+*Poisonous Slime
+*Slime Heart

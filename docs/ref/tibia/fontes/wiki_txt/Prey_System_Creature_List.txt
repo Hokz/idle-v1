@@ -1,0 +1,657 @@
+__TOC__
+== Creatures that can be rolled for free/gold ==
+* Acid Blob
+* Acolyte of the Cult
+* Adept of the Cult
+* Adult Goanna
+* Amazon
+* Ancient Scarab
+* Animated Feather
+* Arachnophobica
+* Armadile
+* Assassin
+* Badger
+* Bandit
+* Banshee
+* Barbarian Bloodwalker
+* Barbarian Brutetamer
+* Barbarian Headsplitter
+* Barbarian Skullhunter
+* Barkless Devotee
+* Bat
+* Bear
+* Behemoth
+* Betrayed Wraith
+* Biting Book
+* Black Sphinx Acolyte
+* Blemished Spawn
+* Blightwalker
+* Blood Beast
+* Blood Crab
+* Blood Hand
+* Blood Priest
+* Blue Djinn
+* Boar
+* Bog Raider
+* Bonebeast
+* Bonelord
+* Bony Sea Devil
+* Boogy
+* Brachiodemon
+* Brain Squid
+* Braindeath
+* Branchy Crawler
+* Breach Brood
+* Brimstone Bug
+* Broken Shaper
+* Bug
+* Burning Book
+* Burning Gladiator
+* Burster Spectre
+* Capricious Phantom
+* Carniphila
+* Carrion Worm
+* Cave Devourer
+* Cave Rat
+* Centipede
+* Chakoya Toolshaper
+* Chakoya Tribewarden
+* Chakoya Windcaller
+* Chasm Spawn
+* Choking Fear
+* Clay Guardian
+* Cloak of Terror
+* Clomp
+* Cobra
+* Cobra Assassin
+* Cobra Scout
+* Cobra Vizier
+* Corym Charlatan
+* Corym Skirmisher
+* Corym Vanguard
+* Courage Leech
+* Crab
+* Crawler
+* Crazed Beggar
+* Crazed Summer Rearguard
+* Crazed Summer Vanguard
+* Crazed Winter Rearguard
+* Crazed Winter Vanguard
+* Crocodile
+* Crypt Shambler
+* Crypt Warden
+* Crystal Spider
+* Crystalcrusher
+* Cult Believer
+* Cult Enforcer
+* Cult Scholar
+* Cursed Book
+* Cursed Prospector
+* Cyclops
+* Cyclops Drone
+* Cyclops Smith
+* Damaged Worker Golem
+* Dark Apprentice
+* Dark Faun
+* Dark Magician
+* Dark Monk
+* Dark Torturer
+* Dawnfire Asura
+* Death Blob
+* Deathling Scout
+* Deathling Spellsinger
+* Deepling Guard
+* Deepling Scout
+* Deepling Spellsinger
+* Deepling Warrior
+* Deepling Worker
+* Deepworm
+* Defiler
+* Demon
+* Demon Outcast
+* Demon Skeleton
+* Destroyer
+* Devourer
+* Diabolic Imp
+* Diremaw
+* Distorted Phantom
+* Dragon
+* Dragon Hatchling
+* Dragon Lord
+* Dragon Lord Hatchling
+* Draken Abomination
+* Draken Elite
+* Draken Spellweaver
+* Draken Warmaster
+* Dread Intruder
+* Drillworm
+* Druid's Apparition
+* Dwarf
+* Dwarf Geomancer
+* Dwarf Guard
+* Dwarf Soldier
+* Dworc Fleshhunter
+* Dworc Venomsniper
+* Dworc Voodoomaster
+* Earth Elemental
+* Efreet
+* Elder Bonelord
+* Elder Wyrm
+* Elephant
+* Elf
+* Elf Arcanist
+* Elf Scout
+* Emerald Damselfly
+* Energetic Book
+* Energuardian of Tales
+* Energy Elemental
+* Enfeebled Silencer
+* Enlightened of the Cult
+* Evil Prospector
+* Execowtioner
+* Exotic Bat
+* Exotic Cave Spider
+* Falcon Knight
+* Falcon Paladin
+* Faun
+* Feral Sphinx
+* Feversleep
+* Fire Devil
+* Flamingo
+* Flimsy Lost Soul
+* Floating Savant
+* Forest Fury
+* Fox
+* Frazzlemaw
+* Freakish Lost Soul
+* Frost Dragon
+* Frost Dragon Hatchling
+* Frost Flower Asura
+* Frost Giant
+* Frost Giantess
+* Frost Troll
+* Fury
+* Gang Member
+* Gargoyle
+* Gazer
+* Gazer Spectre
+* Ghastly Dragon
+* Ghost
+* Ghoul
+* Giant Spider
+* Girtablilu Warrior
+* Gladiator
+* Gloom Wolf
+* Glooth Anemone
+* Glooth Bandit
+* Glooth Blob
+* Glooth Brigand
+* Glooth Golem
+* Gnarlhound
+* Goblin
+* Goblin Assassin
+* Goblin Scavenger
+* Gozzler
+* Gravedigger
+* Green Djinn
+* Grim Reaper
+* Grimeleech
+* Gryphon
+* Guardian of Tales
+* Guzzlemaw
+* Hand of Cursed Fate
+* Haunted Treeling
+* Hellfire Fighter
+* Hellflayer
+* Hellhound
+* Hellspawn
+* Hero
+* Hideous Fungus
+* Humongous Fungus
+* Hunter
+* Hyaena
+* Hydra
+* Ice Golem
+* Ice Witch
+* Icecold Book
+* Infernal Demon
+* Infernal Phantom
+* Infernalist
+* Ink Blob
+* Insane Siren
+* Insectoid Worker
+* Instable Breach Brood
+* Instable Sparkion
+* Ironblight
+* Juggernaut
+* Killer Caiman
+* Knight's Apparition
+* Knowledge Elemental
+* Kollos
+* Kongra
+* Lamassu
+* Lancer Beetle
+* Larva
+* Lava Lurker
+* Lavaworm
+* Leaf Golem
+* Lich
+* Lion
+* Lizard Chosen
+* Lizard Dragon Priest
+* Lizard High Guard
+* Lizard Legionnaire
+* Lizard Sentinel
+* Lizard Snakecharmer
+* Lizard Templar
+* Lizard Zaogun
+* Lost Basher
+* Lost Berserker
+* Lost Husher
+* Lost Soul
+* Lost Thrower
+* Lumbering Carnivor
+* Mad Scientist
+* Magma Crawler
+* Mammoth
+* Manticore
+* Many Faces
+* Marid
+* Marsh Stalker
+* Massive Earth Elemental
+* Massive Fire Elemental
+* Massive Water Elemental
+* Mean Lost Soul
+* Medusa
+* Menacing Carnivor
+* Mercury Blob
+* Merlkin
+* Metal Gargoyle
+* Midnight Asura
+* Minotaur
+* Minotaur Amazon
+* Minotaur Archer
+* Minotaur Cult Follower
+* Minotaur Cult Prophet
+* Minotaur Cult Zealot
+* Minotaur Guard
+* Minotaur Hunter
+* Minotaur Mage
+* Misguided Bully
+* Misguided Thief
+* Monk
+* Mooh'Tah Warrior
+* Moohtant
+* Mould Phantom
+* Mummy
+* Mutated Bat
+* Mutated Human
+* Mutated Rat
+* Mutated Tiger
+* Necromancer
+* Nightmare
+* Nightmare Scion
+* Nightstalker
+* Nomad
+* Novice of the Cult
+* Nymph
+* Ogre Brute
+* Ogre Rowdy
+* Ogre Ruffian
+* Ogre Sage
+* Ogre Savage
+* Ogre Shaman
+* Orc
+* Orc Berserker
+* Orc Cult Fanatic
+* Orc Cult Inquisitor
+* Orc Cult Minion
+* Orc Cult Priest
+* Orc Cultist
+* Orc Leader
+* Orc Marauder
+* Orc Rider
+* Orc Shaman
+* Orc Spearman
+* Orc Warlord
+* Orc Warrior
+* Orclops Doomhauler
+* Orclops Ravager
+* Orewalker
+* Paladin's Apparition
+* Phantasm
+* Pirat Bombardier
+* Pirat Cutthroat
+* Pirat Mate
+* Pirat Scoundrel
+* Pirate Buccaneer
+* Pirate Corsair
+* Pirate Cutthroat
+* Pirate Ghost
+* Pirate Marauder
+* Pirate Skeleton
+* Pixie
+* Plaguesmith
+* Poacher
+* Poison Spider
+* Polar Bear
+* Pooka
+* Priestess
+* Priestess of the Wild Sun
+* Putrid Mummy
+* Quara Constrictor
+* Quara Constrictor Scout
+* Quara Hydromancer
+* Quara Hydromancer Scout
+* Quara Mantassin
+* Quara Mantassin Scout
+* Quara Pincher
+* Quara Pincher Scout
+* Quara Predator
+* Quara Predator Scout
+* Rage Squid
+* Rat
+* Reality Reaver
+* Renegade Knight
+* Retching Horror
+* Ripper Spectre
+* Roaring Lion
+* Rorc
+* Rot Elemental
+* Rotten Golem
+* Rotworm
+* Rustheap Golem
+* Salamander
+* Sandcrawler
+* Scarab
+* Scorpion
+* Sea Serpent
+* Seacrest Serpent
+* Serpent Spawn
+* Shadow Pupil
+* Shaper Matriarch
+* Shark
+* Shock Head
+* Sibang
+* Silencer
+* Silver Rabbit
+* Skeleton
+* Skeleton Elite Warrior
+* Skeleton Warrior
+* Smuggler
+* Sorcerer's Apparition
+* Soul-Broken Harbinger
+* Souleater
+* Sparkion
+* Spectre
+* Sphinx
+* Spider
+* Spidris
+* Spiky Carnivor
+* Spit Nettle
+* Spitter
+* Squid Warden
+* Stabilizing Dread Intruder
+* Stabilizing Reality Reaver
+* Stalker
+* Stampor
+* Stone Devourer
+* Stone Golem
+* Streaked Devourer
+* Swamp Troll
+* Swampling
+* Swan Maiden
+* Swarmer
+* Tarantula
+* Terramite
+* Terror Bird
+* Terrorsleep
+* Thanatursus
+* Thornback Tortoise
+* Tiger
+* Toad
+* Tortoise
+* Tremendous Tyrant
+* Troll
+* Troll Champion
+* True Dawnfire Asura
+* True Frost Flower Asura
+* True Midnight Asura
+* Tunnel Tyrant
+* Turbulent Elemental
+* Twisted Pooka
+* Twisted Shaper
+* Undead Dragon
+* Undead Elite Gladiator
+* Undead Gladiator
+* Usurper Archer
+* Usurper Knight
+* Usurper Warlock
+* Valkyrie
+* Vampire
+* Vampire Bride
+* Vampire Viscount
+* Venerable Girtablilu
+* Vexclaw
+* Vibrant Phantom
+* Vicious Squire
+* Vile Grandmaster
+* Vulcongra
+* Wailing Widow
+* War Golem
+* War Wolf
+* Warlock
+* Wasp
+* Waspoid
+* Water Elemental
+* Weakened Frazzlemaw
+* Werebadger
+* Werebear
+* Wereboar
+* Werefox
+* Werehyaena
+* Werehyaena Shaman
+* Werelion
+* Werelioness
+* Werewolf
+* White Lion
+* Wiggler
+* Wild Warrior
+* Wilting Leaf Golem
+* Winter Wolf
+* Witch
+* Wolf
+* Worm Priestess
+* Wyrm
+* Wyvern
+* Yielothax
+* Young Goanna
+* Young Sea Serpent
+* Zombie
+== Creatures that are 5-Wildcard Exclusive ==
+* Abyssal Calamary
+* Acid Blob
+* Acolyte of Darkness
+* Adventurer
+* Arctic Faun
+* Askarak Demon
+* Askarak Lord
+* Askarak Prince
+* Azure Frog
+* Baleful Bunny
+* Bane Bringer
+* Bane of Light
+* Barkless Fanatic
+* Berrypest
+* Berserker Chicken
+* Black Sheep
+* Bog Frog
+* Bride of Night
+* Butterfly (Blue)
+* Butterfly (Purple)
+* Butterfly (Red)
+* Cake Golem
+* Calamary
+* Cat
+* Cave Parrot
+* Chicken
+* Cliff Strider
+* Coral Frog
+* Crimson Frog
+* Crustacea Gigantica
+* Crypt Defiler
+* Crystal Wolf
+* Damaged Crystal Golem
+* Damaged Worker Golem
+* Death Priest
+* Deepling Brawler
+* Deepling Elite
+* Deepling Master Librarian
+* Deepling Tyrant
+* Deepsea Blood Crab
+* Deer
+* Demon Parrot
+* Diamond Servant
+* Diamond Servant Replica
+* Dire Penguin
+* Dog
+* Doom Deer
+* Doomsday Cultist
+* Dragonling
+* Draptor
+* Dromedary
+* Dryad
+* Duskbringer
+* Dwarf Henchman
+* Elder Forest Fury
+* Elder Mummy
+* Elf Overseer
+* Enraged Crystal Golem
+* Enslaved Dwarf
+* Eternal Guardian
+* Evil Sheep
+* Evil Sheep Lord
+* Feverish Citizen
+* Filth Toad
+* Fire Elemental
+* Firestarter
+* Fish (Creature)
+* Flamingo
+* Flying Book
+* Furious Fire Elemental
+* Furious Troll
+* Gazer
+* Ghost Wolf
+* Ghoulish Hyaena
+* Goblin Leader
+* Golden Servant
+* Golden Servant Replica
+* Goldhanded Cultist
+* Goldhanded Cultist Bride
+* Grave Guard
+* Grave Robber
+* Green Frog
+* Grynch Clan Goblin
+* Haunted Dragon
+* Herald of Gloom
+* Hibernal Moth
+* High Voltage Elemental
+* Hive Overseer
+* Honour Guard
+* Horse (Brown)
+* Horse (Gray)
+* Horse (Taupe)
+* Hot Dog
+* Husky
+* Ice Dragon
+* Infected Weeper
+* Infernal Frog
+* Insect Swarm
+* Insectoid Scout
+* Iron Servant
+* Iron Servant Replica
+* Island Troll
+* Jellyfish
+* Killer Rabbit
+* Lacewing Moth
+* Ladybug
+* Lava Golem
+* Little Corym Charlatan
+* Lizard Magistratus
+* Lizard Noble
+* Lost Exile
+* Manta Ray
+* Massive Energy Elemental
+* Midnight Panther
+* Midnight Spawn
+* Midnight Warrior
+* Minotaur Invader
+* Modified Gnarlhound
+* Mole
+* Mushroom Sniffer
+* Nightfiend
+* Nightslayer
+* Noble Lion
+* Nomad (Blue)
+* Nomad (Female)
+* Northern Pike (Creature)
+* Omnivora
+* Orchid Frog
+* Panda
+* Parrot
+* Penguin
+* Percht
+* Pig
+* Pigeon
+* Rabbit
+* Raging Fire
+* Ravenous Lava Lurker
+* Redeemed Soul
+* Renegade Quara Constrictor
+* Renegade Quara Hydromancer
+* Renegade Quara Mantassin
+* Renegade Quara Pincher
+* Renegade Quara Predator
+* Sacred Spider
+* Sandstone Scorpion
+* Schiach
+* Seagull
+* Shaburak Demon
+* Shaburak Lord
+* Shaburak Prince
+* Shadow Hound
+* Sheep
+* Sight of Surrender
+* Silver Rabbit
+* Skunk
+* Slime
+* Slug
+* Snake
+* Son of Verminor
+* Spidris Elite
+* Squidgy Slime
+* Squirrel
+* Starving Wolf
+* Stone Rhino
+* Stonerefiner
+* Tainted Soul
+* Tarnished Spirit
+* Thornfire Wolf
+* Tomb Servant
+* Troll Guard
+* Troll Legionnaire
+* Undead Cavebear
+* Undead Jester
+* Undead Mine Worker
+* Undead Prospector
+* Vampire Pig
+* Vicious Manbat
+* Walker
+* Water Buffalo
+* Weeper
+* White Deer
+* White Shade
+* Wild Horse
+* Wisp
+* Worker Golem
+* Yeti

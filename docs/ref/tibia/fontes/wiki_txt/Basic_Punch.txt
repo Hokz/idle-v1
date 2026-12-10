@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Punch
+| actualname    = Basic Punch
+| prefix        = Basic
+| type          = Punch
+| category      = Fist Fighting
+| effect        = {{Imbuement Effect/Punch|1}}
+| slots         = helmets, fists
+| astralsources = Tarantula Egg: 20
+| implemented   = 15.00.249ccc
+| notes         = {{Seealso|Basic Punch Scroll}}{{Ilink|Basic Punch Scroll}}
+}}

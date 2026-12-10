@@ -1,0 +1,20 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.102f89
+| date             = April 21, 2026
+| primarytype      = Patch
+| newsid           = 8775
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.eb0021
+| next             = 15.24.e96518
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue where the Lit Moon Mirror and the Raven Herb bush no longer appeared in the night cycle on Feyrist.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

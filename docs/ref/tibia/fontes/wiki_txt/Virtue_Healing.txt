@@ -1,0 +1,8 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.00.249ccc
+}}
+The Virtue Healing is a passive Monk ability that triggers whenever a Harmony point is gained or spent. When this happens, the Monk and the lowest % HP member of the Monk's party are healed. If the Monk is not in a party, they will heal only themselves. The amount healed scales with Magic Level, Level, and the number of Harmony points gained or spent. Virtue of Sustain increases the amount healed. 
+=== History ===
+* On {{OfficialNewsArchive|8366|April 24, 2025}}, the patch lowered its base power from 13 > 10.
+* On {{OfficialNewsArchive|8408|June 11, 2025}}, the patch adapted the spell to depend more on Magic Level than character level and, as a result, reduced the overall self healing power.
+* On {{OfficialNewsArchive|8944|Sept 01, 2025}}, the patch changed the spell to heal the monk and its lowest health ally instead of only the lowest health party member.

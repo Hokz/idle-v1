@@ -1,0 +1,23 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 13.40.54ea79
+}}
+Soul Cores were announced and introduced with the Summer Update 2024. Soul Cores can be spent to grant entrance into the Soulpit, and there is one Soul Core item variant for each creature available in the Bestiary.
+Whenever a player kills a fiendish monster, they have a chance (approximately 15% to 20%) to obtain a Soul Core of this creature. Rarely, a fiendish creature may also drop the Soul Core of an uncommon, rare, or very rare creature within the same Bestiary class.
+Using an {{ilink|Exalted Core}} Exalted Core with a Soul Core transforms the latter into one of a lower Bestiary difficulty, with any creature class and occurrence being possible. The exalted core is consumed in this process.
+In addition, fiendish monsters have a semi-rare chance to drop a {{ilink|Soul Prism}} Soul Prism, and players can use the prism on a Soul Core to transform the core into one of the next higher difficulty. If used on the highest difficulty, it will convert the Soul Core into another core of that same difficulty. Using one Soul Core on another results in a random Soul Core of any Bestiary difficulty.	
+==  ==
+{{Anchor|List}}
+{{DPL Table|
+| headers= !Name!!
+| table_class = wikitable sortable
+| table_style = text-align:left;
+| caption_style = text-align:left;
+| table_caption = List of Soul Cores (%TOTALPAGES% total)
+| tablerow = %TITLE%¦¦{{Ilink|%TITLE%}}
+| sortcol = 1
+| no_results = There are no results.
+| categories = Soul Cores
+| uses_template = Template:Infobox Object
+| includes= %TITLE%
+}}
+== References ==

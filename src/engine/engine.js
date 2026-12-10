@@ -34,10 +34,11 @@ import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } fr
 import * as P from '../data/policy.js';
 import { defaultPrefs } from '../data/prefs.js';
 import * as Lobby from './lobby.js';
+import * as Hunting from './hunting.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 28;
+export const STATE_VERSION = 29;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -110,6 +111,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     lastDeath: null, // { t, by, xpLost, goldLost }
     bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
     bossKills: {}, // bossId -> count
+    bestiary: Hunting.newBestiary(), // kills per creature, stages, charm points (C1/C2)
     session: newSession(),
     log: [],
     fx: [],
@@ -1367,6 +1369,7 @@ function kill(s, voc, m) {
 // A creature died: XP, loot, room progress and forge. `isTarget`: it was the
 // creature being fought (the character then picks the next one or rests); else
 // it was hit by an area spell and the fight goes on (M12).
+export { reward as _rewardForTests };
 function reward(s, voc, dead, m, isTarget) {
   const p = s.player;
   const elite = Boolean(dead?.elite);
@@ -1376,6 +1379,7 @@ function reward(s, voc, dead, m, isTarget) {
   s.session.xp += gain;
   s.session.rawXp = (s.session.rawXp ?? 0) + raw;
   s.session.kills++;
+  Hunting.onCreatureKilled(s, m, { dead, elite }); // C1: bestiary, tasks, prey... hang there
   if (m.boss) {
     s.session.bosses++;
     s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;

@@ -1,0 +1,29 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.6d181b
+| date             = March 24, 2026
+| primarytype      = Patch
+| newsid           = 8740
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.95dcf3
+| next             = 15.24.c50b3f
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue where hometown/citizenship was automatically being set to Thais on Targuna.
+* Changed the classification of Lizard Commander and Sea Captain from very rare to rare and simultaneously reduced the respawn time.
+* Replaced the Seashell on Targuna with a Turtle Shell.
+* Added some missing Protection Zones at Targuna.
+* Fixed an issue where, in some cases, the corpse of Herald of Fire would simply disappear and could not be looted.
+* Fixed an issue that enabled players to bypass the Legion Helmet riddle on Newhaven.
+* Fixed an issue where a Tortoise Egg in Aragonia could not be clicked and eaten and a Pear Tree on Targuna could not be used.
+* Fixed an issue where the infernoid minions from the Herald of Fire were giving XP.
+* Fixed an issue where an archway at the Targuna depot was inaccessible.
+* A number of smaller problems like map and NPC bugs, typos and minor graphical issues have been fixed.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

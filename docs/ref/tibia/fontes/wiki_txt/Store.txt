@@ -1,0 +1,58 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| image          = Store Chest.gif
+| implemented    = 10.80
+| seealso        = Tibia Coins
+}}
+== Overview ==
+The Tibia Store is a feature that allows players to purchase goods and services using Tibia Coins. Tibia Coins are not in-game items, so there is a special interface dedicated to managing them. You can obtain Tibia Coins by purchasing them with real-life money on the Tibia website, where they are assigned to your account once the payment is verified. Alternatively, you can buy them in-game from other players using Gold.
+== Purchase Limitations ==
+Please note that while Tibia Coins are account-based, most of the products sold in the Tibia Store are limited to the character that makes the purchase, while others are account-wide. For example:
+* Account-based items: Name and Sex Changes, World Transfers and Express World Transfers, Blessings, and Temple Teleports.
+* Character-based items: Mounts and Outfits.
+* Consumable items such as Potions and Runes can only be used by the player who purchased them and can only be bought by players who do not have a Protection Zone Block or Logout Block.
+* Furniture items can only be unwrapped by the house owner of the account.
+* Premium Time applies to the entire account.
+== Item Delivery and Activation ==
+Items purchased from the Tibia Store will appear in your Store Inbox for easy access. Activation details vary depending on the item type:
+* Sex changes take effect immediately upon the transaction.
+* Name changes will apply the next time you log out of your account, requiring a complete login to perform.
+* Premium time will apply immediately to the account.
+* Character World Transfer must be performed at Travora during a server save.
+* Blessings will be applied immediately to the character.
+* Temple Teleports will be activated upon the next log-out.
+== Checking Tibia Coin Balance ==
+As Tibia Coins are account-based, you need to query the server to see the amount of Tibia Coins you possess. The game client queries the server when you open the Tibia Store or The Market. If the server fails to respond, you won't be able to see your Tibia Coin balance or make purchases with them.
+== Transaction History ==
+The Tibia Store keeps a record of your past transactions. You can access the store history, where you'll find all the transactions that affected your Tibia Coin balance. For example, purchases like mounts will be displayed in the history. If you place Tibia Coins on the market, they will be deducted from your total; if you cancel the offer or it expires, the amount will recover. All of these actions are logged in the store history.
+With the recent update, the Tibia Coin History in both your account management and the client has been overhauled and includes more details for each transaction:
+* If you have purchased Tibia Coins via the Market, you can now look up more transaction details such as the paid gold price per Tibia Coin and the total amount of spent gold.
+* If you are selling Tibia Coins via the Market, you can lookup similar details concerning your offer, even while it is still active.
+Keep in mind, however, such details are only available for transactions that take place after the update. Older transactions will not show such information.
+== Evolution from Premium Scrolls ==
+Historically, there were Premium Scrolls, which granted 30 days of Premium Time. CipSoft used to sell promotional outfits and mounts, and offer services like sex changes through their website. The introduction of Tibia Coins consolidated all of these offers into one system. Tibia Coins provide more functionality, making them more valuable than the old premium scrolls.
+== Tibia Coin Transfers ==
+It is possible to transfer Tibia Coins to another player through the Tibia Store. To do so, click on the icon featuring a Tibia Coin with an arrow directed at a person. Fill in the recipient's character name and specify the number of coins to send.
+Tibia Store - Mounts.png|Mounts that are already owned by the character cannot be purchased again.
+Tibia Store - Prompt.png|When purchasing from the Tibia Store, you will be prompted to confirm your choice.
+Tibia Store - Transfer.png|Tibia Coins can be gifted to other players through the Store. Note that Tibia Coins are account-based, so you cannot transfer them to another character on your account.
+Tibia Store - History.png|You can see a list of the transactions that have been made in your store history. Note that it doesn't tell you which character bought it.
+Tibia Store - Web History.png|You can also see a list of transactions that have been made on the Tibia website. Here, you can see the characters that purchased the products.
+__NOTOC__
+== Offers ==
+The Tibia Store offers are sorted by categories. Click on each category to explore the available products:
+|-|Premium Time=
+{{:Store/Premium}}
+|-|Consumables=
+{{:Store/Consumable}}
+|-|Bundles=
+{{:Store/Bundles}}
+|-|Cosmetics=
+{{:Store/Cosmetics}}
+|-|Houses=
+{{:Store/Houses}}
+|-|Boosts=
+{{:Store/Boosts}}
+|-|Extras=
+{{:Store/Extra}}
+== Technical Information ==
+The Tibia Store stores file links on your drive in the storeimages\data8 directory of Tibia's Application Data for the current user (%localappdata%\Tibia\packages\Tibia\storeimages\data8), similar to how the minimap directory contains the map files. The storeimages\data8 directory contains various subdirectories for images that have been loaded by the Tibia Store. The files in these subdirectories can be read as text files, and the image URLs can be found.

@@ -1,0 +1,28 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Charm Upgrade
+| article       = a
+| actualname    = charm upgrade
+| plural        =  
+| itemid        = 36726
+| objectclass   = Plants, Animal Products, Food and Drink
+| primarytype   = Liquids
+| secondarytype =  
+| flavortext    = Drinking this potion temporarily boosts the trigger chance of offensive charms that deal elemental or physical damage.
+| implemented   = 12.70.10953
+| immobile      = no
+| walkable      = yes
+| pickupable    = yes
+| usable        = yes
+| weight        = 2.10
+| stackable     = yes
+| marketable    = yes
+| droppedby     = {{Dropped By}}
+| value         = Negotiable
+| npcvalue      = 0
+| npcprice      = 0
+| buyfrom       = --
+| sellto        = --
+| notes         = Drinking this potion will increase offensive Charm trigger chances by 5% for one hour. It only affects charms that deal elemental or physical damage. It does not affect Low Blow. 
+This potion can be obtained every two weeks by either ranking among the top 20 in the Tibiadrome leaderboards or by being raffled among the remaining participants.
+There is a cooldown of 24 hours after drinking this potion. Since this is an individual cooldown, one may stack the effects of multiple Tibiadrome Potions.
+}}

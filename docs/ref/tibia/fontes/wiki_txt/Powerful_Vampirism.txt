@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Vampirism
+| actualname    = Powerful Vampirism
+| prefix        = Powerful
+| type          = Vampirism
+| category      = Hit Points Leech
+| effect        = {{Imbuement Effect/Vampirism|25%|100%}}
+| slots         = axes, clubs, swords, wands, rods, bows, armors, fists
+| astralsources = Vampire Teeth: 25, Bloody Pincers: 15, Piece of Dead Brain: 5
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by finishing the Heart of Destruction Quest or by defeating Lady Tenebris during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Vampirism Scroll}}{{Ilink|Powerful Vampirism Scroll}}
+}}

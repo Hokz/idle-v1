@@ -1,0 +1,1028 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.20.7a5cc9
+}}
+Delivery Tasks are a feature introduced in the Winter Update 2025 as part of the overhauled Task Board system. Each week, players are assigned a selection of items to gather and deliver via the Weekly Task menu. Up to 6 tasks can be completer per week, or 9 when a player purchase the Permanent Weekly Task Expansion from the Store for 750 Tibia Coins.
+Upon delivery, the player receives experience points proportional to their level. At the end of the week, each completed task yields 75 Hunting Task Points, which can be spent in the Hunting Task Shop, and a soulseal, used to challenge creatures in the Soulpit solo. Additionally, each completed task, along with completed kill tasks, contribute to a reward multiplier, granting you even more points and seals.
+Tasks reset every Monday at Server Save.
+== Armors ==
+{| class="wikitable sortable"
+! !! Name !! Min. Required !! Max. Required !! NPC Buy Price
+|-
+| {{ilink|Buckle}} || Buckle || 10 || 20 || 7,000
+|-
+| {{ilink|Crystalline Armor}} || Crystalline Armor || 10 || 20 || 16,000
+|-
+| {{ilink|Focus Cape}} || Focus Cape || 10 || 20 || 6,000
+|-
+| {{ilink|Fur Armor}} || Fur Armor || 10 || 20 || 5,000
+|-
+| {{ilink|Glacier Robe}} || Glacier Robe || 10 || 20 || 11,000
+|-
+| {{ilink|Glooth Cape}} || Glooth Cape || 10 || 20 || 7,000
+|-
+| {{ilink|Hibiscus Dress}} || Hibiscus Dress || 10 || 20 || 3,000
+|-
+| {{ilink|Lightning Robe}} || Lightning Robe || 10 || 20 || 11,000
+|-
+| {{ilink|Magma Coat}} || Magma Coat || 25 || 50 || 11,000
+|-
+| {{ilink|Skullcracker Armor}} || Skullcracker Armor || 10 || 20 || 18,000
+|-
+| {{ilink|Spellweaver's Robe}} || Spellweaver's Robe || 10 || 20 || 12,000
+|-
+| {{ilink|Terra Mantle}} || Terra Mantle || 10 || 20 || 11,000
+|-
+| {{ilink|Zaoan Armor}} || Zaoan Armor || 10 || 20 || 14,000
+|-
+| {{ilink|Zaoan Robe}} || Zaoan Robe || 10 || 20 || 12,000
+|}
+== Boots ==
+{| class="wikitable sortable"
+! !! Name !! Min. Required !! Max. Required !! NPC Buy Price
+|-
+| {{ilink|Badger Boots}} || Badger Boots || 10 || 20 || 7,500
+|-
+| {{ilink|Glacier Shoes}} || Glacier Shoes || 25 || 50 || 2,500
+|-
+| {{ilink|Lightning Boots}} || Lightning Boots || 10 || 20 || 2,500
+|-
+| {{ilink|Magma Boots}} || Magma Boots || 25 || 50 || 2,500
+|-
+| {{ilink|Metal Spats}} || Metal Spats || 10 || 20 || 2,000
+|-
+| {{ilink|Terra Boots}} || Terra Boots || 100 || 200 || 2,500
+|-
+| {{ilink|Zaoan Shoes}} || Zaoan Shoes || 10 || 20 || 5,000
+|}
+== Creature Products ==
+{| class="wikitable sortable"
+! !! Name !! Min !! Max !!  NPC Buy Price
+|-
+| {{ilink|Afflicted Strider Head}} || Afflicted Strider Head || 10 || 20 || 900
+|-
+| {{ilink|Afflicted Strider Worms}} || Afflicted Strider Worms || 25 || 50 || 500
+|-
+| {{ilink|Almost a Treasure}} || Almost a Treasure || 25 || 50 || ?
+|-
+| {{ilink|Amber Souvenir}} || Amber Souvenir || 25 || 50 || 850
+|-
+| {{ilink|Ancient Belt Buckle}} || Ancient Belt Buckle || 50 || 100 || 260
+|-
+| {{ilink|Ancient Stone}} || Ancient Stone || 100 || 200 || 200
+|-
+| {{ilink|Apron}} || Apron || 25 || 50 || 1,300
+|-
+| {{ilink|Banana Sash}} || Banana Sash || 10 || 20 || 55
+|-
+| {{ilink|Basalt Core}} || Basalt Core || 5 || 10 || 5,800
+|-
+| {{ilink|Basalt Crumbs}} || Basalt Crumbs || 10 || 20 || 3,000
+|-
+| {{ilink|Basalt Fetish}} || Basalt Fetish || 50 || 100 || 210
+|-
+| {{ilink|Basalt Figurine}} || Basalt Figurine || 50 || 100 || 160
+|-
+| {{ilink|Bashmu Fang}} || Bashmu Fang || 10 || 20 || 600
+|-
+| {{ilink|Bashmu Feather}} || Bashmu Feather || 25 || 50 || 350
+|-
+| {{ilink|Bashmu Tongue}} || Bashmu Tongue || 25 || 50 || 400
+|-
+| {{ilink|Blemished Spawn Abdomen}} || Blemished Spawn Abdomen || 50 || 100 || 550
+|-
+| {{ilink|Blemished Spawn Head}} || Blemished Spawn Head || 25 || 50 || 800
+|-
+| {{ilink|Blemished Spawn Tail}} || Blemished Spawn Tail || 10 || 20 || 1,000
+|-
+| {{ilink|Bloated Maggot}} || Bloated Maggot || 10 || 10 || 5,200
+|-
+| {{ilink|Blood Amulet}} || Blood Amulet || 25 || 50 || 1,230
+|-
+| {{ilink|Blood Hood}} || Blood Hood || 25 || 50 || 1,550
+|-
+| {{ilink|Blood Onyx Core}} || Blood Onyx Core || 5 || 10 || ?
+|-
+| {{ilink|Blood Preservation}} || Blood Preservation || 10 || 20 || 320
+|-
+| {{ilink|Blood Tincture in a Vial}} || Blood Tincture in a Vial || 25 || 50 || 360
+|-
+| {{ilink|Blooded Worm}} || Blooded Worm || 10 || 20 || 4,700
+|-
+| {{ilink|Bloodshot Giant Eye}} || Bloodshot Giant Eye || 25 || 50 || 1,820
+|-
+| {{ilink|Blue Goanna Scale}} || Blue Goanna Scale || 25 || 50 || 230
+|-
+| {{ilink|Boar Man Hoof}} || Boar Man Hoof || 25 || 50 || 600
+|-
+| {{ilink|Boggy Dreads}} || Boggy Dreads || 50 || 50 || 200
+|-
+| {{ilink|Bola}} || Bola || 50 || 100 || 35
+|-
+| {{ilink|Bone Fetish}} || Bone Fetish || 50 || 100 || 150
+|-
+| {{ilink|Bone Fibula}} || Bone Fibula || 25 || 50 || 580
+|-
+| {{ilink|Bone Rattle}} || Bone Rattle || 25 || 50 || 790
+|-
+| {{ilink|Bone Shoulderplate}} || Bone Shoulderplate || 50 || 100 || 150
+|-
+| {{ilink|Bone Toothpick}} || Bone Toothpick || 50 || 100 || 150
+|-
+| {{ilink|Bonecarving Knife}} || Bonecarving Knife || 25 || 50 || 190
+|-
+| {{ilink|Bony Tail}} || Bony Tail || 25 || 50 || 210
+|-
+| {{ilink|Book of Necromantic Rituals}} || Book of Necromantic Rituals || 50 || 100 || 180
+|-
+| {{ilink|Book Page}} || Book Page || 250 || 500 || 640
+|-
+| {{ilink|Book with a Dragon}} || Book with a Dragon || 25 || 50 || 1,800
+|-
+| {{ilink|Book with an Hourglass}} || Book with an Hourglass || 10 || 20 || 1,450
+|-
+| {{ilink|Book of Faith}} || Book of Faith || 10 || 20 || --
+|-
+| {{ilink|Bowl of Terror Sweat}} || Bowl of Terror Sweat || 50 || 100 || 500
+|-
+| {{ilink|Brigadeiro}} || Brigadeiro || 10 || 20 || 2,640
+|-
+| {{ilink|Brinebrute Claw}} || Brinebrute Claw || 100 || 200 || 2,600
+|-
+| {{ilink|Broken Arrow}} || Broken Arrow || 25 || 50 || --
+|-
+| {{ilink|Broken Draken Mail}} || Broken Draken Mail || 50 || 100 || 340
+|-
+| {{ilink|Broken Gladiator Shield}} || Broken Gladiator Shield || 10 || 20 || 190
+|-
+| {{ilink|Broken Gullet}} || Broken Gullet Lenses || 50 || 100 || ?
+|-
+| {{ilink|Broken Halberd}} || Broken Halberd || 50 || 100 || 100
+|-
+| {{ilink|Broken Mitmah Necklace}} || Broken Mitmah Necklace || 50 || 100 || 210
+|-
+| {{ilink|Broken Slicer}} || Broken Slicer || 100 || 200 || 120
+|-
+| {{ilink|Broken Throwing Axe}} || Broken Throwing Axe || 25 || 50 || 230
+|-
+| {{ilink|Broodrider Saddle}} || Broodrider Saddle || 10 || 20 || 2,800
+|-
+| {{ilink|Bulltaur Armor Scrap}} || Bulltaur Armor Scrap || 100 || 200 || 480
+|-
+| {{ilink|Bulltaur Hoof}} || Bulltaur Hoof || 25 || 50 || 540
+|-
+| {{ilink|Bulltaur Horn}} || Bulltaur Horn || 50 || 100 || 385
+|-
+| {{ilink|Bundle of Cursed Straw}} || Bundle of Cursed Straw || 100 || 200 || 800
+|-
+| {{ilink|Capricious Heart}} || Capricious Heart || 25 || 50 || 2,100
+|-
+| {{ilink|Capricious Robe}} || Capricious Robe || 25 || 50 || 1,200
+|-
+| {{ilink|Carnisylvan Bark}} || Carnisylvan Bark || 250 || 500 || 230
+|-
+| {{ilink|Carnisylvan Finger}} || Carnisylvan Finger || 250 || 500 || 250
+|-
+| {{ilink|Carnivostrich Feather}} || Carnivostrich Feather || 25 || 50 || 630
+|-
+| {{ilink|Cat's Paw}} || Cat's Paw || 10 || 20 || 2,000
+|-
+| {{ilink|Cave Chimera Head}} || Cave Chimera Head || 10 || 20 || 1,200
+|-
+| {{ilink|Cave Chimera Leg}} || Cave Chimera Leg || 25 || 50 || 650
+|-
+| {{ilink|Cave Devourer Eyes}} || Cave Devourer Eyes || 100 || 200 || 550
+|-
+| {{ilink|Cave Devourer Legs}} || Cave Devourer Legs || 100 || 200 || 350
+|-
+| {{ilink|Cave Devourer Maw}} || Cave Devourer Maw || 100 || 200 || 600
+|-
+| {{ilink|Centipede Leg}} || Centipede Leg || 25 || 50 || 28
+|-
+| {{ilink|Ceremonial Bowl}} || Ceremonial Bowl || 25 || 50 || --
+|-
+| {{ilink|Chain Leash}} || Chain Leash || 25 || 50 || 970
+|-
+| {{ilink|Chasm Spawn Abdomen}} || Chasm Spawn Abdomen || 50 || 100 || 240
+|-
+| {{ilink|Chasm Spawn Head}} || Chasm Spawn Head || 250 || 500 || 850
+|-
+| {{ilink|Chasm Spawn Tail}} || Chasm Spawn Tail || 250 || 500 || 120
+|-
+| {{ilink|Cheese Cutter}} || Cheese Cutter || 50 || 100 || 50
+|-
+| {{ilink|Cheesy Figurine}} || Cheesy Figurine || 50 || 100 || 150
+|-
+| {{ilink|Cloud Familiar}} || Cloud Familiar || 10 || 20 || --
+|-
+| {{ilink|Cluster of Crystallized Death}} || Cluster of Crystallized Death || 10 || 20 || 9,000
+|-
+| {{ilink|Cobra Crest}} || Cobra Crest || 50 || 100 || 650
+|-
+| {{ilink|Colourful Feather}} || Colourful Feather || 10 || 20 || 110
+|-
+| {{ilink|Colourful Snail Shell}} || Colourful Snail Shell || 50 || 100 || 250
+|-
+| {{ilink|Compound Eye}} || Compound Eye || 50 || 100 || 150
+|-
+| {{ilink|Cookbook}} || Cookbook || 10 || 20 || 870
+|-
+| {{ilink|Coral Branch}} || Coral Branch || 25 || 50 || 360
+|-
+| {{ilink|Cowbell}} || Cowbell || 50 || 100 || 210
+|-
+| {{ilink|Crab Man Claws}} || Crab Man Claws || 50 || 100 || 550
+|-
+| {{ilink|Cracked Alabaster Vase}} || Cracked Alabaster Vase || 50 || 100 || 180
+|-
+| {{ilink|Crawler's Essence}} || Crawler's Essence || 10 || 20 || 3,700
+|-
+| {{ilink|Crown (Plant)}} || Crown (Plant) || 10 || 20 || 2,700
+|-
+| {{ilink|Cry-Stal}} || Cry-Stal || 25 || 50 || 3,200
+|-
+| {{ilink|Crystal Bone}} || Crystal Bone || 25 || 50 || 250
+|-
+| {{ilink|Crystal of the Mitmah}} || Crystal of the Mitmah || 100 || 200 || 280
+|-
+| {{ilink|Crystalline Spikes}} || Crystalline Spikes || 100 || 200 || 440
+|-
+| {{ilink|Crystallized Death}} || Crystallized Death || 50 || 100 || 3,000
+|-
+| {{ilink|Cuirass Plate}} || Cuirass Plate || 50 || 100 || 1,000
+|-
+| {{ilink|Curious Matter}} || Curious Matter || 50 || 100 || 430
+|-
+| {{ilink|Cursed Shoulder Spikes}} || Cursed Shoulder Spikes || 25 || 50 || 320
+|-
+| {{ilink|Damaged Armor Plates}} || Damaged Armor Plates || 10 || 20 || 280
+|-
+| {{ilink|Damselfly Eye}} || Damselfly Eye || 50 || 100 || 25
+|-
+| {{ilink|Dandelion Seeds}} || Dandelion Seeds || 50 || 100 || 200
+|-
+| {{ilink|Dangerous Proto Matter}} || Dangerous Proto Matter || 50 || 100 || 300
+|-
+| {{ilink|Dark Obsidian Splinter}} || Dark Obsidian Splinter || 25 || 50 || 4,400
+|-
+| {{ilink|Dark Rosary}} || Dark Rosary || 25 || 50 || 48
+|-
+| {{ilink|Darklight Basalt Chunk}} || Darklight Basalt Chunk || 25 || 50 || 3,800
+|-
+| {{ilink|Darklight Core (Object)}} || Darklight Core (Object) || 25 || 50 || 4,100
+|-
+| {{ilink|Darklight Matter (Object)}} || Darklight Matter (Object) || 10 || 20 || 5,500
+|-
+| {{ilink|Dead Weight}} || Dead Weight || 50 || 100 || 450
+|-
+| {{ilink|Deadly Fangs}} || Deadly Fangs || 50 || 100 || 5,500
+|-
+| {{ilink|Decayed Finger Bone}} || Decayed Finger Bone || 10 || 20 || 5,100
+|-
+| {{ilink|Deepling Breaktime Snack}} || Deepling Breaktime Snack || 50 || 100 || 90
+|-
+| {{ilink|Deepling Claw}} || Deepling Claw || 25 || 50 || 430
+|-
+| {{ilink|Deepling Guard Belt Buckle}} || Deepling Guard Belt Buckle || 25 || 50 || 230
+|-
+| {{ilink|Deepling Ridge}} || Deepling Ridge || 100 || 200 || 360
+|-
+| {{ilink|Deepling Scales}} || Deepling Scales || 25 || 50 || 80
+|-
+| {{ilink|Deeptags}} || Deeptags || 100 || 200 || 290
+|-
+| {{ilink|Deepworm Jaws}} || Deepworm Jaws || 50 || 100 || 500
+|-
+| {{ilink|Deepworm Spike Roots}} || Deepworm Spike Roots || 100 || 200 || 650
+|-
+| {{ilink|Deepworm Spikes}} || Deepworm Spikes || 25 || 50 || 800
+|-
+| {{ilink|Demon Root}} || Demon Root || 10 || 20 || 950
+|-
+| {{ilink|Demonic Matter}} || Demonic Matter || 10 || 20 || --
+|-
+| {{ilink|Diremaw Brainpan}} || Diremaw Brainpan || 50 || 100 || 350
+|-
+| {{ilink|Diremaw Legs}} || Diremaw Legs || 50 || 100 || 270
+|-
+| {{ilink|Dirty Turban}} || Dirty Turban || 25 || 50 || 120
+|-
+| {{ilink|Distorted Heart}} || Distorted Heart || 25 || 50 || 2,100
+|-
+| {{ilink|Distorted Robe}} || Distorted Robe || 25 || 50 || 1,200
+|-
+| {{ilink|Dowser}} || Dowser || 50 || 100 || 35
+|-
+| {{ilink|Dragolisk Eye}} || Dragolisk Eye || 50 || 100 || 690
+|-
+| {{ilink|Dragolisk Poison Gland}} || Dragolisk Poison Gland || 50 || 100 || 475
+|-
+| {{ilink|Dragon Priest's Wandtip}} || Dragon Priest's Wandtip || 25 || 50 || 175
+|-
+| {{ilink|Dragon Tongue}} || Dragon Tongue || 50 || 100 || 550
+|-
+| {{ilink|Dragon's Tail}} || Dragon's Tail || 50 || 100 || 100
+|-
+| {{ilink|Draken Wristbands}} || Draken Wristbands || 50 || 100 || 430
+|-
+| {{ilink|Dream Essence Egg}} || Dream Essence Egg || 50 || 100 || 205
+|-
+| {{ilink|Dung Ball}} || Dung Ball || 50 || 100 || 130
+|-
+| {{ilink|Earflap}} || Earflap || 50 || 100 || 40
+|-
+| {{ilink|Elder Bonelord Tentacle}} || Elder Bonelord Tentacle || 50 || 100 || 150
+|-
+| {{ilink|Elven Astral Observer}} || Elven Astral Observer || 304 || 471 || 90
+|-
+| {{ilink|Emerald Tortoise Shell}} || Emerald Tortoise Shell || 50 || 100 || 2,150
+|-
+| {{ilink|Empty Honey Glass}} || Empty Honey Glass || 10 || 20 || 270
+|-
+| {{ilink|Encrypted Notes}} || Encrypted Notes || 25 || 50 || 620
+|-
+| {{ilink|Energy Ball}} || Energy Ball || 50 || 100 || 300
+|-
+| {{ilink|Ensouled Essence}} || Ensouled Essence || 25 || 50 || 820
+|-
+| {{ilink|Essence of a Bad Dream}} || Essence of a Bad Dream || 268 || 402 || 360
+|-
+| {{ilink|Execowtioner Mask}} || Execowtioner Mask || 25 || 50 || 240
+|-
+| {{ilink|Eye of Greed}} || Eye of Greed || 50 || 100 || ?
+|-
+| {{ilink|Eye of a Deepling}} || Eye of a Deepling || 100 || 200 || 150
+|-
+| {{ilink|Eye of a Weeper}} || Eye of a Weeper || 25 || 50 || 650
+|-
+| {{ilink|Eye of Corruption}} || Eye of Corruption || 50 || 100 || 390
+|-
+| {{ilink|Eyeless Devourer Legs}} || Eyeless Devourer Legs || 25 || 50 || 650
+|-
+| {{ilink|Eyeless Devourer Maw}} || Eyeless Devourer Maw || 50 || 100 || 420
+|-
+| {{ilink|Eyeless Devourer Tongue}} || Eyeless Devourer Tongue || 10 || 20 || 900
+|-
+| {{ilink|Fafnar Symbol}} || Fafnar Symbol || 25 || 50 || 950
+|-
+| {{ilink|Falcon Crest}} || Falcon Crest || 10 || 20 || 650
+|-
+| {{ilink|Fig Leaf}} || Fig Leaf || 25 || 50 || 200
+|-
+| {{ilink|Fir Cone}} || Fir Cone || 50 || 100 || 25
+|-
+| {{ilink|Flask of Demonic Blood}} || Flask of Demonic Blood || 250 || 500 || --
+|-
+| {{ilink|Flotsam}} || Flotsam || 50 || 100 || 330
+|-
+| {{ilink|Fox Paw}} || Fox Paw || 100 || 200 || 100
+|-
+| {{ilink|Frazzle Tongue}} || Frazzle Tongue || 100 || 100 || 700
+|-
+| {{ilink|Frozen Lightning}} || Frozen Lightning || 50 || 100 || 270
+|-
+| {{ilink|Gauze Bandage}} || Gauze Bandage || 50 || 100 || 90
+|-
+| {{ilink|Ghastly Dragon Head}} || Ghastly Dragon Head || 25 || 50 || 700
+|-
+| {{ilink|Giant Pacifier}} || Giant Pacifier || 25 || 50 || 170
+|-
+| {{ilink|Giant Tusk}} || Giant Tusk || 50 || 100 || 6,000
+|-
+| {{ilink|Girlish Hair Decoration}} || Girlish Hair Decoration || 25 || 50 || 30
+|-
+| {{ilink|Girtablilu Warrior Carapace}} || Girtablilu Warrior Carapace || 10 || 20 || 520
+|-
+| {{ilink|Glob of Acid Slime}} || Glob of Acid Slime || 50 || 100 || 25
+|-
+| {{ilink|Glob of Glooth}} || Glob of Glooth || 50 || 100 || 125
+|-
+| {{ilink|Glob of Tar}} || Glob of Tar || 50 || 100 || 30
+|-
+| {{ilink|Glooth Injection Tube}} || Glooth Injection Tube || 100 || 200 || 350
+|-
+| {{ilink|Glowing Rune}} || Glowing Rune || 250 || 500 || 350
+|-
+| {{ilink|Goanna Claw}} || Goanna Claw || 10 || 20 || 260
+|-
+| {{ilink|Goanna Meat}} || Goanna Meat || 100 || 200 || 190
+|-
+| {{ilink|Gold Tooth}} || Gold Tooth || 25 || 50 || 120
+|-
+| {{ilink|Golden Belt}} || Golden Belt || 25 || 50 || --
+|-
+| {{ilink|Golden Lotus Brooch}} || Golden Lotus Brooch || 50 || 100 || 270
+|-
+| {{ilink|Golden Sun Coin}} || Golden Sun Coin || 10 || 20 || 11,000
+|-
+| {{ilink|Gore Horn (Item)}} || Gore Horn || 50 || 100 || 2,900
+|-
+| {{ilink|Gorerilla Mane}} || Gorerilla Mane || 25 || 50 || 2,750
+|-
+| {{ilink|Gorerilla Tail}} || Gorerilla Tail || 25 || 50 || 2,650
+|-
+| {{ilink|Gorger Antlers}} || Gorger Antlers || 10 || 20 || 2,250
+|-
+| {{ilink|Grappling Hook}} || Grappling Hook || 50 || 100 || 150
+|-
+| {{ilink|Greed Gland}} || Greed Gland || 25 || 50 || 800
+|-
+| {{ilink|Green Bandage}} || Green Bandage || 25 || 50 || 180
+|-
+| {{ilink|Half-Digested Stones}} || Half-Digested Stones || 250 || 500 || 40
+|-
+| {{ilink|Half-Eaten Brain}} || Half-Eaten Brain || 25 || 50 || 85
+|-
+| {{ilink|Hand}} || Hand || 25 || 50 || 1,450
+|-
+| {{ilink|Harpy Feathers}} || Harpy Feathers || 25 || 50 || 730
+|-
+| {{ilink|Head (Brachiodemon)}} || Head (Brachiodemon) || 25 || 50 || 3,500
+|-
+| {{ilink|Head (Many Faces)}} || Head (Many Faces) || 25 || 50 || 3,200
+|-
+| {{ilink|Headpecker Beak}} || Headpecker Beak || 25 || 50 || 2,800
+|-
+| {{ilink|Headpecker Feather}} || Headpecker Feather || 50 || 100 || 1,300
+|-
+| {{ilink|Heart Amphora}} || Heart Amphora || 27 || 45 || 930
+|-
+| {{ilink|Hellhound Slobber}} || Hellhound Slobber || 100 || 200 || 500
+|-
+| {{ilink|Hemp Rope}} || Hemp Rope || 50 || 100 || 350
+|-
+| {{ilink|Hideous Chunk}} || Hideous Chunk || 25 || 50 || 510
+|-
+| {{ilink|High Guard Flag}} || High Guard Flag || 25 || 50 || 550
+|-
+| {{ilink|High Guard Shoulderplates}} || High Guard Shoulderplates || 50 || 100 || 130
+|-
+| {{ilink|Holy Ash}} || Holy Ash || 100 || 200 || 160
+|-
+| {{ilink|Horoscope}} || Horoscope || 25 || 50 || 40
+|-
+| {{ilink|Human Teeth}} || Human Teeth || 10 || 20 || 2,000
+|-
+| {{ilink|Humongous Chunk}} || Humongous Chunk || 25 || 50 || 540
+|-
+| {{ilink|Hydra Head}} || Hydra Head || 25 || 50 || 600
+|-
+| {{ilink|Hydrophytes}} || Hydrophytes || 100 || 200 || 220
+|-
+| {{ilink|Ice Flower (Item)}} || Ice Flower (Item) || 250 || 500 || 370
+|-
+| {{ilink|Idol of the Forge}} || Idol of the Forge || 25 || 50 || 950
+|-
+| {{ilink|Infernal Heart}} || Infernal Heart || 25 || 50 || 2,100
+|-
+| {{ilink|Infernal Robe}} || Infernal Robe || 25 || 50 || 1,200
+|-
+| {{ilink|Infernoid Ember}} || Infernoid Ember || 25 || 50 || 160
+|-
+| {{ilink|Inkwell (Black)}}|| Inkwell (Black)|| 250 || 500 || 720
+|-
+| {{ilink|Instable Proto Matter}} || Instable Proto Matter || 50 || 100 || 300
+|-
+| {{ilink|Ivory Carving}} || Ivory Carving || 50 || 100 || 300
+|-
+| {{ilink|Jaws}} || Jaws || 10 || 20 || 3,900
+|-
+| {{ilink|Key to the Drowned Library}} || Key to the Drowned Library || 25 || 50 || 330
+|-
+| {{ilink|Kongra's Shoulderpad}} || Kongra's Shoulderpad || 100 || 200 || 100
+|-
+| {{ilink|Lamassu Hoof}} || Lamassu Hoof || 100 || 200 || 330
+|-
+| {{ilink|Lamassu Horn}} || Lamassu Horn || 50 || 100 || 240
+|-
+| {{ilink|Lancer Beetle Shell}} || Lancer Beetle Shell || 50 || 100 || 80
+|-
+| {{ilink|Lancet}} || Lancet || 25 || 50 || 90
+|-
+| {{ilink|Lavafungus Head}} || Lavafungus Head || 25 || 50 || 900
+|-
+| {{ilink|Lavafungus Ring}} || Lavafungus Ring || 100 || 200 || 390
+|-
+| {{ilink|Lavaworm Jaws}} || Lavaworm Jaws || 10 || 20 || 1,100
+|-
+| {{ilink|Lavaworm Spike Roots}} || Lavaworm Spike Roots || 50 || 100 || 600
+|-
+| {{ilink|Lavaworm Spikes}} || Lavaworm Spikes || 25 || 50 || 750
+|-
+| {{ilink|Lime Tart}} || Lime Tart || 10 || 20 || 1,870
+|-
+| {{ilink|Liodile Fang}} || Liodile Fang || 25 || 50 || 480
+|-
+| {{ilink|Lion Cloak Patch}} || Lion Cloak Patch || 50 || 100 || 190
+|-
+| {{ilink|Lion Crest}} || Lion Crest || 25 || 50 || 270
+|-
+| {{ilink|Lizard Tail}} || Lizard Tail || 25 || 50 || 95
+|-
+| {{ilink|Loose Prayer Beads}} || Loose Prayer Beads || 10 || 20 || --
+|-
+| {{ilink|Lost Basher's Spike}} || Lost Basher's Spike || 25 || 50 || 280
+|-
+| {{ilink|Lost Bracers}} || Lost Bracers || 25 || 50 || 140
+|-
+| {{ilink|Luminous Orb}} || Luminous Orb || 10 || 20 || 1,000
+|-
+| {{ilink|Lump of Earth}} || Lump of Earth || 250 || 500 || 130
+|-
+| {{ilink|Mad Froth}} || Mad Froth || 50 || 100 || 80
+|-
+| {{ilink|Magma Clump}} || Magma Clump || 100 || 200 || 570
+|-
+| {{ilink|Makara Fin}} || Makara Fin || 25 || 50 || 350
+|-
+| {{ilink|Makara Tongue}} || Makara Tongue || 25 || 50 || 320
+|-
+| {{ilink|Mammoth Tusk}} || Mammoth Tusk || 50 || 100 || 100
+|-
+| {{ilink|Manticore Ear}} || Manticore Ear || 25 || 50 || 310
+|-
+| {{ilink|Manticore Tail}} || Manticore Tail || 50 || 100 || 220
+|-
+| {{ilink|Mantosaurus Jaw}} || Mantosaurus Jaw || 25 || 50 || 2,800
+|-
+| {{ilink|Mega Dragon Heart}} || Mega Dragon Heart || 10 || 20 || 1,100
+|-
+| {{ilink|Mercurial Wing}} || Mercurial Wing || 50 || 100 || 2,500
+|-
+| {{ilink|Metal Jaw}} || Metal Jaw || 50 || 100 || 260
+|-
+| {{ilink|Miasmic Pustule}} || Miasmic Pustule || 100 || 200 || ?
+|-
+| {{ilink|Molten Dragon Essence}} || Molten Dragon Essence || 25 || 50 || 840
+|-
+| {{ilink|Moonspawn Headpiece}} || Moonspawn Headpiece || 10 || 20 || 900
+|-
+| {{ilink|Moonspawn Tentacle}} || Moonspawn Tentacle || 10 || 20 || 670
+|-
+| {{ilink|Mould Heart}} || Mould Heart || 10 || 20 || 2,100
+|-
+| {{ilink|Mould Robe}} || Mould Robe || 25 || 50 || 1,200
+|-
+| {{ilink|Mouldy Powder}} || Mouldy Powder || 50 || 100 || 200
+|-
+| {{ilink|Mummified Demon Finger}} || Mummified Demon Finger || 10 || 20 || 800
+|-
+| {{ilink|Mutated Bat Ear}} || Mutated Bat Ear || 25 || 50 || 420
+|-
+| {{ilink|Mutated Flesh}} || Mutated Flesh || 50 || 100 || 50
+|-
+| {{ilink|Mutated Rat Tail}} || Mutated Rat Tail || 25 || 50 || 150
+|-
+| {{ilink|Naga Archer Scales}} || Naga Archer Scales || 250 || 500 || 340
+|-
+| {{ilink|Naga Armring}} || Naga Armring || 25 || 50 || 390
+|-
+| {{ilink|Naga Earring}} || Naga Earring || 50 || 100 || 380
+|-
+| {{ilink|Naga Warrior Scales}} || Naga Warrior Scales || 250 || 500 || 340
+|-
+| {{ilink|Necromantic Core}} || Necromantic Core || 25 || 50 || 10,000
+|-
+| {{ilink|Necromantic Rust}} || Necromantic Rust || 100 || 200 || 390
+|-
+| {{ilink|Night Harpy Feathers}} || Night Harpy Feathers || 25 || 50 || 5,000
+|-
+| {{ilink|Nighthunter Wing}} || Nighthunter Wing || 250 || 500 || 2,000
+|-
+| {{ilink|Nimmersatt's Seal}} || Nimmersatt's Seal || 50 || 100 || 520
+|-
+| {{ilink|Odd Organ}} || Odd Organ || 50 || 100 || 410
+|-
+| {{ilink|Ogre Ear Stud}} || Ogre Ear Stud || 100 || 200 || 180
+|-
+| {{ilink|Old Girtablilu Carapace}} || Old Girtablilu Carapace || 25 || 50 || 570
+|-
+| {{ilink|Orcish Gear}} || Orcish Gear || 50 || 100 || 85
+|-
+| {{ilink|Orcish Toothbrush}} || Orcish Toothbrush || 25 || 50 || 750
+|-
+| {{ilink|Pair of Hellflayer Horns}} || Pair of Hellflayer Horns || 50 || 100 || 1,300
+|-
+| {{ilink|Paper Boat}} || Paper Boat || 25 || 50 || 800
+|-
+| {{ilink|Paper Plane}} || Paper Plane || 50 || 100 || 480
+|-
+| {{ilink|Piece of Draconian Steel}} || Piece of Draconian Steel || 10 || 20 || 3,000
+|-
+| {{ilink|Piece of Frozen Night}} || Piece of Frozen Night || 29 || 42 || 680
+|-
+| {{ilink|Piece of Hell Steel}} || Piece of Hell Steel || 10 || 20 || 500
+|-
+| {{ilink|Piece of Warrior Armor}} || Piece of Warrior Armor || 10 || 20 || 50
+|-
+| {{ilink|Pirat's Tail}} || Pirat's Tail || 50 || 100 || 180
+|-
+| {{ilink|Pirate Coin}} || Pirate Coin || 250 || 500 || 110
+|-
+| {{ilink|Plasma Pearls}} || Plasma Pearls || 50 || 100 || 250
+|-
+| {{ilink|Plasmatic Lightning}} || Plasmatic Lightning || 50 || 100 || 270
+|-
+| {{ilink|Poisoned Fang}} || Poisoned Fang || 100 || 200 || 130
+|-
+| {{ilink|Pool of Chitinous Glue}} || Pool of Chitinous Glue || 50 || 100 || 480
+|-
+| {{ilink|Pot of Orcish Warpaint}} || Pot of Orcish Warpaint || 25 || 50 || 1,150
+|-
+| {{ilink|Prehemoth Claw}} || Prehemoth Claw || 50 || 100 || 2,300
+|-
+| {{ilink|Prehemoth Horns}} || Prehemoth Horns || 25 || 50 || 3,000
+|-
+| {{ilink|Pressed Flower}} || Pressed Flower || 10 || 20 || 570
+|-
+| {{ilink|Pulverized Ore}} || Pulverized Ore || 50 || 100 || 400
+|-
+| {{ilink|Pyrophyte Seed Pod}} || Pyrophyte Seed Pod || 10 || 20 || 720
+|-
+| {{ilink|Quara Bone}} || Quara Bone || 25 || 50 || 500
+|-
+| {{ilink|Quara Eye}} || Quara Eye || 100 || 200 || 350
+|-
+| {{ilink|Quara Pincers}} || Quara Pincers || 100 || 200 || 410
+|-
+| {{ilink|Quara Tentacle}} || Quara Tentacle || 100 || 200 || 140
+|-
+| {{ilink|Rat Family Painting}} || Rat Family Painting || 5 || 10 || ?
+|-
+| {{ilink|Raw Meat}} || Raw Meat || 100 || 200 || --
+|-
+| {{ilink|Red Goanna Scale}} || Red Goanna Scale || 50 || 100 || 270
+|-
+| {{ilink|Red Hair Dye}} || Red Hair Dye || 50 || 100 || 40
+|-
+| {{ilink|Resin Parasite}} || Resin Parasite || 10 || 20 || 1,450
+|-
+| {{ilink|Resinous Fish Fin}} || Resinous Fish Fin || 10 || 20 || 1,250
+|-
+| {{ilink|Rhindeer Antlers}} || Rhindeer Antlers || 25 || 50 || 680
+|-
+| {{ilink|Ripptor Claw}} || Ripptor Claw || 25 || 50 || 2,600
+|-
+| {{ilink|Ripptor Scales}} || Ripptor Scales || 25 || 50 || 1,200
+|-
+| {{ilink|Ritual Bone Knife}} || Ritual Bone Knife || 25 || 50 || 820
+|-
+| {{ilink|Ritual Tooth}} || Ritual Tooth || 25 || 50 || 135
+|-
+| {{ilink|Rod (Creature Product)}} || Rod (Creature Product) || 25 || 50 || 2,200
+|-
+| {{ilink|Roots}} || Roots || 25 || 50 || 1,200
+|-
+| {{ilink|Rotten Feather}} || Rotten Feather || 10 || 20 || 120
+|-
+| {{ilink|Rotten Piece of Cloth}} || Rotten Piece of Cloth || 100 || 200 || 30
+|-
+| {{ilink|Rotten Roots}} || Rotten Roots || 25 || 50 || 3,800
+|-
+| {{ilink|Rotten Vermin Ichor}} || Rotten Vermin Ichor || 5 || 10 || 4,500
+|-
+| {{ilink|Sabretooth Fur}} || Sabretooth Fur || 50 || 100 || 2,500
+|-
+| {{ilink|Sandcrawler Shell}} || Sandcrawler Shell || 10 || 20 || 20
+|-
+| {{ilink|Scale of Corruption}} || Scale of Corruption || 25 || 50 || 680
+|-
+| {{ilink|Scarab Pincers}} || Scarab Pincers || 50 || 100 || 280
+|-
+| {{ilink|Scorpion Charm}} || Scorpion Charm || 10 || 20 || 620
+|-
+| {{ilink|Scroll of Heroic Deeds}} || Scroll of Heroic Deeds || 25 || 50 || 230
+|-
+| {{ilink|Scythe Leg}} || Scythe Leg || 25 || 50 || 450
+|-
+| {{ilink|Sealing Wax}} || Sealing Wax || 25 || 50 || 620
+|-
+| {{ilink|Shaggy Tail}} || Shaggy Tail || 50 || 100 || 25
+|-
+| {{ilink|Shamanic Talisman}} || Shamanic Talisman || 25 || 50 || 200
+|-
+| {{ilink|Shark Fins}} || Shark Fins || 50 || 100 || 250
+|-
+| {{ilink|Shimmering Beetles}} || Shimmering Beetles || 100 || 200 || 150
+|-
+| {{ilink|Shiny Stone}} || Shiny Stone || 50 || 100 || 500
+|-
+| {{ilink|Silencer Resonating Chamber}} || Silencer Resonating Chamber || 50 || 100 || 600
+|-
+| {{ilink|Silken Bookmark}} || Silken Bookmark || 250 || 500 || 1,300
+|-
+| {{ilink|Silver Moon Coin}} || Silver Moon Coin || 10 || 20 || 11,000
+|-
+| {{ilink|Silver Poniard}} || Silver Poniard || 10 || 20 || 2,000
+|-
+| {{ilink|Sineater Wing}} || Sineater Wing || 10 || 20 || 2,100
+|-
+| {{ilink|Single Human Eye}} || Single Human Eye || 50 || 100 || 1,000
+|-
+| {{ilink|Skull Fetish}} || Skull Fetish || 50 || 100 || 250
+|-
+| {{ilink|Slimy Leaf Tentacle}} || Slimy Leaf Tentacle || 100 || 200 || 320
+|-
+| {{ilink|Small Flask of Eyedrops}} || Small Flask of Eyedrops || 25 || 50 || 95
+|-
+| {{ilink|Small Notebook}} || Small Notebook || 10 || 20 || 480
+|-
+| {{ilink|Small Treasure Chest}} || Small Treasure Chest || 10 || 20 || 500
+|-
+| {{ilink|Small Tropical Fish}} || Small Tropical Fish || 10 || 20 || 380
+|-
+| {{ilink|Spark Sphere}} || Spark Sphere || 50 || 100 || 350
+|-
+| {{ilink|Sparkion Claw}} || Sparkion Claw || 50 || 100 || 290
+|-
+| {{ilink|Sparkion Legs}} || Sparkion Legs || 50 || 100 || 310
+|-
+| {{ilink|Sparkion Stings}} || Sparkion Stings || 50 || 100 || 280
+|-
+| {{ilink|Sparkion Tail}} || Sparkion Tail || 50 || 100 || 300
+|-
+| {{ilink|Spellsinger's Seal}} || Spellsinger's Seal || 50 || 100 || 280
+|-
+| {{ilink|Sphinx Tiara}} || Sphinx Tiara || 25 || 50 || 360
+|-
+| {{ilink|Spiked Bracers}} || Spiked Bracers || 25 || 50 || 1,360
+|-
+| {{ilink|Spiked Gorget}} || Spiked Gorget || 25 || 50 || 850
+|-
+| {{ilink|Spiked Iron Ball}} || Spiked Iron Ball || 25 || 50 || 100
+|-
+| {{ilink|Spitter Nose}} || Spitter Nose || 50 || 100 || 340
+|-
+| {{ilink|Staff Piece}} || Staff Piece || 25 || 50 || 560
+|-
+| {{ilink|Stag Parchment}} || Stag Parchment || 25 || 50 || 3,000
+|-
+| {{ilink|Stalking Seeds}} || Stalking Seeds || 100 || 200 || 1,800
+|-
+| {{ilink|Stampor Talons}} || Stampor Talons || 25 || 50 || 150
+|-
+| {{ilink|Star Ink}} || Star Ink || 25 || 50 || 1,250
+|-
+| {{ilink|Stone Wing}} || Stone Wing || 50 || 100 || 120
+|-
+| {{ilink|Stonerefiner's Skull}} || Stonerefiner's Skull || 100 || 200 || 100
+|-
+| {{ilink|Strange Substance}} || Strange Substance || 50 || 100 || 810
+|-
+| {{ilink|Streaked Devourer Eyes}} || Streaked Devourer Eyes || 50 || 100 || 500
+|-
+| {{ilink|Streaked Devourer Legs}} || Streaked Devourer Legs || 25 || 50 || 600
+|-
+| {{ilink|Streaked Devourer Maw}} || Streaked Devourer Maw || 100 || 200 || 400
+|-
+| {{ilink|Striped Fur}} || Striped Fur || 100 || 200 || 50
+|-
+| {{ilink|Sulphider Shell}} || Sulphider Shell || 100 || 200 || 2,200
+|-
+| {{ilink|Sulphur Powder}} || Sulphur Powder || 250 || 500 || 1,900
+|-
+| {{ilink|Sulphurous Stone}} || Sulphurous Stone || 50 || 100 || 100
+|-
+| {{ilink|Swarmer Antenna}} || Swarmer Antenna || 50 || 100 || 130
+|-
+| {{ilink|Tail of Corruption}} || Tail of Corruption || 25 || 50 || 240
+|-
+| {{ilink|Tatty Robe}} || Tatty Robe || 25 || 50 || --
+|-
+| {{ilink|Telescope Eye}} || Telescope Eye || 10 || 20 || 1,600
+|-
+| {{ilink|Terramite Legs}} || Terramite Legs || 50 || 100 || 60
+|-
+| {{ilink|Thorn}} || Thorn || 100 || 200 || 100
+|-
+| {{ilink|Toe Nails}} || Toe Nails || 25 || 50 || 4,500
+|-
+| {{ilink|Tooth File}} || Tooth File || 10 || 20 || 60
+|-
+| {{ilink|Torn Page}} || Torn Page || 50 || 100 || 340
+|-
+| {{ilink|Trapped Bad Dream Monster}} || Trapped Bad Dream Monster || 100 || 200 || 900
+|-
+| {{ilink|Tremendous Tyrant Head}} || Tremendous Tyrant Head || 10 || 20 || 930
+|-
+| {{ilink|Tremendous Tyrant Shell}} || Tremendous Tyrant Shell || 25 || 50 || 740
+|-
+| {{ilink|Tunnel Tyrant Head}} || Tunnel Tyrant Head || 100 || 200 || 500
+|-
+| {{ilink|Tunnel Tyrant Shell}} || Tunnel Tyrant Shell || 100 || 200 || 700
+|-
+| {{ilink|Two-Headed Turtle Heads}} || Two-Headed Turtle Heads || 25 || 50 || 460
+|-
+| {{ilink|Undertaker Fangs}} || Undertaker Fangs || 100 || 200 || 2,700
+|-
+| {{ilink|Unholy Bone}} || Unholy Bone || 266 || 408 || 480
+|-
+| {{ilink|Vampire's Cape Chain}} || Vampire's Cape Chain || 25 || 50 || 150
+|-
+| {{ilink|Varnished Diremaw Brainpan}} || Varnished Diremaw Brainpan || 25 || 50 || 750
+|-
+| {{ilink|Varnished Diremaw Legs}} || Varnished Diremaw Legs || 25 || 50 || 670
+|-
+| {{ilink|Vein of Ore}} || Vein of Ore || 250 || 500 || 330
+|-
+| {{ilink|Venison}} || Venison || 50 || 100 || 55
+|-
+| {{ilink|Vibrant Heart}} || Vibrant Heart || 10 || 20 || 2,100
+|-
+| {{ilink|Vibrant Robe}} || Vibrant Robe || 10 || 20 || 1,200
+|-
+| {{ilink|Volatile Proto Matter}} || Volatile Proto Matter || 50 || 100 || 300
+|-
+| {{ilink|Wardragon Claw}} || Wardragon Claw || 50 || 100 || 550
+|-
+| {{ilink|Wardragon Tooth}} || Wardragon Tooth || 50 || 100 || 730
+|-
+| {{ilink|Waspoid Claw}} || Waspoid Claw || 25 || 50 || 320
+|-
+| {{ilink|Weaver's Wandtip}} || Weaver's Wandtip || 50 || 100 || 250
+|-
+| {{ilink|Werebadger Claws}} || Werebadger Claws || 100 || 200 || 160
+|-
+| {{ilink|Werebadger Skull}} || Werebadger Skull || 100 || 200 || 185
+|-
+| {{ilink|Werebear Fur}} || Werebear Fur || 100 || 200 || 185
+|-
+| {{ilink|Werebear Skull}} || Werebear Skull || 100 || 200 || 195
+|-
+| {{ilink|Wereboar Tusks}} || Wereboar Tusks || 100 || 200 || 165
+|-
+| {{ilink|Werecrocodile Tongue}} || Werecrocodile Tongue || 100 || 200 || 570
+|-
+| {{ilink|Werefox Tail}} || Werefox Tail || 100 || 200 || 200
+|-
+| {{ilink|Werehyaena Nose}} || Werehyaena Nose || 50 || 100 || 220
+|-
+| {{ilink|Werehyaena Talisman}} || Werehyaena Talisman || 10 || 20 || 350
+|-
+| {{ilink|Werepanther Claw}} || Werepanther Claw || 50 || 100 || 280
+|-
+| {{ilink|Weretiger Tooth}} || Weretiger Tooth || 100 || 200 || 490
+|-
+| {{ilink|Werewolf Fur}} || Werewolf Fur || 50 || 100 || 380
+|-
+| {{ilink|Widow's Mandibles}} || Widow's Mandibles || 50 || 100 || 110
+|-
+| {{ilink|Wild Flowers}} || Wild Flowers || 50 || 100 || 120
+|-
+| {{ilink|Wimp Tooth Chain}} || Wimp Tooth Chain || 50 || 100 || 120
+|-
+| {{ilink|Winged Tail}} || Winged Tail || 10 || 20 || 800
+|-
+| {{ilink|Witch Broom}} || Witch Broom || 50 || 100 || 60
+|-
+| {{ilink|Worm Sponge}} || Worm Sponge || 10 || 20 || 4,200
+|-
+| {{ilink|Yapunac Dagger}} || Yapunac Dagger || 50 || 100 || 240
+|-
+| {{ilink|Zaogun Flag}} || Zaogun Flag || 25 || 50 || 600
+|-
+| {{ilink|Zaogun Shoulderplates}} || Zaogun Shoulderplates || 50 || 100 || 150
+|}
+== Helmets ==
+{| class="wikitable sortable"
+!  !! Name !! Min !! Max !!  NPC Buy Price
+|-
+| {{ilink|Glacier Mask}} || Glacier Mask || 50 || 100 || 2,500
+|-
+| {{ilink|Lightning Headband}} || Lightning Headband || 25 || 50 || 2,500
+|-
+| {{ilink|Magma Monocle}} || Magma Monocle || 10 || 20 || 2,500
+|-
+| {{ilink|Rubber Cap}} || Rubber Cap || 10 || 20 || 11,000
+|-
+| {{ilink|Strange Helmet}} || Strange Helmet || 10 || 20 || 500
+|-
+| {{ilink|Terra Hood}} || Terra Hood || 100 || 200 || 2,500
+|-
+| {{ilink|Wood Cape}} || Wood Cape || 10 || 20 || 5,000
+|} 
+== Legs ==
+{| class="wikitable sortable"
+! !! Name !! Min. Required !! Max. Required !! NPC Buy Price
+|-
+| {{ilink|Alloy Legs}} || Alloy Legs || 10 || 20 || 11,000
+|-
+| {{ilink|Golden Legs}} || Golden Legs || 5 || 10 || 30,000
+|-
+| {{ilink|Knight Legs}} || Knight Legs || 25 || 50 || 5,000
+|-
+| {{ilink|Plate Legs}} || Plate Legs || 100 || 200 || 115
+|-
+| {{ilink|Wereboar Loincloth}} || Wereboar Loincloth || 10 || 20 || 1,500
+|}
+== Others ==
+{| class="wikitable sortable"
+! !! Name !! Min. Required !! Max. Required
+|-
+| {{ilink|Exalted Core}} || Exalted Core || 5 || 10
+|-
+| {{ilink|Sliver}} || Sliver || 50 || 100
+|}
+== Shields ==
+{| class="wikitable sortable"
+! !! Name !! Min. Required !! Max. Required !! NPC Buy Price
+|-
+| {{ilink|Battle Shield}} || Battle Shield || 25 || 50 || 95
+|-
+| {{ilink|Black Shield}} || Black Shield || 10 || 20 || 800
+|-
+| {{ilink|Dark Shield}} || Dark Shield || 25 || 50 || 400
+|-
+| {{ilink|Guardian Shield}} || Guardian Shield || 50 || 100 || 2,000
+|-
+| {{ilink|Mino Shield}} || Mino Shield || 100 || 200 || 3,000
+|-
+| {{ilink|Spellbook of Mind Control}} || Spellbook of Mind Control || 10 || 20 || 13,000
+|-
+| {{ilink|Wooden Spellbook}} || Wooden Spellbook || 10 || 20 || 12,000
+|}
+== Weapons ==
+{| class="wikitable sortable"
+! !! Name !! Min. Required !! Max. Required !! NPC Buy
+|-
+| {{ilink|Angelic Axe}} || Angelic Axe || 10 || 20 || 5,000
+|-
+| {{ilink|Bone Club}} || Bone Club || 25 || 50 || 5
+|-
+| {{ilink|Bonebreaker}} || Bonebreaker || 10 || 20 || 10,000
+|-
+| {{ilink|Broadsword}} || Broadsword || 10 || 20 || 500
+|-
+| {{ilink|Chaos Mace}} || Chaos Mace || 10 || 20 || 9,000
+|-
+| {{ilink|Combat Knife}} || Combat Knife || 10 || 20 || 1
+|-
+| {{ilink|Crystal Crossbow}} || Crystal Crossbow || 10 || 20 || 35,000
+|-
+| {{ilink|Crystal Mace}} || Crystal Mace || 10 || 20 || 12,000
+|-
+| {{ilink|Crystal Sword}} || Crystal Sword || 25 || 50 || 600
+|-
+| {{ilink|Crystalline Sword}} || Crystalline Sword || 10 || 20 || 
+|-
+| {{ilink|Diamond Sceptre}} || Diamond Sceptre || 50 || 100 || 3,000
+|-
+| {{ilink|Double Axe}} || Double Axe || 25 || 50 || 260
+|-
+| {{ilink|Dragon Hammer}} || Dragon Hammer || 10 || 20 || 2,000
+|-
+| {{ilink|Dragon Slayer}} || Dragon Slayer || 10 || 20 || 15,000
+|-
+| {{ilink|Fire Axe}} || Fire Axe || 10 || 20 || 8,000
+|-
+| {{ilink|Glooth Axe}} || Glooth Axe || 10 || 20 || 1,500
+|-
+| {{ilink|Glooth Blade}} || Glooth Blade || 10 || 20 || 1,500
+|-
+| {{ilink|Glooth Club}} || Glooth Club || 10 || 20 || 1,500
+|-
+| {{ilink|Glorious Axe}} || Glorious Axe || 25 || 50 || 3,000
+|-
+| {{ilink|Golden Sickle}} || Golden Sickle || 50 || 100 || 1,000
+|-
+| {{ilink|Halberd}} || Halberd || 50 || 100 || 400
+|-
+| {{ilink|Heavy Machete}} || Heavy Machete || 10 || 20 || 90
+|-
+| {{ilink|Heavy Trident}} || Heavy Trident || 10 || 20 || 2,000
+|-
+| {{ilink|Knife}} || Knife || 50 || 100 || 1
+|-
+| {{ilink|Knight Axe}} || Knight Axe || 25 || 50 || 2,000
+|-
+| {{ilink|Mammoth Whopper}} || Mammoth Whopper || 10 || 20 || 300
+|-
+| {{ilink|Mercenary Sword}} || Mercenary Sword || 10 || 20 || 12,000
+|-
+| {{ilink|Metal Bat}} || Metal Bat || 10 || 20 || 9,000
+|-
+| {{ilink|Mino Lance}} || Mino Lance || 10 || 20 || 7,000
+|-
+| {{ilink|Orcish Axe}} || Orcish Axe || 25 || 50 || 350
+|-
+| {{ilink|Ornate Crossbow}} || Ornate Crossbow || 10 || 20 || 12,000
+|-
+| {{ilink|Ratana}} || Ratana || 25 || 50 || 500
+|-
+| {{ilink|Relic Sword}} || Relic Sword || 10 || 20 || 25,000
+|-
+| {{ilink|Ripper Lance}} || Ripper Lance || 10 || 20 || 500
+|-
+| {{ilink|Scimitar}} || Scimitar || 25 || 50 || 150
+|-
+| {{ilink|Spiky Club}} || Spiky Club || 10 || 20 || 300
+|-
+| {{ilink|Swampling Club}} || Swampling Club || 25 || 50 || 40
+|-
+| {{ilink|Taurus Mace}} || Taurus Mace || 10 || 20 || 500
+|-
+| {{ilink|Titan Axe}} || Titan Axe || 25 || 50 || 4,000
+|-
+| {{ilink|Vile Axe}} || Vile Axe || 10 || 20 || 30,000
+|-
+| {{ilink|War Axe}} || War Axe || 10 || 20 || 12,000
+|}

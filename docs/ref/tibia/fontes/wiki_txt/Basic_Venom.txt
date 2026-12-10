@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Venom
+| actualname    = Basic Venom
+| prefix        = Basic
+| type          = Venom
+| category      = Earth Damage
+| effect        = {{Imbuement Effect/Venom|10%}}
+| slots         = swords, clubs, axes, bows, crossbows, fists
+| astralsources = Swamp Grass: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Venom Scroll}}{{Ilink|Basic Venom Scroll}}
+}}

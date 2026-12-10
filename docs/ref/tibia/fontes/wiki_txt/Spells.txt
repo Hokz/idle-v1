@@ -1,0 +1,40 @@
+{{protected|this page is vulnerable to vandalism since it is a gateway to a lot of other pages}}
+== Overview ==
+Spells are magical syntaxes that, once cast, will consume some mana in order to produce the desired effect.
+All spells require a certain amount of mana every time they are used, and also have a minimum level requirement. In addition to these restrictions, some spells can only be used by certain vocations.
+You cannot use spells too rapidly, as the client will tell you that you are exhausted if you try to cast a spell too often. Note that you will not get muted for quickly casting spells, but you cannot cast spells while muted.
+The skills of the magic user have a direct impact upon the effectiveness of most spells and runes. While your Magic Level has the largest impact upon the effect of spells, it is also effected by your level, but to a lesser degree.
+Spells are useful for many different things. With spells, you can do almost anything from summoning a horde of skeletons to fight by your side, to generating magical light to illuminate your path.
+There are two types of spells: Instant Spells, which give a direct result, and Rune Spells, which turn a Blank Rune into a spell rune.
+If you are interested in a developed study of spellwords, take time to check the Magic Syllables page.
+== Instant Spells ==
+The following spells have an instant effect.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Instant Spells
+| notcategory=Deprecated
+| notcategory=Rune Spells
+| noresultsheader=There are no instant spells in TibiaWiki.
+| namespace=
+| allowcachedresults=true
+| include={{DPLPARM Spell.include}}
+| table={{DPLPARM Spell.table}}
+| tablerow={{DPLPARM Spell.tablerow}}
+}}
+== Rune Spells ==
+The following spells can turn a Blank Rune into one or more spell runes.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rune Spells
+| notcategory=deprecated
+| notcategory=deprecated-ts
+| allowcachedresults=true
+| noresultsheader=There are no rune spells in TibiaWiki.
+| uses=Template:Infobox_Spell
+| namespace=
+| include={{DPLPARM RuneSpell.include}}
+| table={{DPLPARM RuneSpell.table}}
+| tablerow={{DPLPARM RuneSpell.tablerow}}
+}}

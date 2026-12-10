@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Cloud Fabric
+| actualname    = Powerful Cloud Fabric
+| prefix        = Powerful
+| type          = Cloud Fabric
+| category      = Energy Damage
+| effect        = {{Imbuement Effect/Cloud Fabric|15%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Wyvern Talisman: 20, Crawler Head Plating: 15, Wyrm Scale: 10
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating Lloyd during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Cloud Fabric Scroll}}{{Ilink|Powerful Cloud Fabric Scroll}}
+}}

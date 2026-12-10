@@ -1,0 +1,30 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 13.11.12997
+| date           = February 7, 2023
+| newsid         = 7176
+| previous       = 13.11.12992
+| next           = 13.12.13005
+| previousmajor  = 13.10.12852
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     = * Balance changes to Gnomprona
+** Slightly raised the damage scaling with increasing hazard level, including damage dealt through megacrits
+** Slightly decreased the loot and XP scaling with increasing hazard level
+** Lowered the spawn chance of the Plunder Patriarch. The higher the hazard level, the stronger the reduction. For hazard 10, this means 25% less spawn on average.
+* Adjustments on Exaltation Forge:
+** The number of Exalted Cores required to perform a transfer has changed from static to dynamically increasing costs
+** To make it more challenging, we have significantly increased the HP and damage values of influenced and fiendish creatures
+** We have increased the maximum number of fiends that can be present at the same time from 3 to 4 and reduced the spawn time from 300 seconds to 270 seconds
+** The number of Slivers is no longer static but depends on the difficulty of the creature. Higher difficulty equals a higher yield
+** The control button for the Exaltation Forge gets a golden highlight when the character's dust amount has reached the maximum
+** The maximum unlockable Dust limit has been increased from 225 to 325
+* New Opulent furniture aswell as other decorative items were added to the game, but only became available in the store on {{OfficialNewsArchive|7141|February 10, 2023}}. 
+* 
+| artwork        = 
+| notes          =
+| galleries      =
+}}

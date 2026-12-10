@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Lich Shroud
+| actualname    = Basic Lich Shroud
+| prefix        = Basic
+| type          = Lich Shroud
+| category      = Death Damage
+| effect        = {{Imbuement Effect/Lich Shroud|2%}}
+| slots         = armors, shields, spellbooks 
+| astralsources = Flask of Embalming Fluid: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Lich Shroud Scroll}}{{Ilink|Basic Lich Shroud Scroll}}
+}}

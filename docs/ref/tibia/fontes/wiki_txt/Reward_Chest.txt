@@ -1,0 +1,151 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Reward Chest
+| article       = a
+| itemid        = 19250
+| objectclass   = Utilities
+| primarytype   = Utilities
+| flavortext    = This chest contains your rewards earned in battles.
+| implemented   = 10.20
+| volume        = 32
+| immobile      = yes
+| walkable      = no
+| pickupable    = no
+| usable        = yes
+| location      = Adventurers' Guild ground floor, near Zethra.
+| notes         = Reward Containers that weren't looted from a corpse will appear inside this chest. Once every item inside a container is taken, it will disappear from the chest.
+| notes2        = Bosses and other creatures whose loot is part of the Reward Chest system include:
+* Alptramun
+* An Observer Eye
+* Ancient Lion Knight
+* Ancient Spawn of Morgathla
+* Anomaly
+* Bibby Bloodbath
+* Bragrumol
+* Brain Head
+* Brokul
+* Bullwark
+* Chizzoron the Distorter
+* Count Vlarkorth
+* Custodian
+* Deep Terror
+* Drume
+* Duke Krule
+* Earl Osam
+* Empowered Glooth Horror
+* Eradicator
+* Essence of Malice
+* Faceless Bane
+* Fat Porker
+* Feroxa
+* Ferumbras Mortal Shell
+* Ferumbras
+* Fugue
+* Furyosa
+* Gaffir
+* Gaz'haragoth
+* Ghazbaran
+* Ghulosh
+* Glooth Bomb
+* Gorzindel
+* Goshnar's Cruelty
+* Goshnar's Greed
+* Goshnar's Hatred
+* Goshnar's Malice
+* Goshnar's Megalomania
+* Goshnar's Spite
+* Grand Canon Dominus
+* Grand Chaplain Gaunder
+* Grand Commander Soeren
+* Grand Master Oberon
+* Great Timedisplaced Anomaly
+* Guard Captain Quaid
+* Hirintror
+* Irgix the Flimsy
+* Izcandar Champion of Summer
+* Izcandar Champion of Winter
+* Jaul
+* Katex Blood Tongue
+* King Zelos
+* Lady Tenebris
+* Last Planegazer
+* Lloyd
+* Lokathmor
+* Lord Azaram
+* Mad Mage
+* Major Timedisplaced Anomaly
+* Malofur Mangrinder
+* Mawhawk
+* Maxxenius
+* Mazzinor
+* Megasylvan Yselda
+* Melting Frozen Horror
+* Minor Timedisplaced Anomaly
+* Moohtant Wallbreaker
+* Morgaroth
+* Mozradek
+* Obujos
+* Ocyakao
+* Orger Treasure (battle against King Chuck)
+* Omrafir
+* Orshabaal
+* Outburst
+* Piñata Dragons
+* Plagueroot
+* Preceptor Lazare
+* Professor Maxxen
+* Ragiaz
+* Raging Mage
+* Ratmiral Blackwhiskers
+* Ravenous Hunger
+* Realityquake
+* Reflection of Mawhawk
+* Reflection of Obujos
+* Reflection of a Mage
+* Retros Treasure (battle against Lord Retro)
+* Rupture
+* Scarlett Etzel
+* Shlorg
+* Sir Baeloc
+* Soul of Dragonking Zyrtarch
+* Srezz Yellow Eyes
+* Tanjis
+* Tentugly's Head
+* Thaian
+* The Abomination
+* The Baron from Below
+* The Brainstealer
+* The Count of the Core
+* The Dread Maiden
+* The Duke of the Depths
+* The Enraged Thorn Knight
+* The False God
+* The Fear Feaster
+* The Last Lore Keeper
+* The Mutated Pumpkin
+* The Nightmare Beast
+* The Pale Count
+* The Pale Worm
+* The Percht Queen
+* The Sandking
+* The Scourge of Oblivion
+* The Souldespoiler
+* The Source of Corruption
+* The Time Guardian
+* The Unarmored Voidborn
+* The Unwelcome
+* The Welter
+* Timedisplaced Anomaly
+* Tremor Worm
+* Tyrn
+* Unaz the Mean
+* Urmahlullu the Weakened
+* Utua Stone Sting
+* Vok the Freakish
+* Weakened Shlorg
+* White Pale
+* World Devourer
+* Xogixath
+* Yirkas Blue Scales
+* Zulazza the Corruptor
+* Zushuka
+}}

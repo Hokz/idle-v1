@@ -1,0 +1,33 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.23.cfa1fb
+| date             = March 10, 2026
+| primarytype      = Patch
+| newsid           = 
+| secondarytype    = 
+| image            = 
+| previous         = 15.23.bd141c
+| next             = 15.23.05daf3
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue where some bosses from the Order of the Cobra quest had no loot messages.
+* Fixed an issue where sounds would mute too early at low values of master volume and sound options.
+* Fixed an issue where players using the boat to reach Cobra Bastion ended up outside the protection zone. The protection zone has been expanded accordingly.
+* Fixed an issue where the lever for Ragiaz displayed the wrong message when the boss was occupied.
+* Fixed an issue where Santa Claus blocked players at Gray Beach depot.
+* Fixed an issue where players could be pushed to the teleporter of the Soulpit lever room.
+* NPC Tarak now also transports free account characters.
+* Fixed an issue where Essence of Malice was spawning twice.
+* Fixed an issue where the monk was unable to enter various special areas due to soil restriction.
+* Fixed an issue where players were receiving double damage from mould tracks during the boss fight against Murcion.
+* Fixed an issue where the quest log did not display the correct description for completed quests. Instead of the text of the last quest step, it showed the text of the penultimate quest step.
+* Fixed an issue with the Loot Analyser that caused it to display data older than 60 minutes.
+* Fixed an issue where kills from an early stage of Feroxa gave loot.
+* A number of smaller problems like map and NPC bugs, typos and minor graphical issues have been fixed.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

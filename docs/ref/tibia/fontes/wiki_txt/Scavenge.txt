@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Scavenge
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = Enhances your chances to successfully skin/dust a skinnable/dustable creature by 60% / 90% / 120%.
+| implemented   = 11.50.6055
+| notes         = This charm improves the chance of having success when skinning or dusting corpses of the skinnable/dustable creature this charm is assigned to. For example, if the success chance is originally 5%, it becomes 8/9.5/11% after assigning the charm.
+Note that this charm is rather useful when attempting to skin the rare spawning Albino Dragon for its valuable Albino Dragon Leather. Also, if used for skinning Dragons, you can earn a decent profit if the Green Dragon Leathers are going for 4-5k each on your Server.
+| history       = Since Update 11.70, this charm's effect also applies to dusting.
+With the Summer 2020 Update, this charms effect was adjusted from 10% to 25% and its cost was decreased from 1500 to 800 charm points.
+| status        = active
+}}

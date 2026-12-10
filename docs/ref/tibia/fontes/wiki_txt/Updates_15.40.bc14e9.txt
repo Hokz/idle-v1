@@ -1,0 +1,35 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = Winter Update 2026
+| implemented      = 15.40.bc14e9
+| date             = November 30, 2026
+| newsid           = 9067
+| previous         = 
+| next             = 
+| previousmajor    = 15.30.a30dad
+| nextmajor        = 
+| primarytype      = Major
+| secondarytype    = Winter
+| image            = Greed Elemental.gif
+| summary          = 
+| teasers          = 
+# {{OfficialNewsArchive|8999|One for the Stray}}
+# {{OfficialNewsArchive|8998|Fresh Daily Rewards and Streak Bonus}}
+# {{OfficialNewsArchive|9004|The Challenger - Quality is Lifes}}
+# {{OfficialNewsArchive|9027|Clinical Observations on Men-acing Delusions}}
+| itemsections     = {{ItemDPLs|15.40.bc14e9|Weapons|Quivers|Helmets|Legs|Shields|Spellbooks|Boots|Rings|Containers|Soul Cores|Decorations|Creature Products}}
+| changelist       = * New quest Banner's Return
+** You follow the story of Captain Marie-Denise Banner, discovering a new volcanic landmass and its lore, the "Onyx Massif", unveiling what is brewing there.
+** You can experience the quest in a more non-linear, flexible way, unlocking new routes and shortcuts as you progress.
+** Three new hunting grounds available in this area:
+*** Onyx Massif: This is where your journey on the new island begins. With a manageable monster density, it's the perfect place to test the waters (or fires, in this case) and see whether you can survive encounters with the gruesome omega knights. Its difficulty is slightly below that of the Bloodfire Gorge on the Isle of Ada.
+*** Darkfire Gorge: This hunting ground makes up a large part of the new island. Its higher monster density and open surroundings allow for more efficient hunts against the omega knights, but also make those hunts more dangerous. The difficulty is slightly above that of the Bloodfire Gorge on the Isle of Ada.
+*** Red Gullet: This is the heart of the island. Here, you will encounter stronger omega knights, known as the Builders. Although monster density is lower than in the Darkfire Gorge, the Builders' offensive and defensive capabilities more than make up for it, making Red Gullet the most challenging of the three hunting grounds. The difficulty also depends on the players' scorch level. Those who struggle in either of the other two hunting grounds will have a hard time here.
+** New equipment for lower body parts, a new outfit and achievements
+** An Archfoe boss that can be fought repeatedly with adjustable difficulty and a pity tracker that applies only your first drop, after that only the base drop chance applies.
+** Quest and new areas require Premium and the completion of The Order of the Stag Quest.
+| artwork          = 
+| notes            = 
+| video            = 
+| galleries        = 
+{{Anchor|Creature Cards}}
+}}

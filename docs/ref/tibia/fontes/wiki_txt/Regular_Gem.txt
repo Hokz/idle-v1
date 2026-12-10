@@ -1,0 +1,10 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 13.30.14423
+}}
+The Regular Gems should primarily be found by defeating Archfoe bosses with co-op loot, but can also drop from fiendish monsters. There are four types and they are used in the Gem Atelier:
+*  Mystic Gem for druids
+*  Sage Gem for sorcerers
+*  Marksman Gem for paladins
+*  Guardian Gem for knights
+*  Spiritualist Gem for monks
+{{Disambig}}

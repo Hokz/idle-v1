@@ -1,0 +1,118 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 10.50
+}}
+The Varying Monster Spawn system was implemented with the Summer Update 2014. The first areas where it was applied were Oramond and Dawnport. It is a spawn that generates Creatures from a predefined set of more than one creature. For example, a Dawnport varying monster spawn may select from a set of either a Troll-Trained Salamander or a Mountain Troll. Each time a creature spawns, the type is chosen from this set. This creates a more dynamic environment as strategies may not always apply depending on the selected creatures.
+Some bosses also use this strategy. Players can influence their respawn chance by repeatedly killing the creatures around and waiting to see if the next spawn will be the desired boss instead of a regular creature. The list includes:
+* Burster, Dreadful Disruptor
+* Mahatheb
+* The Mean Masher, The Hungerer, The Manhunter
+== Edron Spawns ==
+=== Dryad Gardens ===
+{{CreatureList|type=List/Sorted
+ |Rabbit
+ |Deer
+ |Emerald Damselfly
+ |Marsh Stalker
+ |Leaf Golem
+ |Wilting Leaf Golem
+ |Forest Fury
+ |Elder Forest Fury
+ |Haunted Treeling
+ |Earth Elemental
+}}
+== Kazordoon Spawns ==
+=== Grotto of the Lost ===
+{{CreatureList|type=List/Sorted
+ |Lavafungus
+ |Lavaworm
+ |Streaked Devourer
+}}
+=== Antrum of the Fallen ===
+{{CreatureList|type=List/Sorted
+ |Eyeless Devourer
+ |Afflicted Strider
+ |Blemished Spawn
+}}
+=== Dwelling of the Forgotten ===
+{{CreatureList|type=List/Sorted
+ |Tremendous Tyrant
+ |Varnished Diremaw
+ |Cave Chimera
+}}
+== Kilmaresh Spawns ==
+=== The Wreckoning ===
+{{CreatureList|type=List/Sorted
+ |Pirat Mate
+ |Pirat Cutthroat
+ |Pirat Bombardier
+ |Pirat Scoundrel
+}}
+== Marapur Spawns ==
+=== Great Pearl Fan Reef ===
+{{CreatureList|type=List/Sorted
+ |Two-Headed Turtle
+ |Foam Stalker
+}}
+=== Temple of the Moon Goddess ===
+{{CreatureList|type=List/Sorted
+ |Naga Archer
+ |Naga Warrior
+ |Makara
+}}
+== Oramond Spawns ==
+==== Rathleton New Sewers ====
+{{CreatureList|type=List/Sorted
+ |Glooth Golem
+ |Devourer
+ |Glooth Anemone
+}}
+== Roshamuul Spawns ==
+=== Ingol ===
+{{CreatureList|type=List/Sorted
+ |Rhindeer
+ |Crape Man
+ |Harpy
+ |Carnivostrich
+ |Liodile
+ |Boar Man
+}}
+== Tiquanda Spawns ==
+=== Iksupan ===
+{{CreatureList|type=List/Sorted
+ |Iks Aucar
+ |Iks Chuka
+ |Iks Pututu
+ |Cursed Ape
+}}
+=== Murky Caverns ===
+{{CreatureList|type=List/Sorted
+ |Werepanther
+ |Werecrocodile
+ |Feral Werecrocodile
+}}
+=== Iksupan Occupied Sanctuary ===
+{{CreatureList|type=List/Sorted
+ |Iks Yapunac
+ |Mitmah Scout
+ |Mitmah Seer
+}}
+=== Oskayaat Undercity ===
+{{CreatureList|type=List/Sorted
+ |Cunning Werepanther
+ |Weretiger
+ |White Weretiger
+}}
+== Vandura Spawns ==
+=== Forest of Life ===
+{{CreatureList|type=List/Sorted
+ |Dark Carnisylvan
+ |Poisonous Carnisylvan
+ |Hulking Carnisylvan
+}}
+== Zao Spawns ==
+=== Nimmersatt's Breeding Ground ===
+{{CreatureList|type=List/Sorted
+ |Dragolisk
+ |Mega Dragon
+ |Wardragon
+}}

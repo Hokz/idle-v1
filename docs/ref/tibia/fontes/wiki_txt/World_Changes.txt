@@ -1,0 +1,16 @@
+{{Version Widget|implemented=9.10|seealso=Mini World Changes}}
+World changes are a game mechanic that can cause changes to the Tibian world. For example, a world change might pose a hazard for nature (Thornfire) or may soak up water in river streams (Awash). Some changes can only be applied after the server save, some are reset back to their initial state after the next one, while others may be shaped by players action and last more (Sea Serpent) or less (Master's Voice) than a day. 
+You can check the progress of any world change by asking a Guide NPC, using any of the keywords: {{KW|Horestis}}, {{KW|Mage Tower}}, {{KW|Master's Voice}}, {{KW|Swamp Fever}}, {{KW|Thornfire}}, {{KW|Twisted Waters}}, {{KW|Awash}}, {{KW|Steamship}}, {{KW|Horses}}, {{KW|Overhunting}}, {{KW|Demon War}}, {{KW|Sea Serpent}}, {{KW|Deepling}}, or {{KW|Hive}} 
+(official announcement {{OfficialNewsArchive|1779|here}}).
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=World Changes
+| notcategory=Deprecated
+| namespace=
+| include={{DPLPARM WorldChange.include}}
+| table={{DPLPARM WorldChange.table}}
+| tablerow={{DPLPARM WorldChange.tablerow}}
+| allowcachedresults=true
+}}
+{{seealso|usage=article|Mini World Changes}}

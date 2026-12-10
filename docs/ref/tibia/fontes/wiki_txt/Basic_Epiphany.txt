@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Epiphany
+| actualname    = Basic Epiphany
+| prefix        = Basic
+| type          = Epiphany
+| category      = Magic Level
+| effect        = {{Imbuement Effect/Epiphany|1}}
+| slots         = wands, rods, helmets (sorcerer), helmets (druid) 
+| astralsources = Elvish Talisman: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Epiphany Scroll}}{{Ilink|Basic Epiphany Scroll}}
+}}

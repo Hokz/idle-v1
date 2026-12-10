@@ -1,0 +1,17 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Light
+| spellid       = 10
+| type          = Instant
+| subclass      = Support
+| words         = utevo lux
+| premium       = no
+| mana          = 20
+| levelrequired = 8
+| cooldown      = 2
+| cooldowngroup = 2
+| voc           = Druids, Sorcerers, Paladins, Knights and Monks
+| effect        = Provides illumination in a 3 tile radius around the caster (area effect). Duration is 6 minutes, 10 seconds.
+| notes         = This spell is freely given to players on the Island of Destiny. However, it has no practical value since the Summer Update 2006 permits players to adjust ambient light, though some choose to still use light sources as they where intended to be. This spell is best replaced by Great Light once a character reaches level 13. It is now used for Magic Level Training. Since Winter Update 2012 this spell became free. It used to cost 100 gp. {{clear}}
+| libraryname        = light
+| librarytext        = Every character can learn this very basic spell for free. By using it the caster will activate the inherent magic energy of his immediate surrounding to provide him with decent illumination for about ten minutes. While it is hardly brighter than your average torch, it is always good to have this spell in the book in case you are stuck in a deep dungeon and run out of non-magical light sources.
+}}

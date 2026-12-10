@@ -1,0 +1,10 @@
+
+The Twist of Fate is a special blessing. It does not prevent you from losing your equipment nor reduces your experience and skill loss, however it protects your regular blessings, in case you die due to PvP fight. Likewise, if you die in PVP wearing an Amulet of Loss, you will only lose Twist of Fate.
+== Price ==
+Until level 120 the price is the same as the other regular blessings for your level. That means 2,000 gold coins if you are below level 30 and an additional 200 gold coins for each level above 30, up to a maximum of 50,000 gold coins at level 270.
+== When the Twist of Fate will be used? ==
+When you die, at least 5% of the damage dealt within the last 5 minutes, or the last fatal strike must have been made by a character or its summons. If that criterion is fulfilled and you have the Twist of Fate, you will only lose the Twist of Fate blessing. All other blessings and AoL will stay. If you bought the Twist of Fate blessing but do not have any regular blessings and no AoL then you will not lose the Twist of Fate either. And finally, if you die to monsters, then you’ll loose all regular blessings but this one stays.
+If a character has all five blessings and the Twist of Fate blessing, they will not lose any equipment if they die in a PvP fight.
+== Where the Twist of Fate can be bought? ==
+You can get the Twist of Fate at any temple NPC. You can only buy it, however, if you have at least one other regular blessing.
+Note: When you have an AoL in your backpack it is possible to buy the Twist of Fate without having the other blessings.

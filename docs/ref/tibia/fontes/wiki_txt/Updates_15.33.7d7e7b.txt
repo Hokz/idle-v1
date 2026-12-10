@@ -1,0 +1,18 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.33.7d7e7b
+| date           = September 15, 2026
+| newsid         = 8909
+| previous       = 15.32.dd3c32
+|  
+ 15.32.dd3c32| previousmajor  = 15.30.a30dad
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     =
+Dear Tibians!
+With today's server save, a number of fixes and changes have been implemented:We have fixed an issue where leaving the Moonsnow Magnolia boss room during phase two could cause excessive monster spawns and performance issues.We have fixed an issue where devoted radiant zealots could not remove magic walls and wild growth.We have fixed an issue where the Loot Analyser displayed gold looted more than 60 minutes ago.We have fixed an issue where mana drained by Magic Shield was, in some cases, displayed in black instead of dark blue.We have fixed an issue where multiple consecutive quotes caused previous forum posts to shift vertically on the website boards.A number of smaller problems like map and NPC bugs, display errors, typos and minor graphical issues have been fixed.
+Happy hunting,Your Community Managers    
+}}

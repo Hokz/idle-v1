@@ -1,0 +1,21 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.cf6eb8
+| date             = May 19, 2026
+| primarytype      = Patch
+| newsid           = 8817
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.984a9e
+| next             = 15.24.ff830d
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue where the Hunting Session Analyser was displaying incorrect or incomplete data regarding damage per hour.
+* Added some Creature Products from Soul War and Rotten Blood to the Delivery Tasks.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

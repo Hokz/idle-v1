@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Reap
+| actualname    = Powerful Reap
+| prefix        = Powerful
+| type          = Reap
+| category      = Death Damage
+| effect        = {{Imbuement Effect/Reap|50%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Pile of Grave Earth: 25, Demonic Skeletal Hand: 20, Petrified Scream: 5
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating Lady Tenebris during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Reap Scroll}}{{Ilink|Powerful Reap Scroll}}
+}}

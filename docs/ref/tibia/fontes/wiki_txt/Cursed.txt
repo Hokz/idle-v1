@@ -1,0 +1,16 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 8.10
+| seealso        = Death Damage
+}} Cursed is a Special Condition where a character or creature receives death damage over time, as long as the condition is active. This condition is indicated by the cursed icon on your character's status bar.
+This effect is caused by an aggression of death power, and will eventually wear off on its own. Contrary to poison, curse starts at a minimum value 1 and increases each turn by a fixed percentage (rounded to the nearest whole number). The last damage value, the final dreadful peak, is calculated by multiplying the last damage value with a percentage ranging from 1% to 120%. The percentage will depend on the creature that caused the curse. The time it takes to execute the next damage turn is constant, which is 4 seconds.
+The Cursed condition should be handled with care, as there are creatures that can cause curses dealing over 500 damage in a turn, which can be deadly if combined with other attacks.
+== How to get cursed ==
+* Being attacked by some creatures, the most well know is Pythius the Rotten (Creature)
+* Being attacked by a sorcerer using the Curse spell.
+== How to get rid of a curse ==
+* Asking an NPC in a Temple to heal you.
+* Waiting until the effect disappear.
+* Use the Cure Curse spell.
+* Go swimming.
+{{seealso|Death Damage}}
+{{Special Conditions}}

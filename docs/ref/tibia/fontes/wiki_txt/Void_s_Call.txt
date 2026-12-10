@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Void's Call
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = Adds 0.8% / 1.2% / 1.6% Mana Leech to attacks if wearing equipment that provides mana leech.
+| implemented   = 12.40.9997
+| notes         = 
+| history       = 
+| status        = active
+}}

@@ -1,0 +1,189 @@
+Distance Fighting is the skill of using Distance Weapons. The Tibians with the highest Distance skill are {{character|Hero Reis}} from Astera and {{character|Orlyp}} from Nefera, with 153 (this information might be outdated).
+== Vocations ==
+While any player is capable of using Distance Weapons, Paladins advance in Distance Fighting much faster than any other vocation.
+Since the Summer Update 2007 there is no real use of distance weapons for players of vocations other than paladins. Since the vocation adjustment in November 2020, only paladins and players without vocation can shot arrows and bolts, as only they may wield Quivers. For fun, high level Knights, Sorcerers and Druids may however be trying to use for instance Assassin Stars because of the level bonus to their damage. It will never be profitable, though.
+== History ==
+The first paladin to achieve 100 distance fighting was Precise, of Antica.
+The first paladin to achieve 90 distance was Frank Drebbin, of Antica.
+== Benefits and Drawbacks ==
+The primary benefit of using Distance Fighting, is that you are able to attack creatures from a distance. This greatly reduces the amount of damage that you receive from the creatures you are attacking, unless they also have a strong distance attack.
+The greatest drawback to distance fighting, is that you cannot use a shield with your Bow or Crossbow. This means that you will take more damage if a creature is able to reach you. Another drawback is that Distance Fighting is very ineffective if the target is standing right next to you, attacks will miss often and those that do hit will do less damage, but that is only true for low levels of distance skill.
+But this is not the case for magical distance attacks, like Wands, Rods, Runes, and Spells.
+---
+To determine the max hit of your Paladin you must multiply 8.45 (factor for full attack mode) by your ammunition's attack power and then by your Distance Skill.
+For this example we will use Bolts which are 30 and 70 Distance Skill.
+So 8.45x30x70/100=177.45, so you can hit monsters with your Paladin for 0-177*(180), of course it will be reduced because of the monster's armor. If you attacked player your maximum hit is only half of that, so 0-90 and your hits will be only reduced by the armor of player. (Shielding doesn't count)
+-Note-
+The distance and melee skill damage formula's are for version 8.55. * It can be mistaken for a couple of hitpoints (like 3 or 4 less)
+== Creatures ==
+Any fighting skill can be used to hunt almost any creature, but there are some creatures that are easier to kill with distance fighting.
+When using Distance Fighting, it is easiest to hunt creatures that move slowly, and do not have any distance attack. It is also better to hunt in wide open areas where you can easily maintain a distance from your target.
+You should avoid hunting creatures that use strong distance attacks, creatures that can easily outrun you, and creatures in very small caves where you have no room to run while you attack them.
+== Distance Fighting Bonuses ==
+Distance Fighting bonuses can either be temporary or permanent. The following items provide a Distance Fighting bonus:
+===Bows===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bows
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| nottitlematch=%Carving%¦%Mayhem%¦%Remedy%
+| noresultsheader=There are no Bows that boost Distance Fighting.
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow={{DPLPARM Bow.tablerow}}
+| allowcachedresults=true
+}}
+===Crossbows===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Crossbows
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| nottitlematch=%Carving%¦%Mayhem%¦%Remedy%
+| noresultsheader=There are no Crossbows that boost Distance Fighting.
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow={{DPLPARM Bow.tablerow}}
+| allowcachedresults=true
+}}
+===Helmets===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Armors===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Armors
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Legs===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Legs
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Legs.include}}
+| table={{DPLPARM Legs.table}}
+| tablerow={{DPLPARM Legs.tablerow}}
+| allowcachedresults=true
+}}
+===Boots===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Boots that boost Distance Fighting.
+| namespace=
+| include={{DPLPARM Boots.include}}
+| table={{DPLPARM Boots.table}}
+| tablerow={{DPLPARM Boots.tablerow}}
+| allowcachedresults=true
+}}
+===Shields===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Shields
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Shields that boost Distance Fighting.
+| namespace=
+| include={{DPLPARM Defense.include}}
+| table={{DPLPARM Defense.table}}
+| tablerow={{DPLPARM Defense.tablerow}}
+| allowcachedresults=true
+}}
+===Rings===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Rings that boost Distance Fighting.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Amulets and Necklaces===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Amulets and Necklaces that boost Distance Fighting.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Light Sources===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Light Sources
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Light Sources that boost Distance Fighting.
+| namespace=
+| include={{DPLPARM LightSource.include}}
+| table={{DPLPARM LightSource.table}}
+| tablerow={{DPLPARM LightSource.tablerow}}
+| allowcachedresults=true
+}}
+===Consumables===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Plants, Animal Products, Food and Drink
+| category=Distance Fighting Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Item.include}}
+| table={{DPLPARM Item.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+== Related Pages ==
+* Tibia-Stats article about distance damage
+* Distance Weapons
+* Ammunition
+* Physical Damage
+* Vocation
+* Paladin
+* Druid
+* Sorcerer
+{{combat}}

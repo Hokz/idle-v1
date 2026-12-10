@@ -1,0 +1,1071 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 11.02.4128
+}}
+Imbuing is the action of temporarily boosting an equipment item using Astral Sources which are usually expensive (eg. rope belt). Imbuements can be applied to any item with imbuement slots, but each imbuement is only available for a particular set of items or item types.
+The imbuing system was first presented to players as a Dev Note on {{OfficialNewsArchive|3680|August 18, 2016}}.
+__TOC__
+== Mechanics ==
+Imbuements can be applied to a limited set of items which have imbuement slots. The type of imbuements available depends on the item. Generally, the item's type will determine which imbuements are permitted; however, there are exceptions to this rule: for example, Rod and Wand of Destruction can have imbuements that are unavailable to most rods and wands. The table of imbuements below provides a general guide to which type of items can accept each imbuement. An item with multiple imbuement slots can have multiple distinct imbuements, but may not have the same type of imbuement applied to the item. For example, an item imbued with Basic Electrify cannot have Intricate or Powerful Electrify applied to it in its other imbuement slots, and at the same time, the weapon with Basic Electrify cannot be imbued with any level of another elemental damage imbuement like Reap, Venom, etc.
+The imbuement bonuses available are elemental damage, elemental protection, skill boosts (including speed), critical hit, hit points leech, mana leech, extra Capacity and Paralysis deflection. Items with an initial elemental damage, or a positive or negative elemental protection or skill boost cannot be imbued with the respective imbuements.
+Each imbuement lasts for 20 hours of use, after which the item loses the imbuement. Imbuements can be reapplied to an item that has lost its imbuement. Whether an imbuement is in use or not depends on the type of imbuement, in particular:
+* Non-combat imbuements, such as speed- or capacity-boosting imbuements, are in use while the item is equipped.
+* Combat imbuements are active while the item is equipped and the player is in combat.
+** "In combat" means that the wielder has been in combat. Note that the absence of the Logout Block does not indicate being out-of-combat, because being in a Protection Zone merely hides the Logout Block.
+== Imbuement Process ==
+To imbue an item, you need to follow these steps:
+* Complete the first part of the Forgotten Knowledge Quest to unlock the first two levels of each imbuement. Please note that additional quests are required to unlock the third and most powerful imbuement.
+* Gather the Creature Products required for the desired imbuement.
+* Visit an Imbuing Shrine and use it on the item you want to imbue.
+* Confirm the imbuing process by confirming the applicable gold fee and selected imbuement.
+=== Gold Fees ===
+* Basic Imbuement: 7,500 gold
+* Intricate Imbuement: 60,000 gold
+* Powerful Imbuement: 250,000 gold
+* Clearing Imbument: 15,000 gold
+=== Account Types ===
+In regards to account types:
+* Free accounts can only perform basic imbuements upon completing the first part of the quest. To use powerful and intricate imbuements Free account players can use Imbuement Scrolls.
+* Premium accounts, upon completing the first part of the quest, can perform both basic and intricate imbuements. In addition, once further quests have been completed, premium accounts can unlock the ability to perform powerful imbuements.
+=== Additional Considerations ===
+When preparing for the imbuing process, please consider the following:
+* Ensure you have the required gold and creature products available in your character's inventory, stash, or bank.
+* The imbuing process will first consume the creature products and gold from your inventory. If there is not enough creature products or gold in your inventory, it will then draw from the stash and or bank.
+== List of Imbuements ==
+The game offers 24 accessible and utilizable imbuements for players. However, there are 3 additional imbuements existing in the game files that are not actively used or accessible. 
+The following tables list the available imbuements:
+=== Attack Imbuements ===
+Melee Weapons as well as two-handed Distance Weapons (i.e. Bows and Crossbows) that are imbued with elemental attack will deal damage at a fixed percentage along with the remaining Physical damage. 
+* Usually, melee weapons with native elemental damage cannot be imbued with elemental imbuements. The mechanic is quite simple with melee weapons, as every hit will split the damage between the physical and elemental damage and then the target's sensibilities and resistances to said damage will be applied.
+* Instead, imbued Distance weapons work differently: The imbuement is applied to the Bow/Crossbow when the total damaged is calculated with the bow's/crossbow's hit rate and attack modifier along with the fired ammunition's attack value and hit rate, then the damage is reduced or increased by the target's sensibilities and resistances. Finally, the elemental damage imbuement will not work with area ammunition such as Diamond and Burst Arrows nor native-elemental ammunition, such as Envenomed and Flash Arrows. Still, the imbuement's time will be consumed.
+==== Fire Damage ====
+Part of Physical Damage is converted to Fire Damage.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 15%;" | Amount converted
+! style="width: 35%;" | Required Astral Sources
+! style="width: 20%;" | Available for
+! style="width: 10%;" | Astral Items
+|-
+| Basic Scorch
+| 10%
+| 25 Fiery Hearts
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Fiery Heart}}
+|-
+| Intricate Scorch
+| 25%
+| 25 Fiery Hearts, 5 Green Dragon Scales
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Green Dragon Scale}}
+|-
+| Powerful Scorch
+| 50%
+| 25 Fiery Hearts, 5 Green Dragon Scales, 5 Demon Horns
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Demon Horn}}
+|}
+==== Earth Damage ====
+Part of Physical Damage is converted to Earth Damage.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 15%;" | Amount converted
+! style="width: 35%;" | Required Astral Sources
+! style="width: 20%;" | Available for
+! style="width: 10%;" | Astral Items
+|-
+| Basic Venom
+| 10%
+| 25 Swamp Grass
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Swamp Grass}}
+|-
+| Intricate Venom
+| 25%
+| 25 Swamp Grass, 20 Poisonous Slimes
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Poisonous Slime}}
+|-
+| Powerful Venom
+| 50%
+| 25 Swamp Grass, 20 Poisonous Slimes, 2 Slime Hearts
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Slime Heart}}
+|}
+==== Ice Damage ====
+Part of Physical Damage is converted to Ice Damage.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 15%;" | Amount converted
+! style="width: 35%;" | Required Astral Sources
+! style="width: 20%;" | Available for
+! style="width: 10%;" | Astral Items
+|-
+| Basic Frost
+| 10%
+| 25 Frosty Hearts
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Frosty Heart}}
+|-
+| Intricate Frost
+| 25%
+| 25 Frosty Hearts, 10 Seacrest Hair
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Seacrest Hair}}
+|-
+| Powerful Frost
+| 50%
+| 25 Frosty Hearts, 10 Seacrest Hair, 5 Polar Bear Paws
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Polar Bear Paw}}
+|}
+==== Energy Damage ====
+Part of Physical Damage is converted to Energy Damage.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 15%;" | Amount converted
+! style="width: 35%;" | Required Astral Sources
+! style="width: 20%;" | Available for
+! style="width: 10%;" | Astral Items
+|-
+| Basic Electrify
+| 10%
+| 25 Rorc Feathers
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Rorc Feather}}
+|-
+| Intricate Electrify
+| 25%
+| 25 Rorc Feathers, 5 Peacock Feather Fans
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Peacock Feather Fan}}
+|-
+| Powerful Electrify
+| 50%
+| 25 Rorc Feathers, 5 Peacock Feather Fans, 1 Energy Vein
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Energy Vein}}
+|}
+==== Death Damage ====
+Part of Physical Damage is converted to Death Damage.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 15%;" | Amount converted
+! style="width: 35%;" | Required Astral Sources
+! style="width: 20%;" | Available for
+! style="width: 10%;" | Astral Items
+|-
+| Basic Reap
+| 10%
+| 25 Piles of Grave Earth
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Pile of Grave Earth}}
+|-
+| Intricate Reap
+| 25%
+| 25 Piles of Grave Earth, 20 Demonic Skeletal Hands
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Demonic Skeletal Hand}}
+|-
+| Powerful Reap
+| 50%
+| 25 Piles of Grave Earth, 20 Demonic Skeletal Hands, 5 Petrified Screams
+| Melee Weapons, Bows and Crossbows
+| {{Ilink|Petrified Scream}}
+|}
+==== Life Leech ====
+You are healed by a part of damage you dealt.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 15%;" | Amount leeched
+! style="width: 35%;" | Required Astral Sources
+! style="width: 20%;" | Available for
+! style="width: 10%;" | Astral Items
+|-
+| Basic Vampirism
+| 5%
+| 25 Vampire Teeth
+| All Weapons  and Armors
+| {{Ilink|Vampire Teeth}}
+|-
+| Intricate Vampirism
+| 10%
+| 25 Vampire Teeth, 15 Bloody Pincers
+| All Weapons
+| {{Ilink|Protective Charm}}
+|-
+| Intricate Strike
+| 5%
+| 15%
+| 20 Protective Charms, 25 Sabreteeth
+| All Weapons
+| {{Ilink|Vexclaw Talon}}
+|}
+==== References ====
+ Armors, Shields and Spellbooks
+| {{Ilink|Flask of Embalming Fluid}}
+|-
+| Intricate Lich Shroud
+| 5%
+| 25 Flasks of Embalming Fluid, 20 Gloom Wolf Furs
+| All Armors, Shields and Spellbooks
+| {{Ilink|Piece of Swampling Wood}}
+|-
+| Intricate Snake Skin
+| 8%
+| 25 Pieces of Swampling Wood, 20 Snake Skins
+| All Armors, Shields and Spellbooks
+| {{Ilink|Green Dragon Leather}}
+|-
+| Intricate Dragon Hide
+| 8%
+| 20 Green Dragon Leathers, 10 Blazing Bones
+| All Armors, Shields and Spellbooks
+| {{Ilink|Winter Wolf Fur}}
+|-
+| Intricate Quara Scale
+| 8%
+| 25 Winter Wolf Furs, 15 Thick Furs
+| All Armors, Shields and Spellbooks
+| {{Ilink|Wyvern Talisman}}
+|-
+| Intricate Cloud Fabric
+| 8%
+| 20 Wyvern Talismans, 15 Crawler Head Platings
+| All Armors, Shields and Spellbooks
+| {{Ilink|Cultish Robe}}
+|-
+| Intricate Demon Presence
+| 8%
+| 25 Cultish Robes, 25 Cultish Masks
+| All
+| {{Ilink|Damselfly Wing}}
+|-
+| Intricate Swiftness
+| 15
+| 15 Damselfly Wings, 25 Compasses
+| Boots 
+| {{Ilink|Fairy Wings}}
+|-
+| Intricate Featherweight
+| 8%
+| 20 Fairy Wings, 10 Little Bowls of Myrrh
+| Backpacks 
+| {{Ilink|Elvish Talisman}}
+|-
+| Intricate Epiphany
+| 2
+| 25 Elvish Talismans, 15 Broken Shamanic Staffs
+| All Wands and mage-exclusive Helmets. 
+| {{Ilink|Broken Shamanic Staff}}
+|-
+|Powerful Epiphany
+| 4
+| 25 Elvish Talismans, 15 Broken Shamanic Staffs, 15 Strands of Medusa Hair
+| All Wands and mage-exclusive Helmets. 
+| {{Ilink|Strand of Medusa Hair}}
+|}
+==== Fist Fighting ====
+Increases your Fist Fighting skill.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 10%;" | Skill increased
+! style="width: 30%;" | Required Astral Sources
+! style="width: 25%;" | Available for
+! style="width: 15%;" | Astral Items
+|-
+| Basic Punch
+| 1
+| 25 Tarantula Egg
+| All Helmets and Fist Weapons
+| {{Ilink|Tarantula Egg}}
+|-
+| Intricate Punch
+| 2
+| 25 Tarantula Egg, 20 Mantassin Tails
+| All Helmets and Fist Weapons
+| {{Ilink|Mantassin Tail}}
+|-
+| Powerful Punch
+| 4
+| 25 Tarantula Egg, 20 Mantassin Tails, 15 Gold-Brocaded Cloth
+| All Helmets and Fist Weapons
+| {{Ilink|Gold-Brocaded Cloth}}
+|}
+==== Club Fighting ====
+Increases your Club Fighting skill.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 10%;" | Skill increased
+! style="width: 30%;" | Required Astral Sources
+! style="width: 25%;" | Available for
+! style="width: 15%;" | Astral Items
+|-
+| Basic Bash
+| 1
+| 20 Cyclops Toes
+| All Helmets and Club Weapons
+| {{Ilink|Cyclops Toe}}
+|-
+| Intricate Bash
+| 2
+| 20 Cyclops Toes, 15 Ogre Nose Rings
+| All Helmets and Club Weapons
+| {{Ilink|Ogre Nose Ring}}
+|-
+| Powerful Bash
+| 4
+| 20 Cyclops Toes, 15 Ogre Nose Rings, 10 Warmaster's Wristguards
+| All Helmets and Club Weapons
+| {{Ilink|Warmaster's Wristguards}}
+|}
+==== Sword Fighting ====
+Increases your Sword Fighting skill.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 10%;" | Skill increased
+! style="width: 30%;" | Required Astral Sources
+! style="width: 25%;" | Available for
+! style="width: 15%;" | Astral Items
+|-
+| Basic Slash
+| 1
+| 25 Lion's Manes
+| All Helmets and Sword Weapons
+| {{Ilink|Lion's Mane}}
+|-
+| Intricate Slash
+| 2
+| 25 Lion's Manes, 25 Mooh'tah Shells
+| All Helmets and Sword Weapons
+| {{Ilink|Mooh'tah Shell}}
+|-
+| Powerful Slash
+| 4
+| 25 Lion's Manes, 25 Mooh'tah Shells, 5 War Crystals
+| All Helmets and Sword Weapons
+| {{Ilink|War Crystal}}
+|}
+==== Axe Fighting ====
+Increases your Axe Fighting skill.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 10%;" | Skill increased
+! style="width: 30%;" | Required Astral Sources
+! style="width: 25%;" | Available for
+! style="width: 15%;" | Astral Items
+|-
+| Basic Chop
+| 1
+| 20 Orc Teeth
+| All Helmets and Axe Weapons
+| {{Ilink|Orc Tooth}}
+|-
+| Intricate Chop
+| 2
+| 20 Orc Teeth, 25 Battle Stones
+| All Helmets and Axe Weapons
+| {{Ilink|Battle Stone}}
+|-
+| Powerful Chop
+| 4
+| 20 Orc Teeth, 25 Battle Stones, 20 Moohtant Horns
+| All Helmets and Axe Weapons
+| {{Ilink|Moohtant Horn}}
+|}
+==== Distance Fighting ====
+Increases your Distance Fighting skill.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 10%;" | Skill increased
+! style="width: 30%;" | Required Astral Sources
+! style="width: 25%;" | Available for
+! style="width: 15%;" | Astral Items
+|-
+| Basic Precision
+| 1
+| 25 Elven Scouting Glasses
+| All Helmets, Bows and Crossbows
+| {{Ilink|Elven Scouting Glass}}
+|-
+| Intricate Precision
+| 2
+| 25 Elven Scouting Glasses, 20 Elven Hoofs
+| All Helmets, Bows and Crossbows
+| {{Ilink|Elven Hoof}}
+|-
+| Powerful Precision
+| 4
+| 25 Elven Scouting Glasses, 20 Elven Hoofs, 10 Metal Spikes
+| All Helmets, Bows and Crossbows
+| {{Ilink|Metal Spike}}
+|}
+==== Shielding ====
+Increases your Shielding skill.
+{| class="wikitable sortable" style="width: 100%; text-align: center;"
+! style="width: 20%;" | Imbuement Name
+! style="width: 10%;" | Skill increased
+! style="width: 30%;" | Required Astral Sources
+! style="width: 25%;" | Available for
+! style="width: 15%;" | Astral Items
+|-
+| Basic Blockade
+| 1
+| 20 Pieces of Scarab Shell
+| All Helmets, Shields and Spellbooks
+| {{Ilink|Piece of Scarab Shell}}
+|-
+| Intricate Blockade
+| 2
+| 20 Pieces of Scarab Shell, 25 Brimstone Shells
+| All Helmets, Shields and Spellbooks
+| {{Ilink|Brimstone Shell}}
+|-
+| Powerful Blockade
+| 4
+| 20 Pieces of Scarab Shell, 25 Brimstone Shells, 25 Frazzle Skins
+| All Helmets, Shields and Spellbooks
+| {{Ilink|Frazzle Skin}}
+|}
+==== References ====
+== Unlocking Powerful Imbuements ==
+Basic imbuements can be applied by all players upon completing the first part of the Forgotten Knowledge Quest. To add intricate imbuements to items, players need to have a Premium Account and complete the first part of the quest. Powerful imbuements are unlocked via completing additional quests or defeating specific bosses, as listed below:
+* Powerful Reap, Lich Shroud – defeating Lady Tenebris;
+* Powerful Cloud Fabric, Electrify, Swiftness, Punch – defeating Lloyd;
+* Powerful Snake Skin, Venom, Bash, Slash, Chop – defeating The Enraged Thorn Knight;
+* Powerful Scorch, Dragon Hide – defeating Soul of Dragonking Zyrtarch;
+* Powerful Frost, Quara Scale, Blockade – defeating Melting Frozen Horror;
+* Powerful Demon Presence, Precision – defeating The Time Guardian;
+* Powerful Vampirism – defeating Lady Tenebris or completing the Heart of Destruction Quest;
+* Powerful Void – defeating Soul of Dragonking Zyrtarch or completing the Heart of Destruction Quest;
+* Powerful Strike, Epiphany – defeating The Last Lore Keeper or completing the Heart of Destruction Quest;
+* Powerful Featherweight – completing the Dangerous Depths Quest;
+* Powerful Vibrancy – completing The Dream Courts Quest.
+== Imbuement Scrolls ==
+All powerful and intricate imbuements are available as Imbuement Scroll. Imbuement Scrolls can be used everywhere and by all players, and are tradable.
+== Clearing Imbuements ==
+Each imbuement can be removed from item separately at imbuing shrine by paying gold fee of 15,000 gold. You can also use Etcher to clear all imbuements from an item.
+== Imbuable Items ==
+Please note that Legs cannot be imbued.
+=== Helmets ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Helmets
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Armors ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Armors
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Boots ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Boots
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Shields ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Shields
+| category=Imbuable Items
+| notcategory=Spellbooks
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Spellbooks ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Spellbooks
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Rods ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Rods
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Wands ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Wands
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Bows ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Bows
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Crossbows ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Crossbows
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Axe Weapons ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Axe Weapons
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Club Weapons ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Club Weapons
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Sword Weapons ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Sword Weapons
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Fist Fighting Weapons ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Fist Fighting Weapons
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Backpacks ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Containers
+| category=Imbuable Items
+| namespace=
+| include={{DPLPARM ItemImbuable.include}}
+| table={{DPLPARM ItemImbuable.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+== Creature Products ==
+{| class="wikitable sortable"
+! Creature Product
+!
+! Category
+! Quantity
+! Equipment Types
+|-
+| Fiery Hearts
+| {{Ilink|Fiery Heart}}
+| Fire Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Green Dragon Scales
+| {{Ilink|Green Dragon Scale}}
+| Fire Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Demon Horns
+| {{Ilink|Demon Horn}}
+| Fire Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Swamp Grass
+| {{Ilink|Swamp Grass}}
+| Earth Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Poisonous Slimes
+| {{Ilink|Poisonous Slime}}
+| Earth Damage
+| align="center"{{!}} 20
+| swords, clubs, axes
+|-
+| Slime Hearts
+| {{Ilink|Slime Heart}}
+| Earth Damage
+| align="center"{{!}} 2
+| swords, clubs, axes
+|-
+| Polar Bear Paws
+| {{Ilink|Polar Bear Paw}}
+| Ice Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Frosty Hearts
+| {{Ilink|Frosty Heart}}
+| Ice Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Seacrest Hair
+| {{Ilink|Seacrest Hair}}
+| Ice Damage
+| align="center"{{!}} 10
+| swords, clubs, axes
+|-
+| Rorc Feathers
+| {{Ilink|Rorc Feather}}
+| Energy Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Peacock Feather Fans
+| {{Ilink|Peacock Feather Fan}}
+| Energy Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Energy Vein
+| {{Ilink|Energy Vein}}
+| Energy Damage
+| align="center"{{!}} 1
+| swords, clubs, axes
+|-
+| Piles of Grave Earth
+| {{Ilink|Pile of Grave Earth}}
+| Death Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Demonic Skeletal Hands
+| {{Ilink|Demonic Skeletal Hand}}
+| Death Damage
+| align="center"{{!}} 20
+| swords, clubs, axes
+|-
+| Petrified Screams
+| {{Ilink|Petrified Scream}}
+| Death Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Vampire Teeth
+| {{Ilink|Vampire Teeth}}
+| Hit Points Leech
+| align="center"{{!}} 25
+| Axes, clubs, swords, wands, rods, bows, Armors
+|-
+| Bloody Pincers
+| {{Ilink|Bloody Pincers}}
+| Hit Points Leech
+| align="center"{{!}} 15
+| Axes, clubs, swords, wands, rods, bows, Armors
+|-
+| Piece of Dead Brain
+| {{Ilink|Piece of Dead Brain}}
+| Hit Points Leech
+| align="center"{{!}} 5
+| Axes, clubs, swords, wands, rods, bows, Armors
+|-
+| Rope Belts
+| {{Ilink|Rope Belt}}
+| Mana Leech
+| align="center"{{!}} 25
+| helmets, swords, clubs, axes, bows, wands, rods
+|-
+| Silencer Claws
+| {{Ilink|Silencer Claws}}
+| Mana Leech
+| align="center"{{!}} 25
+| helmets, swords, clubs, axes, bows, wands, rods
+|-
+| Some Grimeleech Wings
+| {{Ilink|Some Grimeleech Wings}}
+| Mana Leech
+| align="center"{{!}} 5
+| helmets, swords, clubs, axes, bows, wands, rods
+|-
+| Protective Charms
+| {{Ilink|Protective Charm}}
+| Critical Hit
+| align="center"{{!}} 20
+| swords, clubs, axes, bows, wands, rods
+|-
+| Sabreteeth
+| {{Ilink|Sabretooth}}
+| Critical Hit
+| align="center"{{!}} 25
+| swords, clubs, axes, bows, wands, rods
+|-
+| Vexclaw Talons
+| {{Ilink|Vexclaw Talon}}
+| Critical Hit
+| align="center"{{!}} 5
+| swords, clubs, axes, bows, wands, rods
+|-
+| Flasks of Embalming Fluid
+| {{Ilink|Flask of Embalming Fluid}}
+| Death Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Gloom Wolf Furs
+| {{Ilink|Gloom Wolf Fur}}
+| Death Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Mystical Hourglasses
+| {{Ilink|Mystical Hourglass}}
+| Death Damage
+| align="center"{{!}} 5
+| armors, shields, spellbooks
+|-
+| Pieces of Swampling Wood
+| {{Ilink|Piece of Swampling Wood}}
+| Earth Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Snake Skins
+| {{Ilink|Snake Skin}}
+| Earth Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Brimstone Fangs
+| {{Ilink|Brimstone Fangs}}
+| Earth Damage
+| align="center"{{!}} 10
+| armors, shields, spellbooks
+|-
+| Green Dragon Leathers
+| {{Ilink|Green Dragon Leather}}
+| Fire Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Blazing Bones
+| {{Ilink|Blazing Bone}}
+| Fire Damage
+| align="center"{{!}} 10
+| armors, shields, spellbooks
+|-
+| Draken Sulphur
+| {{Ilink|Draken Sulphur}}
+| Fire Damage
+| align="center"{{!}} 5
+| armors, shields, spellbooks
+|-
+| Winter Wolf Furs
+| {{Ilink|Winter Wolf Fur}}
+| Ice Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Thick Furs
+| {{Ilink|Thick Fur}}
+| Ice Damage
+| align="center"{{!}} 15
+| armors, shields, spellbooks
+|-
+| Deepling Warts
+| {{Ilink|Deepling Warts}}
+| Ice Damage
+| align="center"{{!}} 10
+| armors, shields, spellbooks
+|-
+| Wyvern Talismans
+| {{Ilink|Wyvern Talisman}}
+| Energy Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Crawler Head Platings
+| {{Ilink|Crawler Head Plating}}
+| Energy Damage
+| align="center"{{!}} 15
+| armors, shields, spellbooks
+|-
+| Wyrm Scales
+| {{Ilink|Wyrm Scale}}
+| Energy Damage
+| align="center"{{!}} 10
+| armors, shields, spellbooks
+|-
+| Cultish Robes
+| {{Ilink|Cultish Robe}}
+| Holy Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Cultish Masks
+| {{Ilink|Cultish Mask}}
+| Holy Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Hellspawn Tails
+| {{Ilink|Hellspawn Tail}}
+| Holy Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Damselfly Wings
+| {{Ilink|Damselfly Wing}}
+| Speed
+| align="center"{{!}} 15
+| boots
+|-
+| Compasses
+| {{Ilink|Compass}}
+| Speed
+| align="center"{{!}} 25
+| boots
+|-
+| Waspoid Wings
+| {{Ilink|Waspoid Wing}}
+| Speed
+| align="center"{{!}} 20
+| boots
+|-
+| Orc Teeth
+| {{Ilink|Orc Tooth}}
+| Axe Fighting
+| align="center"{{!}} 20
+| helmets, axes
+|-
+| Battle Stones
+| {{Ilink|Battle Stone}}
+| Axe Fighting
+| align="center"{{!}} 25
+| helmets, axes
+|-
+| Moohtant Horns
+| {{Ilink|Moohtant Horn}}
+| Axe Fighting
+| align="center"{{!}} 20
+| helmets, axes
+|-
+| Lion's Manes
+| {{Ilink|Lion's Mane}}
+| Sword Fighting
+| align="center"{{!}} 25
+| helmets, swords
+|-
+| Mooh'tah Shells
+| {{Ilink|Mooh'tah Shell}}
+| Sword Fighting
+| align="center"{{!}} 25
+| helmets, swords
+|-
+| War Crystals
+| {{Ilink|War Crystal}}
+| Sword Fighting
+| align="center"{{!}} 5
+| helmets, swords
+|-
+| Cyclops Toes
+| {{Ilink|Cyclops Toe}}
+| Club Fighting
+| align="center"{{!}} 20
+| helmets, clubs
+|-
+|  Ogre Nose Rings
+| {{Ilink|Ogre Nose Ring}}
+| Club Fighting
+| align="center"{{!}} 15
+| helmets, clubs
+|-
+| Warmaster's Wristguards
+| {{Ilink|Warmaster's Wristguards}}
+| Club Fighting
+| align="center"{{!}} 10
+| helmets, clubs
+|-
+| Elven Scouting Glasses
+| {{Ilink|Elven Scouting Glass}}
+| Distance Fighting
+| align="center"{{!}} 25
+| helmets, bows
+|-
+| Elven Hoofs
+| {{Ilink|Elven Hoof}}
+| Distance Fighting
+| align="center"{{!}} 20
+| helmets, bows
+|-
+| Metal Spikes
+| {{Ilink|Metal Spike}}
+| Distance Fighting
+| align="center"{{!}} 10
+| helmets, bows
+|-
+| Pieces of Scarab Shell
+| {{Ilink|Piece of Scarab Shell}}
+| Shielding
+| align="center"{{!}} 20
+| helmets, shields, spellbooks
+|-
+| Brimstone Shells
+| {{Ilink|Brimstone Shell}}
+| Shielding
+| align="center"{{!}} 25
+| helmets, shields, spellbooks
+|-
+| Frazzle Skins
+| {{Ilink|Frazzle Skin}}
+| Shielding
+| align="center"{{!}} 25
+| helmets, shields, spellbooks
+|-
+| Elvish Talismans
+| {{Ilink|Elvish Talisman}}
+| Magic Level
+| align="center"{{!}} 25
+| wands, rods, helmets (sorc, druid)
+|-
+| Broken Shamanic Staffs
+| {{Ilink|Broken Shamanic Staff}}
+| Magic Level
+| align="center"{{!}} 15
+| wands, rods, helmets (sorc, druid)
+|-
+| Strands of Medusa Hair
+| {{Ilink|Strand of Medusa Hair}}
+| Magic Level
+| align="center"{{!}} 15
+| wands, rods, helmets (sorc, druid)
+|-
+| Fairy Wings
+| {{Ilink|Fairy Wings}}
+| Capacity
+| align="center"{{!}} 20
+| backpacks
+|-
+| Little Bowls of Myrrh
+| {{Ilink|Little Bowl of Myrrh}}
+| Capacity
+| align="center"{{!}} 10
+| backpacks
+|-
+| Goosebump Leather
+| {{Ilink|Goosebump Leather}}
+| Capacity
+| align="center"{{!}} 5
+| backpacks
+|-
+| Wereboar Hooves
+| {{Ilink|Wereboar Hooves}}
+| Paralysis
+| align="center"{{!}} 20
+| boots
+|-
+| Crystallized Anger
+| {{Ilink|Crystallized Anger}}
+| Paralysis
+| align="center"{{!}} 15
+| boots
+|-
+| Quills
+| {{Ilink|Quill}}
+| Paralysis
+| align="center"{{!}} 5
+| boots
+|-
+| Tarantula Eggs
+| {{Ilink|Tarantula Egg}}
+| Fist  Fighting
+| align="center"{{!}} 25
+| fist weapons, helmets
+|-
+| Mantassin Tails
+| {{Ilink|Mantassin Tail}}
+| Fist  Fighting
+| align="center"{{!}} 20
+| fist weapons, helmets
+|-
+| Gold-Brocaded Cloths
+| {{Ilink|Gold-Brocaded Cloth}}
+| Fist  Fighting
+| align="center"{{!}} 15
+| fist weapons, helmets
+|}

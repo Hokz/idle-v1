@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Swiftness
+| actualname    = Basic Swiftness
+| prefix        = Basic
+| type          = Swiftness
+| category      = Speed
+| effect        = {{Imbuement Effect/Swiftness|10}}
+| slots         = boots
+| astralsources = Damselfly Wing: 15
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Swiftness Scroll}}{{Ilink|Basic Swiftness Scroll}}
+| history       = Before {{OfficialNewsArchive|4039|April 25, 2017}}, the amount of needed Damselfly Wings for this imbuement was 25 instead of 15.
+}}

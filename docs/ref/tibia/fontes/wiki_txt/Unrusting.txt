@@ -1,0 +1,15 @@
+There are currently six Rusty items which can be unrusted using a Flask of Rust Remover. These items have pages with statistics, to determine how high the chance to obtain certain items is.
+*Heavily Rusted Armor/Unrusting Statistics
+*Rusted Armor/Unrusting Statistics
+*Slightly Rusted Armor/Unrusting Statistics
+*Heavily Rusted Legs/Unrusting Statistics
+*Rusted Legs/Unrusting Statistics
+*Slightly Rusted Legs/Unrusting Statistics
+*Heavily Rusted Shield (*Unobtainable)
+*Rusted Shield (*Unobtainable)
+*Slightly Rusted Shield/Unrusting Statistics
+*Heavily Rusted Helmet (*Unobtainable)
+*Rusted Helmet/Unrusting Statistics
+*Slightly Rusted Helmet/Unrusting Statistics
+Part of the achievement Lucky Devil. To get this achievement you need to fish a Leviathan's Amulet from the corpse of a Water Elemental or Massive Water Elemental AND unrust a Golden Armor out of a Slightly Rusted Armor.
+{{seealso|usage=article|Skinning|Dusting}}

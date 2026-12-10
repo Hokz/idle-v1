@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Savage Blow
+| type          = Major
+| cost          = 800 / 1200 / 4000
+| effect        = Adds 20% / 40% / 44% critical extra damage to attacks with Critical Hit weapons.
+| implemented   = 14.10.4e0c16
+| notes         = 
+| history       = 
+| status        = active
+}}

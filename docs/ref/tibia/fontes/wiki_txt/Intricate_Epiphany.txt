@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Epiphany
+| actualname    = Intricate Epiphany
+| prefix        = Intricate
+| type          = Epiphany
+| category      = Magic Level
+| effect        = {{Imbuement Effect/Epiphany|2}}
+| slots         = wands, rods, helmets
+| astralsources = Elvish Talisman: 25, Broken Shamanic Staff: 15
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Epiphany Scroll}}{{Ilink|Intricate Epiphany Scroll}}
+}}

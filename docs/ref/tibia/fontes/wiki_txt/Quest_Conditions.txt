@@ -1,0 +1,68 @@
+Quest Conditions are temporary conditions that affect players or creatures in some way. All quest conditions are indicated by an icon near the character's or creature's name. They are linked to various effects or mechanics, either while fighting Bosses or during specific parts of Quests.
+{| class="wikitable sortable"
+|-
+! Icon
+! Name
+! Used in
+|-
+| 
+| Arrow Down
+| 
+|-
+| 
+| Arrow Up
+| Can be seen in Rotten Blood Quest areas, as the access counter to the bosses.
+|-
+| 
+| Blue Shield
+| 
+|-
+| 
+| Green Shield
+| 
+|-
+| 
+| Purple Shield
+|
+|-
+| 
+| Red Shield
+| 
+|-
+| 
+| Yellow Shield
+| 
+|-
+| 
+| Green Ball
+| 
+|-
+| 
+| Red Ball
+| Can be seen in some Rotten Blood Quest boss rooms, as the counter when hit by boss chain spells.
+|-
+| 
+| Red and Green Ball
+| 
+|-
+| 
+| Red Blood
+| Can be seen in Rotten Blood Quest areas and boss rooms: as a character's counter of active Bakragore's Taints, and as the power counter for the Radicular Totems in Putrefactory.
+|-
+| 
+| White X
+| Can be seen in some Rotten Blood Quest areas and boss rooms: as the counter associated with player tile mechanics in fights against Bakragore, Vemiath, and Chagorz; as the counter associated with chain mechanics in Gloom Pillars.
+|-
+| 
+| White and Red X
+| Can be seen in the fight against Rotrender, as the counter used by the boss.
+|-
+| 
+| Red X
+| 
+|-
+| 
+| Quest Condition Magic
+| Can be seen in the fight against Phosphorus, as the counter used by the boss.
+|}
+{{Combat}}

@@ -1,0 +1,86 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 13.10.12852
+}}
+Revelation Perks are abilities that grant powerful effects. They grant new spells or strong passive effects with considerable impact. 
+There are four Revelation Perks for each vocation and each of them is assigned to one of the four domains of the Wheel of Destiny. A Revelation Perk has three stages, each more powerful than the previous, and they are unlocked once the player has spent enough promotion points in the respective domain. The more points spent on the same domain, the more powerful stages for the perk are unlocked, with stages 1, 2, and 3 of the same perk being unlocked after spending 250, 500, and 1000 points, respectively.
+== All vocations ==
+=== Increased Damage and Healing ===
+Each stage of each revelation perk unlocks a bonus to all damage and healing done through spells, runes, or attacks. These bonuses will be stacked if the player unlocks different perks at different stage levels.
+As an example, a level 550 has enough promotion points to unlock either one stage 2 perk or two stage 1 perks. Unlocking a single stage 2 revelation perk will grant them a +9 bonus, while unlocking two stage 1 perks will grant a +8 bonus (4 + 4).
+{|class="wikitable" style="text-align: center;"
+|-
+! Passive !! Stage 1 !! Stage 2 !! Stage 3
+|-
+| Damage and healing increase || 4 || 9 || 20
+|}
+===  Gift of Life ===
+{{mainarticle|Gift of Life}}
+Under certain circumstances, heals the player before taking otherwise fatal damage, giving them a second chance.
+===  Avatar ===
+{{seealso|Avatar of Light|Avatar of Nature|Avatar of Steel|Avatar of Storm|Avatar of Balance}}
+Turns the player into an avatar that has multiple benefits.
+== Elite Knights ==
+===  Executioner's Throw ===
+{{mainarticle|Executioner's Throw}}
+This spell throws your weapon on your target and jumps on 2/3/4 nearby enemies. Deals 100/125/150% additional damage to targets with less than 30% of their hit points. Cooldown: 18/14/10 seconds.
+===  Combat Mastery ===
+You take less damage the lower your life is (1% reduced damage taken per 14/12/10% missing HP), with bonus doubled while wielding a shield. You deal more damage the lower your targets life is (1% increased damage per 14/12/10% missing HP), with bonus doubled while wielding a two-handed weapon.
+== Royal Paladins ==
+===  Divine Grenade ===
+{{mainarticle|Divine Grenade}}
+This spell plants a marker at the feet of your target that explodes after 3 seconds dealing holy damage. +16% base damage per additional stage. Cooldown: 26/20/14 seconds.
+===  Divine Empowerment ===
+{{mainarticle|Divine Empowerment}}
+This spell deploys a 3x3 field of holy energy below your feet that lasts 5 seconds. As long as you stand in this field, your dealt damage increases by 8/10/12%. Cooldown: 32/28/24 seconds.
+== Elder Druid ==
+===  Blessing of the Grove ===
+Healing spells can now critically heal, using critical hit chance and critical extra damage. 
+Your healing is increased by a certain amount, depending on current hit points of your healing target. This effect is doubled against targets below 30% of their hit points.
+{|class="wikitable" style="text-align: center;"
+|-
+! Blessing of the Grove !! Stage 1 !! Stage 2 !! Stage 3
+|-
+| Heal Friend and Nature's Embrace || colspan=3 | Can critically heal.
+|-
+| Increased healingTarget between 30 ~ 60% HP || 5% || 7.5% || 10%
+|-
+| Increased healingTarget below 30% HP || 10% || 15% || 20%
+|}
+Note: this also works with self-healing.
+===  Twin Bursts ===
+{{see also|Ice Burst|Terra Burst}}
+Casts ice or earth damage in a ring area around you. Both spells deal 20%/40%/60% additional damage to targets with more than 60% of their hit points. Cooldown: 22/18/14 seconds.
+== Master Sorcerer ==
+===  Beam Mastery ===
+Boosts all of your beam spells. It hits adjacent squares for a smaller part of the central beam damage. For each target hit by by the central beam of a beam spell, the beam damage is increased and the cooldown of all spells is reduced. 
+{|class="wikitable" style="text-align: center;"
+|-
+! Beam Mastery !! Stage 1 !! Stage 2 !! Stage 3
+|-
+| Cooldown reduction of all spells (per target hit by a central beam)
+| colspan=3 | 1 second (3 seconds max.)
+|-
+| Damage increase of beam spells (per target hit by a central beam) ||  10% (30% max.) || 12% (36% max.) || 14% (42% max.)
+|-
+| Adjacent beam squares damage (% based on central beam damage) || 25% || 40% || 70%
+|}
+===  Lord of Destruction ===
+Improves the buffs provided by the elemental stances.
+{|class="wikitable" style="text-align: center;"
+|-
+! Elemental Stance !! Buff !! Stage 1 !! Stage 2 !! Stage 3
+|-
+| Master of Flames || Additional base power for fire spells || 2% || 3% || 4%
+|-
+| Master of Thunder || Additional critical hit chance for energy spells || 2% || 3% || 4%
+|-
+| Master of Decay || Additional critical extra damage for death spells || 15% || 25.5% || 30%
+|}
+== Exalted Monk ==
+===  Spiritual Outburst ===
+{{Seealso|Spiritual Outburst}}
+A powerful spell that consumes Harmony. Releases a massive attack, chaining to 7 additional enemies. When used with full Harmony, repeats after 1 second for 37.5/50/62.5% of its original damage. Cooldown: 24/20/16 seconds.
+===  Ascetic ===
+Improve all spenders and allows Mantra to improve the damage of your attacks. Increases the Harmony base bonus by 1%/2%/3% and your auto attacks deal additional damage equal to 100%/200%/300% of your mantra. It is {{post|39526082|not affected}} by Serene.
+== History ==
+* As announced on {{OfficialNewsArchive|8849|June 16, 2026}}, the Vocation Adjustments Update 2026 reworked a few perks.

@@ -1,0 +1,287 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 8.10
+| seealso        = Death and Cursed
+}}
+This is a type of Magical Damage. It appears on the Game Window as Dark Red Text.
+==Death Attacks==
+=== Spells and Runes ===
+List of spells and runes which inflict Death Damage.
+==== Spells ====
+{{#dpl:
+| mode=userformat
+| category=Instant Spells
+| category=Death Damage Instant Spells
+| notcategory=Deprecated
+| noresultsheader=There are no Death Damage Instant Spells in TibiaWiki.
+| include={{DPLPARM Spell.include}}
+| table={{DPLPARM Spell.table}}
+| tablerow={{DPLPARM Spell.tablerow}}
+| allowcachedresults=true
+| tablesortcol=5
+}}
+Note: Both spells are available exclusively to Sorcerers.
+==== Runes ====
+{{#dpl:
+| mode=userformat
+| category=Objects
+| category=Death Damage Attack Runes
+| notcategory=deprecated
+| notcategory=deprecated-ts
+| allowcachedresults=true
+| noresultsheader=There are no Death Damage Attack Runes in TibiaWiki.
+| uses=Template:Infobox Object
+| namespace=
+| include={{DPLPARM Rune.include}}
+| table={{DPLPARM Rune.table}}
+| tablerow=
+| allowcachedresults=true
+| tablesortcol=4
+}}
+Note: This is the most powerful attack rune available to Mages, and the only way for druids to Inflict Death Damage besides their Rods. Also the only option for paladins with a decrease in effectiveness due to their lower Magic Level. Knights with magic level 10 or more can use SDs after boosting their ML with Tropical Fried Terrorbird. Knights have another option to inflict Death Damage (see next section).
+===Melee Weapons===
+Note: Some weapons imbued with any version of Reap will cause death damage. To see which ones are imbuable click here for swords, axes or clubs. Since the Vocation Balance Update, two-handed Distance Weapons can now be imbued.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Melee Weapons
+| category=Death Damage Weapons
+| notcategory=Deprecated
+| notcategory=Enchanted Weapons
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+===Ammunition===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Ammunition
+| category=Death Damage Weapons
+| notcategory=Deprecated
+| noresultsheader=There are no Ammunition that inflict Death Damage.
+| namespace=
+| include={{DPLPARM Ammo.include}}
+| table={{DPLPARM Ammo.table}}
+| tablerow={{DPLPARM Ammo.tablerow}}
+| allowcachedresults=true
+}}
+===Throwing Weapons===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Throwing Weapons
+| category=Death Damage Weapons
+| notcategory=Deprecated
+| noresultsheader=There are no Throwing Weapons that inflict Death Damage.
+| namespace=
+| include={{DPLPARM ThrowingWeapon.include}}
+| table={{DPLPARM ThrowingWeapon.table}}
+| tablerow=
+| allowcachedresults=true
+}}
+===Wands and Rods===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Death Damage Rods¦Death Damage Wands
+| notcategory=Deprecated
+| nottitlematch=%Mayhem%¦%Remedy%¦%Carving%
+| namespace=
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+== Death Protection ==
+The following equipment reduces damage taken from Death Damage: 
+Note: Also equipment can be imbued with Lich Shroud to protect against Death Damage. To see which ones are imbuable click here for imbuable armors, shields and spellbooks.
+===Helmets===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Armors===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Armors
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Legs===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Legs
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Legs.include}}
+| table={{DPLPARM Legs.table}}
+| tablerow={{DPLPARM Legs.tablerow}}
+| allowcachedresults=true
+}}
+===Boots===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Boots.include}}
+| table={{DPLPARM Boots.table}}
+| tablerow={{DPLPARM Boots.tablerow}}
+| allowcachedresults=true
+}}
+===Shields===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Shields
+| category=Death Resistant
+| notcategory=Spellbooks
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Defense.include}}
+| table={{DPLPARM Defense.table}}
+| tablerow={{DPLPARM Defense.tablerow}}
+| allowcachedresults=true
+}}
+===Spellbooks===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Spellbooks
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Spellbook.include}}
+| table={{DPLPARM Spellbook.table}}
+| tablerow={{DPLPARM Spellbook.tablerow}}
+| allowcachedresults=true
+}}
+===Melee Weapons===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Axe Weapons¦Club Weapons¦Sword Weapons
+| category=Death Resistant
+| notcategory=Deprecated
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+===Rods and Wands===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rods¦Wands
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Rods nor Wands protecting against Death Damage.
+| namespace=
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+===Distance Weapons===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bows¦Crossbows
+| category=Death Resistant
+| notcategory=Deprecated
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow=
+| allowcachedresults=true
+}}
+===Rings===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Amulets and Necklaces===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Light Sources===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Light Sources
+| category=Death Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM LightSource.include}}
+| table={{DPLPARM LightSource.table}}
+| tablerow={{DPLPARM LightSource.tablerow}}
+| allowcachedresults=true
+}}
+===Spells===
+There are no spells that provide passive Death Damage protection, however the Status Condition that deals Death Damage over time can be removed. This spell is only available to Paladins, though.
+{{#dpl:
+| mode=userformat
+| category=Instant Spells
+| category=Death Damage Healing Spells
+| notcategory=Deprecated
+| noresultsheader=There are no Death Damage Healing Spells in TibiaWiki.
+| include={{DPLPARM Spell.include}}
+| table={{DPLPARM Spell.table}}
+| tablerow={{DPLPARM Spell.tablerow}}
+| allowcachedresults=true
+| tablesortcol=5
+}}
+== Creatures ==
+*Weak Against Death Damage
+*Neutral Against Death Damage
+*Strong Against Death Damage
+*Immune Against Death Damage
+*Healed by Death Damage
+{{Damage Types}}

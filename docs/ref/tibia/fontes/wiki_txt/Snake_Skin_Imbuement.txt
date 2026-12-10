@@ -1,0 +1,12 @@
+This page is about a game mechanics. Click here for the creature product of the same name.
+Snake Skin is an imbuement that can be applied to armors, shields and spellbooks . It reduces a percentage of Earth Damage taken.
+Three Snake Skin imbuements are available:
+#Basic Snake Skin
+#Intricate Snake Skin
+#Powerful Snake Skin
+Note: Usually Pieces of equipment with native protection against Elemental Damage do not have imbuing slots and therefore cannot be imbued  with any of the elemental damage reduction Imbuements. There are some exceptions of course.
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating The Enraged Thorn Knight  during the same quest.
+Related Astral Sources:
+*Piece of Swampling Wood
+*Snake Skin
+*Brimstone Fangs

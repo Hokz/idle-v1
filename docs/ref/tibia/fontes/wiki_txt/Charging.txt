@@ -1,0 +1,20 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented = 10.94
+| status      = deprecated
+}}Charging was the action of bestowing a weapon with some temporary improvements. It was implemented with the Summer Update 2016 and it was removed with the Summer Update 2017 to be unified with the Imbuing system. You could charge a weapon with Critical Hits, Hit Points Leech or Mana Leech, it was done by Yana and you could charge a weapon for 5 Gold Tokens, heavily charge it for 10 Gold Tokens, and overcharge it for 15 Gold Tokens. Overcharging came with a fairly high breaking risk.
+Former chargeable weapons:
+{{#dpl:
+| tablesortcol = 1
+| noresultsheader =There are no new items to display
+| mode=userformat
+| category=Objects
+| category=Weapons
+| titlematch=%Carving%¦%Mayhem%¦%Remedy%
+| nottitlematch=%harged%¦%Ornate%¦%Plain%¦%Valuable%
+| namespace=
+| include={{DPLPARM Item.include}}
+| table={{DPLPARM Item.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+{{seealso|Charged Weapons|usage=article}}

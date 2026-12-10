@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Scorch
+| actualname    = Powerful Scorch
+| prefix        = Powerful
+| type          = Scorch
+| category      = Fire Damage
+| effect        = {{Imbuement Effect/Scorch|50%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Fiery Heart: 25, Green Dragon Scale: 5, Demon Horn: 5
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating the Soul of Dragonking Zyrtarch during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Scorch Scroll}}{{Ilink|Powerful Scorch Scroll}}
+}}

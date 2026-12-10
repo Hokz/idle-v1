@@ -1,0 +1,13 @@
+ Burning is a Special Condition where a character or creature is inflicted 10 points of fire damage over time, for as long as the condition lasts. This condition is indicated by the burning icon on your character's status bar.The time it takes to execute the next damage turn is constant, which is 9 seconds. 
+==How to set yourself on fire==
+* Standing on Fire Field or another fire, like a Campfire.
+* Insulting a Guard NPC.
+* Getting attacked by Soulfire Runes or Ignite spell.
+* Being attacked by some creatures.
+==How to get rid of the burning==
+* Asking an NPC in a Temple to heal you.
+* Waiting until the effect disappear.
+* Use the Cure Burning spell.
+* Go swimming.
+{{seealso|Fire|Fire Damage|usage=article}}
+{{Special Conditions}}

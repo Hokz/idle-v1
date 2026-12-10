@@ -1,0 +1,13 @@
+In the Bestiary, every creature has a set Difficulty Level. The Difficulty Level of a creature is automatically defined based on parameters such as its Hit Points and Experience yield. Creatures of the same difficulty level which are not very rare require an equal number of kills to be unlocked and also will give the player the same number of Charm Points:
+== Summary ==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bestiary Creatures
+| notcategory=Deprecated
+| noresultsheader =There are no Bestiary Creatures in Tibia yet.
+| allowcachedresults=true
+| include={Infobox Creature}/Bestiary
+| table={table}}
+}}
+{{seealso|Bestiary|Bestiary/Classes|Bestiary/Occurrences|usage=article}}

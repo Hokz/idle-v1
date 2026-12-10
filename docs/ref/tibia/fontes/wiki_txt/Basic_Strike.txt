@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Strike
+| actualname    = Basic Strike
+| prefix        = Basic
+| type          = Strike
+| category      = Critical Hit
+| effect        = {{Imbuement Effect/Strike|5%|5%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Protective Charm: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Strike Scroll}}{{Ilink|Basic Strike Scroll}}
+| history       = * On {{OfficialNewsArchive|8436|July 21, 2025}}, the Summer Update 2025 changed the chance from 10% to 5%, and additional damage from 15% to 5%, with the introduction of Weapon Proficiency.
+}}

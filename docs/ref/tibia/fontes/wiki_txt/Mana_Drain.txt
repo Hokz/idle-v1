@@ -1,0 +1,205 @@
+Mana Drain is a special damage type that is inflicted by the abilities of some creatures. Players are unable to deal this damage type. It is displayed in the Game console as Blue Text, the same as if the player was using an Energy Ring or Magic Shield.
+Mana Drain affects the characters mana points directly, without affecting hitpoints at all. While it is impossible to die due to Mana Drain, running out of mana can be dangerous, as the player would be left unable to heal using spells. 
+Mana Drain is represented in the Damage Input Analyser and Cyclopedia with the following icon: {{Icon|Mana Drain}}
+== Mana Drain Protection ==
+The following equipment reduces damage taken from Mana Drain:
+===Helmets===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Armors===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Armors
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Armors protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Legs===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Legs
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Legs.include}}
+| table={{DPLPARM Legs.table}}
+| tablerow={{DPLPARM Legs.tablerow}}
+| allowcachedresults=true
+}}
+===Boots===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Boots protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Boots.include}}
+| table={{DPLPARM Boots.table}}
+| tablerow={{DPLPARM Boots.tablerow}}
+| allowcachedresults=true
+}}
+===Shields===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Shields
+| category=Mana Drain Resistant
+| notcategory=Spellbooks
+| notcategory=Deprecated
+| noresultsheader=There are no Shields protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Defense.include}}
+| table={{DPLPARM Defense.table}}
+| tablerow={{DPLPARM Defense.tablerow}}
+| allowcachedresults=true
+}}
+===Spellbooks===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Spellbooks
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Spellbooks protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Spellbook.include}}
+| table={{DPLPARM Spellbook.table}}
+| tablerow={{DPLPARM Spellbook.tablerow}}
+| allowcachedresults=true
+}}
+===Melee Weapons===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Melee Weapons
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Melee Weapons protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+===Bows and Crossbows===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bows¦Crossbows
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Bows and Crossbows protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow={{DPLPARM Bow.tablerow}}
+| allowcachedresults=true
+}}
+===Rods and Wands===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rods¦Wands
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Rods and Wands protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+===Rings===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Rings protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Amulets and Necklaces===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Amulets and Necklaces protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Light Sources===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Light Sources
+| category=Mana Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Light Sources protecting against Mana Drain.
+| namespace=
+| include={{DPLPARM LightSource.include}}
+| table={{DPLPARM LightSource.table}}
+| tablerow={{DPLPARM LightSource.tablerow}}
+| allowcachedresults=true
+}}
+== Creatures Dealing Mana Drain ==
+Creatures that can use Mana Drain damage when attacking you include:
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Creatures that Deal Mana Drain Damage
+| notcategory=Deprecated
+| notcategory=Unavailable
+| notcategory=Bosses
+| noresultsheader=&nbsp;
+| namespace=
+| include={Infobox Creature}/Wikitable2
+| table={table}}
+| allowcachedresults=true
+}}
+== Bosses Dealing Mana Drain ==
+Bosses that can use Mana Drain damage when attacking you include:
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Creatures that Deal Mana Drain Damage
+| category=Bosses
+| notcategory=Deprecated
+| notcategory=Unavailable
+| noresultsheader=&nbsp;
+| namespace=
+| include={Infobox Creature}/Wikitable2
+| table={table}}
+| allowcachedresults=true
+}}
+{{Damage Types}}

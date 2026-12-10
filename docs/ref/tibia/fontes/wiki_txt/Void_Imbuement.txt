@@ -1,0 +1,12 @@
+This page is about a game mechanics. For the area, see Void and for the tile, see Void (Tile)
+Void is an imbuement that can be applied to melee weapons, bows, crossbows, wands, rods and even helmets. It makes you recover a percentage of the damage you dealt, coverting into mana. 
+Three Void imbuements are available:
+#Basic Void
+#Intricate Void
+#Powerful Void
+Note: The amount leeched is accurate for single targets, but has diminishing returns when multiple creatures are hit with the same attack. For further information, check the Formulae page.
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating the Soul of Dragonking Zyrtarch during the same quest, or by finishing the Heart of Destruction Quest.
+Related Astral Sources:
+*Rope Belt
+*Silencer Claws
+*Some Grimeleech Wings

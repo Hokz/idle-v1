@@ -1,0 +1,11 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Overpower
+| type          = Major
+| cost          = 600 / 900 / 3000
+| effect        = Each attack has a 5% / 10% / 11% chance to deal Physical Damage equal to 5% of your maximum health.
+| implemented   = 14.10.4e0c16
+| notes         = Damage is limited up to 8% of the creature's maximum health.
+The damage dealt by this charm is displayed as Physical Damage, but it is neutral and will damage the creature regardless of its resistances.
+| history       = 
+| status        = active
+}}

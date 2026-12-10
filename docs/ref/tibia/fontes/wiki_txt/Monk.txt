@@ -1,0 +1,48 @@
+{{Disambiguation|current_description=the vocation|disambig_description=the creature of the same name|disambig_title=Monk (Creature)}}
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 15.00.249ccc
+| image          = Monk Artwork.png
+| seealso        = 
+}}
+Monk was the fifth vocation to be added to the game, coming out on the Monk Vocation Update after more than 25 years since the game's release. As masters of unarmed combat, Monks specialize in the use of Fist Fighting Weapons. Also, they are capable of supporting and healing allies while using martial arts and mystical abilities to defeat enemies. They have access to three unique mechanics: 
+* Harmony, which is stored by using Builder Spells, and consumed with Spender Spells in order to deal devastating blows.
+* Virtue, granting passive bonuses. Also, whenever Harmony is built or spent, the Monk and the lowest % HP member of the Monk's party are healed via Virtue Healing.
+* Serene, the state where a Monk is the most powerful. When the state is activate, it will be indicated with a violet bar or circle close to your character on your game screen
+Regardless of the chosen virtue, Monks also grant the following party bonuses:
+* Knight: –3% damage received.
+* Paladin: +6% auto attack damage.
+* Sorcerer: +6% spell and rune damage.
+* Druid: +12% healing done.
+Monks benefit from the same bonuses while serene, as long as the respective vocation is present.
+==Advancement and regeneration==
+===Stat increase per level===
+After advancing to the next level, every player receives an increase in capacity, maximum hitpoints and maximum mana.
+Monks gain:
+* 25 oz of capacity
+* 10 hitpoints
+* 10 mana
+===Regeneration===
+As time passes, every player will regenerate lost hitpoints and mana, as long as they have eaten recently (see the page on Regeneration for more information).
+Monks regenerate:
+* 1 hitpoint every 7 seconds
+* 2 mana every 4 seconds
+Exalted Monks regenerate:
+* 1 hitpoint every 5 seconds
+* 2 mana every 3 seconds
+===Promotion===
+When a monk reaches level 20, they can purchase a promotion and become an exalted monk with certain benefits.
+== Instant Spells ==
+{{#dpl:
+| tablesortcol = 5
+| mode=userformat
+| category=Instant Spells
+| category={{PAGENAME}} Spells
+| uses = Template:Infobox Spell
+| notcategory=Deprecated
+| noresultsheader=There are no instant {{PAGENAME}} spells in TibiaWiki.
+| namespace=
+| include={{DPLPARM Spell.include}}
+| table={{DPLPARM Spell.table}}
+| tablerow={{DPLPARM Spell.tablerow}}
+| allowcachedresults=true
+}}

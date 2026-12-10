@@ -1,0 +1,24 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.23.bf9553
+| date             = February 24, 2026
+| primarytype      = Patch
+| newsid           = 8703
+| secondarytype    = 
+| image            = 
+| previous         = 15.23.1d12c3
+| next             = 15.23.fb0341
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Vulkan is now available as a graphics API for macOS users.
+* Announced that with an upcoming version upgrade, iOS 15 will become the new minimum requirement for the Observer app.
+* Changes to Crystal Coin loot in Rotten Blood Quest and Soul War Quest bosses:
+** Reduced gold gain from Chagorz, Ichgahal, Murcion, and Vemiath by 15%.
+** Reduced gold gain from Goshnar's Malice, Goshnar's Cruelty, Goshnar's Spite, Goshnar's Hatred, and Goshnar's Greed by 15%.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

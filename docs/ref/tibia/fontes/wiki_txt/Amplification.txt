@@ -1,0 +1,50 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 14.10.4e0c16
+}}
+Amplification is a way to amplify the effects of the Equipment Upgrade system by increasing their trigger chance. It is applied multiplicatively to other bonuses.
+It can be added to Boots through the Equipment Upgrade system. The impact of Amplification is proportional to the boots' Tier:
+{|class="wikitable" style="text-align: center;"
+|-
+! Boots Tier !! Amplification Impact
+|-
+| 1 || 2.50%
+|-
+| 2 || 5.40%
+|-
+| 3 || 9.10%
+|-
+| 4 || 13.60%
+|-
+| 5 || 18.90%
+|-
+| 6 || 25.00%
+|-
+| 7 || 31.90%
+|-
+| 8 || 39.60%
+|-
+| 9 || 48.10%
+|-
+| 10 || 57.40%
+|}
+=== Impact examples ===
+Examples of how much it impacts other equipments based on their tiers:
+{|class="wikitable" style="text-align: center;"
+|-
+! Equipment & Tier !! Original Chance !! With boots Tier 3 (amplified by 9.1%) !! With boots Tier 5(amplified by 18.9%)
+|-
+| Legs Tier 3 || 0.44% || 0.48% || 0.52%
+|-
+| Weapons Tier 4 || 2.45% || 2.67% || 2.91%
+|-
+| Helmets Tier 5 || 10.80% || 11.78% || 12.84%
+|-
+| Armors Tier 6 || 3.78% || 4.12% || 4.49%
+|}
+=== Impact during Exaltation Overload ===
+During Exaltation Overload Events, the event bonuses are added for both the boots and non boots equipment before the amplification bonuses are applied. Example for Onslaught:
+* A T5 Weapon has a base 3.30% chance, with T2 event bonus of 1.05%, for a total trigger chance of 4.35%
+* A T5 Boots has a 18.90% amplification, with T2 event bonus of 5.25%, for a total amplification impact of 24.15%
+* The final Onslaught chance wearing these boots and weapons during the event will be 4.35% * 124.15% = 5.40%
+{{seealso|usage=article|Momentum|Onslaught|Ruse|Transcendence}}
+=== References ===

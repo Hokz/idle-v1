@@ -1,0 +1,662 @@
+{
+ "gerado_por": "tools/fx.py (implementação de referência em Python)",
+ "oraculos": [
+  {
+   "id": "OR-001",
+   "sistema": "SYS-01.02",
+   "funcao": "xp_total(level)",
+   "entrada": {
+    "level": 2
+   },
+   "esperado": 100,
+   "fonte": "[WIKI] Formulae#Experience"
+  },
+  {
+   "id": "OR-002",
+   "sistema": "SYS-01.02",
+   "funcao": "xp_total(level)",
+   "entrada": {
+    "level": 8
+   },
+   "esperado": 4200,
+   "fonte": "[WIKI] Formulae#Experience"
+  },
+  {
+   "id": "OR-003",
+   "sistema": "SYS-01.02",
+   "funcao": "xp_total(level)",
+   "entrada": {
+    "level": 100
+   },
+   "esperado": 15694800,
+   "fonte": "[WIKI] Formulae#Experience"
+  },
+  {
+   "id": "OR-004",
+   "sistema": "SYS-01.02",
+   "funcao": "xp_total(level)",
+   "entrada": {
+    "level": 500
+   },
+   "esperado": 2058474800,
+   "fonte": "[WIKI] Formulae#Experience"
+  },
+  {
+   "id": "OR-005",
+   "sistema": "SYS-01.02",
+   "funcao": "xp_next(level)",
+   "entrada": {
+    "level": 1
+   },
+   "esperado": 100,
+   "fonte": "[WIKI] Formulae#Experience"
+  },
+  {
+   "id": "OR-006",
+   "sistema": "SYS-01.02",
+   "funcao": "xp_next(level)",
+   "entrada": {
+    "level": 99
+   },
+   "esperado": 475400,
+   "fonte": "[WIKI] Formulae#Experience"
+  },
+  {
+   "id": "OR-007",
+   "sistema": "SYS-01.03",
+   "funcao": "xp_kill",
+   "entrada": {
+    "base": 6000,
+    "level": 30
+   },
+   "esperado": 9000,
+   "fonte": "[CANARY] player.lua lowLevelBonusExp=50"
+  },
+  {
+   "id": "OR-008",
+   "sistema": "SYS-01.03",
+   "funcao": "xp_kill",
+   "entrada": {
+    "base": 6000,
+    "level": 51
+   },
+   "esperado": 6000,
+   "fonte": "[CANARY] player.lua"
+  },
+  {
+   "id": "OR-009",
+   "sistema": "SYS-01.03",
+   "funcao": "xp_kill",
+   "entrada": {
+    "base": 6000,
+    "level": 51,
+    "stamina": 1.5,
+    "boosted": true
+   },
+   "esperado": 18000,
+   "fonte": "[WIKI] Stamina; Boosted Creature"
+  },
+  {
+   "id": "OR-010",
+   "sistema": "SYS-01.03",
+   "funcao": "xp_kill",
+   "entrada": {
+    "base": 6000,
+    "level": 120,
+    "animus": 0.02
+   },
+   "esperado": 6120,
+   "fonte": "[WIKI] Animus Mastery"
+  },
+  {
+   "id": "OR-011",
+   "sistema": "SYS-01.04",
+   "funcao": "skill_next(voc,skill,nivel_atual)",
+   "entrada": {
+    "voc": "knight",
+    "skill": "melee",
+    "nivel": 11
+   },
+   "esperado": 55.0,
+   "fonte": "[WIKI] Formulae#Skills"
+  },
+  {
+   "id": "OR-012",
+   "sistema": "SYS-01.04",
+   "funcao": "skill_next(voc,skill,nivel_atual)",
+   "entrada": {
+    "voc": "knight",
+    "skill": "melee",
+    "nivel": 80
+   },
+   "esperado": 39487.35,
+   "fonte": "[WIKI] Formulae#Skills"
+  },
+  {
+   "id": "OR-013",
+   "sistema": "SYS-01.04",
+   "funcao": "skill_next(voc,skill,nivel_atual)",
+   "entrada": {
+    "voc": "sorcerer",
+    "skill": "magic",
+    "nivel": 1
+   },
+   "esperado": 1760.0,
+   "fonte": "[WIKI] Formulae#Skills"
+  },
+  {
+   "id": "OR-014",
+   "sistema": "SYS-01.04",
+   "funcao": "skill_next(voc,skill,nivel_atual)",
+   "entrada": {
+    "voc": "sorcerer",
+    "skill": "magic",
+    "nivel": 80
+   },
+   "esperado": 3277440.34,
+   "fonte": "[WIKI] Formulae#Skills"
+  },
+  {
+   "id": "OR-015",
+   "sistema": "SYS-01.04",
+   "funcao": "skill_next(voc,skill,nivel_atual)",
+   "entrada": {
+    "voc": "paladin",
+    "skill": "distance",
+    "nivel": 100
+   },
+   "esperado": 159390.68,
+   "fonte": "[WIKI] Formulae#Skills"
+  },
+  {
+   "id": "OR-016",
+   "sistema": "SYS-01.04",
+   "funcao": "skill_next(voc,skill,nivel_atual)",
+   "entrada": {
+    "voc": "monk",
+    "skill": "fist",
+    "nivel": 100
+   },
+   "esperado": 265651.13,
+   "fonte": "[WIKI] Formulae#Skills"
+  },
+  {
+   "id": "OR-017",
+   "sistema": "SYS-01.05",
+   "funcao": "hp_mana_cap(voc,level)",
+   "entrada": {
+    "voc": "knight",
+    "level": 8
+   },
+   "esperado": [
+    185,
+    90,
+    470
+   ],
+   "fonte": "[WIKI] Formulae#Hitpoints"
+  },
+  {
+   "id": "OR-018",
+   "sistema": "SYS-01.05",
+   "funcao": "hp_mana_cap(voc,level)",
+   "entrada": {
+    "voc": "knight",
+    "level": 100
+   },
+   "esperado": [
+    1565,
+    550,
+    2770
+   ],
+   "fonte": "[WIKI] Formulae#Hitpoints"
+  },
+  {
+   "id": "OR-019",
+   "sistema": "SYS-01.05",
+   "funcao": "hp_mana_cap(voc,level)",
+   "entrada": {
+    "voc": "paladin",
+    "level": 100
+   },
+   "esperado": [
+    1105,
+    1470,
+    2310
+   ],
+   "fonte": "[WIKI] Formulae#Hitpoints"
+  },
+  {
+   "id": "OR-020",
+   "sistema": "SYS-01.05",
+   "funcao": "hp_mana_cap(voc,level)",
+   "entrada": {
+    "voc": "sorcerer",
+    "level": 100
+   },
+   "esperado": [
+    645,
+    2850,
+    1390
+   ],
+   "fonte": "[WIKI] Formulae#Hitpoints"
+  },
+  {
+   "id": "OR-021",
+   "sistema": "SYS-01.05",
+   "funcao": "hp_mana_cap(voc,level)",
+   "entrada": {
+    "voc": "monk",
+    "level": 100
+   },
+   "esperado": [
+    1105,
+    955,
+    2770
+   ],
+   "fonte": "[WIKI] Formulae#Hitpoints"
+  },
+  {
+   "id": "OR-022",
+   "sistema": "SYS-02.01",
+   "funcao": "base_dmg(level)",
+   "entrada": {
+    "level": 1
+   },
+   "esperado": 0,
+   "fonte": "[WIKI] Formulae#Base Damage and Healing"
+  },
+  {
+   "id": "OR-023",
+   "sistema": "SYS-02.01",
+   "funcao": "base_dmg(level)",
+   "entrada": {
+    "level": 100
+   },
+   "esperado": 20,
+   "fonte": "[WIKI] Formulae#Base Damage and Healing"
+  },
+  {
+   "id": "OR-024",
+   "sistema": "SYS-02.01",
+   "funcao": "base_dmg(level)",
+   "entrada": {
+    "level": 500
+   },
+   "esperado": 100,
+   "fonte": "[WIKI] Formulae#Base Damage and Healing"
+  },
+  {
+   "id": "OR-025",
+   "sistema": "SYS-02.01",
+   "funcao": "base_dmg(level)",
+   "entrada": {
+    "level": 501
+   },
+   "esperado": 100,
+   "fonte": "[WIKI] Formulae#Base Damage and Healing"
+  },
+  {
+   "id": "OR-026",
+   "sistema": "SYS-02.01",
+   "funcao": "base_dmg(level)",
+   "entrada": {
+    "level": 1100
+   },
+   "esperado": 200,
+   "fonte": "[WIKI] Formulae#Base Damage and Healing"
+  },
+  {
+   "id": "OR-027",
+   "sistema": "SYS-02.01",
+   "funcao": "base_dmg(level)",
+   "entrada": {
+    "level": 2000
+   },
+   "esperado": 325,
+   "fonte": "[WIKI] Formulae#Base Damage and Healing"
+  },
+  {
+   "id": "OR-028",
+   "sistema": "SYS-08.02",
+   "funcao": "speed(level)",
+   "entrada": {
+    "level": 1
+   },
+   "esperado": 110,
+   "fonte": "[WIKI] Formulae#Speed"
+  },
+  {
+   "id": "OR-029",
+   "sistema": "SYS-03.02",
+   "funcao": "haste(level,1.3)",
+   "entrada": {
+    "level": 100
+   },
+   "esperado": 259,
+   "fonte": "[WIKI] Formulae#Haste"
+  },
+  {
+   "id": "OR-030",
+   "sistema": "SYS-03.02",
+   "funcao": "haste(level,1.7)",
+   "entrada": {
+    "level": 100
+   },
+   "esperado": 327,
+   "fonte": "[WIKI] Formulae#Strong Haste"
+  },
+  {
+   "id": "OR-031",
+   "sistema": "SYS-01.10",
+   "funcao": "death_loss(level,promovido,blessings)",
+   "entrada": {
+    "level": 100,
+    "promovido": false,
+    "blessings": 0
+   },
+   "esperado": 713100,
+   "fonte": "[WIKI] Death; [CANARY] Player::getLostPercent"
+  },
+  {
+   "id": "OR-032",
+   "sistema": "SYS-01.10",
+   "funcao": "death_loss(level,promovido,blessings)",
+   "entrada": {
+    "level": 100,
+    "promovido": true,
+    "blessings": 5
+   },
+   "esperado": 213930,
+   "fonte": "[WIKI] Death; [CANARY] Player::getLostPercent"
+  },
+  {
+   "id": "OR-033",
+   "sistema": "SYS-01.10",
+   "funcao": "death_loss(level,promovido,blessings)",
+   "entrada": {
+    "level": 400,
+    "promovido": true,
+    "blessings": 7
+   },
+   "esperado": 4977252,
+   "fonte": "[WIKI] Death; [CANARY] Player::getLostPercent"
+  },
+  {
+   "id": "OR-034",
+   "sistema": "SYS-03.02",
+   "funcao": "magic_shield(level,mlvl)",
+   "entrada": {
+    "level": 200,
+    "mlvl": 90
+   },
+   "esperado": 2450,
+   "fonte": "[WIKI] Formulae#Magic Shield"
+  },
+  {
+   "id": "OR-035",
+   "sistema": "SYS-03.02",
+   "funcao": "magic_shield(level,mlvl,enhanced)",
+   "entrada": {
+    "level": 1000,
+    "mlvl": 120,
+    "enhanced": true
+   },
+   "esperado": 9960,
+   "fonte": "[WIKI] Formulae#Magic Shield"
+  },
+  {
+   "id": "OR-036",
+   "sistema": "SYS-07.04",
+   "funcao": "prey(tipo,valor)",
+   "entrada": {
+    "tipo": "dmg",
+    "valor": 1
+   },
+   "esperado": 7,
+   "fonte": "[WIKI] Formulae#Prey System"
+  },
+  {
+   "id": "OR-037",
+   "sistema": "SYS-07.04",
+   "funcao": "prey(tipo,valor)",
+   "entrada": {
+    "tipo": "dmg",
+    "valor": 10
+   },
+   "esperado": 25,
+   "fonte": "[WIKI] Formulae#Prey System"
+  },
+  {
+   "id": "OR-038",
+   "sistema": "SYS-07.04",
+   "funcao": "prey(tipo,valor)",
+   "entrada": {
+    "tipo": "red",
+    "valor": 10
+   },
+   "esperado": 30,
+   "fonte": "[WIKI] Formulae#Prey System"
+  },
+  {
+   "id": "OR-039",
+   "sistema": "SYS-07.04",
+   "funcao": "prey(tipo,valor)",
+   "entrada": {
+    "tipo": "xp",
+    "valor": 10
+   },
+   "esperado": 40,
+   "fonte": "[WIKI] Formulae#Prey System"
+  },
+  {
+   "id": "OR-040",
+   "sistema": "SYS-07.04",
+   "funcao": "prey(tipo,valor)",
+   "entrada": {
+    "tipo": "loot",
+    "valor": 10
+   },
+   "esperado": 40,
+   "fonte": "[WIKI] Formulae#Prey System"
+  },
+  {
+   "id": "OR-041",
+   "sistema": "SYS-02.06",
+   "funcao": "mana_leech_aoe(dano,leech,N)",
+   "entrada": {
+    "dano": 1000,
+    "leech": 0.08,
+    "N": 1
+   },
+   "esperado": 80,
+   "fonte": "[WIKI] Formulae#Mana Leech"
+  },
+  {
+   "id": "OR-042",
+   "sistema": "SYS-02.06",
+   "funcao": "mana_leech_aoe(dano,leech,N)",
+   "entrada": {
+    "dano": 1000,
+    "leech": 0.08,
+    "N": 5
+   },
+   "esperado": 23,
+   "fonte": "[WIKI] Formulae#Mana Leech"
+  },
+  {
+   "id": "OR-043",
+   "sistema": "SYS-07.03",
+   "funcao": "bosstiary_bonus(pontos)",
+   "entrada": {
+    "pontos": 0
+   },
+   "esperado": 25,
+   "fonte": "[WIKI] Formulae#Bosstiary"
+  },
+  {
+   "id": "OR-044",
+   "sistema": "SYS-07.03",
+   "funcao": "bosstiary_bonus(pontos)",
+   "entrada": {
+    "pontos": 100
+   },
+   "esperado": 35,
+   "fonte": "[WIKI] Formulae#Bosstiary"
+  },
+  {
+   "id": "OR-045",
+   "sistema": "SYS-07.03",
+   "funcao": "bosstiary_bonus(pontos)",
+   "entrada": {
+    "pontos": 1000
+   },
+   "esperado": 87,
+   "fonte": "[WIKI] Formulae#Bosstiary"
+  },
+  {
+   "id": "OR-046",
+   "sistema": "SYS-07.03",
+   "funcao": "bosstiary_bonus(pontos)",
+   "entrada": {
+    "pontos": 1250
+   },
+   "esperado": 100,
+   "fonte": "[WIKI] Formulae#Bosstiary"
+  },
+  {
+   "id": "OR-047",
+   "sistema": "SYS-07.03",
+   "funcao": "bosstiary_bonus(pontos)",
+   "entrada": {
+    "pontos": 5000
+   },
+   "esperado": 134,
+   "fonte": "[WIKI] Formulae#Bosstiary"
+  },
+  {
+   "id": "OR-048",
+   "sistema": "SYS-02.02",
+   "funcao": "dist_avg(atk,skill,level)",
+   "entrada": {
+    "atk": 50,
+    "skill": 100,
+    "level": 200
+   },
+   "esperado": 262,
+   "fonte": "[WIKI] Formulae#Distance (d=1.2 pós-15.25)"
+  },
+  {
+   "id": "OR-049",
+   "sistema": "SYS-01.07",
+   "funcao": "stamina_mult(minutos,premium)",
+   "entrada": {
+    "minutos": 2520,
+    "premium": true
+   },
+   "esperado": 1.5,
+   "fonte": "[WIKI] Stamina"
+  },
+  {
+   "id": "OR-050",
+   "sistema": "SYS-01.07",
+   "funcao": "stamina_mult(minutos,premium)",
+   "entrada": {
+    "minutos": 2400,
+    "premium": false
+   },
+   "esperado": 1.0,
+   "fonte": "[WIKI] Stamina"
+  },
+  {
+   "id": "OR-051",
+   "sistema": "SYS-01.07",
+   "funcao": "stamina_mult(minutos,premium)",
+   "entrada": {
+    "minutos": 1800,
+    "premium": true
+   },
+   "esperado": 1.0,
+   "fonte": "[WIKI] Stamina"
+  },
+  {
+   "id": "OR-052",
+   "sistema": "SYS-01.07",
+   "funcao": "stamina_mult(minutos,premium)",
+   "entrada": {
+    "minutos": 840,
+    "premium": true
+   },
+   "esperado": 0.5,
+   "fonte": "[WIKI] Stamina"
+  },
+  {
+   "id": "OR-053",
+   "sistema": "SYS-01.07",
+   "funcao": "stamina_mult(minutos,premium)",
+   "entrada": {
+    "minutos": 0,
+    "premium": true
+   },
+   "esperado": 0,
+   "fonte": "[WIKI] Stamina"
+  },
+  {
+   "id": "OR-054",
+   "sistema": "SYS-01.07",
+   "funcao": "stamina_regen(min_offline,stamina_atual_min)",
+   "entrada": {
+    "offline": 310,
+    "atual": 1800
+   },
+   "esperado": 1900,
+   "fonte": "[WIKI] Stamina (1 min a cada 3, após 10 min)"
+  },
+  {
+   "id": "OR-055",
+   "sistema": "SYS-01.07",
+   "funcao": "stamina_regen",
+   "entrada": {
+    "offline": 1090,
+    "atual": 2340
+   },
+   "esperado": 2520,
+   "fonte": "[WIKI] Stamina (39h→42h em 18h10)"
+  },
+  {
+   "id": "OR-056",
+   "sistema": "SYS-10.02",
+   "funcao": "shared_xp(base,vocacoes,membros,stamina)",
+   "entrada": {
+    "base": 6000,
+    "vocacoes": 3,
+    "membros": 3,
+    "stamina": 1.5
+   },
+   "esperado": 5100.0,
+   "fonte": "[WIKI] Party (bônus 70% pós-15.25)"
+  },
+  {
+   "id": "OR-057",
+   "sistema": "SYS-02.01",
+   "funcao": "canary_melee_max(attack,skill,level)",
+   "entrada": {
+    "attack": 50,
+    "skill": 100,
+    "level": 200
+   },
+   "esperado": 465,
+   "fonte": "[CANARY] weapons.cpp WeaponMelee (fator ofensivo 1.0)"
+  },
+  {
+   "id": "OR-058",
+   "sistema": "SYS-04.02",
+   "funcao": "canary_monster_melee_max(skill,attack)",
+   "entrada": {
+    "skill": 60,
+    "attack": 80
+   },
+   "esperado": 280,
+   "fonte": "[CANARY] monsters.cpp"
+  }
+ ]
+}

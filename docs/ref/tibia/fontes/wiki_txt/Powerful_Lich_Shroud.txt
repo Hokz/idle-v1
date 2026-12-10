@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Lich Shroud
+| actualname    = Powerful Lich Shroud
+| prefix        = Powerful
+| category      = Death Damage
+| type          = Lich Shroud
+| effect        = {{Imbuement Effect/Lich Shroud|10%}}
+| slots         = armors, shields, spellbooks 
+| astralsources = Flask of Embalming Fluid: 25, Gloom Wolf Fur: 20, Mystical Hourglass: 5
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating Lady Tenebris during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Lich Shroud Scroll}}{{Ilink|Powerful Lich Shroud Scroll}}
+}}

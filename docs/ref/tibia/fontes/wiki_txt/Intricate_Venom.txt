@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Venom
+| actualname    = Intricate Venom
+| prefix        = Intricate
+| type          = Venom
+| category      = Earth Damage
+| effect        = {{Imbuement Effect/Venom|25%}}
+| slots         = swords, clubs, axes, bows, crossbows, fists
+| astralsources = Swamp Grass: 25, Poisonous Slime: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Venom Scroll}}{{Ilink|Intricate Venom Scroll}}
+}}

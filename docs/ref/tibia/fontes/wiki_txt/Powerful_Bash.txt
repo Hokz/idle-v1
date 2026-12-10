@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Bash
+| actualname    = Powerful Bash
+| prefix        = Powerful
+| type          = Bash
+| category      = Club Fighting
+| effect        = {{Imbuement Effect/Bash|4}}
+| slots         = helmets, clubs
+| astralsources = Cyclops Toe: 20, Ogre Nose Ring: 15, Warmaster's Wristguards: 10
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating the The Enraged Thorn Knight during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Bash Scroll}}{{Ilink|Powerful Bash Scroll}}
+}}

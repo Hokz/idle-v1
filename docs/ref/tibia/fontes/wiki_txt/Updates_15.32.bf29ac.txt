@@ -1,0 +1,18 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.32.bf29ac
+| date           = August 18, 2026
+| newsid         = 8933
+| previous       = 15.32.df7b29
+| next           =  15.32.75d4a0
+| previousmajor  = 15.30.a30dad
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     =
+Dear Tibians!
+With today's server save, a number of fixes and changes have been implemented:We have fixed an issue where the Great Expedition voting options from day 2 onward were not clearly labelled as option A and option B.We have fixed an issue where the Great Expedition reward description from NPC Big Ben incorrectly referred to a shared XP bonus instead of an XP bonus.We have fixed an issue where the mariner's fishing rod could not be used for certain fishing interactions that were available with the regular fishing rod.We have fixed an issue where the buy button tooltip in NPC trade windows at the Great Expedition incorrectly referred to gold instead of event points.We have fixed an issue where the Mimar Haffar boss encounter could occasionally start with the incorrect amount of trapped soul charges.We have fixed an issue where Mimar Haffar could fail to become vulnerable after both energy cannons were fully charged.We have fixed an issue where percentage-based agony damage in the Make Believe boss fights was incorrectly affected by boss difficulty scaling.We have fixed an issue where items could be thrown onto echo raids.We have fixed an issue where the mariner's anchor, cursed coin and fishing rod were assigned to incorrect Market categories. The mariner's anchor and cursed coin are now categorised as decoration, and the fishing rod as tools.We have fixed an issue where the behaviour of stances upon death was inconsistent. Stances are no longer reset upon death. We have fixed an issue where confirmation code emails were not sent in some cases when requested on iPhones.
+Happy hunting,Your Community Managers    
+}}

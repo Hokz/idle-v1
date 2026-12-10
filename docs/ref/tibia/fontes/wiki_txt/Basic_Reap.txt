@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Reap
+| actualname    = Basic Reap
+| prefix        = Basic
+| type          = Reap
+| category      = Death Damage
+| effect        = {{Imbuement Effect/Reap|10%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Pile of Grave Earth: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Reap Scroll}}{{Ilink|Basic Reap Scroll}}
+}}

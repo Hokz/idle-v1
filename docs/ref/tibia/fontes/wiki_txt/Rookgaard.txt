@@ -1,0 +1,65 @@
+{ ruler        = King Tibianus
+| implemented  = 5.2
+| population   = 24
+| organization = 
+| near         = 
+| map          = 
+| map2         = 
+| links        = no
+}}
+Rookgaard is an island located in the bay of Thais and historically the location newly created players arrive to learn basic Tibia gameplay before progressing to the less-forgiving Mainland. This responsibility has since been replaced by the more modern Newhaven, to provide an experience that is more representative of the Mainland. Players can and may choose to play Rookgaard, by talking to NPC A Seagull on Newhaven and saying {{KW|Rookgaard}}, then {{KW|yes}}, then {{KW|SURE}} to be sent to Rookgaard.
+Players that reach level 8 or 9 may talk to The Oracle to be transferred to the Island of Destiny through which players receive a vocation and access to the Mainland. Some players choose to stay on Rookgaard permanently, a decision that significantly limits a character's potential.
+Rookgaard characters can open the Advertising-Rookgaard Channel to advertise all kinds of things. Among others, you can trade Tibia items, advertise in-game events, seek characters for a quest or a hunting group, find members for your guild or look for somebody to help you with something.
+== NPCs ==
+{{:Rookgaard NPCs}}
+== Achievements ==
+Currently there are 21 achievements available on Rookgaard, with a total sum of 38 points. However, some of them require very rare items (i.e Die) or a lot of money to obtain them. Note that when a character is rooked, they will keep their achievements so players on Rookgaard can have any achievements obtained after Rookgaard as well.
+{{Achievement List|caption=Rookgaard Achievements (21)
+ |Happy Farmer
+ |Here, Fishy Fishy!
+ |Hunting Permit
+ |Make a Wish
+ |Natural Born Cowboy
+ |Party Animal
+ |Rocket in Pocket
+ |Seasoned Adventurer
+ |The Cake's the Truth
+ |With a Cherry on Top
+ |Bluebarian
+ |Fireworks in the Sky
+ |I Did My Part
+ |Number of the Beast
+ |Snowbunny
+ |The Undertaker
+ |Waverider
+ |Areas of Effect
+ |True Colours
+ |The Forbidden Build
+ |Exemplary Citizen
+ |Potion Addict
+}}
+== Creatures ==
+{{:Rookgaard Creatures}}
+== Equipment ==
+{{:Rookgaard Equipment}}
+== Food ==
+{{:Rookgaard Food}}
+== Other Items ==
+See Rookgaard Items for other Rookgaard items like containers, creature products, liquids, tools and items that are no longer obtainable.
+== Rumours ==
+{{:Rookgaard Rumours}}
+== History ==
+=== Tutorial ===
+ teaches players basics of NPC interaction]]
+With the introduction of Dawnport, the Tutorial Island became inaccessible. The tutorial used to give basic information on client controls, NPC interaction and fighting creatures. It was logged as The Beginning in the Quest Log, and consisted of killing Cockroaches for Santiago, bringing branches from a dead tree to Zirella, and changing outfit and trading food at Carlos.
+It could be skipped by saying {{KW|skip tutorial}} to Santiago.
+Rooked characters were also able to repeat the tutorial, as they used to spawn on the tutorial island with level 1 again, and all quest flags cleared.
+== See also ==
+* Rookgaard Academy
+* Rookgaard Quests
+* Rookgaard Raids
+* Rookgaard Loot Lists
+* Rookgaard Libraries
+* Rookgaard Graveyards
+* Rookie
+{{Hometowns}}

@@ -1,0 +1,10 @@
+
+Punch is an imbuement that can be applied to some fist fighting weapons and helmets. It increases your Fist Fighting skill.
+Three Punch imbuements are available:
+#Basic Punch
+#Intricate Punch
+#Powerful Punch
+Related Astral Sources:
+* Tarantula Egg
+* Mantassin Tail
+* Gold-Brocaded Cloth

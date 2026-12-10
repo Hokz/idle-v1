@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Quara Scale
+| actualname    = Powerful Quara Scale
+| prefix        = Powerful
+| type          = Quara Scale
+| category      = Ice Damage
+| effect        = {{Imbuement Effect/Quara Scale|15%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Winter Wolf Fur: 25, Thick Fur: 15, Deepling Warts: 10
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating the Melting Frozen Horror during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Quara Scale Scroll}}{{Ilink|Powerful Quara Scale Scroll}}
+}}

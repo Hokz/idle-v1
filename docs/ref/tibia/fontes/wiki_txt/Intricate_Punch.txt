@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Punch
+| actualname    = Intricate Punch
+| prefix        = Intricate
+| type          = Punch
+| category      = Fist Fighting
+| effect        = {{Imbuement Effect/Punch|2}}
+| slots         = helmets, fists
+| astralsources = Tarantula Egg: 20, Mantassin Tail: 25 
+| implemented   = 15.00.249ccc
+| notes         = {{Seealso|Intricate Punch Scroll}}{{Ilink|Intricate Punch Scroll}}
+}}

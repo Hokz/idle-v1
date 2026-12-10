@@ -1,0 +1,21 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.23.fb0341
+| date             = March 03, 2026
+| primarytype      = Patch
+| newsid           = 8710
+| secondarytype    = 
+| image            = 
+| previous         = 15.23.bf9553
+| next             = 15.23.bd141c
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = Balancing changes:
+* Reduced gold gain from Vexclaw by 12%, from Rhindeer by 9%, and from Harpy by 6%.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

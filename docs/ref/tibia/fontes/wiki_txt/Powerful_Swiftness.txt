@@ -1,0 +1,14 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Swiftness
+| actualname    = Powerful Swiftness
+| prefix        = Powerful
+| type          = Swiftness
+| category      = Speed
+| effect        = {{Imbuement Effect/Swiftness|30}}
+| slots         = boots
+| astralsources = Damselfly Wing: 15, Compass: 25, Waspoid Wing: 20
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating Lloyd during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Swiftness Scroll}}{{Ilink|Powerful Swiftness Scroll}}
+| history       = Before {{OfficialNewsArchive|4039|April 25, 2017}}, the amount of needed Damselfly Wings for this imbuement was 25 instead of 15.
+}}

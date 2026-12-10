@@ -1,0 +1,126 @@
+{{Version Widget
+|List={{{1|}}}
+|GetValue={{{GetValue|}}}
+|implemented=6.4
+|seealso=
+|status=
+}}
+Premium Time was introduced on {{OfficialNewsArchive|95|November 5, 2001}}, three days after Edron was introduced in the 6.4 update. It allows players to access additional features and benefits by purchasing premium time for their account. Premium time is obtained by making real-life monetary payments to CipSoft and can be purchased through various payment methods, including Element5's online payment system, Tibia's Bank Transfer, and Official Resellers.
+== Payment Methods ==
+Various payment methods are available for purchasing Premium Time, each with its own usual process time:
+* Apple Pay
+* Bank Transfer
+* Blik
+* BMO
+* Bitcoin
+* Credit/Debit Card (American Express, Mastercard, Visa)
+* giropay
+* iDEAL
+* Mobile Payment
+* PayPal
+* Paysafecard
+* Paymentwall
+* SOFORT
+* Xsolla
+* Official Resellers (serving various countries)
+Please note that the list provided may not include all available payment options for purchasing Premium Time, Tibia Coins, or other in-game items. Availability varies by country and platform, and certain options may not be accessible in specific countries. For more information, please visit tibia.com for purchase options.
+== Benefits ==
+Having premium time provides several advantages and benefits that are not available to regular Free Account players. These include:
+* Access to Premium Zones (such as premium areas of Rookgaard, Edron, Cormaya, Darama, the Shattered Isles, the Pits of Inferno, Hrodmir, Yalahar, Zao, Quirefang, Roshamuul, Oramond, Krailos, Feyrist, Issavi, Marapur, and the deeper parts of Gnomegate)
+* Travel options using Boat, Magic Carpet, Steamship, and Astral Bridge
+* Access to premium quests
+* Bypassing the login queue
+* Character promotions
+* Learning new spells
+* Renting houses and sleeping in beds
+* Founding guilds or serving as vice leader
+* Creating a Private Chat Channel
+* Expanded VIP list (up to 100 players instead of 20)
+* Increased Depot size (15,000 items instead of 2,000)
+* Unlocking new outfits for your character
+* Ability to wear Addons your character has earned
+* Mounting beasts other than the Rented Horse
+* Access to the premium world Premia
+* 50% more experience points during the first three hours of Stamina
+* 200 Soul points and 8 times faster regeneration of them
+* Ability to Train Offline
+== Premium Time Prices ==
+Last updated: November 2023
+{| class="wikitable" style="text-align: center;"
+!Duration
+!Price
+!
+|-
+|30 days
+|€9.61
+|(€{{#expr:(9.61/1) round 2}} per 30 days, ¢{{#expr:(9.61/30) * 100 round 0}} per day)
+|-
+|90 days
+|€25.87
+|(€{{#expr:(25.87/3) round 2}} per 30 days, ¢{{#expr:(25.87/3/30) * 100 round 0}} per day)
+|-
+|180 days
+|€45.95
+|(€{{#expr:(45.95/6) round 2}} per 30 days, ¢{{#expr:(45.95/6/30) * 100 round 0}} per day)
+|-
+|360 days
+|€80.46
+|(€{{#expr:(80.46/12) round 2}} per 30 days, ¢{{#expr:(80.46/12/30) * 100 round 0}} per day)
+|}
+== Tibia Coins Prices ==
+Last updated: November 2023
+{| class="wikitable" style="text-align: center;"
+!Tibia Coins
+!Price
+!
+|-
+|250 Coins
+|€10.15
+|(€{{#expr:(10.15/1) round 2}} per 250, ¢{{#expr:(10.15/1/250) * 100 round 0}} per coin)
+|-
+|750 Coins
+|€28.24
+|(€{{#expr:(28.24/3) round 2}} per 250, ¢{{#expr:(28.24/3/250) * 100 round 0}} per coin)
+|-
+|1500 Coins
+|€56.48
+|(€{{#expr:(56.48/6) round 2}} per 250, ¢{{#expr:(56.48/6/250) * 100 round 0}} per coin)
+|-
+|3000 Coins
+|€112.96
+|(€{{#expr:(112.96/12) round 2}} per 250, ¢{{#expr:(112.96/12/250) * 100 round 0}} per coin)
+|-
+|4500 Coins
+|€169.44
+|(€{{#expr:(169.44/18) round 2}} per 250, ¢{{#expr:(169.44/18/250) * 100 round 0}} per coin)
+|-
+|15000 Coins
+|€564.80
+|(€{{#expr:(564.80/60) round 2}} per 250, ¢{{#expr:(564.80/60/250) * 100 round 0}} per coin)
+|}
+== Extra Service Prices ==
+Last updated: November 2023
+{| class="wikitable" style="text-align: center;"
+!Service
+!Price
+|-
+|Recovery key
+|€5.67
+|}
+Please note that these prices are subject to change, so it's important to check for the most up-to-date information. Additionally, other currencies may be supported, and tax may be included depending on the country.
+== Expiration of Premium Time ==
+When your Premium Time expires and is not renewed, your account will revert to being a Free Account, and all premium benefits will either be lost or suspended.
+After Premium Time expiration:
+- Boat travel will no longer be available.
+- Players in premium areas will be automatically logged in at the temple of Thais (if they are a citizen of a premium city or Thais) or at their hometown temple (if they are a citizen of another city). Players on Rookgaard's premium area will be teleported to the temple and will not be able to return.
+If you were a leader or vice-leader of a guild, you will retain the position and its features (excluding the guildhall). However, if the guild has less than five premium players in the leadership positions, the guild will enter a disbanding process.
+Houses and guildhalls will be lost during the next server save after Premium Time expires. However, they can still be traded with other players before being lost. Portable items inside houses and guildhalls will be sent to the owner's depot in the city where the building is registered (even if it is a premium city). Non-portable items, such as furniture, will be permanently lost.
+Promotions, premium spells, outfits, and earned addons will be suspended when Premium Time expires. However, if you obtain another Premium Time, you will regain access to these features.
+If your VIP list exceeds the limit for Free Accounts (20 entries), no entries will be lost. However, you will not be able to add new VIPs until the list is reduced to meet the limit.
+All items in depots, including those in premium cities, will remain where they are even after Premium Time expires. If a depot exceeds the Free Account limit (2000 items), no items will be lost, but you will not be able to add new items until the limit is reduced.
+It's worth noting that some premium quest-related benefits are still available to Free Account players. If you have been premium at least once and have completed The Travelling Trader Quest and The Thieves Guild Quest, you will still be able to trade with Rashid and Black Bert. Additionally, access to unlocked Royal Mailboxes from The Postman Missions Quest will be retained.
+== External links ==
+* About premium time
+* Buy premium
+* XE.com currency converter
+{{seealso|Official Resellers|usage=article}}

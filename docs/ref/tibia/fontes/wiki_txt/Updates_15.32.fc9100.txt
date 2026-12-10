@@ -1,0 +1,27 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = Patch 15.32.fc9100
+| image          = 
+| implemented    = 15.32.fc9100
+| date           = August 4, 2026
+| newsid         = 8915
+| previous       = 15.31.69f220
+| next           = 15.32.f84c0e
+| previousmajor  = 15.30.a30dad
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = Bug fixes and minor adjustments addressing issues with analyzers, perks, bestiary echo wardens, highscores, and status effect displays.
+| changelist     = 
+* **Analyzers & Interface:**
+  * Fixed an issue where the Party Hunt Analyser only displayed the player’s own damage.
+  * Fixed an issue where the Damage Input Analyser always displayed incoming damage as Mana Drain while Magic Shield was active.
+* **Perks & Combat:**
+  * Fixed an issue where Shield Slam perks could be rolled for two-handed weapons.
+  * Fixed an issue where players could target other players without adjusting combat settings.
+  * Fixed an issue where the status effects of *Exposed Weakness* and *Sapped Strength* were not displayed when applied to a creature affected by *Chivalrous Challenge*.
+* **Bestiary & Echo Raids:**
+  * Fixed an issue where the increased spawn chance for echo wardens of creatures with completed Bestiary did not apply.
+  * Fixed an issue where Charm Points earned from echo raids were not included in the highscores.
+* **General Fixes:**
+  * Fixed a number of smaller problems like map and NPC bugs, display errors, typos, and minor graphical issues.
+}}

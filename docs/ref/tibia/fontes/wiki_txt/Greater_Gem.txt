@@ -1,0 +1,10 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 13.30.14423
+}}
+The Greater Gems should primarily be found by defeating fiendish monsters, but Archfoe bosses with co-op loot have a low chance of dropping these as well. There are five types and they are used in the Gem Atelier:
+*  Greater Mystic Gem for druids
+*  Greater Sage Gem for sorcerers
+*  Greater Marksman Gem for paladins
+*  Greater Guardian Gem for knights
+*  Greater Spiritualist Gem for monks
+{{Disambig}}

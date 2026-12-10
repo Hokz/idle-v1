@@ -1,0 +1,461 @@
+{
+ "fonte": "[CANARY] data/scripts/systems/bestiary_charms.lua @666a60f6",
+ "charms": [
+  {
+   "id": 1,
+   "nome": "Wound",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_PHYSICALDAMAGE",
+   "percent": "5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    240,
+    360,
+    1200
+   ],
+   "descricao": "Triggers on a creature with a certain chance and deals 5% of its initial hit points as physical damage once."
+  },
+  {
+   "id": 2,
+   "nome": "Enflame",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_FIREDAMAGE",
+   "percent": "5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    400,
+    600,
+    2000
+   ],
+   "descricao": "Triggers on a creature with a certain chance and deals 5% of its initial hit points as fire damage once."
+  },
+  {
+   "id": 3,
+   "nome": "Poison",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_EARTHDAMAGE",
+   "percent": "5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    240,
+    360,
+    1200
+   ],
+   "descricao": "Triggers on a creature with a certain chance and deals 5% of its initial hit points as earth damage once."
+  },
+  {
+   "id": 4,
+   "nome": "Freeze",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_ICEDAMAGE",
+   "percent": "5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    320,
+    480,
+    1600
+   ],
+   "descricao": "Triggers on a creature with a certain chance and deals 5% of its initial hit points as ice damage once."
+  },
+  {
+   "id": 5,
+   "nome": "Zap",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_ENERGYDAMAGE",
+   "percent": "5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    320,
+    480,
+    1600
+   ],
+   "descricao": "Triggers on a creature with a certain chance and deals 5% of its initial hit points as energy damage once."
+  },
+  {
+   "id": 6,
+   "nome": "Curse",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_DEATHDAMAGE",
+   "percent": "5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    360,
+    540,
+    1800
+   ],
+   "descricao": "Triggers on a creature with a certain chance and deals 5% of its initial hit points as death damage once."
+  },
+  {
+   "id": 7,
+   "nome": "Cripple",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    6,
+    9,
+    12
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Cripples the creature with a certain chance and paralyzes it for 10 seconds."
+  },
+  {
+   "id": 8,
+   "nome": "Parry",
+   "tipo": "CHARM_DEFENSIVE",
+   "elemento": "COMBAT_PHYSICALDAMAGE",
+   "percent": null,
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    400,
+    600,
+    2000
+   ],
+   "descricao": "Any damage taken is reflected to the aggressor with a certain chance."
+  },
+  {
+   "id": 9,
+   "nome": "Dodge",
+   "tipo": "CHARM_DEFENSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    240,
+    360,
+    1200
+   ],
+   "descricao": "Dodges an attack with a certain chance without taking any damage at all."
+  },
+  {
+   "id": 10,
+   "nome": "Adrenaline Burst",
+   "tipo": "CHARM_DEFENSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    6,
+    9,
+    12
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Bursts of adrenaline enhance your reflexes with a certain chance after you get hit and let you move faster for 10 seconds."
+  },
+  {
+   "id": 11,
+   "nome": "Numb",
+   "tipo": "CHARM_DEFENSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    6,
+    9,
+    12
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Numbs the creature with a certain chance after its attack and paralyzes the creature for 10 seconds."
+  },
+  {
+   "id": 12,
+   "nome": "Cleanse",
+   "tipo": "CHARM_DEFENSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    6,
+    9,
+    12
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Cleanses you from within with a certain chance after you get hit and removes one random active negative status effect and temporarily makes you immune against it."
+  },
+  {
+   "id": 13,
+   "nome": "Bless",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": "10",
+   "chance_por_estagio": [
+    6,
+    9,
+    12
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Blesses you and reduces skill and xp loss by 10% when killed by the chosen creature."
+  },
+  {
+   "id": 14,
+   "nome": "Scavenge",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    60,
+    90,
+    120
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Enhances your chances to successfully skin/dust a skinnable/dustable creature."
+  },
+  {
+   "id": 15,
+   "nome": "Gut",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    6,
+    9,
+    12
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Gutting the creature yields 20% more creature products."
+  },
+  {
+   "id": 16,
+   "nome": "Low Blow",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    4,
+    8,
+    9
+   ],
+   "custo_pontos": [
+    800,
+    1200,
+    4000
+   ],
+   "descricao": "Adds 8% critical hit chance to attacks with critical hit weapons."
+  },
+  {
+   "id": 17,
+   "nome": "Divine Wrath",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_HOLYDAMAGE",
+   "percent": "5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    600,
+    900,
+    3000
+   ],
+   "descricao": "Triggers on a creature with a certain chance and deals 5% of its initial hit points as holy damage once."
+  },
+  {
+   "id": 18,
+   "nome": "Vampiric Embrace",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    1,
+    6,
+    2,
+    4,
+    3,
+    2
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Adds 4% Life Leech to attacks if wearing equipment that provides life leech."
+  },
+  {
+   "id": 19,
+   "nome": "Void's Call",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    0,
+    8,
+    1,
+    2,
+    1,
+    6
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Adds 2% Mana Leech to attacks if wearing equipment that provides mana leech."
+  },
+  {
+   "id": 20,
+   "nome": "Savage Blow",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    20,
+    40,
+    44
+   ],
+   "custo_pontos": [
+    800,
+    1200,
+    4000
+   ],
+   "descricao": "Adds critical extra damage to attacks with critical hit weapons."
+  },
+  {
+   "id": 21,
+   "nome": "Fatal Hold",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    30,
+    45,
+    60
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Prevents creatures from fleeing due to low health for 30 seconds."
+  },
+  {
+   "id": 22,
+   "nome": "Void Inversion",
+   "tipo": "CHARM_PASSIVE",
+   "elemento": null,
+   "percent": null,
+   "chance_por_estagio": [
+    20,
+    30,
+    40
+   ],
+   "custo_pontos": [
+    100,
+    150,
+    225
+   ],
+   "descricao": "Chance to gain mana instead of losing it when taking Mana Drain damage."
+  },
+  {
+   "id": 23,
+   "nome": "Carnage",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_NEUTRALDAMAGE",
+   "percent": "15",
+   "chance_por_estagio": [
+    10,
+    20,
+    22
+   ],
+   "custo_pontos": [
+    600,
+    900,
+    3000
+   ],
+   "descricao": "Killing a monster deals physical damage to others in a small radius."
+  },
+  {
+   "id": 24,
+   "nome": "Overpower",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_NEUTRALDAMAGE",
+   "percent": "5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    600,
+    900,
+    3000
+   ],
+   "descricao": "Deals physical damage based on your maximum health."
+  },
+  {
+   "id": 25,
+   "nome": "Overflux",
+   "tipo": "CHARM_OFFENSIVE",
+   "elemento": "COMBAT_NEUTRALDAMAGE",
+   "percent": "2.5",
+   "chance_por_estagio": [
+    5,
+    10,
+    11
+   ],
+   "custo_pontos": [
+    600,
+    900,
+    3000
+   ],
+   "descricao": "Deals physical damage based on your maximum mana."
+  }
+ ]
+}

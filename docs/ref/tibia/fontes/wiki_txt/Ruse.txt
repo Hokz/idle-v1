@@ -1,0 +1,29 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 12.80.11430
+}}
+{{ilink|Ruse Effect}} Ruse is a way to avoid attacks from other creatures, similar to the Dodge Charm, that can be present on Armors. Each attack received when wearing a tiered armor has a certain chance of triggering this effect, which is proportional to the armor's Tier. Ruse can be added to Armors through the Equipment Upgrade system. The chances of triggering Ruse for each Tier are:
+{|class="wikitable" style="text-align: center;"
+|-
+! Armor Tier !! Triggering Chance 
+|-
+| 1 || 0.50%
+|-
+| 2 || 1.03%
+|-
+| 3 || 1.62%
+|-
+| 4 || 2.28%
+|-
+| 5 || 3.00%
+|-
+| 6|| 3.78%
+|-
+| 7 || 4.62%
+|-
+| 8 || 5.52%
+|-
+| 9 || 6.48%
+|-
+| 10 || 7.51%
+|}
+{{seealso|usage=article|Amplification|Momentum|Onslaught|Transcendence}}

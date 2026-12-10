@@ -1,0 +1,35 @@
+
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 8.70
+| seealso        = 
+}} Bleeding is a Special Condition where a character or creature loses Physical Damage over time as long as this condition is active. This condition is indicated by the bleeding icon on your character's status bar.
+The damage caused by being bleeding starts at its maximum value and starts decreasing over time logarithmically until reaching 1 damage or until the condition expires. The damage ticks every 4 seconds.
+=== How to get bleeding ===
+* By attacks from various monsters.
+* By attacks of players via Inflict Wound spell.
+=== How to get rid of Bleeding ===
+* Using the Cure Bleeding spell.
+* Asking a NPC in a Temple to heal you.
+* Waiting for the effect to naturally disappear.
+* Go swimming.
+=== Monsters that Inflict Bleeding ===
+*Animated Guzzlemaw
+*Animated Ogre Savage
+*Blood Hand
+*Blood Priest
+*Boogy
+*Fleshslicer
+*Frazzlemaw
+*Guzzlemaw
+*Minotaur Hunter
+*Noble Lion
+*Ocyakao
+*Ogre Savage
+*Orclops Doomhauler
+*Vampire Viscount
+*Weakened Frazzlemaw
+*Werebear
+*Wereboar
+*White Lion
+*Zomba
+{{Special Conditions}}

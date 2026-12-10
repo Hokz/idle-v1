@@ -1,0 +1,12 @@
+The Guild Activity Log is a feature implemented in december 2014. From the navigation pane on the tibia.com Guild page from which you are a member, you can click on the button "Guild Activity Log". This will open up a page with two lists:
+*Guild Bank Log
+*Guild Member Log
+From bost lists the last 30 entries are shown by default. When clicking on the button "view history" a longer list, beyond the last 30 entries can be seen.
+The Guild Bank Log shows on which date, which character, added or removed which amount of gold. The Guild Member Log shows on which date which character advanced, promoted or degraded in rank, as well as player invitations, joined or applications.
+Direct URL:
+&page=activitylog
+&action=view
+&GuildName=
+&world=
+File:Guild_Activity_Log.png|Example of guild activity log
+{{seealso|usage=article|Guild}}

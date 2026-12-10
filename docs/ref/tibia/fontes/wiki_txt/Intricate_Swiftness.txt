@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Swiftness
+| actualname    = Intricate Swiftness
+| prefix        = Intricate
+| type          = Swiftness
+| category      = Speed
+| effect        = {{Imbuement Effect/Swiftness|15}}
+| slots         = boots
+| astralsources = Damselfly Wing: 15, Compass: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Swiftness Scroll}}{{Ilink|Intricate Swiftness Scroll}}
+| history       = Before {{OfficialNewsArchive|4039|April 25, 2017}}, the amount of needed Damselfly Wings for this imbuement was 25 instead of 15.
+}}

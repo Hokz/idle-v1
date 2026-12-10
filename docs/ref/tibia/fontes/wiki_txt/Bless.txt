@@ -1,0 +1,11 @@
+This page is about the charm Bless. For the Death Penalty reduction system, see Blessings.
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Bless
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = Blesses you and reduces skill and XP loss by 6% / 9% / 12% when killed by the chosen creature.
+| implemented   = 11.50.6055
+| notes         = It is not additive to Blessings, and is applied after all their protection has been calculated. For example, a promoted character with full blessings will be protected by 86% of experience loss on a death. If the stage 3 Bless charm activates, it will further protect the remaining 14% for 12%, for a total of 87,68% protection.
+| history       = With the Summer 2020 Update, this charms effect was adjusted from 3% to 10% and its cost was decreased from 2000 to 800 charm points.
+| status        = active
+}}

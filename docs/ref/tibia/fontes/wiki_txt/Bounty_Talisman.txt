@@ -1,0 +1,21 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Bounty Talisman
+| itemid        = 51978
+| article       = a
+| actualname    = bounty talisman
+| implemented   = 15.20.7a5cc9
+| weight        = 0.75
+| objectclass   = Body Equipment
+| primarytype   = Extra Slot
+| slot          = Extra Slot
+| secondarytype = Light Sources
+| flavortext    = A mysterious talisman, studded with colourful jewels, that can be upgraded to grant bonuses against Bounty Task creatures.
+| pickupable    = yes
+| lightradius   = 5
+| lightcolor    = 215
+| droppedby     = {{Dropped By|}}
+| marketable    = yes
+| npcprice      = 5000
+| buyfrom       = Augustin, Briasol, Chantalle, Edmund, Gail, Hanna, Ishina, Iwan, Jessica, Odemara, Oiriz, Talila, Tesha, Tezila, Valindara, Yonan, Giri, Kiru
+| notes         = Can be upgraded through, and used with, the Bounty Tasks.
+}}

@@ -1,0 +1,7 @@
+Teleporting happens when a character is instantly transported from one location to another. There are multiple ways to be teleported:
+* Walking onto specific tiles or items, such as Magic Forcefields and Dog Sleds,
+* Talking to NPCs who can teleport you, such as The Oracle, Eremo, Ship Captain NPCs and Magic Carpet Manager NPCs.
+* Triggering an event which teleports you immediately or after a certain period of time (Liquid Black Quest, Bigfoot's Burden Quest, Killing in the Name of... Quest),
+* Respawning after Death,
+* Previously, after updates involving map changes every player would be teleported to their temple (changed in 7.8).
+* Attempting to log on in an area where the 3x3 tiles are either not walkable or occupied by players or creatures will teleport the player back to their hometown temple.

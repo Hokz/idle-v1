@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Featherweight
+| actualname    = Intricate Featherweight
+| prefix        = Intricate
+| type          = Featherweight
+| category      = Capacity
+| effect        = {{Imbuement Effect/Featherweight|8%}}
+| slots         = containers
+| astralsources = Fairy Wings: 20, Little Bowl of Myrrh: 10
+| implemented   = 11.50.6055
+| notes         = {{Seealso|Intricate Featherweight Scroll}}{{Ilink|Intricate Featherweight Scroll}}
+}}

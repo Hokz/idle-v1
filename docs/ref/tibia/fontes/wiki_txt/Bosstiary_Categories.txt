@@ -1,0 +1,43 @@
+In the Bosstiary, every boss has a set Category. The category of a boss is defined based on its cooldown:
+* Bane: can be killed more than once by a character within 20 hours, e.g. Zugurosh
+* Archfoe: do not fall into the Bane category and can be killed once every 20 up to 48 hours, e.g. Scarlett Etzel
+* Nemesis: do not fall into previous categories, since they appear less often or have a longer cooldown than 48 hours, e.g. Ferumbras
+== Summary ==
+{{Bosstiary Table}}
+|-|Bane Bosses=
+Bane Bosses require 25, 100 and 300 kills to unlock their progress levels which reward 5, 15 and 30 boss points (total of 50 points).
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bane Bosses
+| notcategory=Deprecated
+| noresultsheader =There are no Bane Bosses in TibiaWiki yet.
+| allowcachedresults=true
+| include={Infobox Creature}/Wikitable
+| table={table}}
+}}
+|-|Archfoe Bosses=
+Archfoe Bosses require 5, 20 and 60 kills to unlock their progress levels which reward 10, 30 and 60 boss points (total of 100 points).
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Archfoe Bosses
+| notcategory=Deprecated
+| noresultsheader =There are no Archfoe Bosses in TibiaWiki yet.
+| allowcachedresults=true
+| include={Infobox Creature}/Wikitable
+| table={table}}
+}}
+|-|Nemesis Bosses=
+Nemesis Bosses require 1, 3 and 5 kills to unlock their progress levels which reward 10, 30 and 60 boss points (total of 100 points).
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Nemesis Bosses
+| notcategory=Deprecated
+| noresultsheader =There are no Nemesis Bosses in TibiaWiki yet.
+| allowcachedresults=true
+| include={Infobox Creature}/Wikitable
+| table={table}}
+}}
+{{seealso|Bosstiary|usage=article}}

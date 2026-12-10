@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Lich Shroud
+| actualname    = Intricate Lich Shroud
+| prefix        = Intricate
+| type          = Lich Shroud
+| category      = Death Damage
+| effect        = {{Imbuement Effect/Lich Shroud|5%}}
+| slots         = armors, shields, spellbooks 
+| astralsources = Flask of Embalming Fluid: 25, Gloom Wolf Fur: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Lich Shroud Scroll}}{{Ilink|Intricate Lich Shroud Scroll}}
+}}

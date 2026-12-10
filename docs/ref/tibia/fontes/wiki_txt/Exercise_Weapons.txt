@@ -1,0 +1,189 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 11.73.6703
+}}
+Exercise Weapons are items that allow one to train their skills. Regular Exercise Weapons were {{OfficialNewsArchive|4573|added}} to the game on April 24, 2018. The Durable and Lasting weapons were added along the Winter Update 2020. The idea of a new training system was first presented through a Dev Note on {{OfficialNewsArchive|4306|September 20, 2017}}, but it was very different from this system that was actually implemented in the game.
+There are exercise weapons for each skill and two types of each for magic level (Rods and Wands). These weapons can be purchased either in-game for in-game currency (see table below) or in the Store for Tibia Coins. In order for a character to train with such weapon, they have to 'use' it on an Exercise Dummy. Training Weapons are similar to Exercise Weapons but can be obtained for free from the Daily Reward System.
+Demon Exercise Dummy, Ferumbras Exercise Dummy and Monk Exercise Dummy are 10% more efficient than regular Exercise Dummies but they can only be used by one player at a time.
+Every charge of melee weapon (Sword, Axe or Club) equals to 7,2 hit in normal training. So Exercise Weapon with 500 charges equals to 3600 hits, which is a number you would do in 2 hours of regular training. Efficiency of Bow is halved, so it's 3,6 hit per charge, which equals to 1800 hits or 1 hour of regular training. And as for Wands or Rods, one charge is equivalent of 600 burned mana. So one Exercise Wand or Rod with 500 charges equals to 300.000 burned mana. For full information of every type of Training/Exercise Weapon, see the table below.
+Since charges are used every 2 seconds, like attack turns, it takes 16 minutes and 40 seconds to completely use an Exercise Weapon with 500 charges. Similarly, using a training weapon with only 50 charges (such as those obtained through the Daily Reward System) takes 1 minute and 40 seconds.
+Exercise Weapons can be bought from Magic Shop and Equipment NPCs, as well as Hirelings (the Trader job is not necessary). 
+You can perform simulations on the results of using Exercise Weapons in one of TibiaWiki's Calculators.
+== Types of Weapons ==
+Every charge of melee weapon (Sword, Axe, Club or Wraps) equals 7.2 hits in regular training. Every charge of a Bow equals 2.16 blood hits or 4.32 miss hits hit in regular training. Every charge of a Wand or Rod equals 600 burned mana.
+{| class="wikitable" style="text-align: center;"
+|-
+! Type !! Charges
+!Worth of charges
+!Equivalent in time1
+!Using time!! Price
+|-
+|Training Melee
+| rowspan="4" |50
+|360 hits
+|12 minutes
+| rowspan="4" |1 min 40 s
+| rowspan="4" | -
+|-
+|Training Bow
+|216 hits
+|3.6 minutes
+|-
+|Training Wand/Rod
+|30,000 mana
+|4 hours 10 minutes
+|-
+|Training Shield
+|720 blocks
+|12 minutes
+|-
+|Exercise Melee
+| rowspan="4" |500
+|3,600 hits
+|2 hours
+| rowspan="4" |16 min 40 s
+| rowspan="4" |347,222 {{GP}}25 {{TC}}
+|-
+|Exercise Bow
+|2,160 hits
+|36 minutes
+|-
+|Exercise Wand/Rod
+|300,000 mana
+|1 day 17 hours 40 minutes
+|-
+|Exercise Shield
+|7,200 blocks
+|2 hours
+|-
+| Durable Exercise Melee || rowspan="4" | 1,800
+|12,960 hits
+|7 hours 12 minutes
+| rowspan="4" |1 hour|| rowspan="4" | 1,250,000 {{GP}}90 {{TC}}
+|-
+|Durable Exercise Bow
+|7,776 hits
+|2 hours 9.6 minutes
+|-
+|Durable Exercise Wand/Rod
+|1,080,000 mana
+|6 days 6 hours
+|-
+|Durable Exercise Shield
+|25,920 blocks
+|7 hours 12 minutes
+|-
+| Lasting Exercise Melee || rowspan="4" | 14,400
+|103,680 hits
+|2 days 9 hours 36 minutes
+| rowspan="4" |8 hours|| rowspan="4" | 10,000,000 {{GP}}720 {{TC}}
+|-
+|Lasting Exercise Bow
+|62,208 hits
+|17 hours 16.8 minutes
+|-
+|Lasting Exercise Wand/Rod
+|8,640,000 mana
+|50 days
+|-
+|Lasting Exercise Shield
+|207,360 blocks
+|2 days 9 hours 36 minutes
+|}
+1Equivalent in time means time we would have to spend on regular training in order to achieve corresponding number of hits or burned mana. In the case of Distance, that would mean 100% blood hits. In the case of Wand or Rod that would mean mana sitting of a Sorcerer or Druid with promotion and double mana regeneration bonus in resting area from 6th streak of daily reward (4mp/2sec). In the case of Shields, that would mean blocking 2 monsters.
+Exercise Weapons are quite powerful, especially if the character's skills are low. If a new character with melee skill of 15 use one Lasting Exercise Weapon, they can get skill of around 66 in just 8 hours (regular training would take 2 and a half days, while offline training with time added to regenerate training stamina would take 9 and a half days). For a Paladin and their distance fighting (also starting at 15), that would result in a skill of 69 (1 day 4 hours of regular training, 9 and a half days of offline training). As for magic level (starting at 1), one Lasting Exercise Wand or Rod would result in 66 magic level for Druid/Sorcerer, or around 22 and 80% magic level for Paladin, or around 8 and 30% magic level for Knight.
+== Additional Information ==
+* If the exchange rate of Tibia Coins for gold on a world is higher than 13,889 gold per coin, it is more economical to buy these weapons for in-game currency.
+* While training with Exercise Weapons a character can perform some actions, such as chatting in chat Channels, browsing the Quest Log or the Compendium, but may not use any item or cast spells, otherwise the training is stopped.
+* A character will not be kicked for being idle while training with Exercise Weapons. The 16 minutes idle timer only start counting after the training ends.
+== In-game locations ==
+Locations where you can buy exercise weapons in game are:
+{| class="wikitable" style="text-align: center;"
+|-
+! Town
+! Exercise Clubs
+! Exercise Swords
+! Exercise Axes
+! Exercise Bows
+! Exercise Shields
+! Exercise Wands
+! Exercise Rods
+|-
+| Ab'Dendriel
+| colspan="5" | Shanar
+| colspan="2" | Shiriel
+|-
+| Ankrahmun
+| colspan="5" | Memech
+| colspan="2" | Fenech
+|-
+| Carlin
+| colspan="5" | Rowenna
+| colspan="2" | Rachel
+|-
+| Darashia
+| colspan="5" | Habdel
+| colspan="2" | Asima
+|-
+| Edron
+| colspan="5" | Willard
+| colspan="2" | Alexander
+|-
+| Farmine
+| colspan="5" | Esrik
+| colspan="2" | Rabaz
+|-
+| Issavi
+| colspan="5" | —
+| colspan="2" | Khanna
+|-
+| Kazordoon
+| colspan="5" | Uzgod
+| colspan="2" | Sigurd
+|-
+| Liberty Bay
+| colspan="5" | Cedrik
+| colspan="2" | Frederik
+|-
+| Port Hope
+| colspan="5" | Brengus
+| colspan="2" | Tandros
+|-
+| Rathleton
+| colspan="5" | Flint
+| colspan="2" | Mordecai
+|-
+| Svargrond
+| colspan="5" | Robert
+| colspan="2" | Nelly
+|-
+| Thais
+| colspan="5" | Sam
+| colspan="2" | Xodet
+|-
+| Thais
+| colspan="5" | Turvy
+| colspan="2" | Topsy
+|-
+| Venore
+| colspan="5" | Romella
+| colspan="2" | Frans
+|-
+| Yalahar
+| colspan="5" | Morpel
+| colspan="2" | Chuckles
+|-
+|}
+== List of Weapons ==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| uses=Template:Infobox Object
+| namespace=
+| include={Infobox Object}:name:charges:npcprice
+| titlematch=%Exercise%
+| nottitlematch=%Dummy
+| table=style="text-align: center;" class="sortable wikitable",-,Item,Charges,Price (Gold)
+| tablerow={{Item Tile|%%}}
+| allowcachedresults=true
+}}

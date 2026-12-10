@@ -1,0 +1,102 @@
+This page lists all of the bosstiary Creatures that can be completed as a Free Account player. Please note that some of the creatures in the list only spawn during certain raids, events and/or mini world changes.
+== Free Account Bosstiary List ==
+{| class="wikitable sortable" style="text-align:center;"
+! Boss                    !!                               !! Class
+|-
+| Anmothra            || {{Ilink|Anmothra}}            || {{BosstiaryCat|Nemesis}}
+|-
+| Bane Lord           || {{Ilink|Bane Lord}}           || {{BosstiaryCat|Nemesis}}
+|-
+| Bibby Bloodbath     || {{Ilink|Bibby Bloodbath}}     || {{BosstiaryCat|Archfoe}}
+|-
+| Black Knight        || {{Ilink|Black Knight}}        || {{BosstiaryCat|Bane}}
+|-
+| Burster             || {{Ilink|Burster}}             || {{BosstiaryCat|Nemesis}}
+|-
+| Diseased Bill       || {{Ilink|Diseased Bill}}       || {{BosstiaryCat|Bane}}
+|-
+| Diseased Dan        || {{Ilink|Diseased Dan}}        || {{BosstiaryCat|Bane}}
+|-
+| Diseased Fred       || {{Ilink|Diseased Fred}}       || {{BosstiaryCat|Bane}}
+|-
+| Dharalion           || {{Ilink|Dharalion}}           || {{BosstiaryCat|Nemesis}}
+|-
+| Ekatrix             || {{Ilink|Ekatrix}}             || {{BosstiaryCat|Archfoe}}
+|-
+| Elvira Hammerthrust || {{Ilink|Elvira Hammerthrust}} || {{BosstiaryCat|Nemesis}}
+|-
+| Foreman Kneebiter   || {{Ilink|Foreman Kneebiter}}   || {{BosstiaryCat|Nemesis}}
+|-
+| Groam               || {{Ilink|Groam}}               || {{BosstiaryCat|Nemesis}}
+|-
+| Grorlam             || {{Ilink|Grorlam}}             || {{BosstiaryCat|Nemesis}}
+|-
+| Herald of Fire      || {{Ilink|Herald of Fire}}      || {{BosstiaryCat|Bane}}
+|-
+| Inkwing             || {{Ilink|Inkwing}}             || {{BosstiaryCat|Bane}}
+|-
+| King Chuck          || {{Ilink|King Chuck}}          || {{BosstiaryCat|Nemesis}}
+|-
+| Mornenion           || {{Ilink|Mornenion}}           || {{BosstiaryCat|Nemesis}}
+|-
+| Phrodomo            || {{Ilink|Phrodomo}}            || {{BosstiaryCat|Nemesis}}
+|-
+| Robby the Reckless  || {{Ilink|Robby the Reckless}}  || {{BosstiaryCat|Nemesis}}
+|-
+| Rotworm Queen       || {{Ilink|Rotworm Queen}}       || {{BosstiaryCat|Nemesis}}
+|-
+| Rukor Zad           || {{Ilink|Rukor Zad}}           || {{BosstiaryCat|Nemesis}}
+|-
+| Teneshpar           || {{Ilink|Teneshpar}}           || {{BosstiaryCat|Nemesis}}
+|-
+| The Evil Eye        || {{Ilink|The Evil Eye}}        || {{BosstiaryCat|Nemesis}}
+|-
+| The Frog Prince     || {{Ilink|The Frog Prince}}     || {{BosstiaryCat|Nemesis}}
+|-
+| Warlord Ruzad       || {{Ilink|Warlord Ruzad}}       || {{BosstiaryCat|Nemesis}}
+|-
+| Willi Wasp          || {{Ilink|Willi Wasp}}          || {{BosstiaryCat|Nemesis}}
+|-
+| Xenia               || {{Ilink|Xenia}}               || {{BosstiaryCat|Nemesis}}
+|-
+| Yaga the Crone      || {{Ilink|Yaga the Crone}}      || {{BosstiaryCat|Nemesis}}
+|-
+| Zarabustor          || {{Ilink|Zarabustor}}          || {{BosstiaryCat|Nemesis}}
+|-
+| Zevelon Duskbringer || {{Ilink|Zevelon Duskbringer}} || {{BosstiaryCat|Nemesis}}
+|}
+== Conditional Free Account Bosstiary List ==
+These bosses can be killed if either the player started a pre-requisite quest during a previous Premium Time, or if the boss is in an arena that a premium player can open and stay in a quest door, allowing the free player to shoot through it.
+{| class="wikitable sortable" style="text-align:center;"
+! Boss             !!                        !! Class
+|-
+| Glitterscale || {{Ilink|Glitterscale}} || {{BosstiaryCat|Bane}}
+|}
+== Ineligible Bosses ==
+These bosses can be defeated by a Free Account player, but are not available in the Bosstiary.
+{| class="wikitable sortable" style="text-align:center;"
+! Boss         !!
+|-
+| Fernfang || {{Ilink|Fernfang}}
+|-
+| Mamma Longlegs || {{Ilink|Mamma Longlegs}}
+|-
+| Trollwut       || {{Ilink|Trollwut}}
+|}
+=== Rookgaard Bosses ===
+{| class="wikitable sortable" style="text-align:center;"
+! Boss                   !!
+|-
+| Apprentice Sheng   || {{Ilink|Apprentice Sheng}}
+|-
+| Kraknaknork        || {{Ilink|Kraknaknork}}
+|-
+| Munster            || {{Ilink|Munster}}
+|-
+| Rottie the Rotworm || {{Ilink|Rottie the Rotworm}}
+|-
+| Teleskor           || {{Ilink|Teleskor }}
+|}
+==See also==
+* Free Account
+* Free Account Bestiary

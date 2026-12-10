@@ -1,0 +1,14 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Frost
+| actualname    = Powerful Frost
+| prefix        = Powerful
+| type          = Frost
+| category      = Ice Damage
+| effect        = {{Imbuement Effect/Frost|50%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Frosty Heart: 25, Seacrest Hair: 10, Polar Bear Paw: 5
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating the Melting Frozen Horror during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Frost Scroll}}{{Ilink|Powerful Frost Scroll}}
+| history       = Prior to {{OfficialNewsArchive|4039|April 25, 2017}}, this imbuement required 25 Polar Bear Paws, 20 Frosty Hearts, and 1 Seacrest Hair.
+}}

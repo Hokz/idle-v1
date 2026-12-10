@@ -1,0 +1,10 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 13.30.14423
+}}
+The Lesser Gems should primarily be found by defeating influenced creatures, but can also drop from fiendish monsters. There are four types and they are used in the Gem Atelier:
+*  Lesser Mystic Gem for druids
+*  Lesser Sage Gem for sorcerers
+*  Lesser Marksman Gem for paladins
+*  Lesser Guardian Gem for knights
+*  Lesser Spiritualist Gem for monks
+{{Disambig}}

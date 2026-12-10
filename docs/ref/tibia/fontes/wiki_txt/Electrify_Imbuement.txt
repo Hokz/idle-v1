@@ -1,0 +1,11 @@
+This page is about a game mechanics, for the spell of the same name, click here
+Electrify is an imbuement that can be applied to melee weapons. It converts a percentage of the physical damage into Energy Damage. 
+Three Electrify imbuements are available:
+#Basic Electrify
+#Intricate Electrify
+#Powerful Electrify
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating Lloyd during the same quest.
+Related Astral Sources:
+*Rorc Feather
+*Peacock Feather Fan
+*Energy Vein

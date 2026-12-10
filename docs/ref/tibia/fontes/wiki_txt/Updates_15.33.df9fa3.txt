@@ -1,0 +1,34 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.33.df9fa3
+| date           = September 29, 2026
+| newsid         = 8980
+| previous       = 15.33.8f27df
+| next           = 
+| previousmajor  = 15.30.a30dad
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     =
+Dear Tibians!
+With today's server save, we have implemented a number of fixes and changes.
+During the final step of setting up a character world transfer, it is no longer possible to change the previously selected target world by pressing arrow or letter keys.
+The range of the spell Lightning has been adjusted from 6 to its intended value of 7.
+Trying to enter Bibby Bloodbath's camp while the 24-hour cooldown is still running no longer restarts the cooldown. You can now enter again once the waiting time of 24 hours is over.
+We have resolved an issue where the Blight Mariner's boss room could be empty when entered immediately after the previous group had left.
+The boss loot bonus does now apply correctly to the boss The Welter.
+We have addressed an issue where map-clicking could cause characters to follow impassable routes, for example in the Grounds of Despair.
+Tamed frazzlemaws were a little too greedy: Using a marinated sturgeon on them no longer consumes the item if you have already tamed a Battlefrazzle.Copies of the boss Mindmasher in the boss fight no longer count towards the kill statistics.
+The expiry of the Golden Idol of Tukh can no longer be circumvented.
+We have resolved an issue that could cause players to receive a message stating that all berrypests were gone during the Annual Autumn Vintage even though they were were still present.The sound effect of Divine Dazzle is now correctly assigned to Support Spells instead of Weapons. The sound effect of Sap Strength is now correctly assigned to Support Spells instead of Attack Spells.
+We have addressed an issue where the walls were already destroyed at the start of the Mitmah Vanguard fight, causing the boss to disappear later in the fight.
+After Horestis' body has been desecrated in the Mummy's Curse world change, killing a scarab may now only conjure scorpions in areas where scarabs naturally occur.
+Empty essence flasks have been removed from the Cyclopedia since they cannot be obtained.
+An issue that allowed conjured arrows to be fired from the inventory instead of a quiver under certain circumstances has been resolved.
+We have addressed an issue where the Linux client could crash when switching audio output devices.
+Moreover, a number of smaller NPC and map bugs, typos, as well as minor graphical, display and sound issues have been fixed.
+Furthermore, we have removed the Premium restriction for the game worlds Jinxibra, Sinistra and Wickera. They are now open to free account players.
+Happy hunting,Your Community Managers    
+}}

@@ -1,0 +1,12 @@
+Version 15 release introduced Monks, the fifth vocation in the game. It is the current version of the game client.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Version 15 Updates
+| uses=Template:Infobox Update
+| namespace=
+| include={Infobox Update}/Include
+| table=width="100%" class="sortable wikitable",-,Version,Name,,data-sort-type=date{{!}}Release Date,Summary,Changes
+| allowcachedresults=false
+}}
+{{Updates}}

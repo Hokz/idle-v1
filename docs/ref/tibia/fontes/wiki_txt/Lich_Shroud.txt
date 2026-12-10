@@ -1,0 +1,12 @@
+
+Lich Shroud is an imbuement that can be applied to armors, shields and spellbooks . It reduces a percentage of Death Damage taken.
+Three Lich Shroud imbuements are available:
+#Basic Lich Shroud
+#Intricate Lich Shroud
+#Powerful Lich Shroud
+Note: Usually Pieces of equipment with native protection against Elemental Damage do not have imbuing slots and therefore cannot be imbued with any of the elemental damage reduction Imbuements. There are some exceptions of course.
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating Lady Tenebris during the same quest.
+Related Astral Sources:
+*Flask of Embalming Fluid
+*Gloom Wolf Fur
+*Mystical Hourglass

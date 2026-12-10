@@ -1,0 +1,18 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.32.df7b29
+| date           = August 11, 2026
+| newsid         = 8925
+| previous       = 15.32.f84c0e
+| next           = 15.32.bf29ac
+| previousmajor  = 15.30.a30dad
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     =
+Dear Tibians!
+With today's server save, a number of fixes and changes have been implemented:NPC Oblivis can now also reset the quests Secret Service, Djinn Quest, In Service of Yalahar and Dreamer's Challenge. As a little reward for loyal customers, each quest reset reduces the cost of future resets by 10 million gold, down to a minimum of 50 million gold after five resets.We have fixed an issue where the kill counter for radiant creatures could get stuck, preventing devoted radiants from spawning.We have reduced the drop chance of moonsilver helmets from Mimar Haffar and Maior Domus.We have fixed an issue where attempting to rotate certain objects could result in an incorrect error message.We have fixed an issue where obtaining the Landsailer mount did not unlock an achievement.We have fixed an issue where the bad luck bonus for Phosphorus was not reset after obtaining an item.We have fixed an issue where the "Reset Points of Interest" button was not visible on all floor levels within the corresponding subarea.We have fixed an issue where the discovery speed boost could affect the PvP paralyze mechanic.We have fixed an issue where the event bonus message for additional Bestiary progress was also displayed for monsters that do not appear in the Bestiary, such as bosses.We have fixed an issue where some NPCs and daily login messages could disappear after a server restart during the Great Expedition event.
+Happy hunting,Your Community Managers    
+}}

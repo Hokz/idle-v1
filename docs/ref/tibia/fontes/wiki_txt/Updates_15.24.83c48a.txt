@@ -1,0 +1,20 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.83c48a
+| date             = June 9, 2026
+| primarytype      = Patch
+| newsid           = 8841
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.d57fb2
+| next             = 15.25.3a4a52
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Unspecified changes.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

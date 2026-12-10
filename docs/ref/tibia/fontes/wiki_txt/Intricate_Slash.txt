@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Slash
+| actualname    = Intricate Slash
+| prefix        = Intricate
+| type          = Slash
+| category      = Sword Fighting
+| effect        = {{Imbuement Effect/Slash|2}}
+| slots         = helmets, swords
+| astralsources = Lion's Mane: 25, Mooh'tah Shell: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Slash Scroll}}{{Ilink|Intricate Slash Scroll}}
+}}

@@ -1,0 +1,6 @@
+
+Finally, Horses have found their way to Tibia! The new Horse Stations near Thais and Venore not only connect both cities through a coach service available to all players but also allow all players to rent a horse for a small fee per day. Sometimes, the horses will break free, though, and the service will stop until enough horses are chased back into the barn in Thais. Rumour has it that you might even be able to tame a sturdy steed if the horses are on the loose.
+==Location==
+The horse station in Thais is located {{Mapper Coords|126.186|125.230|7|1|text=here}} and the one in Venore {{Mapper Coords|128.80|125.120|7|1|text=here}}.
+==Renting Horses==
+To rent a horse, you need to talk to either Palomino in Thais or Appaloosa in Venore. Both free and premium account players can rent a horse for 500 gp. The mount will last for 24 Real Life hours and then a message will appear, telling you that you need to rent another horse to use the mount.The achievement Natural Born Cowboy can be earned by renting a Horse.

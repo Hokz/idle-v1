@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Snake Skin
+| actualname    = Basic Snake Skin
+| prefix        = Basic
+| type          = Snake Skin
+| category      = Earth Damage
+| effect        = {{Imbuement Effect/Snake Skin|3%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Piece of Swampling Wood: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Snake Skin Scroll}}{{Ilink|Basic Snake Skin Scroll}}
+}}

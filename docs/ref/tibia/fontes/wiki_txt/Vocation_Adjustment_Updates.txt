@@ -1,0 +1,12 @@
+Vocation Adjustment Updates include big changes and new features related to how vocations work, which features they have, which restrictions they need to respect, etc. These updates are a lot rarer compared to other Major Updates.
+{{#dpl:
+| mode=userformat
+| category=Vocation Adjustment Updates
+| uses=Template:Infobox Update
+| namespace=
+| include={Infobox Update}/Include
+| table=width="100%" class="sortable wikitable",-,data-sort-type=number{{!}}Version,Name,Image,data-sort-type=date{{!}}Release Date,Summary,Changes
+| ordermethod=sortkey
+| allowcachedresults=true
+}}
+{{Updates}}

@@ -1,0 +1,26 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.25.a360ec
+| date           = June 23, 2026
+| newsid         = 8862
+| previous       = 15.25.3a4a52
+| next           = 15.25.4202a3
+| previousmajor  = 15.00.249ccc
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     = * Great Mana Cask and Great Mana Keg can now be used by knights.
+* Fixed an issue where the Great Mana Potion was displayed twice in the Cyclopedia.
+* Fixed an issue where players were teleported to the Temple instead of being transported to the lower level by the raft at Ebb and Flow when the tide changed.
+* Fixed an issue where paladins could throw Divine Grenades into a Protection Zone from outside of it.
+* Fixed an issue where the second explosion of Death Echo could appear on a different floor if the player changed levels between the two explosions. The second explosion will now always occur at the same location as the first.
+* Fixed an issue where the effects of Haste and Swift Foot could stack.
+* Fixed an issue where players could be attacked in a protection zone and enter despite having a PZ block.
+* Fixed an issue where the range of Executioner's Throw was reduced by one tile.
+* Fixed an issue where the cast mode selected for custom spell hotkeys (crosshair, cursor, or target) was not working correctly.
+* Fixed an issue where Death Echo would still be cast after being cancelled.
+* Fixed an issue in the Wheel of Destiny Planner where certain perks were displayed in incorrect positions.
+It is worth noting, that the following patch was almost immediately released, after players reporting client crashes, and the new sticker was updated to remove some of the fixes listed (the Divine Grenade, cast mode selection, and Death Echo cancellation).
+}}

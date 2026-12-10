@@ -1,0 +1,28 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.21.1b752f
+| date             = January 13, 2026
+| primarytype      = Minor
+| newsid           = 8644
+| secondarytype    = 
+| image            = 
+| previous         = 15.20.6bd207
+| next             = 15.21.0d352b
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue where the Refined Stag Shield could not be forged.
+* Spell effects from Radicular and Decaying Totems are now always shown, independently of spell opacity settings.
+* Fixed an issue that caused players to receive significantly reduced damage on a specific tile in Gnomprona.
+* Fixed an issue where the displayed required bounty points for upgrading the Bounty Talisman were incorrect.
+* Fixed an issue where the behaviour of monsters regarding avoiding elemental fields had changed in specific situations.
+* Fixed an issue where not all kills by The Abomination were listed in the kill statistics.
+* Fixed an issue where the Featherweight imbuement was not benefiting from the Wheel of Destiny increase.
+* Fixed an issue where the monster list was not updated correctly when assigning charms.
+* A number of smaller problems like map and NPC bugs, typos and minor graphical issues have been fixed.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

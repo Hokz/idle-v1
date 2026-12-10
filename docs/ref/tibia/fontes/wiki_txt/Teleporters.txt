@@ -1,0 +1,14 @@
+Teleporters can move a player from one location to another instantaneously.  Usually this requires merely walking on the teleporter; however, in some cases a sacrifice is needed.
+== Teleporters ==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Teleporters
+| namespace=
+| include={{DPLPARM Object.include}}
+| table={{DPLPARM Object.table}}
+| tablerow={{DPLPARM Object.tablerow}}
+| allowcachedresults=true
+}}
+See also other Objects.

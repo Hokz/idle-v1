@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Dragon Hide
+| actualname    = Powerful Dragon Hide
+| prefix        = Powerful
+| type          = Dragon Hide
+| category      = Fire Damage
+| effect        = {{Imbuement Effect/Dragon Hide|15%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Green Dragon Leather: 20, Blazing Bone: 10, Draken Sulphur: 5
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating the Soul of Dragonking Zyrtarch during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Dragon Hide Scroll}}{{Ilink|Powerful Dragon Hide Scroll}}
+}}

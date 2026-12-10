@@ -1,0 +1,383 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 11.40.5409
+}} The Cyclopedia is part of the Analytics functionality that was introduced in the Summer Update 2017. The word is an archaic form of encyclopedia and features a knowledge collection of every item which can be traded in the market. 
+It has been expanded multiple times:
+* With the Winter Update 2017 the Bestiary and Charms functionalities were added;
+* The Winter Update 2018 brought the Character overview and Map view
+* The Houses tab was added two weeks before the Winter Update 2019;
+* A Bosstiary was added with the Summer Update 2022.
+The original concept behind the Cyclopedia was called Monster Shards and was presented by CipSoft on a Dev Note on {{OfficialNewsArchive|4253|August 18, 2017}}. Based on the feedback received, a new Dev Note presenting a redesigned idea called Monster Cyclopedia was published on {{OfficialNewsArchive|4267|August 29, 2017}}. 
+==  Items ==
+The Cyclopedia is used to change items' prices tracked by the Analytics Selector widgets. Players can select for each item if it will be tracked according to the NPC price or average Market price. Additionally, Premium players are able to set their own loot value for each item. Based on these prices you can use the widgets to keep track of the dropped loot and also analyse the loot value and supplies used during your hunting session.
+{{clear}}
+==  Bestiary ==
+The Bestiary is the collection of knowledge acquired by your character about Tibia's Creatures, which are sorted in different Classes. Initially, every creature and the creature class itself will be displayed as silhouettes. You can gain information about creatures and thereby unlock and complete their Bestiary entries. 
+To unlock an entry, you will have to kill its corresponding creature. The first kill will open the entry and reveal the creature's name, sprite and its difficulty level. A kill counter will show you the required amount of kills to unlock more information. To increase your kill counter, there are two requirements:
+* You have to deal damage to the creature (but you don't have to be the player dealing the most damage to it).
+* You need to have dealt damage to the creature within the last 5 minutes before its death. That is, damaging a creature and having someone else kill it 6 minutes later (or even just 5 minutes and 1 second later) does not increase your kill counter.
+To successfully complete a creature entry, you will have to unlock a total of three detail stages. The first stage will unlock basic information like hitpoints, speed, armor and common loot items, for example. The second stage will allow you to see uncommon loot items, resistances and locations of where the creature can be found. Once you have killed enough creatures to unlock the final stage, semi-rare and rare loot items will be displayed. Very rare loot drops will also be displayed once you loot the item for the first time, as long as you have that creature fully unlocked. 
+How often you have to kill a creature to unlock more of its details is based on the creature's difficulty. The difficulty also determines the amount of Charm Points that you are going to receive once you have completed an entry. Once you have unlocked the final stage of a creature, you will be able to attach one of your unlocked Charms to it.
+The Bestiary contains {{#dpl:category=Bestiary Creatures|notcategory=Deprecated|notcategory=Lists|namespace=|mode=userformat|resultsheader=%TOTALPAGES%}} creatures. 
+{{Seealso|Free Account Bestiary}}
+=== Bestiary's Creature difficulties ===
+{{mainarticle|Bestiary/Difficulties}}
+{{Bestiary Table}}
+==  Charms ==
+Charms are bonus effects that need to be unlocked with Charm Points. An unlocked charm can only be assigned to a completed creature entry and will provide you with a bonus against the corresponding creature. 
+While assigning a charm to an entry is free of charge, you will have to pay a gold fee if you want to detach the charm from the entry again. The required amount of gold is equal to your character's level multiplied by 100. For example, a level 140 character must pay 140 x 100 = 14,000 gold to detach a charm. 
+A creature entry can only have one charm assigned at a time. Free account players can assign up to 2 charms to different entries at the same time, while premium account players can assign 6 charms.
+A permanent possibility to assign all of your unlocked charms at the same time can be purchased via the Store for 450 Tibia Coins. It also reduces the amount of gold you have to pay for every charm removal by 25%.
+Charms can be offensive, defensive or passive. Offensive and defensive charms have a 10% chance of being activated when dealing or taking damage, respectively. When using Aoe ammunition (e.g. Diamond Arrows), offensive charms will only trigger against the main target. Passive charms are always active (but are still limited to the selected creature), and the charms Scavenge and Gut increase your success/loot rate similar to how the Prey System works. 
+Based on the number of creatures currently in the Bestiary, a total of {{formatnum:{{#var:TotalCharms}}}} Charm Points can be obtained by finishing bestiary entries. Additional {{formatnum:{{#var:TotalEchoCharms}}}} Charm Points can be obtained from Echo Wardens for total of {{formatnum:{{#expr: {{#var:TotalCharms}} + {{#var:TotalEchoCharms}} }} }} Charm Points. Players that fully unlock all creatures in the bestiary will receive the Executioner character title. 
+{{CharmCosts}}To unlock all Major Charms to Stage 2, you need {{formatnum:{{#var:TotalMajorCharmsStage2}}}} Charm Points.
+To upgrade all Major Charms to Stage 3, you need {{formatnum:{{#var:TotalMajorCharmsStage3}}}} Charm Points.
+To unlock all Minor Charms to Stage 2, you need {{formatnum:{{#var:TotalMinorCharmsStage2}}}} Minor Charm Echoes.
+To upgrade all Minor Charms to Stage 3, you need {{formatnum:{{#var:TotalMinorCharmsStage3}}}} Minor Charm Echoes.
+Total Minor Charm Echoes obtainable theoretically: {{formatnum:{{#var:TotalMinorCharms}}}} ({{formatnum:{{#var:TotalMinorCharmsWithPromotion}}}} with promotion).
+On Winter Update 2024, charms reset was implemented, costing {{ilink|Gold Coin}} 100.000 gold + 11.000 gold per level starting from level 101. For example:
+* Level 50: {{ilink|Gold Coin}} 100.000
+* Level 100: {{ilink|Gold Coin}} 100.000
+* Level 101: {{ilink|Gold Coin}} 111.000
+* Level 102: {{ilink|Gold Coin}} 122.000
+* Level 500: {{ilink|Gold Coin}} 4.500.000
+* Level 2000: {{ilink|Gold Coin}} 21.000.000
+On Vocation Adjustments 2026 update, charm double proc was adjusted: auto-attacks now only trigger charms on their main target. This currently only affects AoE ammunition, effectively removing paladin's advantage of rolling charm chance twice per turn. An exception is the Low Blow charm, which does affect the whole area, as explained by Liamas in Auditorium post: Based on our data, Low Blow is currently well balanced, so we did not want to reduce its effectiveness.
+{{Clear}}
+=== List of Charms ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Charms
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Charm.include}}
+| table={{DPLPARM Charm.table}}
+| tablerow={{DPLPARM Charm.tablerow}}
+| allowcachedresults=true
+}}
+==  Bosstiary ==
+The Bosstiary is the Bosses version of the Bestiary, albeit slightly simpler. By defeating bosses, players will progress in each boss' entry to unlock new progress levels, receiving boss points at each level. The Bosstiary can be opened through the menu button  under the inventory or by clicking on its tab on the Cyclopedia.
+There are three progress levels:
+*  Prowess: allows you to assign this boss to a boss slot.
+** You receive the first boss slot when unlocking Prowess for the very first time.
+** If you select a boss for the boss slot, you benefit of an equipment loot bonus of 25%. This means that there is a 25% chance for you to receive another set of equipment loot roll from the boss. This bonus only applies to items which can be equipped, with the following exceptions:
+*** if they are unique items, such as ones limited to one drop per boss kill, or special items (confirmed examples include: Ferumbras' Hat, Morshabaal's Extract).
+*** Bag You Desire, which can not be equipped but always transforms into a Soul Set item.
+*** Bag You Covet, which can not be equipped but always transforms into a Sanguine Set item.
+*** Crypt Runes, which can not be equipped but are used to trade for a Crypt Weapon.
+*  Expertise allows you to display this boss on a Podium of Vigour in your house or guildhall.
+** Your character will receive one free podium for unlocking Expertise for the very first time.
+** Afterwards, you can buy additional podiums for gold at an NPC.
+** The Podium of Vigour can be configured via a specific window similar to the Podium of Renown.
+*  Mastery grants you an additional 25% equipment loot bonus when this boss is assigned to a boss slot.
+A second boss slot will be unlocked once you reach 1500 boss points. The equipment loot bonus of the boss slot can be increased gradually by accumulating boss points. The maximum loot bonus depends only on the maximum amount of bosses available at the time in the Bosstiary. The initial limit, as of its release, was 24,950 points, which results in 193% base bonus.
+=== Categories ===
+{{mainarticle|Bosstiary/Categories}}
+There are three categories of bosses in the Bosstiary, similar to Creature's difficulties but based on their availability, not their strength:
+*  Bane: Bosses which can be killed more than once by a character within 20 hours, e.g. Zugurosh and other The Inquisition Quest bosses.
+*  Archfoe: Bosses which do not fall into the Bane category and which can be killed once every 20 up to 48 hours, e.g. Scarlett Etzel.
+*  Nemesis: Bosses which neither fall into the Bane nor the Archfoe category since they appear less often or have a longer cooldown than 48 hours, e.g. Ferumbras.
+=== Daily Boosted Boss ===
+With every Server Save, a randomly drawn boss of the Archfoe category will receive a temporary boost until next server save. During that time, slaying the selected Archfoe will count as three kills for your Bosstiary and the boss will also carry more equipment loot than usual, with a loot rate of 250%.
+If a boss is selected as daily boosted boss, its cooldown will be reset for every character with server save to ensure that it can be slain in time.
+Similar to the daily boosted creature, the daily boosted can be seen in the client and also on the website, as well as in the Tibia Observer app.
+Afterwards the boss has a cooldown of 30 days before it can be boosted again.
+=== Boss Points ===
+By completing stages of a boss in the bosstiary you'll receive boss points. The way that the bonus works is that it gives a chance to run additional loot rolls from a boss. It is a common misconception that the bonus is applied directly to the drop chance of items in the loot table, and that there would be a single roll for loot but with higher drop chances. In reality, the bonus represents the chance to roll additional times: 10% boss bonus represents a 10% chance to roll one more time for boss loot. For each 100% in bonus, a guaranteed one extra roll is granted, with the remaining bonus being then the chance for a further extra roll. As an example, a character having a boss on podium with 208% boss bonus would:
+* roll once for regular boss loot (the normal loot unrelated to boss bonus, including gold, Creature Products, etc.)
+* roll an additional two times (due to the first 200% bonus, only for equippable items)
+* have an 8% chance to get an additional roll (due to the remaining 8% of bonus, only for equippable items)
+The amounts of points you receive depends on the completed stage and the boss category:
+{{Bosstiary Table}}
+The equipment loot bonus for the boss in the boss slot increases with the character's total boss points. Between 0 and 250 boss points, the character gets 1% more bonus for each 10 points he has. So with 10 points the bonus increases to 26%, with 20 points to 27%, and so on, until 250 boss points which gives 50% loot bonus. From then on, it's 1% bonus every 20 points, starting at 270 points with 51%, 290 points with 52%, etc, until 1250 points (100% bonus). Starting at 100% bonus, each additional level requires 5 points more than the previous one, i.e. 25 points for 101% bonus, 30 points for 102% bonus, etc. 
+{|class="wikitable" style="text-align: center;margin:auto;"
+|-
+!Points range
+!Bonus range
+!Level advancement
+|-
+|0 - 250
+|25% - 50%
+|1 level every 10 points
+|-
+|250 - 1250
+|50% - 100%
+|1 level every 20 points
+|-
+|1250+ points
+|100% - ?
+|5 more points for each level (25, 30, 35, etc)
+|}
+Based on the number of bosses currently in the Bosstiary, a total of {{formatnum:{{#var:TotalBossPoints}}}} Boss Points can be obtained in game which would be equivalent to {{#var:TotalBossLootBonus}} of boss loot bonus.
+{{Seealso|Character Stats Calculator#Equipment loot bonus}}
+===  Boss Slot ===
+Upon reaching Prowess with a boss for the first time the player will unlock a boss slot. A second slot is obtained by getting a total of 1500 boss points. The boss assigned to the boss slot will benefit from the current maximum loot bonus which depends on your amount of boss points. The Boss Slot window can be opened by using the corresponding button  on the main sidebar.
+Each character can change the assigned boss once per server save for free. From then on, there's a gold fee that increases upon each change and resets at the server save. After the second change, each subsequent change costs 300,000 gold more than the previous one. 
+{|class="wikitable" style="margin: auto;"
+! Change # !! Cost
+|-
+| 1 || Free
+|-
+| 2 || 100,000 {{GP}}
+|-
+| 3 || 400,000 {{GP}}
+|-
+| 4 || 700,000 {{GP}}
+|-
+| 5 || 1,000,000 {{GP}}
+|-
+| n || (n-2) \times 300,000 + 100,000 {{GP}}
+|-
+|}
+In case more than one character attacks a boss with regular loot, then the conditions of the character that deal most damage will be used to decide if there will be extra loot (if that character has the boss in his/hers Boss Slot) and the chances of the extra loot being rolled.
+==  Map ==
+The Cyclopedia Map is a larger and improved version of the client's Automap. It can display the surface and levels above it using both the map and "real" formats, as well as the underground areas that are explored in the client's map. Map markers are also shown in it. It also displays active raids.
+This Map interface is also used to explore areas and sub-areas during Measuring Tibia Quest, which is done by finding Points of Interest (PoIs) in them. You need to find 7 randomly positioned PoIs in each subarea to unlock it, and you can only explore one subarea at a time (starting to explore a new sub-area with an open exploration will reset the progress). If desired, the location of the PoIs can be shuffled, but this will also reset all progress done in that sub-area. 
+When you have discovered at least 30% of all subareas of an area, the locations of NPCs within that respective area will be shown on the map. Similarly, at a minimum of 70%, passages to different subareas on other map layers and teleports are displayed as stair symbols on the map. Once all subareas of an area have been discovered, creatures that occur in those subareas are listed when you click on a subarea's name or on a passages symbol that leads to this subarea. Creatures for which the Bestiary entry has not yet been unlocked are displayed as a silhouette. In addition, a player who has completed an area will be notified whenever a raid is about to take place in that area within the next hour, and will be notified of the specific subarea 15 minutes before the raid.
+For a comprehensive list of all areas and subareas, please view the Cyclopedia/Map Areas page. 
+===  Improved Respawn Rate ===
+On {{OfficialNewsArchive|4732|September 06, 2018}}, CipSoft announced the Improved Respawn Rate system, which was implemented the {{OfficialNewsArchive|4733|following week}}. With this system, the map areas can have their respawn rate increased temporarily between two Server Saves. There is a 33% chance that one randomly selected area of the map will have its respawn rate improved. Furthermore, players can also donate Gold so one area gets its respawn rate increased after the next Server Save. Creatures spawn two times faster in areas with Improved Respawn Rate. These areas will display the following icon in front of their name on the Cyclopedia Map: 
+The following rules applies to this system:
+* An area must have received at least {{ilink|Gold Coin}} 10,000,000 (10kk) gold donation to have its respawn rate improved.
+* The area with the most gold donated (above 10kk) at the Server Save will have its spawn increased. If no area has 10kk gold donations, none will be selected (besides the random one). 
+* Only one donation-based area will be have its spawn increase at a given day. The gold donated to the other areas, however, is not lost, and will always be summed up until this area is the one with the highest donations. 
+* An area that currently has its spawn improved is not be eligible for donations or random selection. Thus, an area cannot have its spawn increased two days in a row. 
+It is important to note a specific hunting spawn may not belong to the area it is accessed from. Most notably, even though the Hell Hub and its Grounds (Ferumbras' Ascension Quest area) is accessed through Darashia they belong to Roshamuul and Zao. You can check the current area you are in by vising it and opening the Cyclopedia map, or by checking Map Areas.
+Note: Until February 05, 2019, there was always one randomly selected area with improved respawn, and the gold fee to improve a second area was 1kk instead of 10kk. This was changed with the update 12.08.
+==  Character ==
+=== Titles ===
+Titles are assigned to a character. They are visible ingame when a character is looked by other player, it appears after the character's name and level and before rank and guild (if any) and the loyalty title (if any). It is also displayed on Tibia.com's character page. You earn them by fulfilling different conditions on a specific character (monster kills in combination with the Cyclopedia, mounts, outfits, bank account, levels you have reached, experience and skill, highscores, tournaments, etc.).
+{| class="wikitable sortable" style="text-align: center;"
+! Name !! style="width: 100px;" | Permanent? !! In-Game Description !! Notes !! Implemented
+|-
+| {{Anchor|Adept Armorer}}Adept Armorer || {{Yes No|yes}} || Reached Mastery with a weapon at level 3 proficiency. || Reach Mastery with a weapon at level 3 proficiency. || Summer Update 2025
+|-
+| {{Anchor|Adept Enhancer}} Adept Enhancer || {{Yes No|no}} || All mods enhanced to Grade III. ||  || Summer Update 2024
+|-
+| {{Anchor|Admirer of the Crown}} Admirer of the Crown || {{Yes No|yes}} || Adjust your crown and handle it. || Complete the Royal Costume Outfits. || Winter Update 2021
+|-
+| {{Anchor|Aeternal}} Aeternal || {{Yes No|yes}} || Awarded exclusively to stalwart heroes keeping the faith under all circumstances. || Unlocked by 10-year old characters. || Winter Update 2023
+|-
+| {{Anchor|Apex Predator}} Apex Predator || {{Yes No|no}} || Highest Level on character's world. ||  || Summer Update 2019
+|-
+| {{Anchor|Armor Breaker}} Armor Breaker || {{Yes No|yes}} || Description missing. Achieved when defeating Maior Domus on difficulty 20+. ||  || Summer Update 2026
+|-
+| {{Anchor|Aspiring Huntsman}} Aspiring Huntsman / {{Anchor|Aspiring Huntswoman}} Huntswoman || {{Yes No|yes}} || Invested 160.000 tasks points. ||  || Summer Update 2020
+|-
+| {{Anchor|Beastly}} Beastly || {{Yes No|yes}} || Reached 2000 charm points. Quite beastly!||  || Winter Update 2023
+|-
+| {{Anchor|Beaststrider (Grade 1)}} Beaststrider (Grade 1) || {{Yes No|yes}} || Unlocked 10 or more Mounts. ||  || Summer Update 2019
+|-
+| {{Anchor|Beaststrider (Grade 2)}} Beaststrider (Grade 2) || {{Yes No|yes}} || Unlocked 20 or more Mounts. ||  || Summer Update 2019
+|-
+| {{Anchor|Beaststrider (Grade 3)}} Beaststrider (Grade 3) || {{Yes No|yes}} || Unlocked 30 or more Mounts. ||  || Summer Update 2019
+|-
+| {{Anchor|Beaststrider (Grade 4)}} Beaststrider (Grade 4) || {{Yes No|yes}} || Unlocked 40 or more Mounts. ||  || Summer Update 2019
+|-
+| {{Anchor|Beaststrider (Grade 5)}} Beaststrider (Grade 5) || {{Yes No|yes}} || Unlocked 50 or more Mounts. ||  || Summer Update 2019
+|-
+| {{Anchor|Big Boss}} Big Boss || {{Yes No|no}} || Highest score of accumulated boss points on character's world. ||  || Summer Update 2022
+|-
+| {{Anchor|Big Spender}} Big Spender || {{Yes No|yes}} || Unlocked the full Golden Outfit. ||  || Summer Update 2019
+|-
+| {{Anchor|Bipedantic}} Bipedantic || {{Yes No|no}} || Unlocked All Humanoid Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Blood Moon Hunter}} Blood Moon Hunter / {{Anchor|Blood Moon Huntress}} Huntress || {{Yes No|no}} || Unlocked All Lycanthrope Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Boss Annihilator}} Boss Annihilator || {{Yes No|no}} || Unlocked all Nemesis bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Destroyer}} Boss Destroyer || {{Yes No|yes}} || Unlocked 10 or more Archfoe bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Devastator}} Boss Devastator || {{Yes No|yes}} || Unlocked 10 or more Nemesis bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Eraser}} Boss Eraser || {{Yes No|no}} || Unlocked all Archfoe bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Executioner}} Boss Executioner || {{Yes No|no}} || Unlocked all bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Hunter}} Boss Hunter || {{Yes No|yes}} || Unlocked 10 or more Bane bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Obliterator}} Boss Obliterator || {{Yes No|yes}} || Unlocked 40 or more Nemesis bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Slayer}} Boss Slayer || {{Yes No|no}} || Unlocked all Bane bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Smiter}} Boss Smiter || {{Yes No|yes}} || Unlocked 40 or more Archfoe bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Boss Veteran}} Boss Veteran || {{Yes No|yes}} || Unlocked 40 or more Bane bosses. ||  || Summer Update 2022
+|-
+| {{Anchor|Bringer of Rain}} Bringer of Rain || {{Yes No|yes}} || Forging through battle after battle like a true gladiator. || Clear wave 100 in the Tibiadrome. || Winter Update 2023
+|-
+| {{Anchor|Challenger of the Iks}} Challenger of the Iks || {{Yes No|yes}} || Challenged Ahau, guardian of Iksupan, in traditional Iks warrior attire. || Defeat Ahau while equipping a Broken Iks Headpiece, a Broken Iks Cuirass, some Broken Iks Faulds and Broken Iks Sandals || Winter Update 2022
+|-
+| {{Anchor|Chompmeister}} Chompmeister || {{Yes No|yes}} || Awarded only to true connoisseurs undertaking even the most exotic culinary escapades. || Complete all Jean Pierre's dishes in Hot Cuisine Quest. || Winter Update 2023
+|-
+| {{Anchor|Cleansing Conqueror}} Cleansing Conqueror / {{Anchor|Cleansing Conqueress}} Cleansing Conqueress|| {{Yes No|yes}} || You encountered the embodiment of blooded decay and prevailed. || Complete Rotten Blood Quest. || Winter Update 2022
+|-
+| {{Anchor|Coldblooded}} Coldblooded || {{Yes No|no}} || Unlocked All Amphibic Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Competent Beastslayer}} Competent Beastslayer || {{Yes No|yes}} || Invested 320.000 tasks points. ||  || Summer Update 2020
+|-
+| {{Anchor|Creature of Habit (Grade 1)}} Creature of Habit (Grade 1) || {{Yes No|yes}} || Reward Streak of at least 7 days of consecutive logins. ||  || Summer Update 2019
+|-
+| {{Anchor|Creature of Habit (Grade 2)}} Creature of Habit (Grade 2) || {{Yes No|yes}} || Reward Streak of at least 30 days of consecutive logins. ||  || Summer Update 2019
+|-
+| {{Anchor|Creature of Habit (Grade 3)}} Creature of Habit (Grade 3) || {{Yes No|yes}} || Reward Streak of at least 90 days of consecutive logins. ||  || Summer Update 2019
+|-
+| {{Anchor|Creature of Habit (Grade 4)}} Creature of Habit (Grade 4) || {{Yes No|yes}} || Reward Streak of at least 180 days of consecutive logins. ||  || Summer Update 2019
+|-
+| {{Anchor|Creature of Habit (Grade 5)}} Creature of Habit (Grade 5) || {{Yes No|yes}} || Reward Streak of at least 365 days of consecutive logins. ||  || Summer Update 2019
+|-
+| {{Anchor|Crystal Hoarder}} Crystal Hoarder || {{Yes No|no}} || Earned at least 100,000,000 gold. ||  || Summer Update 2019
+|-
+| {{Anchor|Cyclopscamper}} Cyclopscamper || {{Yes No|no}} || Reached level 100. ||  || Summer Update 2019
+|-
+| {{Anchor|Death from Below}} Death from Below || {{Yes No|no}} || Unlocked all Bird Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Dedicated Entrepreneur}} Dedicated Entrepreneur || {{Yes No|no}} || Explored 50% of all the map areas. ||  || Summer Update 2019
+|-
+| {{Anchor|Demonator}} Demonator || {{Yes No|no}} || Unlocked all Demon Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Demondoom}} Demondoom || {{Yes No|no}} || Reached level 300. ||  || Summer Update 2019
+|-
+| {{Anchor|Djinn Dominator}} Djinn Dominator || {{Yes No|yes}} || Description missing. Achieved when defeating Mimar Haffar on difficulty 20+. ||  || Summer Update 2026
+|-
+| {{Anchor|Doomsday Nemesis}} Doomsday Nemesis || {{Yes No|yes}} || Awarded for great help in the battle against Gaz'haragoth. ||  || Winter Update 2023
+|-
+| {{Anchor|Dragondouser}} Dragondouser || {{Yes No|no}} || Reached level 200. ||  || Summer Update 2019
+|-
+| {{Anchor|Dragonslayer}} Dragonslayer || {{Yes No|no}} || Unlocked all Dragon Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Drakenbane}} Drakenbane || {{Yes No|no}} || Reached level 400. ||  || Summer Update 2019
+|-
+| {{Anchor|Eclipse Bringer}} Eclipse Bringer || {{Yes No|yes}} || Missing description (obtained by killing Phosphorus (Final) on Boss Difficulty 20) ||  || Summer Update 2026
+|-
+| {{Anchor|Elementalist}} Elementalist || {{Yes No|no}} || Unlocked all Elemental Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Exalted}} Exalted || {{Yes No|no}} || Reached level 1000. ||  || Summer Update 2019
+|-
+| {{Anchor|Executioner}} Executioner || {{Yes No|no}} || Unlocked all Bestiary entries. ||  || Updates/12.20.8910
+|-
+| {{Anchor|Exterminator}} Exterminator || {{Yes No|no}} || Unlocked all Vermin Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Feared Bountyhunter}} Feared Bountyhunter || {{Yes No|yes}} || Invested 430.000 tasks points. ||  || Summer Update 2020
+|-
+| {{Anchor|Fey Swatter}} Fey Swatter || {{Yes No|no}} || Unlocked all Fey Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Ghosthunter}} Ghosthunter / {{Anchor|Ghosthuntress}} Ghosthuntress || {{Yes No|no}} || Unlocked all Undead Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Globetrotter}} Globetrotter || {{Yes No|no}} || Explored all map areas. ||  || Summer Update 2019
+|-
+| {{Anchor|Gold Hoarder}} Gold Hoarder || {{Yes No|no}} || Earned at least 1,000,000 gold. ||  || Summer Update 2019
+|-
+| {{Anchor|Guild Leader}} Guild Leader || {{Yes No|no}} || Leading a Guild. ||  || Summer Update 2019
+|-
+| {{Anchor|Handyman}} Handyman / {{Anchor|Handywoman}} Handywoman || {{Yes No|no}} || Unlocked all Construct Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Hero of Bounac}} Hero of Bounac || {{Yes No|yes}} || You prevailed during the battle of Bounac and broke the siege that held Bounac's people in its firm grasp. || Complete The Order of the Lion Quest. || Summer Update 2020
+|-
+| {{Anchor|Huntsman}} Huntsman / {{Anchor|Huntress}} Huntress || {{Yes No|no}} || Unlocked all Mammal Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Ink Eraser}} Ink Eraser || {{Yes No|no}} || Unlocked all Inkborn Bestiary entries. ||  || Summer Update 2025
+|-
+| {{Anchor|Interdimensional Destroyer}} Interdimensional Destroyer || {{Yes No|no}} || Unlocked all Extra Dimensional Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Jack of all Taints}} Jack of all Taints || {{Yes No|no}} || Highest score for killing Goshnar and his aspects on character's world. ||  || Summer Update 2020
+|-
+| {{Anchor|King of Demon}} King / {{Anchor|Queen of Demon}} Queen of Demon || {{Yes No|yes}} || Defeat Morshabaal 5 times. ||  || Winter Update 2023
+|-
+| {{Anchor|Lamp Breaker}} Lamp Breaker || {{Yes No|yes}} || You defeated Mimar Haffar within his sacred excavation site, freeing the corrupted souls bound to the cult's will. ||  || Summer Update 2026
+|-
+| {{Anchor|Legend of Fishing}} Legend of Fishing || {{Yes No|no}} || Highest fishing level on character's world. ||  || Summer Update 2019
+|-
+| {{Anchor|Legend of Magic}} Legend of Magic || {{Yes No|no}} || Highest magic level on character's world. ||  || Summer Update 2019
+|-
+| {{Anchor|Legend of Marksmanship}} Legend of Marksmanship || {{Yes No|no}} || Highest distance fighting level on character's world. ||  || Summer Update 2019
+|-
+| {{Anchor|Legend of the Axe}} Legend of the Axe || {{Yes No|no}} || Highest axe fighting level on character's world. ||  || Summer Update 2019
+|-
+| {{Anchor|Legend of the Club}} Legend of the Club || {{Yes No|no}} || Highest club fighting level on character's world. ||  || Summer Update 2019
+|-
+| {{Anchor|Legend of the Fist}} Legend of the Fist || {{Yes No|no}} || Highest fist fighting level on character's world. ||  || Summer Update 2021 ?
+|-
+| {{Anchor|Legend of the Shield}} Legend of the Shield || {{Yes No|no}} || Highest Shielding level on character's world. ||  || Summer Update 2019
+|-
+| {{Anchor|Legend of the Sword}} Legend of the Sword || {{Yes No|no}} || Highest sword fighting level on character's world. ||  || Summer Update 2019
+|-
+| {{Anchor|Light Reaver}} Light Reaver || {{Yes No|yes}} || You challenged Phosphorus high above the skies and tore through its radiant power. ||  || Summer Update 2019
+|-
+| {{Anchor|Manhunter}} Manhunter / {{Anchor|Manhuntress}} Manhuntress || {{Yes No|no}} || Unlocked all Human Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Master Enhancer}} Master Enhancer || {{Yes No|no}} || All mods enhanced to Grade IV. ||  || Summer Update 2024
+|-
+| {{Anchor|Master of Illusion}} Master / {{Anchor|Mistress of Illusion}} Mistress of Illusion || {{Yes No|no}} || Unlocked all Magical Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Master of Souls}} Master / {{Anchor|Mistress of Souls}} Mistress of Souls || {{Yes No|no}} || Unlock the Animus Mastery of all Bestiary creatures. ||  || Summer Update 2024
+|-
+| {{Anchor|Master of the Arsenal}} Master of the Arsenal || {{Yes No|no}} || Reached Mastery with 50 different weapons. || Reach Mastery with 50 different weapons. || Summer Update 2025
+|-
+| {{Anchor|Midnight Hunter}} Midnight Hunter || {{Yes No|yes}} || When the hunter becomes the hunted, perseverance decides the game. || Kill 25 Midnight Panthers.  || Winter Update 2023
+|-
+| {{Anchor|Novice Enhancer}} Novice Enhancer || {{Yes No|no}} || All mods enhanced to Grade II. ||  || Summer Update 2024
+|-
+| {{Anchor|Ooze Blues}} Ooze Blues || {{Yes No|no}} || Unlocked all Slime Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Pensive Wanderer}} Pensive Wanderer || {{Yes No|yes}} || You have honoured the Merudri by visiting all of their shrines and completing the ancient Three-Fold Path. || Complete The Way of the Monk Quest. || Monk Vocation Update
+|-
+| {{Anchor|Pit Fighter}} Pit Fighter || {{Yes No|yes}} || You conquered Maior Domus in his own glorious arena and proved yourself worthy by withstanding countless waves of heavy attacks. ||  || Summer Update 2026
+|-
+| {{Anchor|Planegazer}} Planegazer || {{Yes No|yes}} || Followed the trail of the Planestrider to the end. || Kill Planestrider in Opticording Sphere Quest. || Summer Update 2020
+|-
+| {{Anchor|Platinum Hoarder}} Platinum Hoarder || {{Yes No|no}} || Earned at least 10,000,000 gold. ||  || Summer Update 2019
+|-
+| {{Anchor|Prince Charming}} Prince / {{Anchor|Princess Charming}} Princess Charming || {{Yes No|no}} || Highest score of accumulated charm points on character's world. ||  || Summer Update 2020
+|-
+| {{Anchor|Proconsul of Iksupan}} Proconsul of Iksupan || {{Yes No|yes}} || Only a true devotee to the cause of the ancient Iks and their lost legacy may step up to the rank of proconsul. ||  || Winter Update 2022
+|-
+| {{Anchor|Ratinator}} Ratinator || {{Yes No|yes}} || Killing some snarky cave rats is helpful, killing over ten thousand of them is a statement. || Kill 10,000 Cave Rats. || Winter Update 2023
+|-
+| {{Anchor|Reigning Drome Champion}} Reigning Drome Champion || {{Yes No|no}} || Finished most recent rota ranked in the highest ranks. || Rank in the top 5 for the previous rota of the Tibiadrome. || Summer Update 2021
+|-
+| {{Anchor|Robinson Crusoe}} Robinson Crusoe || {{Yes No|yes}} || Some discoveries are reserved to only the most experienced adventurers. Until the next frontier opens on the horizon. || Visit Schrödinger's Island. || Winter Update 2023
+|-
+| {{Anchor|Royal Bounacean Advisor}} Royal Bounacean Advisor || {{Yes No|yes}} || Called to the court of Bounac by Kesar the Younger himself. || Complete the Galthen and the Lost Queen quest line. || Summer Update 2021
+|-
+| {{Anchor|Sea Bane}} Sea Bane || {{Yes No|no}} || Unlocked all Aquatic Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Seasoned Armorer}} Seasoned Armorer || {{Yes No|yes}} || Reached Mastery with a weapon at level 5 proficiency. || Reach Mastery with a weapon at level 5 proficiency. || Summer Update 2025
+|-
+| {{Anchor|Silencer}} Silencer || {{Yes No|no}} || Reached level 500. ||  || Summer Update 2019
+|-
+| {{Anchor|Snake Charmer}} Snake Charmer || {{Yes No|no}} || Unlocked all Reptile Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Tibia's Topmodel (Grade 1)}} Tibia's Topmodel (Grade 1) || {{Yes No|yes}} || Unlocked 10 or more Outfits. ||  || Summer Update 2019
+|-
+| {{Anchor|Tibia's Topmodel (Grade 2)}} Tibia's Topmodel (Grade 2) || {{Yes No|yes}} || Unlocked 20 or more Outfits. ||  || Summer Update 2019
+|-
+| {{Anchor|Tibia's Topmodel (Grade 3)}} Tibia's Topmodel (Grade 3) || {{Yes No|yes}} || Unlocked 30 or more Outfits. ||  || Summer Update 2019
+|-
+| {{Anchor|Tibia's Topmodel (Grade 4)}} Tibia's Topmodel (Grade 4) || {{Yes No|yes}} || Unlocked 40 or more Outfits. ||  || Summer Update 2019
+|-
+| {{Anchor|Tibia's Topmodel (Grade 5)}} Tibia's Topmodel (Grade 5) || {{Yes No|yes}} || Unlocked 50 or more Outfits. ||  || Summer Update 2019
+|-
+| {{Anchor|Time Traveller}} Time Traveller || {{Yes No|yes}} || Anywhere in time or space. || Complete 25 Years of Tibia Quest. || 25th Anniversary Update
+|-
+| {{Anchor|Trolltrasher}} Trolltrasher || {{Yes No|no}} || Reached level 50. ||  || Summer Update 2019
+|-
+| {{Anchor|Truly Boss}} Truly Boss || {{Yes No|yes}} || Challenging leagues of foes and prevailing against all odds is truly boss. || Reach 15,000 boss points. || Winter Update 2023
+|-
+| {{Anchor|Tumbler}} Tumbler || {{Yes No|no}} || Unlocked all Giant Bestiary entries. ||  || Summer Update 2019
+|-
+| {{Anchor|Unbreakable Purifier}} Unbreakable Purifier || {{Yes No|yes}} || Your absolute triumph over the rotten darkness of blooded decay against all odds was earned in blood and truly is a feat to remember. || Killing Bakragore under the influence of 4 Bakragore's Burdens. || Summer Update 2023
+|-
+| {{Anchor|Usurper of the Demon Throne}} Usurper of the Demon Throne || {{Yes No|yes}} || Achieved 500 ovations by other players while holding the demon throne. ||  || Rotrender Update
+|-
+| {{Anchor|Veteran Armorer}} Veteran Armorer || {{Yes No|yes}} || Reached Mastery with a weapon at level 7 proficiency. || Reach Mastery with a weapon at level 7 proficiency. || Summer Update 2025
+|-
+| {{Anchor|Weedkiller}} Weedkiller || {{Yes No|no}} || Unlocked all Plant Bestiary entries. ||  || Summer Update 2019
+|}
+==  Houses ==
+The Houses tab in the Cyclopedia can be used to buy, sell and transfer houses, incorporating the functionalities that used to be exclusive to the Tibia website. Besides the options to search for rented/auctioned houses, one innovation it presents is the opportunity to see all floors of the house as they look in game, without the need to actually visit it. 
+{{Clear}}
+== References ==
+{{seealso|Bestiary/Classes|l1=Bestiary Classes|Bestiary/Difficulties|l2=Bestiary Difficulties|Bestiary/Occurrences|l3=Bestiary Occurrences|usage=article}}
+{{Client Features}}

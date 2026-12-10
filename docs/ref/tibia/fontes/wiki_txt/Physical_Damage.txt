@@ -1,0 +1,272 @@
+The most common damage-type on Tibia, since almost all creatures cause it. When you attack with a melee weapon (Axe, Club, Sword) or Distance weapon (Bow, Crossbow, Throwing) and even some spells, you cause physical damage.
+This kind of damage is mostly used by Knights and Paladins. Physical damage is affected by the victim's armor value.
+The color shown when dealing or receiving physical damage is based on the type of blood (if any) of the creature.
+{| class="wikitable"
+|-
+! Color
+! Hit Effect
+! Description
+|-
+| Red
+|style="text-align: center;"{{!}} {{Ilink|Blood Effect}}
+| The color shown for players and most creatures with red blood.
+|-
+| Pale Gray
+|style="text-align: center;"{{!}} {{Ilink|Trembling Effect}}
+| The color shown for undead creatures or certain elementals. Creatures with no blood.
+|-
+| Green
+|style="text-align: center;"{{!}} {{Ilink|Poison Effect 2}}
+| The color shown for vermin and insects and other creatures with green blood.
+|-
+| Purple
+|style="text-align: center;"{{!}} {{Ilink|Purple Electricity Effect}}
+| The color shown for constructs, such as Worker Golems. It is meant to represent the energy (electricity) in them.
+|-
+| Orange
+|style="text-align: center;"{{!}} {{Ilink|Fire Effect}}
+| The color shown for fire based creatures such as Demons or Fire Elementals.
+|-
+| Dark Red
+|style="text-align: center;"{{!}} {{Ilink|Cloud Effect}}
+| The color shown for some creatures such as The End of Days or Lava Creatures.
+|-
+| Dark Purple 
+|style="text-align: center;"{{!}} {{Ilink|Red Smoke Effect}}
+| The color shown for charms Overpower and Overflux.
+|}
+== Spells and Runes ==
+List of spells and runes which inflict Physical Damage.
+==== Spells ====
+Spells that cause physical damage. Note that for Knight Attack Spells (e.g. Berserk, Whirlwind Throw), the damage type depends on the weapon wielded by the caster, so these spells might inflict a portion of magical damage.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Instant Spells
+| category=Physical Damage Instant Spells
+| notcategory=Deprecated
+| noresultsheader=There are no Physical Damage Instant Spells in TibiaWiki.
+| include={{DPLPARM Spell.include}}
+| table={{DPLPARM Spell.table}}
+| tablerow={{DPLPARM Spell.tablerow}}
+| allowcachedresults=true
+}}
+==== Runes ====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Physical Damage Attack Runes
+| notcategory=deprecated
+| notcategory=deprecated-ts
+| allowcachedresults=true
+| noresultsheader=There are no Physical Damage Attack Runes in TibiaWiki.
+| uses=Template:Infobox Object
+| namespace=
+| include={{DPLPARM Rune.include}}
+| table={{DPLPARM Rune.table}}
+| tablerow=
+| allowcachedresults=true
+| tablesortcol=4
+}}
+Explosion Runes are the only runes left that cause Physical Damage since Winter Update 2007.
+==Imbuements==
+The imbuements in Physical Damage work different than with other types of damage. They rise the base skill of the weapon or spells, which increases damage dealt, but not as a fixed percentage as the others. Depending on the profession and weapon, you can raise your Physical Damage with Slash for swords, Bash for clubs, Chop for axes and Precision for Distance Weapons, and all imbuable helmets. Also Epiphany can raise Physical damage in the single case of the Druids' exclusive spell Physical Strike.
+==Armor Rating==
+Almost every piece of armor has Armor Rating (Arm:X). The damage reduced is between half the total armor and your total armor minus one, where only pairs of two armor ratings have any effect. So on average Armor Rating blocks a bit less then 0.75 damage... Equipment with high armor rating have been superseded by Physical Protection in most cases.
+==Physical Protection==
+Physical Protection is better than Armor rating, because Physical Protection works in percents of the whole damage and is rounded up to a whole number, this means that 1% physical protection always blocks atleast 1 dmg while 1 armor rating has an average of a bit less then 0.75 damage blocked.
+1%: 1 dmg received, 1 dmg blocked; 101 dmg received, 2 dmg blocked.
+2%: 1 dmg received, 1 dmg blocked; 51 dmg received, 2 dmg blocked.
+1%+1%: 2 dmg received, 2 dmg blocked, 102 dmg received, 4 dmg blocked.
+Blockade imbuement can lower damage taken by increasing your Shielding, but it does not lower Physical damage taken by fixed percentages. It is still desirable as an addition to your prefered Blocking Set.
+The following equipment reduces damage taken from Physical Damage:
+===Helmets===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Armors===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Armors
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Legs===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Legs
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Legs.include}}
+| table={{DPLPARM Legs.table}}
+| tablerow={{DPLPARM Legs.tablerow}}
+| allowcachedresults=true
+}}
+===Boots===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Boots.include}}
+| table={{DPLPARM Boots.table}}
+| tablerow={{DPLPARM Boots.tablerow}}
+| allowcachedresults=true
+}}
+===Shields===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Shields
+| category=Physical Resistant
+| notcategory=Spellbooks
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Defense.include}}
+| table={{DPLPARM Defense.table}}
+| tablerow={{DPLPARM Defense.tablerow}}
+| allowcachedresults=true
+}}
+===Spellbooks===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Spellbooks
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Spellbook.include}}
+| table={{DPLPARM Spellbook.table}}
+| tablerow={{DPLPARM Spellbook.tablerow}}
+| allowcachedresults=true
+}}
+===Melee Weapons===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Melee Weapons
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Melee Weapons protecting against Physical Damage.
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+===Bows and Crossbows===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bows¦Crossbows
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Bows and Crossbows protecting against Physical Damage.
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow={{DPLPARM Bow.tablerow}}
+| allowcachedresults=true
+}}
+===Rods and Wands===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rods¦Wands
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Rods and Wands protecting against Physical Damage.
+| namespace=
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+===Rings===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Amulets and Necklaces===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Light Sources===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Light Sources
+| category=Physical Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Light Sources protecting against Physical Damage.
+| namespace=
+| include={{DPLPARM LightSource.include}}
+| table={{DPLPARM LightSource.table}}
+| tablerow={{DPLPARM LightSource.tablerow}}
+| allowcachedresults=true
+}}
+===Spells===
+There are no spells that provide passive Physical Damage protection, however the Status Condition that deals Physical Damage over time can be removed. This spell is only available to Druids and Knights, though.
+{{#dpl:
+| mode=userformat
+| category=Instant Spells
+| category=Physical Damage Healing Spells
+| notcategory=Deprecated
+| noresultsheader=There are no Death Damage Instant Spells in TibiaWiki.
+| include={{DPLPARM Spell.include}}
+| table={{DPLPARM Spell.table}}
+| tablerow={{DPLPARM Spell.tablerow}}
+| allowcachedresults=true
+| tablesortcol=5
+}}
+== Creatures ==
+*Weak Against Physical Damage
+*Neutral Against Physical Damage
+*Strong Against Physical Damage
+*Immune Against Physical Damage
+{{Damage Types}}

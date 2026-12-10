@@ -1,0 +1,20 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.23.05daf3
+| date             = March 10, 2026 14:30
+| primarytype      = Patch
+| newsid           = 
+| secondarytype    = 
+| image            = 
+| previous         = 15.23.cfa1fb
+| next             = 15.23.8d75ff
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Unspecified changes.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

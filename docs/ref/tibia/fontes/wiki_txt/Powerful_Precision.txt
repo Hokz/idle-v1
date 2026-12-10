@@ -1,0 +1,14 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Precision
+| actualname    = Powerful Precision
+| prefix        = Powerful
+| type          = Precision
+| category      = Distance Fighting
+| effect        = {{Imbuement Effect/Precision|4}}
+| slots         = helmets, bows, crossbows
+| astralsources = Elven Scouting Glass: 25, Elven Hoof: 20, Metal Spike: 10
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating The Time Guardian during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Precision Scroll}}{{Ilink|Powerful Precision Scroll}}
+| history       = Before {{OfficialNewsArchive|4039|April 25, 2017}}, 25 Elven Scouting Glass, 25 Elven Hoofs and 20 Metal Spikes were needed for this imbuement.
+}}

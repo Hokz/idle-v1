@@ -1,0 +1,31 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Your Supply Stash
+| article       =  
+| actualname    = your supply stash
+| itemid        = 28750
+| objectclass   = Utilities
+| primarytype   = Utilities
+| secondarytype =  
+| tertiarytype  =  
+| flavortext    =  
+| implemented   = 11.80.7048
+| volume        =  
+| immobile      = yes
+| walkable      = yes
+| pickupable    = no
+| usable        = yes
+| location      = Inside every Locker. 
+| notes         = The Supply Stash is a special type of container that players can use to store items in Depot Houses, as an alternative to the regular Depot Boxes. Only Premium players can add items to the Supply Stash, but it's still possible to retrieve them after Premium Time runs out. 
+| notes2        = 
+The Supply Stash has the following characteriscs which distinguish it from the Depot Boxes:
+* Only items that can be stacked can be stowed inside it. 
+* The items will be always grouped in a single "stack", regardless of their amount. 
+* Items can be filtered using the same categories used in the Market and Cyclopedia, as well as searched by name. 
+* Items stowed in the Supply Stash still count towards the Depot item limit (2,000 for Free Accounts, 15,000 for Premium Accounts) in increments of 100, for example, if you have 100 Health Potions in your stash, it would count as 1 item, if you have 101, it would count as 2 items.
+* When Imbuing, the Astral Sources can be taken directly from the stowed items. 
+* When selling an item in the Market, the Supply Stash has the lowest priority, i.e. items will be first taken from the Inbox, then from the Depot Boxes and only then from the Supply Stash. 
+* When retrieving items from the Supply Stash, players can select the amount, which will be sent to a container selected in the Manage Loot Containers dialog or to the main backpack if a specific container isn't selected or free.
+| history       = When introduced in Updates/11.80 the Supply Stash could be filtered by categories (such as Creature Products, Decorations, Potions) and search by name.
+In Winter Update 2018 another filter for Traders: Esrik, Fadil, Fiona, Gladys, Grizzly Adams, Irmana, Luna, Malunga, Rock In A Hard Place, Talila, Telas, Tothdral, Valindara, Yasir was added.
+| status        =  
+}}

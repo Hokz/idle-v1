@@ -1,0 +1,38 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = Patch 15.34.1a8250
+| image          = 
+| implemented    = 15.32.f84c0e
+| date           = August 5, 2026
+| newsid         = 8918
+| previous       = 15.32.fc9100
+| next           =   15.32.df7b29
+| previousmajor  = 15.30.a30dad
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = Further adjustments to recent bosses, hunting grounds (Ebb & Flow, Mirrored Nightmare, Oskayaat Undercity), gold gain and experience changes, and various bug fixes.
+| changelist     = 
+* **Boss Adjustments:**
+  * **Moonsnow Magnolia:** Adjusted the boss teleport entrance placement so players will not unintentionally leave right after entering.
+  * **Phosphorus:** It is no longer possible to place elemental fields in the final stage.
+* **Ebb & Flow (Gold Gain Changes):**
+  * Bony sea devil: Gold gain +13%
+  * Capricious phantom: Gold gain +14%
+  * Turbulent elemental: Gold gain +14%
+  * Hazardous phantom: Gold gain +14%
+* **Mirrored Nightmare (Experience Changes):**
+  * Druid's apparition: XP 18,870 -> 21,130
+  * Knight's apparition: XP 18,870 -> 21,130
+  * Paladin's apparition: XP 18,870 -> 21,130
+  * Sorcerer's apparition: XP 18,870 -> 21,130
+  * Monk's apparition: XP 18,870 -> 21,130
+* **Hunting Grounds & Teleporters:**
+  * **Oskayaat Undercity:** Made changes to the teleporter to prevent players from being killed while trapped at the entrance.
+* **General Fixes & Changes:**
+  * Fixed an issue where the Bonelord Overlord’s delayed spells could still affect players after the boss had died.
+  * Fixed an issue where a message incorrectly stated that the Mad Mage had escaped after being successfully defeated.
+  * Fixed some more unreachable fiendish creatures and echo raids.
+  * Fixed an issue where catnip could be used at certain locations to spawn winged jaracals inside safe areas.
+  * Radiant attire scraps can now be traded on the Market.
+  * Fixed a number of smaller problems like map and NPC bugs, display errors, typos, and minor graphical issues.
+}}

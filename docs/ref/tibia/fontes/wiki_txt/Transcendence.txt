@@ -1,0 +1,31 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 13.30.14423
+}}
+{{ilink|Avatar Effect}} Transcendence is a special effect that triggers a shorter version of the Avatar spell (Stage 3). Transcendence can be added to legs through the Equipment Upgrade system. 
+When wearing a tiered leg equipment, the game will check every 2 seconds if a character used a weapon, offensive rune, or offensive spell; if it happened, there is a chance to trigger the effect, which will grant all the bonuses from the spell, but last for only 7 seconds. Note that the Transcendence transformation can not happen while the character is under the effect of the Avatar spell itself. The chances of triggering Transcendence are proportional to the legs' tier:
+{|class="wikitable" style="text-align: center;"
+|-
+! Tier !! Triggering Chance !! Avg. activations / hour*
+|-
+| 1 || 0.13% || 2.34
+|-
+| 2 || 0.27% || 4.86
+|-
+| 3 || 0.44% || 7.92
+|-
+| 4 || 0.64% || 11.52
+|-
+| 5 || 0.86% || 15.48
+|-
+| 6 || 1.11% || 19.98
+|-
+| 7 || 1.38% || 24.84
+|-
+| 8 || 1.68% || 30.24
+|-
+| 9 || 2.00% || 36.00
+|-
+| 10 ||2.35% || 42.30
+|}
+* Considering a rotation with 1800 attacks in an hour
+{{seealso|usage=article|Amplification|Momentum|Onslaught|Ruse}}

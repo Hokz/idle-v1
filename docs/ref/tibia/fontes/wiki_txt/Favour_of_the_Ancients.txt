@@ -1,0 +1,8 @@
+{{seealso|Ancestral Charge}}
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.20.7a5cc9
+}}
+Favour of the Ancients, introduced with Winter Update 2025, is a charge that grants access to the Unhallowed Crypts. Each time a player enters the hunting ground, one charge is consumed. Players can see their current amount of charges on the Quest Log, after finishing The Roost of the Graveborn Quest, under "The Spirits Are At Ease".
+In order the obtain more charges, players can:
+* use {{ilink|Cryptic Fossil}} Cryptic Fossils, which grant 1 charge each
+* use {{ilink|Jade Dragon Head (Charged)}} Jade Dragon Head (Charged), which grants 1 charge and can be used every two weeks cooldown (also grants one Ancestral Charge)

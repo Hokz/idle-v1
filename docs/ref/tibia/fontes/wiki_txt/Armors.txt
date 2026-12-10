@@ -1,0 +1,15 @@
+Armors are equipments that utilize the body slot.
+== Armors ==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| resultsheader=\nThere are approximately %PAGES% different types of Armors in Tibia.\n
+| category=Armors
+| notcategory=Deprecated
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+{{items}}

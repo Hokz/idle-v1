@@ -1,0 +1,23 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 14.10.4e0c16
+}}
+The Doomforge allows players to exchange one of the base Inferniarch Set weapons for one of its upgraded versions. Players must visit The Forgemaster after fighting Arbaziloth in its hard mode to be able to exchange one base weapon and the required Creature Products to get one of the upgraded versions:
+* Rending: 1x {{ilink|Skin of Gralvalon}} Skin of Gralvalon, 1x {{ilink|Demonic Finger}} Demonic Finger, 100x {{ilink|Vexclaw Talon}} Vexclaw Talon, 500x {{ilink|Demonic Matter}} Demonic Matter, 50x {{ilink|Demon Horn}} Demon Horn, 350x {{ilink|Demonic Essence}} Demonic Essence, 350x {{ilink|Flask of Demonic Blood}} Flask of Demonic Blood
+* Siphoning: 1x {{ilink|Skin of Twisterror}} Skin of Twisterror, 100x {{ilink|Some Grimeleech Wings}} Some Grimeleech Wings, 500x {{ilink|Demonic Matter}} Demonic Matter, 750x {{ilink|Demonic Essence}} Demonic Essence, 200x {{ilink|Demonic Skeletal Hand}} Demonic Skeletal Hand
+* Draining: 1x {{ilink|Skin of Malvaroth}} Skin of Malvaroth, 100x {{ilink|Piece of Dead Brain}} Piece of Dead Brain, 500x {{ilink|Demonic Matter}} Demonic Matter, 750x {{ilink|Flask of Demonic Blood}} Flask of Demonic Blood, 50x {{ilink|Demon Dust}} Demon Dust
+Note: tiered base weapons can not be used in the Doomforge, although the upgraded versions can be tiered normally.
+== Upgradable Items ==
+{{#dpl:
+| tablesortcol = 1
+| noresultsheader =There are no results to display
+| mode=userformat
+| category=Sword Weapons¦Club Weapons¦Axe Weapons¦Distance Weapons¦Wands¦Rods¦Fist Fighting Weapons
+| notcategory=Creature Products
+| titlematch=%Inferniarch%
+| nottitlematch=%Siphoning%¦%Rending%¦%Draining%
+| namespace=
+| include={Infobox Object}:name:weight:imbueslots:armor:attack:defense:attrib:resist:vocrequired
+| table=width="100%" class="sortable wikitable",Name,,Weight,Slots,Arm,Atk,Def,Attributes,Resist,Vocations
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%
+| allowcachedresults=true
+}}
