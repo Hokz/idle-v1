@@ -20,7 +20,9 @@ import { resolve } from '../assets/catalog.mjs';
 import { createMapView } from './map-view.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
-import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, windowAllowed, normalizeLayout, defaultLayout, findWindow, isOpen, toggleWindow, closeWindow, moveWindow, setWindow, setBars } from '../data/layout.js';
+import { createLobbyView } from './lobby-view.js';
+import { LOBBY_MAP } from '../data/lobby.js';
+import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, windowAllowed, normalizeLayout, defaultLayout, findWindow, isOpen, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars } from '../data/layout.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
 
@@ -183,8 +185,12 @@ function showGame() {
   ui.hotbarKey = '';
   // the map shows only during a hunt; the lobby is its own scene (M19, M20.5)
   ui.world = el('div', { class: 'world' }, ui.map.canvas);
-  ui.lobby = el('div', { class: 'lobby hidden' });
-  ui.lobbyKey = '';
+  ui.lobbyView = createLobbyView(cat);
+  ui.lobbyView.canvas.addEventListener('click', (e) => lobbyClick(e.clientX, e.clientY));
+  ui.lobby = el('div', { class: 'lobby hidden' }, ui.lobbyView.canvas);
+  if (new URLSearchParams(location.search).has('layoutcheck') || location.hostname === 'localhost') window.__lobbyCam = () => ui.lobbyView.camera; // for tools/ tests
+  ui.lobbyAnim = { key: '', t0: 0, ms: 0 };
+  ui.lobbyUsed = state.lobby?.used?.n ?? 0;
   // "Voltar ao lobby" exists once: top bar on desktop, status row on the phone
   ui.toLobby = el('button', { type: 'button', class: 'to-lobby hidden', onclick: () => act('leaveHunt') }, 'Voltar ao lobby');
   const arena = el('section', { class: 'panel arena' }, el('div', { class: 'status-row' }, ui.status, ui.toLobby), ui.noticeEl, ui.world, ui.lobby, ui.death,
@@ -260,7 +266,7 @@ function arrange() {
     app.className = 'playing frame';
     app.replaceChildren(ui.sides.left, scene, shortcuts, consoleRow, ui.sides.right);
     renderBars();
-    ui.viewport = createViewport(area, box, { mode: scaleMode, onScale: (sc) => ui.map.resize(sc * (devicePixelRatio || 1)) });
+    ui.viewport = createViewport(area, box, { mode: scaleMode, onScale: (sc) => { ui.map.resize(sc * (devicePixelRatio || 1)); ui.lobbyView.resize(sc * (devicePixelRatio || 1)); } });
   } else {
     document.documentElement.classList.remove('framed');
     ui.tabsRow.replaceChildren(...ui.tabBtns);
@@ -273,6 +279,7 @@ function arrange() {
     app.replaceChildren(top, arena, sess, side);
     ui.mobileHolder.key = '';
     ui.map.resize();
+    ui.lobbyView.resize();
   }
 }
 
@@ -294,7 +301,9 @@ function drawMenu() {
   ui.menuList.replaceChildren(...WINDOW_IDS.filter((id) => id !== 'game' && tabAllowed(id)).map((id) =>
     el('button', { type: 'button', role: 'menuitemcheckbox', 'aria-checked': String(isOpen(lay, id)), class: `${isOpen(lay, id) ? 'on' : ''}${id === 'forge' && dustFull ? ' alert' : ''}`,
       onclick: () => { changeLayout((l) => toggleWindow(l, id)); drawMenu(); } },
-    el('span', { class: 'check' }, isOpen(lay, id) ? '✓' : ''), WINDOWS[id].name)));
+    el('span', { class: 'check' }, isOpen(lay, id) ? '✓' : ''), WINDOWS[id].name)),
+  ...WINDOW_IDS.filter((id) => WINDOWS[id].reserved && (WINDOWS[id].scenes ?? [sceneNow()]).includes(sceneNow())).map((id) =>
+    el('button', { type: 'button', disabled: true, title: 'Chega com o jogo online' }, el('span', { class: 'check' }, ''), `${WINDOWS[id].name} (online)`)));
 }
 
 // --- windows and bars -----------------------------------------------------------
@@ -469,14 +478,51 @@ function huntCard(h) {
   el('div', { class: 'icons' }, h.monsters.map((m) => spriteCanvas(m.assetKey, 2)), h.boss ? spriteCanvas(h.boss.assetKey, 2) : null));
 }
 
-// The lobby scene until the walkable lobby (M20.5): the character waiting.
-// What used to be here (hunt list, shortcuts, gold) lives in the windows.
+// The walkable lobby (M20.5): the character walks on the map of the lobby; a
+// click on a station or portal walks there and uses it (the game checks the
+// distance and tells when it was used: state.lobby.used).
 function drawLobby(vw) {
-  const key = `${vw.vocation.assetKey}|${desktop.matches}`;
-  if (key === ui.lobbyKey) return;
-  ui.lobbyKey = key;
-  ui.lobby.replaceChildren(el('div', { class: 'lobby-idle' }, spriteCanvas(vw.vocation.assetKey, 4),
-    el('small', {}, desktop.matches ? 'Escolha a hunt na janela Hunts.' : 'Escolha a hunt na aba Hunts.')));
+  const l = state.lobby;
+  if (!l) return;
+  // the step in progress counts down here between two updates of the game
+  const key = `${l.x},${l.y},${l.move?.ms}`;
+  const now = performance.now();
+  if (key !== ui.lobbyAnim.key) ui.lobbyAnim = { key, t0: now, ms: l.move?.ms ?? 0 };
+  const left = ui.lobbyAnim.ms - (now - ui.lobbyAnim.t0) * (snap.speed ?? 1);
+  ui.lobbyView.draw(l, { name: state.player.name, assetKey: vw.vocation.assetKey }, vw.hunts, left, Math.floor(now / 160));
+  if (l.used && l.used.n !== ui.lobbyUsed) {
+    ui.lobbyUsed = l.used.n;
+    const e = LOBBY_MAP.entities.find((x) => x.id === l.used.id);
+    if (e?.kind === 'station') openStation(e.window);
+    else if (e?.kind === 'portal' && l.used.locked) {
+      const h = vw.hunts.find((x) => x.id === e.huntId);
+      notify(`Portal de ${e.name}: precisa de level ${h?.minLevel ?? '?'}.`);
+    }
+  }
+}
+
+// Opens the window of a station (desktop) or its tab (phone).
+function openStation(id) {
+  if (!tabAllowed(id)) return;
+  if (desktop.matches) {
+    if (!isOpen(ui.layouts.lobby, id)) changeLayout((l) => openWindow(l, id));
+    ui.wins[id]?.root.scrollIntoView({ block: 'nearest' });
+    ui.wins[id]?.root.classList.add('flash');
+    setTimeout(() => ui.wins[id]?.root.classList.remove('flash'), 700);
+  } else {
+    mobileTab = id;
+    ui.sel = null;
+    drawTab(true);
+    ui.mobileBody.closest('.side')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function lobbyClick(x, y) {
+  const c = ui.lobbyView.cellAt(x, y);
+  if (!c || state?.huntId) return;
+  const e = LOBBY_MAP.entities.find((q) => q.x === c.x && q.y === c.y);
+  if (e) cmd('lobbyUse', { id: e.id });
+  else cmd('lobbyMoveTo', c); // a wall or the outside is refused by the game: nothing happens
 }
 
 // "Alimentado 12:34 (máx 60:00) · Cheese: +5 vida +5 mana a cada 2 s" (M17)
@@ -818,9 +864,19 @@ function drawHotbarEditor(hv) {
     el('h4', {}, 'Comida'), el('small', { class: 'note' }, 'No automático, come quando a comida anterior acaba.'), el('div', { class: 'hk-picks' }, foods));
 }
 
+// arrows and WASD walk in the lobby (M20.5), one request per step at most
+const WALK_KEYS = { ArrowUp: 'north', ArrowRight: 'east', ArrowDown: 'south', ArrowLeft: 'west', w: 'north', d: 'east', s: 'south', a: 'west', W: 'north', D: 'east', S: 'south', A: 'west' };
+let lastWalk = 0;
 addEventListener('keydown', (e) => {
   if (!state || !ui.hotbar || e.ctrlKey || e.altKey || e.metaKey) return;
-  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+  const dir = WALK_KEYS[e.key];
+  if (dir && !state.huntId) {
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWalk >= 90) { lastWalk = now; cmd('lobbyWalk', { dir }); }
+    return;
+  }
   const i = HOTBAR_KEYS.indexOf(e.key);
   if (i < 0) return;
   e.preventDefault();
@@ -1409,7 +1465,9 @@ function drawConsole() {
   if (ui.consoleTabs.dataset.on !== tabsKey) {
     ui.consoleTabs.dataset.on = tabsKey;
     ui.consoleTabs.replaceChildren(...Object.entries(CONSOLE_TABS).map(([id, t]) =>
-      el('button', { type: 'button', role: 'tab', 'aria-selected': String(id === ui.consoleTab), class: id === ui.consoleTab ? 'on' : '', onclick: () => { ui.consoleTab = id; drawConsole(); } }, t.name)));
+      el('button', { type: 'button', role: 'tab', 'aria-selected': String(id === ui.consoleTab), class: id === ui.consoleTab ? 'on' : '', onclick: () => { ui.consoleTab = id; drawConsole(); } }, t.name)),
+      // chat of the players in the lobby: reserved for the online game (M20.5)
+      el('button', { type: 'button', role: 'tab', disabled: true, title: 'Conversa de quem está no lobby: chega com o jogo online' }, 'Local'));
   }
   ui.consoleKey = key;
   const kinds = CONSOLE_TABS[ui.consoleTab].kinds;

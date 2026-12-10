@@ -248,6 +248,18 @@ mudar a altura, e use – para minimizar e × para fechar. Cada cena (lobby e hu
 arrumação no save (`state.prefs.layout`, formato em `src/data/layout.js`, conferido pelo motor).
 Opções > Janelas tem o número de barras e "Restaurar padrão". No celular continuam as abas.
 
+## Lobby andável (M20.5)
+
+O lobby é um mapa de 31x23 células (`src/data/lobby.js`, também gravado em `assets/maps/lobby.json`
+no formato gi.map 1.1, com as camadas ground, objects e collision; `node tools/build-lobby-map.mjs`
+regrava o arquivo). Ande com as setas ou WASD, ou clique numa célula (caminho por A*, um passo a cada
+200 ms). Clique no comerciante (Loja), no professor de magias (Magias), no baú (Mochila), na bigorna
+(Forja) ou num portal: o personagem anda até o lado e usa. O motor confere a distância. Um portal
+trancado mostra o level que falta. A arte vem só de assetKeys do catálogo (baú, bigorna, portal e as
+duas pessoas são arte original desenhada por `tools/make-original-art.mjs`); um sprite local pode
+substituir qualquer uma. "Jogadores no lobby" e a aba "Local" do console estão reservados para o jogo
+online.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

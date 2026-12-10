@@ -2351,6 +2351,111 @@
     "rulesSource": null
    },
    "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "object.chest": {
+   "kind": "object",
+   "name": "Chest",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "chest"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Baú do lobby (M20.5): abre a Mochila."
+  },
+  "object.anvil": {
+   "kind": "object",
+   "name": "Anvil",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "anvil"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Bigorna do lobby (M20.5): abre a Forja."
+  },
+  "object.portal": {
+   "kind": "object",
+   "name": "Portal",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "portal"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Portal de hunt no lobby (M20.5)."
+  },
+  "outfit.merchant": {
+   "kind": "outfit",
+   "name": "Merchant",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "merchant"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Comerciante do lobby (M20.5): abre a Loja."
+  },
+  "outfit.spell_teacher": {
+   "kind": "outfit",
+   "name": "Spell Teacher",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "spell_teacher"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Professor de magias do lobby (M20.5): abre Magias."
+  },
+  "object.collision": {
+   "kind": "object",
+   "name": "Collision",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "marca da camada collision dos mapas; não é desenhada no jogo",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
   }
  }
 }

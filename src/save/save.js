@@ -8,6 +8,7 @@ import { STARTER_WEAPON } from '../data/weapons.js';
 import { emptyEquipment, emptyEquipmentTier, emptyEquipmentUid, newItemUid } from '../engine/items.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
+import { newLobby } from '../engine/lobby.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar } from '../engine/hotbar.js';
@@ -166,6 +167,10 @@ const MIGRATIONS = {
   18: (s) => {
     s.prefs = { ...structuredClone(DEFAULT_PREFS), ...s.prefs };
     s.prefs.layout = normalizeLayout(s.prefs.layout);
+  },
+  // M20.4 -> M20.5: the walkable lobby; the character appears at its start.
+  19: (s) => {
+    s.lobby = newLobby();
   },
 };
 

@@ -11,7 +11,11 @@ import { resolve, parseVersion } from '../assets/catalog.mjs';
 
 export const MAP_FORMAT = 'gi.map';
 export const MAP_MAJOR = 1;
-export const LAYERS = ['ground', 'objects', 'creatures'];
+export const MAP_MINOR = 1;
+// 1.1 (M20.5): the collision layer. A placement there (key object.collision)
+// marks a cell nobody walks on; it is never drawn in the game.
+export const LAYERS = ['ground', 'objects', 'creatures', 'collision'];
+export const COLLISION_KEY = 'object.collision';
 const KNOWN_PLACEMENT = new Set(['x', 'y', 'layer', 'key', 'variant', 'facing']);
 
 export class MapVersionError extends Error {
@@ -22,7 +26,7 @@ export class MapVersionError extends Error {
 }
 
 export function newMap(width, height) {
-  return { format: MAP_FORMAT, version: `${MAP_MAJOR}.0`, width, height, layers: [...LAYERS], placements: [] };
+  return { format: MAP_FORMAT, version: `${MAP_MAJOR}.${MAP_MINOR}`, width, height, layers: [...LAYERS], placements: [] };
 }
 
 export function place(map, { x, y, layer, key, variant, facing }) {
@@ -72,4 +76,12 @@ export function checkMap(map, cat) {
     if (r.status !== 'ok') issues.push({ index: i, x: p.x, y: p.y, layer: p.layer, key: p.key, variant: p.variant, status: r.status, replacedBy: r.replacedBy });
   });
   return issues;
+}
+
+// Walkable cells of a map: walk[y * width + x] is false where the collision
+// layer has a placement (and outside the map).
+export function walkGrid(map) {
+  const walk = new Array(map.width * map.height).fill(true);
+  for (const p of map.placements) if (p.layer === 'collision') walk[p.y * map.width + p.x] = false;
+  return walk;
 }

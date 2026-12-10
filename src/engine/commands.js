@@ -25,6 +25,7 @@ import { walkable } from '../data/map.js';
 import { SCALE_MODES } from '../data/prefs.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
+import * as Lobby from './lobby.js';
 
 export class CommandError extends Error {
   constructor(message, code = 'invalid') {
@@ -34,6 +35,13 @@ export class CommandError extends Error {
 }
 const fail = (msg, code) => { throw new CommandError(msg, code); };
 const need = (cond, msg) => { if (!cond) fail(msg); };
+function lobbyCmd(s, fn, code) {
+  const n = structuredClone(s);
+  n.lobby ??= Lobby.newLobby();
+  const err = fn(n);
+  if (err) throw new CommandError(err, code);
+  return { state: n };
+}
 const isInt = (n) => Number.isInteger(n);
 const known = (id) => Boolean(ITEMS[id]);
 
@@ -86,6 +94,10 @@ export const COMMANDS = {
   convergenceTransfer: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.convergenceTransfer(s, a.id, a.tier ?? 0, a.toId) }) },
   convertDustToSlivers: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.convertDustToSlivers(s) }) },
   convertSliversToCore: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.convertSliversToCore(s) }) },
+  // the walkable lobby (M20.5)
+  lobbyMoveTo: { cap: 'play', where: 'lobby', run: (s, a) => { need(isInt(a.x) && isInt(a.y), 'posição inválida'); return lobbyCmd(s, (n) => Lobby.moveTo(n, a.x, a.y), 'blocked'); } },
+  lobbyWalk: { cap: 'play', where: 'lobby', run: (s, a) => lobbyCmd(s, (n) => Lobby.walk(n, a.dir), 'invalid') },
+  lobbyUse: { cap: 'play', where: 'lobby', run: (s, a) => lobbyCmd(s, (n) => Lobby.useEntity(n, String(a.id ?? '')), 'blocked') },
   raiseDustLimit: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.raiseDustLimit(s) }) },
   // read-only previews with parameters (cost and chance of a forge action)
   query: { cap: 'play', run: (s, a) => {
@@ -220,7 +232,7 @@ export function execute(ctx, cmd) {
   }
   // Loja and Forja work only in the lobby (M20.4); the automatic refill and
   // sale of src/data/policy.js are part of the hunt and do not pass here
-  if (def.where === 'lobby' && state.huntId) return { state, result: { ok: false, code: 'inHunt', error: 'só no lobby: volte da hunt para usar a loja ou a forja' }, effects: [] };
+  if (def.where === 'lobby' && state.huntId) return { state, result: { ok: false, code: 'inHunt', error: 'só no lobby: volte da hunt primeiro' }, effects: [] };
   let out;
   try {
     out = def.run(state, args, { account, env }) ?? {};
