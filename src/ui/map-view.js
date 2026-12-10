@@ -6,7 +6,7 @@ import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { createClientFont } from './client-font.js';
 import { DAMAGE_COLORS } from '../data/colors.js';
-import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, lootText, addLoot, stackPattern, addSay, sayTick, SAY_COLOR, effectFrame, EFFECT_FRAME_MS } from './fx.js';
+import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, lootText, addLoot, stackPattern, addSay, sayTick, SAY_COLORS, effectFrame, EFFECT_FRAME_MS } from './fx.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
@@ -394,7 +394,7 @@ export function createMapView(cat) {
     b.lines.forEach((l, i) => {
       const w = font.measure(ctx, l.text);
       const x = Math.min(Math.max(0, cx - w / 2), viewW - w);
-      font.draw(ctx, l.text, x, top0 + i * SAY_LINE, SAY_COLOR);
+      font.draw(ctx, l.text, x, top0 + i * SAY_LINE, l.color);
     });
   }
 
@@ -416,8 +416,8 @@ export function createMapView(cat) {
     return true;
   }
 
-  function say(text, at, now) {
-    addSay(says, text, at, now);
+  function say(text, at, now, kind = 'spell') {
+    addSay(says, text, at, now, SAY_COLORS[kind] ?? SAY_COLORS.spell);
   }
 
   function magic(effect, at, now) {

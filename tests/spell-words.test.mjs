@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createCharacter, setHotkey, useHotkey, selectHunt, step } from '../src/engine/engine.js';
 import { HOTBAR_SIZE } from '../src/data/hotbar.js';
 import { SPELLS } from '../src/data/spells.js';
-import { addSay, sayTick, sayMs, SAY_COLOR, effectFrame } from '../src/ui/fx.js';
+import { addSay, sayTick, sayMs, SAY_COLORS, effectFrame } from '../src/ui/fx.js';
 import { parseGameAssets, resolve } from '../src/assets/catalog.mjs';
 
 function barWith(s, entries) {
@@ -26,11 +26,13 @@ test('a healing spell says its words and sparkles blue; a potion says "Aaaah..."
   s = useHotkey(s, 0);
   let fx = newFx(s, seen);
   assert.deepEqual(fx.filter((f) => f.on === 'say').map((f) => f.text), ['exura ico']);
+  assert.equal(fx.find((f) => f.on === 'say').kind, 'spell');
   assert.deepEqual(fx.filter((f) => f.on === 'magic').map((f) => f.effect), ['magic_blue']);
   seen = s.fxSeq;
   s = useHotkey(s, 1);
   fx = newFx(s, seen);
   assert.deepEqual(fx.filter((f) => f.on === 'say').map((f) => f.text), ['Aaaah...']);
+  assert.equal(fx.find((f) => f.on === 'say').kind, 'potion');
   assert.deepEqual(fx.filter((f) => f.on === 'magic').map((f) => f.effect), ['magic_blue']);
 });
 
@@ -49,7 +51,8 @@ test('every attack spell cast in a hunt says its own words', () => {
 });
 
 test('speech: client timing, stacking on one SQM and order of leaving', () => {
-  assert.equal(SAY_COLOR, '#FE6500');
+  assert.equal(SAY_COLORS.spell, '#EFEF00', 'spell words: yellow, like the player speaking');
+  assert.equal(SAY_COLORS.potion, '#FE6500', '"Aaaah...": orange');
   assert.equal(sayMs('exura'), 3000, 'minimum 3 s');
   assert.equal(sayMs('x'.repeat(60)), 3600, '60 ms per character');
   const list = [];
@@ -58,6 +61,9 @@ test('speech: client timing, stacking on one SQM and order of leaving', () => {
   addSay(list, 'exura', { x: 2, y: 1 }, 1000);
   assert.equal(list.length, 2, 'one block per SQM');
   assert.deepEqual(list[0].lines.map((l) => l.text), ['exori', 'exura']);
+  addSay(list, 'Aaaah...', { x: 1, y: 1 }, 1000, SAY_COLORS.potion);
+  assert.deepEqual(list[0].lines.map((l) => l.color), [SAY_COLORS.spell, SAY_COLORS.spell, SAY_COLORS.potion], 'each line keeps its colour');
+  list[0].lines.pop();
   sayTick(list, 3000);
   assert.deepEqual(list[0].lines.map((l) => l.text), ['exura'], 'the oldest line leaves first');
   sayTick(list, 4000);

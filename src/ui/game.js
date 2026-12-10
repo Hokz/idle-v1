@@ -709,7 +709,7 @@ function draw() {
   for (const f of state.fx) {
     if (f.id <= ui.lastFx) continue;
     if (f.on === 'spell') { ui.map.flash(f.cells ?? [], f.element, now); continue; }
-    if (f.on === 'say') { ui.map.say(f.text, m.player.sqm, now); continue; } // spell words, "Aaaah..." (orange, over the character)
+    if (f.on === 'say') { ui.map.say(f.text, m.player.sqm, now, f.kind); continue; } // spell words (yellow), "Aaaah..." (orange)
     if (f.on === 'magic') { ui.map.magic(f.effect, m.player.sqm, now); continue; } // e.g. blue sparkles of a potion
     if (f.on === 'shot') { // arrow, spear or wand bolt (M13); a miss puffs on the target (M22.2)
       ui.map.shot(f.from, f.to, f.element, f.miss, now);
