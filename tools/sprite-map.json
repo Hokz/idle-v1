@@ -160,6 +160,206 @@
     "col": 0,
     "row": 1,
     "frames": 2
+   },
+   "snake": {
+    "assetKey": "creature.snake",
+    "name": "Snake",
+    "sheet": "Characters/Reptile",
+    "col": 0,
+    "row": 4,
+    "frames": 2
+   },
+   "snake_king": {
+    "assetKey": "boss.snake_king",
+    "name": "Snake King",
+    "sheet": "Characters/Reptile",
+    "col": 5,
+    "row": 4,
+    "frames": 2
+   },
+   "wolf": {
+    "assetKey": "creature.wolf",
+    "name": "Wolf",
+    "sheet": "Characters/Dog",
+    "col": 0,
+    "row": 1,
+    "frames": 2
+   },
+   "winter_wolf": {
+    "assetKey": "creature.winter_wolf",
+    "name": "Winter Wolf",
+    "sheet": "Characters/Dog",
+    "col": 2,
+    "row": 1,
+    "frames": 2
+   },
+   "alpha_wolf": {
+    "assetKey": "boss.alpha_wolf",
+    "name": "Alpha Wolf",
+    "sheet": "Characters/Dog",
+    "col": 4,
+    "row": 1,
+    "frames": 2
+   },
+   "wasp": {
+    "assetKey": "creature.wasp",
+    "name": "Wasp",
+    "sheet": "Characters/Pest",
+    "col": 0,
+    "row": 8,
+    "frames": 2
+   },
+   "bug": {
+    "assetKey": "creature.bug",
+    "name": "Bug",
+    "sheet": "Characters/Pest",
+    "col": 0,
+    "row": 10,
+    "frames": 2
+   },
+   "wasp_queen": {
+    "assetKey": "boss.wasp_queen",
+    "name": "Wasp Queen",
+    "sheet": "Characters/Pest",
+    "col": 1,
+    "row": 8,
+    "frames": 2
+   },
+   "troll": {
+    "assetKey": "creature.troll",
+    "name": "Troll",
+    "sheet": "Characters/Undead",
+    "col": 4,
+    "row": 0,
+    "frames": 2
+   },
+   "swamp_troll": {
+    "assetKey": "creature.swamp_troll",
+    "name": "Swamp Troll",
+    "sheet": "Characters/Undead",
+    "col": 5,
+    "row": 0,
+    "frames": 2
+   },
+   "troll_chieftain": {
+    "assetKey": "boss.troll_chieftain",
+    "name": "Troll Chieftain",
+    "sheet": "Characters/Undead",
+    "col": 7,
+    "row": 0,
+    "frames": 2
+   },
+   "spider": {
+    "assetKey": "creature.spider",
+    "name": "Spider",
+    "sheet": "Characters/Pest",
+    "col": 2,
+    "row": 4,
+    "frames": 2
+   },
+   "tarantula": {
+    "assetKey": "creature.tarantula",
+    "name": "Tarantula",
+    "sheet": "Characters/Pest",
+    "col": 1,
+    "row": 2,
+    "frames": 2
+   },
+   "brood_mother": {
+    "assetKey": "boss.brood_mother",
+    "name": "Brood Mother",
+    "sheet": "Characters/Pest",
+    "col": 4,
+    "row": 2,
+    "frames": 2
+   },
+   "skeleton": {
+    "assetKey": "creature.skeleton",
+    "name": "Skeleton",
+    "sheet": "Characters/Undead",
+    "col": 0,
+    "row": 2,
+    "frames": 2
+   },
+   "ghoul": {
+    "assetKey": "creature.ghoul",
+    "name": "Ghoul",
+    "sheet": "Characters/Undead",
+    "col": 4,
+    "row": 2,
+    "frames": 2
+   },
+   "bone_lord": {
+    "assetKey": "boss.bone_lord",
+    "name": "Bone Lord",
+    "sheet": "Characters/Undead",
+    "col": 6,
+    "row": 2,
+    "frames": 2
+   },
+   "orc": {
+    "assetKey": "creature.orc",
+    "name": "Orc",
+    "sheet": "Characters/Undead",
+    "col": 1,
+    "row": 0,
+    "frames": 2
+   },
+   "orc_spearman": {
+    "assetKey": "creature.orc_spearman",
+    "name": "Orc Spearman",
+    "sheet": "Characters/Undead",
+    "col": 3,
+    "row": 0,
+    "frames": 2
+   },
+   "orc_warrior": {
+    "assetKey": "creature.orc_warrior",
+    "name": "Orc Warrior",
+    "sheet": "Characters/Undead",
+    "col": 2,
+    "row": 0,
+    "frames": 2
+   },
+   "orc_warchief": {
+    "assetKey": "boss.orc_warchief",
+    "name": "Orc Warchief",
+    "sheet": "Characters/Undead",
+    "col": 6,
+    "row": 0,
+    "frames": 2
+   },
+   "minotaur": {
+    "assetKey": "creature.minotaur",
+    "name": "Minotaur",
+    "sheet": "Characters/Demon",
+    "col": 5,
+    "row": 1,
+    "frames": 2
+   },
+   "minotaur_archer": {
+    "assetKey": "creature.minotaur_archer",
+    "name": "Minotaur Archer",
+    "sheet": "Characters/Demon",
+    "col": 7,
+    "row": 1,
+    "frames": 2
+   },
+   "minotaur_guard": {
+    "assetKey": "creature.minotaur_guard",
+    "name": "Minotaur Guard",
+    "sheet": "Characters/Demon",
+    "col": 6,
+    "row": 1,
+    "frames": 2
+   },
+   "minotaur_king": {
+    "assetKey": "boss.minotaur_king",
+    "name": "Minotaur King",
+    "sheet": "Characters/Demon",
+    "col": 4,
+    "row": 1,
+    "frames": 2
    }
   },
   "items": {

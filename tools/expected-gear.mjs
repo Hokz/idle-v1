@@ -8,7 +8,7 @@ import { HUNTS } from '../src/data/hunts.js';
 
 export function expectedGear(state) {
   const s = structuredClone(state);
-  const own = HUNTS.findLastIndex((h) => h.minLevel <= s.player.level);
+  const own = HUNTS.findLast((h) => h.minLevel <= s.player.level).tier;
   for (const it of Object.values(ITEMS)) {
     if (it.kind === 'equipment' && it.tier < own && !equipProblem(s, it.id)) addItem(s, it.id);
   }

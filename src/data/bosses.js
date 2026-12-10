@@ -12,7 +12,7 @@ const F = { hp: 8, maxHit: 1.1, xp: 15, armor: 1.2 }; // times the hunt's averag
 
 function boss(id, name, huntId, extra = {}) {
   const h = HUNTS.find((x) => x.id === huntId);
-  const tier = HUNTS.indexOf(h);
+  const tier = h.tier ?? HUNTS.indexOf(h);
   const tot = h.monsters.reduce((a, m) => a + m.weight, 0);
   // the creatures' balance factors (M16) count: hp x hpFactor, maxHit x dmgFactor, armor/defense x defFactor
   const FACTOR = { hp: 'hpFactor', maxHit: 'dmgFactor', armor: 'defFactor', defense: 'defFactor' };
@@ -27,7 +27,7 @@ function boss(id, name, huntId, extra = {}) {
     loot: [
       { id: 'gold_coin', chance: 1, min: Math.round(avg('xp') * 2), max: Math.round(avg('xp') * 6) },
       { oneOf: tierGear(tier), chance: 1, min: 1, max: 1 },
-      ...(tier + 1 < HUNTS.length ? [{ oneOf: tierGear(tier + 1), chance: 0.15, min: 1, max: 1 }] : []),
+      ...(tierGear(tier + 1).length ? [{ oneOf: tierGear(tier + 1), chance: 0.15, min: 1, max: 1 }] : []),
     ],
     ...extra,
   };
@@ -35,6 +35,15 @@ function boss(id, name, huntId, extra = {}) {
 
 const LIST = [
   boss('rat_king', 'Rat King', 'rats'),
+  // M19 low level hunts (names of our own; Tibia has no boss for these hunts)
+  boss('snake_king', 'Snake King', 'snakes'),
+  boss('alpha_wolf', 'Alpha Wolf', 'wolves'),
+  boss('wasp_queen', 'Wasp Queen', 'wasps'),
+  boss('troll_chieftain', 'Troll Chieftain', 'trolls'),
+  boss('brood_mother', 'Brood Mother', 'spider_cave'),
+  boss('bone_lord', 'Bone Lord', 'skeletons'),
+  boss('orc_warchief', 'Orc Warchief', 'orcs'),
+  boss('minotaur_king', 'Minotaur King', 'minotaurs'),
   boss('worm_mother', 'Worm Mother', 'rotworms'),
   boss('cyclops_chief', 'Cyclops Chief', 'cyclops'),
   boss('elder_wyrm', 'Elder Wyrm', 'dragons'),
