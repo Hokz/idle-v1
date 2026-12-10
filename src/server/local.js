@@ -8,6 +8,8 @@
 //                  | { type: 'offline', summary } | { type: 'saved', at } | { type: 'notice', text }
 import { createCharacter, step, MAX_FRAME_MS, OFFLINE_SUMMARY_MS } from '../engine/engine.js';
 import { offline } from '../engine/offline.js';
+import { serverSave } from '../engine/world.js';
+import { worldDay, serverSavesBetween } from './clock.js';
 import { execute } from '../engine/commands.js';
 import { serialize, deserialize, SAVE_KEY } from '../save/save.js';
 import { applyTuning } from '../data/tuning.js';
@@ -59,8 +61,14 @@ export function createLocalServer({ storage, now = () => Date.now(), newId = () 
     return ok;
   }
 
+  // C3: the world's day follows Berlin's 10:00 server save
+  function daily() {
+    if (state) state = serverSave(state, worldDay(now()));
+  }
+
   function runOffline(ms) {
-    const r = offline(state, ms);
+    const end = now();
+    const r = offline(state, ms, serverSavesBetween(end - ms, end));
     state = r.state;
     if (ms >= OFFLINE_SUMMARY_MS) emit({ type: 'offline', summary: r.summary });
     save();
@@ -132,6 +140,7 @@ export function createLocalServer({ storage, now = () => Date.now(), newId = () 
     if (!state) return publish();
     if (dt > MAX_FRAME_MS) runOffline(dt);
     else if (dt > 0) state = step(state, dt * speed);
+    daily();
     if (now() - lastSave >= SAVE_EVERY_MS) save();
     publish();
   }
@@ -148,6 +157,7 @@ export function createLocalServer({ storage, now = () => Date.now(), newId = () 
         const away = r.savedAt ? now() - r.savedAt : 0;
         lastTick = now();
         if (away > 0) runOffline(away);
+        daily();
       } catch (e) {
         error = e.message;
         state = null;

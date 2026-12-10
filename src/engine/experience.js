@@ -8,13 +8,16 @@
 //   base     = creature XP (TibiaWiki, M22.4)
 //   forge    = Influence.xpFactor (+10% per stack, fiendish x2.5)            [forge, M10]
 //   miniBoss = MINIBOSS_FACTOR (10)                                          [REGRA DO JOGO]
+//   boosted  = 2 for the boosted creature of the day, after forge, before the bonuses (C3)
+//              [CANARY player.lua onGainExperience: exp = exp * 2] [WIKI Boosted_Creature]
 //   bonus    = lowLevelBonus + xpBoost (0: no XP boost in the game yet)
 //   stamina  = 1 (no stamina yet, BACKLOG)
 //   rate     = XP_RATE (1 = global)
-//   final    = round(base * forge * miniBoss * (1 + bonus) * stamina * rate)
+//   final    = round(base * forge * miniBoss * boosted * (1 + bonus) * stamina * rate)
 // The room no longer changes the XP (the per-room bonus left in M24.1).
 import * as B from '../data/balance.js';
 import * as Influence from './influence.js';
+import { isBoosted, BOOSTED_XP } from './boosted.js';
 
 export const LOW_LEVEL_BONUS = 0.5; // [CANARY config.lua.dist lowLevelBonusExp = 50]
 export const LOW_LEVEL_MAX = 50; // [CANARY Player.getFinalLowLevelBonus: level > 0 and level <= 50]
@@ -28,12 +31,13 @@ export function experienceFor(s, monster, dead = null) {
   const parts = {
     forge: dead ? Influence.xpFactor(dead) : 1,
     miniBoss: dead?.elite ? B.MINIBOSS_FACTOR : 1,
+    boosted: !monster.boss && isBoosted(s, monster.id) ? BOOSTED_XP : 1,
     lowLevel: lowLevelBonus(s.player.level),
     boost: XP_BOOST,
     stamina: STAMINA_FACTOR,
     rate: B.XP_RATE,
   };
   const raw = monster.xp;
-  const final = Math.round(raw * parts.forge * parts.miniBoss * (1 + parts.lowLevel + parts.boost) * parts.stamina * parts.rate);
+  const final = Math.round(raw * parts.forge * parts.miniBoss * parts.boosted * (1 + parts.lowLevel + parts.boost) * parts.stamina * parts.rate);
   return { raw, final, parts };
 }

@@ -35,10 +35,12 @@ import * as P from '../data/policy.js';
 import { defaultPrefs } from '../data/prefs.js';
 import * as Lobby from './lobby.js';
 import * as Hunting from './hunting.js';
+import { newWorld } from './world.js';
+import * as Boosted from './boosted.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 29;
+export const STATE_VERSION = 30;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -111,6 +113,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     lastDeath: null, // { t, by, xpLost, goldLost }
     bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
     bossKills: {}, // bossId -> count
+    world: newWorld(), // day of the world and its boosted creature, set by serverSave (C3)
     bestiary: Hunting.newBestiary(), // kills per creature, stages, charm points (C1/C2)
     session: newSession(),
     log: [],
@@ -621,9 +624,12 @@ function populate(s) {
   const spots = [];
   for (let x = roomStart(r.n) + B.ROOM_SAFE_SQM; x < doorX(r.n); x++) for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) spots.push([x, y]);
   const total = B.roomCreatures(r.n, hunt);
+  // C3: the boosted creature respawns 2x faster [CANARY spawn_monster.cpp]; rooms are filled once,
+  // so here it weighs 2x in the room [INFERIDO: no respawn timer in the game]
+  const pool = hunt.monsters.map((x) => (Boosted.isBoosted(s, x.id) ? { ...x, weight: x.weight * Boosted.BOOSTED_RESPAWN } : x));
   for (let i = 0; i < total && spots.length; i++) {
     const [x, y] = spots.splice(Math.floor(nextFloat(s) * spots.length), 1)[0];
-    const m = MONSTERS[pickWeighted(s, hunt.monsters).id];
+    const m = MONSTERS[pickWeighted(s, pool).id];
     const hp = Math.round(m.hp * (m.hpFactor ?? 1)); // same in every room (M24.1)
     s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: r.n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: true });
   }
@@ -922,6 +928,7 @@ export function challengeBoss(state) {
 
 // Offline progress lives in its own module (M20.2): ./offline.js
 export { offline } from './offline.js';
+export { serverSave } from './world.js';
 
 function fight(s, voc) {
   const p = s.player;
@@ -1373,7 +1380,8 @@ export { reward as _rewardForTests };
 function reward(s, voc, dead, m, isTarget) {
   const p = s.player;
   const elite = Boolean(dead?.elite);
-  const { raw, final: gain } = experienceFor(s, m, dead); // M24.1: Tibia global
+  const { raw, final: gain, parts } = experienceFor(s, m, dead); // M24.1: Tibia global
+  if (parts.boosted > 1) s.session.boostedXp = (s.session.boostedXp ?? 0) + gain - Math.round(gain / parts.boosted); // C3: the boosted part, for the Analyser
   if (elite) s.session.minibosses = (s.session.minibosses ?? 0) + 1;
   p.xp += gain;
   s.session.xp += gain;
@@ -1409,7 +1417,8 @@ function reward(s, voc, dead, m, isTarget) {
   for (const ev of events) {
     if (ev.kind === 'bestiaryStage') log(s, 'info', `Bestiary: você liberou novos detalhes de ${m.name} (estágio ${ev.stage}/3)${ev.charmPoints ? ` e recebeu ${ev.charmPoints} charm points` : ''}.`);
   }
-  takeLoot(s, m, elite ? B.MINIBOSS_LOOT_ROLLS : 1);
+  const boosted = !m.boss && Boosted.isBoosted(s, m.id); // C3: one more loot roll [CANARY ondroploot_boosted.lua]
+  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0));
   const forged = Influence.onKill(s, dead, m);
   if (forged.dust || forged.slivers) {
     log(s, 'loot', `Forja: ${[forged.dust ? `${forged.dust} ${FORGE_NAMES.dust}` : null, forged.slivers ? `${forged.slivers}x ${FORGE_NAMES.sliver}` : null].filter(Boolean).join(', ')}.`);
@@ -1582,6 +1591,7 @@ export function view(state) {
     monster: mon,
     hunt: state.huntId ? huntById(state.huntId) : null,
     hunts: huntList(state),
+    boosted: boostedView(state), // C3: Criatura do dia
     lowLevelBonus: lowLevelBonus(p.level), // Bônus de level baixo (M24.1)
     skills: SKILL_ORDER.filter((id) => p.skills[id]).map((id) => [id, p.skills[id]]).map(([id, sk]) => {
       const need = B.skillTriesFor(voc, id, sk.value);
@@ -1611,6 +1621,11 @@ export function view(state) {
 // Hunts for the lobby and the Hunts window (M19): recommended level range up to
 // the next hunt, its creatures and boss; `recommended` is the highest hunt whose
 // recommended level the character has (all hunts are open, M22.1).
+export function boostedView(state) {
+  const m = MONSTERS[state.world?.boosted];
+  return m ? { id: m.id, name: m.name, assetKey: m.assetKey, day: state.world.day } : null;
+}
+
 export function huntList(state) {
   const best = (HUNTS.filter((h) => h.recommendedLevel <= state.player.level).at(-1) ?? HUNTS[0]).id;
   return HUNTS.map((h, i) => {
@@ -1619,6 +1634,7 @@ export function huntList(state) {
     return {
       id: h.id, name: h.name, recommendedLevel: h.recommendedLevel, maxLevel: next ? next.recommendedLevel - 1 : null,
       current: h.id === state.huntId, recommended: h.id === best,
+      boosted: h.monsters.some((m) => Boosted.isBoosted(state, m.id)), // C3
       monsters: h.monsters.map((m) => ({ id: m.id, name: MONSTERS[m.id].name, assetKey: MONSTERS[m.id].assetKey })),
       boss: boss && { id: boss.id, name: boss.name, assetKey: boss.assetKey, kills: state.bossKills?.[boss.id] ?? 0 },
     };

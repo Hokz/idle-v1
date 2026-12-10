@@ -1,13 +1,24 @@
 // Offline progress (M20.2: its own module, so the online server can run it on
 // its side). Time away from the game, simulated with the same rules (capped).
 // Returns the new state and what changed.
+// C3: `saves` = the server saves inside the time away, [{ atMs, day }] from the
+// host (src/server/clock.js serverSavesBetween), so the boosted creature changes
+// in the middle, as in the global. Saves after the simulated part still happen.
 import * as B from '../data/balance.js';
 import { step } from './engine.js';
+import { serverSave } from './world.js';
 
-export function offline(state, elapsedMs) {
+export function offline(state, elapsedMs, saves = []) {
   const ms = Math.max(0, Math.min(elapsedMs, B.OFFLINE_MAX_MS));
   const before = state;
-  const s = step(state, ms);
+  let s = state;
+  let done = 0;
+  for (const sv of [...saves].sort((a, b) => a.atMs - b.atMs)) {
+    const until = Math.min(sv.atMs, ms);
+    if (until > done) { s = step(s, until - done); done = until; }
+    s = serverSave(s, sv.day);
+  }
+  if (ms > done) s = step(s, ms - done);
   const d = (k) => s.session[k] - before.session[k];
   return {
     state: s,
@@ -19,4 +30,3 @@ export function offline(state, elapsedMs) {
     },
   };
 }
-

@@ -142,3 +142,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Bestiary (C2): nenhuma criatura do jogo é Very Rare hoje. Se entrar uma, `tools/import-bestiary.mjs` lê as contagens do script do Canary (`CANARY_DIR=...`); sem o Canary usa 2/3/5 kills provisórias [INFERIDO], com aviso.
 - Bestiary (C2): conferido com o Canary (Hokz/canary 666a60f, `monster.Bestiary`): as 30 criaturas do jogo batem com a tabela da wiki em kills, charm points, raceId e classe. Nenhuma divergência.
 - Bestiary (C2): charm points acumulam, mas os Charms em si são o C4.
+- Boosted Creature (C3): durante eventos de double XP / rapid respawn, criaturas Hard e Challenging não podem ser boostadas [WIKI Boosted_Creature]. O jogo ainda não tem eventos.
+- Boosted Creature (C3): o jogo tem 29 criaturas elegíveis (Snake não tem loot), menos que os 30 dias de espera; quando todas estão em espera, sai a boostada há mais tempo [INFERIDO]. O global tem centenas e nunca esvazia.
+- Boosted Creature (C3): respawn ×2 no Canary divide o intervalo de respawn por 2 (spawn_monster.cpp). O jogo não tem respawn (a sala é preenchida na entrada), então a boostada pesa ×2 no sorteio das criaturas da sala [INFERIDO].
+- Boosted Creature (C3): boosted boss (Bosstiary) fica para o C9. O histórico do sorteio começa em BOOST_EPOCH_DAY (2026-12-10); a criatura do dia é a mesma para qualquer save, mas não é a mesma do Tibia global.
+- Server save (C3): a virada de dia só sorteia a boosted por enquanto; prey (C6) e weekly tasks (C7) entram em serverSave (src/engine/world.js).
