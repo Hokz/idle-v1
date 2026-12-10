@@ -2,8 +2,9 @@
 // SQM of 32 px around the character, sprites anchored at the bottom-right of
 // their SQM (big ones spill up and left), drawn row by row, with names and
 // health bars on top. Only draws: positions come from the engine (mapView).
-import { resolve } from '../assets/catalog.mjs';
+import { resolve, imageUrl } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
+import { el } from './dom.js';
 import { createClientFont } from './client-font.js';
 import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, addLoot, stackPattern, addSay, sayTick, SAY_COLORS, effectFrame, EFFECT_FRAME_MS } from './fx.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
@@ -18,8 +19,28 @@ export const MINIBOSS_COLOR = '#ff3bf5'; // outline and name of a mini boss
 export function creatureLabel(c) {
   return c.boss ? `Chefe ${c.name}` : c.name;
 }
-const INFLUENCED_COLOR = '#b48cff'; // badge with the number of stacks (M10.2)
-const FIENDISH_COLOR = '#ff8a1f'; // "!" badge and orange glow on the name (M10.2)
+const FIENDISH_COLOR = '#ff8a1f'; // orange glow on the name of a fiendish creature (M10.2)
+// Forge markers (D2), as the client draws them [OTCLIENT src/client/creature.cpp]:
+// a static 11x11 icon at backgroundRect.x + 15.5 + 12, backgroundRect.y + 5,
+// where backgroundRect is the health bar (so: its right edge, 5 px down); the
+// stack count 2 px right of the icon, in white, only when > 0. Fiendish has none.
+export const FORGE_ICON_PX = 11; // [OTCLIENT data/images/game/creatureicons/modifications.png] 9 icons of 11x11
+export const FORGE_ICON_DY = 5; // [OTCLIENT src/client/creature.cpp] backgroundRect.y + 5
+export const FORGE_COUNT_GAP = 2; // [OTCLIENT src/client/creature.cpp] number 2 px right of the icon
+export const FORGE_COUNT_COLOR = '#ffffff'; // [OTCLIENT src/client/creature.cpp] white
+
+// Which forge marker a creature shows, and where, for a health bar whose
+// top-right corner is (barRight, barTop). null when it has none.
+export function forgeMarker(c, barRight, barTop) {
+  if (!c.fiendish && !c.stacks) return null;
+  const x = barRight, y = barTop + FORGE_ICON_DY;
+  return {
+    key: c.fiendish ? 'ui.icon_fiendish' : 'ui.icon_influenced',
+    x, y,
+    count: c.fiendish ? null : String(c.stacks),
+    countX: x + FORGE_ICON_PX + FORGE_COUNT_GAP,
+  };
+}
 const FLASH_MS = 450; // how long a spell area stays lit (M12)
 const BLOCK_MS = 500; // puff (defense) and spark (armor), M14
 const SHOT_MS = 220;
@@ -27,6 +48,16 @@ const RARE_GLOW = '#5ab4ff'; // shine behind a rare item in the loot reel
 const LOOT_ICON = 16; // px of an item icon in the loot rising from a corpse (half a SQM) // flight time of an arrow, spear or wand bolt (M13)
 const LOOT_GAP = 6; // px between two icons of the reel, so the column reads clean
 const ELEMENT_COLORS = { physical: '#d9d9d9', fire: '#ff7a1a', energy: '#b06bff', earth: '#4fc94f', ice: '#7fd6ff', holy: '#ffe36b', death: '#8a1f2e', heal: '#62e862' };
+
+// The same marker in the Battle List (D2): the icon, then the count beside it.
+export function forgeBadgeEl(cat, c) {
+  const m = forgeMarker(c, 0, 0);
+  if (!m) return null;
+  const r = resolve(cat, m.key);
+  return el('span', { class: 'forge-mark', title: c.fiendish ? 'Fiendish' : `Influenciada: ${c.stacks}` },
+    r.status === 'ok' ? el('img', { src: imageUrl(cat, r).href, width: FORGE_ICON_PX, height: FORGE_ICON_PX, alt: '' }) : null,
+    m.count ? el('b', {}, m.count) : null);
+}
 
 export function createMapView(cat) {
   const canvas = document.createElement('canvas');
@@ -116,21 +147,13 @@ export function createMapView(cat) {
     return h;
   }
 
-  // A small round badge left of the name: the stacks of an influenced creature,
-  // or "!" for a fiendish one.
-  function badge(text, color, x, y) {
-    ctx.beginPath();
-    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = '#000';
-    ctx.stroke();
-    ctx.font = 'bold 8px Verdana, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#000';
-    ctx.fillText(text, x, y + 0.5);
+  // The forge marker right of the health bar (D2): the icon from the catalog
+  // (local pack: the client's), then the stack count. Static, no animation.
+  function marker(m) {
+    const r = resolve(cat, m.key);
+    const img = r.status === 'ok' ? image(r) : null;
+    if (img) ctx.drawImage(img, 0, 0, r.sprite.width, r.sprite.height, m.x, m.y, FORGE_ICON_PX, FORGE_ICON_PX);
+    if (m.count) font.draw(ctx, m.count, m.countX, m.y, FORGE_COUNT_COLOR);
   }
 
   function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false, stacks = 0, fiendish = false } = {}) {
@@ -147,13 +170,12 @@ export function createMapView(cat) {
     } else font.draw(ctx, text, cx - tw / 2, top - 20, nameColor);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    if (fiendish || stacks) {
-      badge(fiendish ? '!' : String(stacks), fiendish ? FIENDISH_COLOR : INFLUENCED_COLOR, cx - tw / 2 - 8, top - 12);
-    }
     ctx.fillStyle = '#000';
     ctx.fillRect(cx - 14, top - 5, 28, 4);
     ctx.fillStyle = color;
     ctx.fillRect(cx - 13, top - 4, Math.max(0, Math.round(26 * hpFrac)), 2);
+    const m = forgeMarker({ stacks, fiendish }, cx + 14, top - 5);
+    if (m) marker(m);
   }
 
   // m: engine mapView(); player: { name, hpFrac }; anim: animation counter;

@@ -17,7 +17,7 @@ import { ACCOUNT_TYPES, CAPABILITY_NAMES } from '../data/capabilities.js';
 import { ZOOM_MODES, LANGUAGES } from '../data/prefs.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
-import { createMapView, MINIBOSS_COLOR } from './map-view.js';
+import { createMapView, MINIBOSS_COLOR, forgeBadgeEl } from './map-view.js';
 import { TARGET_ORDERS, DEFAULT_TARGETING } from '../data/targeting.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
@@ -1722,7 +1722,7 @@ function drawBattle(vw) {
   ui.battleSpecial.checked = t.special;
   const body = list.length ? el('ul', { class: 'battle' }, list.map((c) => el('li', { class: `${c.fighting ? 'target' : ''}${c.attacking ? ' attacking' : ''}${c.locked ? ' locked' : ''}`, title: c.locked ? 'Clique para voltar à prioridade' : 'Clique para atacar', onclick: () => act('attackCreature', { uid: c.locked ? null : c.uid }) },
     spriteCanvas(c.assetKey, 1),
-    el('div', {}, el('span', c.elite ? { style: `color:${MINIBOSS_COLOR}` } : {}, c.name, c.fiendish ? ' (fiendish)' : c.stacks ? ` (influenciada ${c.stacks})` : ''), // mini boss: name only, in pink (M22.5)
+    el('div', {}, el('span', c.elite ? { style: `color:${MINIBOSS_COLOR}` } : {}, c.name), forgeBadgeEl(cat, c), // mini boss: name only, in pink (M22.5); forge marker as on the map (D2)
       el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(c.hp / c.maxHp)}` }))))))
     : el('p', { class: 'note' }, 'Nenhuma criatura à vista.');
   if (ui.tabBody.firstChild === ui.battleHead && ui.tabBody.children.length === 2) ui.tabBody.lastChild.replaceWith(body);

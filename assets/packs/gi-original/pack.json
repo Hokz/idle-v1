@@ -150,6 +150,26 @@
     "x": 0,
     "y": 0
    }
+  },
+  "icon_influenced": {
+   "file": "icon_influenced.png",
+   "width": 11,
+   "height": 11,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "icon_fiendish": {
+   "file": "icon_fiendish.png",
+   "width": 11,
+   "height": 11,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
   }
  }
 }

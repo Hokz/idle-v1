@@ -318,6 +318,49 @@ function magicBlue() {
   return img;
 }
 
+// Forge markers (D2), 11x11, drawn here (the client's modifications.png never
+// enters the repository; the player's PC swaps them through local-sprites/).
+// Palette taken from the client icon for reference [OTCLIENT data/images/game/creatureicons/modifications.png].
+const CRYSTAL = {
+  o: hex('#000000'), // 1 px outline
+  H: hex('#ADE6F3'), L: hex('#70D9EF'), M: hex('#40BACA'), D: hex('#1D8DA2'), // shine, light, mid, dark
+  S: hex('#145460'), s: hex('#133B40'), // shadow
+  R: hex('#E63226'), r: hex('#AC2F2C'), // exclamation light, dark
+};
+function rows11(rows) {
+  const img = blank(11, 11);
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (CRYSTAL[ch]) set(img, x, y, CRYSTAL[ch]); }));
+  return img;
+}
+// Influenced: the whole dust crystal.
+const iconInfluenced = () => rows11([
+  '....ooo....',
+  '...oHLMo...',
+  '..oHLLMDo..',
+  '.oHLLMMDSo.',
+  'oHLLLMMDDSo',
+  'oLLLMMDDSso',
+  '.oLMMMDDSo.',
+  '..oMMDDSo..',
+  '...oDDSo...',
+  '....oso....',
+  '.....o.....',
+]);
+// Fiendish: the same crystal cut in half, a red exclamation on its right.
+const iconFiendish = () => rows11([
+  '....oo.oooo',
+  '...oHo.oRro',
+  '..oHLo.oRro',
+  '.oHLLo.oRro',
+  'oHLLMo.oRro',
+  'oLLMMo.oRro',
+  '.oLMDo.oooo',
+  '..oMDo.oRro',
+  '...oDo.oRro',
+  '....oo.oooo',
+  '...........',
+]);
+
 const sprites = {};
 const b = boulder();
 writeFileSync(join(outDir, 'boulder.png'), encodePng(b));
@@ -341,6 +384,11 @@ for (const [name, img] of [
 
 writeFileSync(join(outDir, 'magic_blue.png'), encodePng(magicBlue()));
 sprites.magic_blue = { file: 'magic_blue.png', width: 16, height: 16, frames: 6, origin: { x: 0, y: 0 } };
+
+for (const [name, img] of [['icon_influenced', iconInfluenced()], ['icon_fiendish', iconFiendish()]]) {
+  writeFileSync(join(outDir, `${name}.png`), encodePng(img));
+  sprites[name] = { file: `${name}.png`, width: 11, height: 11, frames: 1, origin: { x: 0, y: 0 } };
+}
 
 const pack = {
   format: 'gi.pack',

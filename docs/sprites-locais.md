@@ -22,6 +22,7 @@ O jogo tem duas formas de rodar com visuais diferentes:
 | Chave | Arte no repositório | Arte no PC do jogador | Ferramenta |
 |---|---|---|---|
 | `spell.<id>` (uma por magia de `src/data/spells.js`) | SVG próprio (`assets/packs/gi-spells/`, gerado por `tools/make-spell-icons.mjs` a partir de `src/ui/spell-icons.js`) | ícone 32x32 do cliente, `local-sprites/spell_<id>.png` | `rubinot-tools/extract_spell_icons.py --otclient <pasta do OTClient> --game <pasta do jogo>` |
+| `ui.icon_influenced`, `ui.icon_fiendish` | cristal 11x11 próprio (`assets/packs/gi-original/`, `tools/make-original-art.mjs`) | ícones 4 e 5 de `data/images/game/creatureicons/modifications.png` do cliente | a mesma ferramenta |
 
 A ferramenta recorta `data/images/game/spells/spell-icons-32x32.png` do OTClient (ícone em x = clientId * 32,
 clientId de `modules/gamelib/spells.lua`, tabela `SpellInfo.Default`), casa pelo nome da magia e imprime as que não
@@ -35,6 +36,8 @@ geram os PNGs ficam só no PC do jogador. Um teste (`the game bundle holds no cl
 cliente aparecerem no repositório.
 
 ## Controle
+
+As chaves `spell.*`, `ui.icon_influenced` e `ui.icon_fiendish` entram no controle como as outras, por estarem no catálogo.
 
 O gerador local escreve `local-sprites/controle.html`: uma tabela com todas as assetKeys do jogo, a arte provisória,
 a arte local que entra no lugar, de onde ela vem e quais ainda faltam. Abra em
