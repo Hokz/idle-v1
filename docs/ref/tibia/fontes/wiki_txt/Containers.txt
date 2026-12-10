@@ -1,0 +1,85 @@
+__TOC__
+Containers are objects created to hold things in them. In Tibia, there are three types of containers: Item Containers, Fluid Containers and "Other" Containers. As their names indicate, an Item Container can only hold Items, and thus have a property called Volume which is the number of items it can hold, while Liquid Containers can only hold one sample of a given Liquid (regardless of how small or big it looks like). The Other Containers are Objects which look like Containers but do not have Volume (such as quest Chests) and/or can't have their Liquid content changed, like big Casks.
+== Item Containers ==
+Item containers have different capacities. Some containers can hold 20 items (Backpack), while other containers may only be able to hold 5 items (Present Box).
+Some item containers can be carried in your backpack. Other item containers cannot. If you try to pick up a container that cannot be carried, you will see a message that says "you cannot take this item".
+=== Pickupable Item Containers ===
+{{#dpl:
+| tablesortcol = 1
+| noresultsheader=There are no results to display.
+| category=Item Containers
+| category=Pickupable Objects
+| notcategory=Deprecated
+| notcategory=Quivers
+| nottitlematch=Loot Bag (Item)
+| mode=userformat
+| include={Infobox Object}/Container
+| table=class="wikitable sortable full-width" style="text-align:center;",Name,,Imbuing Slots,Weight,Vol,Weightper Vol,Dropped By,Buy From
+| tablerow={{Item Icon|%%}},%%,%%,%%,%%,%%,%%
+| allowcachedresults=true
+}}
+=== Store Item Containers ===
+There are several products in the Store that can be placed inside Houses and Guildhalls which are Containers.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Store Items
+| category=Containers{{!}}Item Containers
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| uses=Template:Infobox Object
+| include={Infobox Object}:name:volume:notes
+| table=width="100%" class="sortable wikitable" style="text-align:center;",Name,,Vol,Notes
+| tablerow=valign="middle"{{!}}{{Item Icon{{!}}%%}},%%,%%, %%
+| allowcachedresults=true
+}}
+=== Non-pickupable Item Containers ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Item Containers
+| notcategory=Deprecated
+| notcategory=Pickupable Objects
+| notcategory=Store Items
+| noresultsheader=&nbsp;
+| namespace=
+| uses=Template:Infobox Object
+| include={Infobox Object}:name:volume:notes
+| table=width="100%" class="sortable wikitable" style="text-align:center;",Name,,Vol,Notes
+| tablerow=valign="middle"{{!}}{{Item Icon{{!}}%%}},%%,%%, %%
+| allowcachedresults=true
+}}
+== Fluid Containers ==
+Fluid containers do not have an explicit capacity. They are either empty or they have a liquid in them.Some liquid containers allow you to see the liquid that is inside them (Vial, Bucket, Trough, etc.), but some liquid containers do not change appearance when they have a liquid in them (Bottle, Brown Flask, Cup, etc).
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Fluid Containers
+| notcategory=Deprecated
+| resultsheader=Fluid Containers\n
+| noresultsheader=&nbsp;
+| namespace=
+| uses=Template:Infobox Object
+| include={Infobox Object}:name:weight:droppedby
+| table=width="100%" class="sortable wikitable" style="text-align:center;",Name,,Weight,Dropped By
+| tablerow=valign="middle"{{!}}{{Item Icon{{!}}%%}},{{!}}%%, %%
+| allowcachedresults=true
+}}
+== Other Containers ==
+{{#dpl:
+| tablesortcol = 1
+| noresultsheader=There are no results to display.
+| category=Containers
+| notcategory=Item Containers
+| notcategory=Deprecated
+| notcategory=Quivers
+| mode=userformat
+| uses=Template:Infobox Object
+| include={Infobox Object}:name:volume:notes
+| table=width="100%" class="sortable wikitable" style="text-align:center;",Name,,Vol,Notes
+| tablerow=valign="middle"{{!}}{{Item Icon{{!}}%%}},%%,%%, %%
+| allowcachedresults=true
+}}
+{{Items}}

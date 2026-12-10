@@ -1,0 +1,20 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.d0c720
+| date             = May 5, 2026 17:15
+| primarytype      = Patch
+| newsid           = 
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.845104
+| next             = 15.24.984a9e
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = Unspecified changes.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

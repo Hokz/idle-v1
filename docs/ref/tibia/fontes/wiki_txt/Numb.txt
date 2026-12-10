@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Numb
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = Numbs the creature with a 6% / 9% / 12% chance after its attack and paralyses the creature for 10 seconds.
+| implemented   = 11.50.6055
+| notes         = This affects creatures even if they are immune to the Paralyse Rune.
+| history       = 
+| status        = active
+}}

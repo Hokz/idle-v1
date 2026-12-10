@@ -1,0 +1,30 @@
+This page refers to food items. For the spell called "Food", see Food (Spell).
+A food is any edible item that will regenerate Hit Points and Mana Points for a specific number of seconds each. The maximum amount of time you may regenerate Hit Points and Mana Points is 20:00 (twenty minutes), if you attempt to eat food which would put you over that duration you will get a message saying you are full. There are several types of food. Some examples of food are the common Ham and Meat to the more classy Salmon and Coconut.
+See also: List of Food by Regen per Gold and List of Food by Regen per Ounce.
+== Regenerative Food ==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Food
+| category=Regenerative Items
+| notcategory=Deprecated
+| namespace=
+| include={{DPLPARM Food.include}}
+| table={{DPLPARM Food.table}}
+| allowcachedresults=true
+}}
+== Non-Regenerative Food ==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Food
+| notcategory=Regenerative Items
+| notcategory=Deprecated
+| namespace=
+| include={{DPLPARM NonRegenerativeFood.include}}
+| table={{DPLPARM NonRegenerativeFood.table}}
+| allowcachedresults=true
+}}
+{{items}}

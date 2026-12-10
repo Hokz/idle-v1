@@ -1,0 +1,61 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = Targuna Update
+| implemented      = 15.24.95dcf3
+| date             = March 17, 2026
+| primarytype      = Minor
+| newsid           = 8733
+| secondarytype    = 
+| image            = 
+| previous         = 15.23.8d75ff
+| next             = 15.24.6d181b
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = {{ItemDPLs|15.24.95dcf3|Helmets|Soul Cores|Creature Products}}
+| summary          = Implementation of Targuna, a new player island. Addition of new boss, new monsters, new items, a new mount, and the Targuna Quest.
+| teasers          = 
+| changelist       = The patch released a new player island, Targuna, which becomes the new destination after Newhaven. Additionally:
+* New guidance from level 8 to level 20
+* New Reliable Ram mount
+* Three hunting grounds with different access types and difficulty levels
+* Additional pop-ups in Newhaven to explain progression and next steps
+* New tutorial-style quests for Your Supply Stash, Daily Reward System, and banking 
+* New multi offline training statue
+* New map markers for key locations
+* Reworked travel to Thais; permanent free passage unlockable via a special Sail Pass loot item or a 5,000 gold payment
+* Shared Experience is now enabled by default for parties
+* In the Cyclopedia, the default loot value source for new client installations has been changed from NPC Buy Value to Market Value
+In a separate {{OfficialNewsArchive|8730|news ticker}}, balancing changes and other fixes were announced:
+* Fixed an issue that prevented players from reaching the world boss Abomination.
+* Fixed an issue that caused Falcon Knights and Falcon Paladins to spawn too close together within a small area during the Court Warlock boss fight.
+* NPC Tarak now also transports free account characters.
+* Fixed an issue where players who chose their vocation on Rookgaard or Dawnport were unable to learn some spells.
+* Balancing:
+** Gnomegate Fungus Dungeon (Warzone 1)
+*** Stone Devourer: increased gold gain by 14%
+*** Armadile: increased gold gain by 14%
+*** Reduced the cooldown of the raid from 15 to 10 minutes.
+** Book World
+*** Cinder Wyrmling: increased XP by 9%
+*** Bramble Wyrmling: increased XP by 9%
+*** Shell Drake: increased XP by 12%
+*** Hawk Hopper: increased XP by 14%
+** Castle Catacombs
+*** Spellreaper Inferniarch: increased gold gain by 8%
+*** Hellhunter Inferniarch: increased gold gain by 10%
+*** Brinebrute Inferniarch: increased gold gain by 8% and changed loot from platinum to crystal coins.
+*** Malvaroth: changed loot from platinum to crystal coins.
+** Unhallowed Crypt
+*** Crypt Fiend: decreased XP by 15%
+*** Crypt Construct: decreased XP by 4%
+*** Creepy Crawler: decreased XP by 3%
+** Forsaken Crypt
+*** Cyclursus: decreased XP by 12%
+*** Roaming Dread: decreased XP by 14%
+*** Crypt Mage: decreased XP by 4%
+** Other
+*** Wiggler: Increased gold gain by 100%, a few mechanical changes have been made that slightly weaken the creature.
+*** Added creature products from Dwelling of the Forgotten to the Delivery Tasks.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Bash
+| actualname    = Intricate Bash
+| prefix        = Intricate
+| type          = Bash
+| category      = Club Fighting
+| effect        = {{Imbuement Effect/Bash|2}}
+| slots         = helmets, clubs
+| astralsources = Cyclops Toe: 20, Ogre Nose Ring: 15
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Bash Scroll}}{{Ilink|Intricate Bash Scroll}}
+}}

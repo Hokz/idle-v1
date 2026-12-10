@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Vampirism
+| actualname    = Intricate Vampirism
+| prefix        = Intricate
+| type          = Vampirism
+| category      = Hit Points Leech
+| effect        = {{Imbuement Effect/Vampirism|10%|100%}}
+| slots         = axes, clubs, swords, wands, rods, bows, armors, fists
+| astralsources = Vampire Teeth: 25, Bloody Pincers: 15
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Vampirism Scroll}}{{Ilink|Intricate Vampirism Scroll}}
+}}

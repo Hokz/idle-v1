@@ -1,0 +1,78 @@
+In the Bestiary, every creature has a set Difficulty Level. The Difficulty Level of a creature is automatically defined based on parameters such as its Hit Points and Experience yield. Creatures of the same difficulty level which are not very rare require an equal number of kills to be unlocked and also will give the player the same number of Charm Points:
+== Summary ==
+{{Bestiary Table}}
+|-|Harmless Creatures=
+{{Anchor|Harmless}}
+Harmless creatures are the weakest creatures of Tibia. All of them don't even attack their target, therefore they don't pose a threat. They also give no loot. Harmless creatures require 5, 10 and 25 kills to unlock their information, and rewards 1 {{Ilink|Cyclopedia#Bestiary|Charm Icon}} Charm Point when fully unlocked. This difficulty level was implemented with the Summer Update 2018.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bestiary Harmless Creatures¦Bestiary Very Rare Harmless Creatures
+| notcategory=Deprecated
+| noresultsheader =There are no Bestiary Harmless Creatures in TibiaWiki yet.
+| allowcachedresults=true
+| include={Infobox Creature}/BestiaryDifficulty
+| table={table}}
+}}
+|-|Trivial Creatures=
+{{Anchor|Trivial}}
+Trivial creatures are the second weakest creatures of Tibia. Many of them don't even attack their target, and when they do, they don't pose a threat. Trivial creatures require 10, 100 and 250 kills to unlock their information, and rewards 5 {{Ilink|Cyclopedia#Bestiary|Charm Icon}} Charm Points when fully unlocked.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bestiary Trivial Creatures¦Bestiary Very Rare Trivial Creatures
+| notcategory=Deprecated
+| allowcachedresults=true
+| include={Infobox Creature}/BestiaryDifficulty
+| table={table}}
+}}
+|-|Easy Creatures=
+{{Anchor|Easy}}
+Easy creatures require 25, 250 and 500 kills to unlock their information, and rewards 15 {{Ilink|Cyclopedia#Bestiary|Charm Icon}} Charm Points when fully unlocked.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bestiary Easy Creatures¦Bestiary Very Rare Easy Creatures
+| notcategory=Deprecated
+| allowcachedresults=true
+| include={Infobox Creature}/BestiaryDifficulty
+| table={table}}
+}}
+|-|Medium Creatures=
+{{Anchor|Medium}}
+Medium creatures require 50, 500 and 1000 kills to unlock their information, and rewards 25 {{Ilink|Cyclopedia#Bestiary|Charm Icon}} Charm Points when fully unlocked.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bestiary Medium Creatures¦Bestiary Very Rare Medium Creatures
+| notcategory=Deprecated
+| allowcachedresults=true
+| include={Infobox Creature}/BestiaryDifficulty
+| table={table}}
+}}
+|-|Hard Creatures=
+{{Anchor|Hard}}
+Hard creatures require 100, 1000 and 2500 kills to unlock their information, and rewards 50 {{Ilink|Cyclopedia#Bestiary|Charm Icon}} Charm Points when fully unlocked.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bestiary Hard Creatures¦Bestiary Very Rare Hard Creatures
+| notcategory=Deprecated
+| allowcachedresults=true
+| include={Infobox Creature}/BestiaryDifficulty
+| table={table}}
+}}
+|-|Challenging Creatures=
+{{Anchor|Challenging}}
+Challenging creatures require 200, 2000 and 5000 kills to unlock their information, and rewards 100 {{Ilink|Cyclopedia#Bestiary|Charm Icon}} Charm Points when fully unlocked. This difficulty level was implemented with the Summer Update 2020.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bestiary Challenging Creatures¦Bestiary Very Rare Challenging Creatures
+| notcategory=Deprecated
+| noresultsheader=There are no Challenging creatures in TibiaWiki yet.
+| allowcachedresults=true
+| include={Infobox Creature}/BestiaryDifficulty
+| table={table}}
+}}
+{{seealso|Bestiary|Bestiary/Classes|Bestiary/Occurrences|usage=article}}

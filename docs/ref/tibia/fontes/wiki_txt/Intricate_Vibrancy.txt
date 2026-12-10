@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Vibrancy
+| actualname    = Intricate Vibrancy
+| prefix        = Intricate
+| type          = Vibrancy
+| category      = Paralysis Deflection
+| effect        = {{Imbuement Effect/Vibrancy|25%}}
+| slots         = boots
+| astralsources = Wereboar Hooves: 20, Crystallized Anger: 15
+| implemented   = 12.00.7695
+| notes         = This Imbuement is obtained in the first part of the Forgotten Knowledge Quest.
+{{Seealso|Intricate Vibrancy Scroll}}{{Ilink|Intricate Vibrancy Scroll}}
+}}

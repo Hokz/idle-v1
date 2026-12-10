@@ -1,0 +1,20 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.23.1d12c3
+| date             = February 17, 2026
+| primarytype      = Patch
+| newsid           = 8698
+| secondarytype    = 
+| image            = 
+| previous         = 15.23.9d7ba9
+| next             = 15.23.bf9553
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue where promotion spells could also be used by characters without promotion.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

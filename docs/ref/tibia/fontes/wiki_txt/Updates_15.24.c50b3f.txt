@@ -1,0 +1,38 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.c50b3f
+| date             = March 31, 2026
+| primarytype      = Patch
+| newsid           = 8747
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.6d181b
+| next             = 15.24.eb0021
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * The cooldowns for Inkwing and Sir Leonard are now included in the Boss Cooldown Tracker.
+* Fixed an issue where players were unexpectedly teleported out of the room after killing the Herald of Fire boss.
+* The five Loose Ends Quests can now be marked as completed through NPC Oblivis, provided the player has already finished the respective quest. This fix applies to players whose quest progress was reset by Captain Indigo.
+* Fixed an issue at Claustrophobic Inferno that sometimes triggered the raids unintentionally.
+* Fixed an issue where Spirit Mend and Mass Spirit Mend were using the wrong icon in the Gem Atelier/Fragment Workshop.
+* Fixed an issue where players could receive too many Promotion Points for the Wheel of Destiny through Hunting Tasks.
+Additionally, the following balancing changes were made:
+* Targuna:
+** To resolve the issue with the Lizard Commander and the Sea Captain on Targuna, we have introduced new spawns.
+*** For the lizards from the Hidden Lizard Temple, new spawns have been added near Chor, east of the Medusa Tower.
+*** For the pirates from Aragonia, new spawns have been added on Goroma.
+*** Significantly reduced the drop chance of the Sailor's Burn Cure and introduced a 10-minute cooldown to bring it more in line with similar items.
+*** The Infernoid Spiritual will now create fewer Fire Fields.
+Further announced for the same patch on {{OfficialNewsArchive|8757|April 08, 2026}}: 
+* Fixed an issue where Free Account players could not enter houses in Targuna.
+* Added a Protection Zone to the Bank in Targuna.
+* Fixed an issue where the players did not get the green check mark after completing the Targuna Quest.
+* On its first kill, the Herald of Fire now drops a Lesser Proficiency Catalyst instead of the regular version.
+Lastly Room Dividers and several other decorative items were added to the Store but only officially released on {{OfficialNewsArchive|8706|April 10, 2026}}.
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

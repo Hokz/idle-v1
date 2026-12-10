@@ -1,0 +1,12 @@
+
+Cloud Fabric is an imbuement that can be applied to armors, shields and spellbooks . It reduces a percentage of Energy Damage taken.
+Three Cloud Fabric imbuements are available:
+#Basic Cloud Fabric
+#Intricate Cloud Fabric
+#Powerful Cloud Fabric
+Note: Usually Pieces of equipment with native protection against Elemental Damage do not have imbuing slots and therefore cannot be imbued  with any of the elemental damage reduction Imbuements. There are some exceptions of course.
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating Lloyd during the same quest.
+Related Astral Sources:
+*Wyvern Talisman
+*Crawler Head Plating
+*Wyrm Scale

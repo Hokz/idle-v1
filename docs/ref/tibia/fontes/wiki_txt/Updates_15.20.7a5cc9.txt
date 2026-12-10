@@ -1,0 +1,82 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = Winter Update 2025
+| image            = Bone_Overlord_Artwork.gif
+| implemented      = 15.20.7a5cc9
+| date             = November 24, 2025
+| newsid           = 8570
+| previous         = 15.13.02dfc3
+| next             = 15.20.8007a5
+| previousmajor    = 15.10.46b862
+| nextmajor        = 15.30.a30dad
+| primarytype      = Major
+| secondarytype    = Winter
+| summary          = Introduction of the new Order of the Stag Quest and The Roost of the Graveborn Quest. Rework of the Hunting Tasks into the Bounty Task system. New spell effects configuration to allow opacity adjustments. New weapons, equipments, and mount.
+| teasers          = 
+# {{OfficialNewsArchive|8551|Order of the Stag}}
+# {{OfficialNewsArchive|8552|Spell Opacity}}
+# {{OfficialNewsArchive|8558|Roost of the Graveborn}}
+# {{OfficialNewsArchive|8560|Improved Object Targeting and Multiaction Button}}
+# {{OfficialNewsArchive|8566|New Task System I}}
+# {{OfficialNewsArchive|8567|New Task System II}}
+# {{OfficialNewsArchive|8598|Winter Update Changes during Test Server}}
+== Test Server ==
+* On {{OfficialNewsArchive|8559|November 04, 2025}}, the 2025 Winter Update Test Server began.
+* On {{OfficialNewsArchive|8597|November 18, 2025}}, the 2025 Winter Update Test Server ended.
+| itemsections     = {{ItemDPLs|15.20.7a5cc9|Helmets|Armors|Legs|Boots|Weapons|Shields-Shields and Spellbooks|Rings|Extra Slot|Soul Cores|Creature Products}}
+| changelist       = * New Order of the Stag Quest, for premium account players who finished The Order of the Lion Quest, introducing a new storyline about the mysterious and tragic fate of the Etzel bloodline.
+** Inclusion of the The Order of the Stag, led by Eldoran the Ambitious, heir to Eldoran, the lost bastard of the Etzel clan.
+** New area and hunting ground, with difficulty level slightly higher than that of the Falcon Bastion.
+** New boss, dropping new equipment and a mount.
+* New Spell Effects menu added under Options, allowing players to adjust opacity of their own spells, other players’ spells, and monster spells.
+* Inclusion of a new The Roost of the Graveborn Quest for premium account players over level 450, where a mysterious necromancer emerges and puts Tibia’s dragons in danger.
+** A new challenge focused on boss encounters with specific mechanics, with difficulty level comparable to the Soul War Quest.
+** New powerful weapons, with proficiency trees and new Perks (such as Elemental Pierce), a new achievement, and other rewards.
+*** Changes to Expose Weakness, Ballistic Mastery, and Amplification Potions to reflect the new Elemental Pierce rules.
+* Implementation of a new option that allows players to apply an object directly to whatever lies beneath their mouse cursor, reducing the number of required clicks from two to one.
+* Implementation of a new Multi-Action Button, that allows players to assign multiple actions to the same button, cycling through them with repeated clicks or key presses.
+* Introduction of Bounty Tasks
+** A new Task Board will be the starting point for selecting future hunting activities.
+** Each completed Bounty Task rewards Experience {{Icon|Experience}}, Bounty Points {{Icon|Bounty Points}}, and Reroll Tokens {{Icon|Reroll Token}}, used for enhancing the new Bounty Talisman.
+** Each completed Weekly Task rewards Hunting Task Points {{Icon|Hunting Task Points}}, and Soulseals {{Icon|Soulseals}}.
+| artwork          = Winter 2025 Update.jpg
+| notes            = 
+| video            = Tibia - Winter Update 2025
+| galleries        = 
+Background Artwork 15.20.7a5cc9.jpg|Winter 2025 Tibia.com Background
+Client Artwork 15.20.jpg|Winter 2025 Login Screen
+Winter_Update 2025_Teaser-1_Image_1.png|
+Winter_Update 2025_Teaser-1_Image_2.png|
+Winter_Update 2025_Teaser-1_Image_3.png|
+Winter_Update 2025_Teaser-1_Image_4.png|
+Winter_Update 2025_Teaser-1_Image_5.png|
+Winter_Update 2025_Teaser-1_Image_6.png|
+Winter_Update 2025_Teaser-1_Image_7.png|
+Winter_Update 2025_Teaser-1_Image_8.png|
+Winter_Update 2025_Teaser-1_Image_9.png|
+Winter_Update 2025_Teaser-1_Image_10.png|
+Winter_Update 2025_Teaser-1_Image_11.png|
+Winter_Update 2025_Teaser-1_Image_12.png|
+Winter_Update 2025_Teaser-3_Image_1.png|
+Winter_Update 2025_Teaser-3_Image_2.png|
+Winter_Update 2025_Teaser-3_Image_3.png|
+Winter_Update 2025_Teaser-3_Image_4.png|
+Winter_Update 2025_Teaser-3_Image_5.png|
+Winter_Update 2025_Teaser-3_Image_6.png|
+Winter_Update 2025_Teaser-3_Image_7.png|
+Winter_Update 2025_Teaser-3_Image_8.png|
+Winter_Update 2025_Teaser-3_Image_9.png|
+Winter_Update 2025_Teaser-3_Image_10.png|
+{{Anchor|Creature Cards}}
+Bone Bear and Haunted Hunter Arwork.jpg|Bone Bear and Haunted Hunter Artwork
+Crypt Fiend Arwork.jpg|Crypt Fiend Artwork
+Crypt Mage Arwork.jpg|Crypt Mage Artwork
+Cyclursus Arwork.jpg|Cyclursus Artwork
+Night Harpy Artwork.jpg|Night Harpy Artwork
+Raubritter Artwork.jpg|Raubritter Artwork
+Walking Dread Artwork.jpg|Walking Dread Artwork
+Creepy Crawler Artwork.jpg|Creepy Crawler Artwork
+Enviro Sprites Roost of the Graveborn.jpg|Enviro Sprites: Roost of the Graveborn - Dungeon Floor & Walls
+Enviro Sprites Roost of the Graveborn Fossil Assets.jpg|Enviro Sprites: Roost of the Graveborn - Fossil Assets
+Order of the Stag Background Artwork Concepts.jpg|Order of the Stag Background Artwork Concepts
+Order of the Stag Wall Decoration.jpg|Order of the Stag Wall Decoration
+}}

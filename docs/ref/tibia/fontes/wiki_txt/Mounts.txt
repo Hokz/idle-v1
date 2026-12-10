@@ -1,0 +1,34 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 8.70
+| seealso        = 
+}}Mounts were introduced with the Winter Update 2010. Due to their popularity, new mounts are implemented every major update. Currently there are {{PAGESINCATEGORY:Mounts|pages}} different ones. Mounted characters receive a new look and a bonus of 10 speed levels.
+{{PAGESINCATEGORY:Free Mounts|pages}} mounts are obtainable by using Taming Items lootable from creatures on them or by earning them through a quest. Taming items can succeed, fail and even break; each with its own break rates. There's also 1 mount which can only be temporarily rented.
+Furthermore, another {{PAGESINCATEGORY:Bought Mounts|pages}} mounts can only be obtained by buying them with Real Life money, with a further 5 which were once available this way but now no longer are.
+If you succeed in taming a mount, you will receive a mount-specific achievement. You will also receive the Natural Born Cowboy achievement if it's your first mount.
+To toggle between mounted and unmounted you may use the hotkey {{Key Press|Ctrl}}+{{Key Press|R}}. You will automatically dismount if you enter a Protection Zone, but since June 3 2014 you will automatically remount when you leave the protection zone, if you were mounted before entering it.
+Free Account players can tame creatures and earn achievements for them, but they will only be able to ride Rented Horses and not any of the "permanent" mounts unless they activate some Premium Time. However, mounts purchased through the Market can be used in-game whenever you want, no matter if you are a free account or a premium account.
+For more in-depth information relating to the mounts available to you, see Guide:Mounts.
+== Free Mounts ==
+All of these mounts can only be acquired with resources found in-game.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Free Mounts
+| namespace=
+| include={{DPLPARM Mount.include}}
+| table={{DPLPARM Mount.table}}
+| tablerow={{DPLPARM Mount.tablerow}}
+| allowcachedresults=true
+}}
+== Bought Mounts ==
+All of these mounts have/had to be purchased with Tibia Coins on Tibia.com or through the Store in order to acquire them.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bought Mounts
+| namespace=
+| include={{DPLPARM Mount.include}}
+| table={{DPLPARM Mount.table}}
+| tablerow={{DPLPARM Mount.tablerow}}
+| allowcachedresults=true
+}}

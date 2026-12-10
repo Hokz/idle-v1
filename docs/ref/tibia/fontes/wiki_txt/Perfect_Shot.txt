@@ -1,0 +1,41 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 12.70.10953
+}}
+Perfect Shot, introduced with Summer Update 2021, is a way to deal more damage than usual. Perfect Shots are applied to only a single target, and only when the target is exactly at the range defined by the equipment that grants this modifier.
+The modifier is primarily found on Quivers for Paladins, but can also be found in some Wands. 
+An example for an item with this type of modifier would be a bow with "+25 bonus at range 5" and "Range:6". A player wielding this bow and attacking a target at range 4 or 6, dealing 240 damage, would deal 265 damage to a target at range 5. If AoE arrows are used, only the primary target will be dealt the additional damage.
+It has been confirmed by users in the community that Perfect Shot bypasses raid boss Mitigation, which makes it valuable for rare raids such as Ghazbaran, although it can be hard to apply properly due to the amount of players and effects on the screen.
+== Items with Perfect Shot ==
+=== Quivers ===
+{{#dpl:
+| tablesortcol = 1
+| noresultsheader =There are no results to display
+| mode=userformat
+| category=Quivers
+| notcategory=Item Types
+| titlematch=
+| nottitlematch=
+| namespace=
+| includematch=/perfect shot/
+| include={Infobox Object}:name:attrib:vocrequired
+| table=width="100%" class="sortable wikitable",Name,,Attributes,Vocations
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"
+| allowcachedresults=true
+}}
+=== Wands ===
+{{#dpl:
+| tablesortcol = 1
+| noresultsheader =There are no results to display
+| mode=userformat
+| category=Rods¦Wands
+| notcategory=Item Types
+| titlematch=
+| nottitlematch=
+| namespace=
+| includematch=/perfect shot/
+| include={Infobox Object}:name:attrib:vocrequired
+| table=width="100%" class="sortable wikitable",Name,,Attributes,Vocations
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"
+| allowcachedresults=true
+}}
+=== References ===

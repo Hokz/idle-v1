@@ -1,0 +1,17 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 12.70.10953
+}}
+Cleave, introduced with Summer Update 2021, is a way to deal more damage than usual. Cleave is a modifier applied to a few Knight weapons, dealing damage to two targets immediately at the side of a character's main target.
+For Cleave, Charms and Life Leech/Mana Leech will not be triggered on secondary targets. Secondary targets with Damage Reflection also reflect the Cleave damage back to the player.
+An example for damage calculation would be an axe with "Atk:10 physical + 50 fire" and "10% Cleave". When the main target would receive 10 Physical Damage and 50 Fire Damage (before reduction), this would lead to the secondary targets receiving 10% of that: 1 physical damage and 5 fire damage. It is then that the creature's defense might further reduce the actual damage they suffer.
+=== Items with Cleave ===
+{{#dpl:
+| mode=userformat
+| category=Weapons with Cleave
+| uses = Template:Infobox Object
+| include={Infobox Object}:name:attrib:vocrequired
+| table=width="100%" class="sortable wikitable",Name,,Attributes,Vocations
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"
+| tablesortcol = 1
+| noresultsheader =There are no results to display
+}}

@@ -1,0 +1,8 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 10.94
+}}
+Mana leech, introduced with Updates/10.94, is a way to receive mana from your opponent during fighting. It can be done by Imbuing certain equipment with Powerful Void, by enhancing skills through the Wheel of Destiny, or wearing equipment that has Augments that provide mana leech.
+It is worth noting that Damage Preys do not affect the leech. Details on how it works can be found under the formulae page.
+== History ==
+* It was initially available via Charging, but this was removed with Updates/11.40. 
+{{seealso|usage=article|Critical Hits|Life Leech|Imbuing}}

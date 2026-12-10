@@ -1,0 +1,18 @@
+{{Version Widget|implemented=8.60|image=File:Bearhugger.jpg|Achievement being earned}}
+__NOWYSIWYG__
+Achievements are extra goals that can be accomplished while playing Tibia, by doing quests, discovering secret places or doing some extraordinary things. When you gain an achievement, you will receive the following message:{{Server Message|Congratulations! You earned the achievement "Achievement".}}
+You can show off five of your most impressive achievements on your character page and compare them to others on the Highscores. In order to display your achievements, login on the Tibia website, and go to the edit character section.
+Although achievements are character-based, achievements unlocked by any character on the same account can be displayed on any of those characters' information pages. The achievement points, however, are counted individually to every character.
+Achievements yield a certain number of points depending on their grade of difficulty:
+{|
+| Grade 1 {{Ilink||Achievement Grade Symbol}} || 1-3 points
+|-
+| Grade 2 {{Ilink||Achievement Grade Symbol}} {{Ilink||Achievement Grade Symbol}} || 4-6 points
+|-
+| Grade 3 {{Ilink||Achievement Grade Symbol}} {{Ilink||Achievement Grade Symbol}} {{Ilink||Achievement Grade Symbol}} || 7-9 points
+|-
+| Grade 4 {{Ilink||Achievement Grade Symbol}} {{Ilink||Achievement Grade Symbol}} {{Ilink||Achievement Grade Symbol}} {{Ilink||Achievement Grade Symbol}} || 10 points
+|}
+The {{Tibia URL|page=/library/|query=subtopic=achievements|text=Tibia website section of achievements}} shows the regular achievements that can be obtained through completing quests and tasks and the like. There are also "secret" achievements {{Ilink|Achievement Secret Symbol}}, which players discover themselves; at the bottom of the {{Tibia URL|page=/library/|query=subtopic=achievements|text=tibia website section of achievements}} there is a paragraph about available secret achievements; most of these are harder to achieve than regular achievements.
+Here is the list of almost all achievements (all common ones and most secret), all of them with spoilers of how to get it. If you want to discover the achievements for yourself, avoid reading ahead. There is a {{Thread|3506217|thread}} on the official forums where players discuss how to get achievements and possible undiscovered achievements. The list of unknown achievements can be found in the Achievements/Unknown page.
+{{:Achievements/DPL}}

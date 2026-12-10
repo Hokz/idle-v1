@@ -1,0 +1,13 @@
+{{seealso|Earth Damage|Poisoned|usage=article}}
+Earth is that on which all Tibians live in. At the creation of the world, the gods Fardos, Uman Zathroth and Tibiasula joined their powers to create time and so build the world upon it. Zathroth, the evil half of the second god, mortally wounded Tibiasula. The blow eventually killed her but Fardos and Uman quickly used their power to bind her body to the tower of time. Her soul was divided into the sea and the earth, and so all live has from then on lived on her.
+Through the works of the gods in the ancient days many creatures arose from the earth. Some creatures of the earth are merely results of earth enchanted by magic users of some kind.
+Some of the Dwarves are worshipers of the earth; the others worship fire, or both. They believe in the give and take of the earth: one may use the earth in their needs but must always return it to its proper place.
+{{CreatureList|type=List/Sorted|caption=Creatures made of Earth
+ |Gargoyle
+ |Stone Golem
+ |Earth Elemental
+ |Massive Earth Elemental
+ |Jagged Earth Elemental
+ |Earth Overlord
+}}
+See the elements.

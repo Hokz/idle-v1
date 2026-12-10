@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Snake Skin
+| actualname    = Powerful Snake Skin
+| prefix        = Powerful
+| type          = Snake Skin
+| category      = Earth Damage
+| effect        = {{Imbuement Effect/Snake Skin|15%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Piece of Swampling Wood: 25, Snake Skin: 20, Brimstone Fangs: 10
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating The Enraged Thorn Knight during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Snake Skin Scroll}}{{Ilink|Powerful Snake Skin Scroll}}
+}}

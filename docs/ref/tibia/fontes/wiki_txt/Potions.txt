@@ -1,0 +1,66 @@
+Potions are magic liquid fluids which affect your mana, health or special attributes. Potions were introduced in {{Update|8.1}} and replaced Lifefluids and Manafluids. Before potions were introduced, Ultimate Healing Runes were the primary means to heal a lot of health.
+The achievement Potion Addict is obtained by drinking 100,000 mana, health or spirit potions.
+==Health Potions==
+These potions recover you Health when you drink them, each potion recovering more health than the last.
+Strong Health Potions can only be consumed by Knights and Paladins of level 50 or higher, Great, Ultimate and Supreme Health Potions by Knights of level at least 80, 130 and 200 respectively.
+{{ItemList|type=ItemList/Sorted|caption=
+ |Small Health Potion
+ |Health Potion
+ |Strong Health Potion
+ |Great Health Potion
+ |Ultimate Health Potion
+ |Supreme Health Potion
+}}
+==Mana Potions==
+These potions recover you Mana when you drink them, each potion recovering more mana than the last.
+Strong Mana Potions can only be consumed at level 50 or higher, while Great Mana Potions can only be consumed at level 80 or higher. Superior Mana Potions can only be consumed by Monks, Paladins,  Sorcerers and Druids of at least level 100.  Ultimate Mana Potions can only be consumed by Sorcerers and Druids of at least level 130. Distilled Superior Mana Potions and Distilled Ultimate Mana Potions can be consumed by all vocations, while costing 50% more, but require at least level 130 or 200 respectively.
+{{ItemList|type=ItemList/Sorted|caption=
+ |Mana Potion
+ |Strong Mana Potion
+ |Great Mana Potion
+ |Superior Mana Potion|Distilled Superior Mana Potion|Ultimate Mana Potion|Distilled Ultimate Mana Potion}}
+==Spirit Potions==
+Spirit Potions are special in that they recover both your Health and Mana when you drink them. Currently the only Spirit Potions are Great Spirit Potion and Ultimate Spirit Potion, which can only be consumed by Paladins or Monk of level at least 80 and 130 respectively. 
+{{ItemList|type=ItemList/Sorted|caption=
+ |Great Spirit Potion
+ |Ultimate Spirit Potion
+}}
+==Antidotes==
+This type of potion heals you from Special Conditions. The two currently available heal you from {{Icon|Poisoned}} Poison and {{Icon|Burning}} Burning.
+{{ItemList|type=ItemList/Sorted|caption=
+ |Antidote Potion
+ |Sailor's Burn Cure
+}}
+==Skill Potions==
+These potions are unique in that they temporarily increase your skills when consumed, depending on which potion you drink and your Vocation.
+{{ItemList|type=ItemList/Sorted|caption=
+ |Mastermind Potion
+ |Berserk Potion
+ |Bullseye Potion
+ |Transcendence Potion
+}}
+==Tibiadrome Potions==
+These are special potions you can obtain from a Drome Cube.
+{{ItemList|type=ItemList/Sorted|caption=
+ |Kooldown-Aid
+ |Strike Enhancement
+ |Stamina Extension
+ |Charm Upgrade
+ |Wealth Duplex
+ |Bestiary Betterment
+ |Fire Resilience
+ |Ice Resilience
+ |Earth Resilience
+ |Energy Resilience
+ |Holy Resilience
+ |Death Resilience
+ |Physical Resilience
+ |Fire Amplification
+ |Ice Amplification
+ |Earth Amplification
+ |Energy Amplification
+ |Holy Amplification
+ |Death Amplification
+ |Physical Amplification
+}}
+{{Seealso|usage=article|Items}}

@@ -1,0 +1,51 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.25.bd5a04
+| date           = July 07, 2026
+| newsid         = 8875
+| previous       = 15.25.0a00a0
+| next           = 15.30.a30dad
+| previousmajor  = 15.20.7a5cc9
+| nextmajor      = 15.30.a30dad
+| primarytype    = Patch
+| summary        = Several technical fixes and vocation adjustments were implemented to improve gameplay balance.
+| changelist     = 
+Patch Changes
+* Fixed an issue where Chivalrous Challenge had a reduced range.
+* Fixed inconsistent behaviour with Death Echo when targeting through doors.
+* The charm upgrade potion now grants the correct trigger chance bonus to supported offensive charms.
+* Fixed an issue where the incantation assignments for Aura of Sapped Strength and Aura of Exposed Weakness were swapped.
+* Several vocation adjustment changes were implemented. The impact of these changes will be reevaluated once they have been live for some time.
+Vocation Adjustment Changes
+{{OfficialNewsArchive|8872|Link to announcement}}
+* Knight
+** Blood Rage: Skill bonus reduced from 30% to 25%.
+** Battle Healing: Multiplier with shield reduced from 3 to 2.
+** Combat Mastery: Bonus damage and reduced damage changed from 12/10/8% to 14/12/10%.
+** Healing Spells: Mana cost increased for 
+** Wound Cleansing 40→60. 
+**  Fair Wound Cleansing 90→135. 
+**   Intense Wound Cleansing 200→300.
+* Paladin
+** Divine Defiance: Dodge reduced from 15% to 12%. 
+**  Magic level bonus reduced from 7.5% to 6%.
+** Divine Caldera: Base damage 160→150. 
+**   Augment II increased +8.5%→+10%.
+** Divine Barrage: Base damage 140→130
+**  Augment I 10%→8%; Augment II 15%→12%.
+** Sharpshooter: Skill bonus reduced from 40% to 32%.
+* Sorcerer
+** Beam Mastery: Damage bonus 40/60/80% → 25/40/70%.
+** Great Death Beam and Great Energy Beam: Base damage 170→155.
+** Death Echo: Base damage 85→75. 
+** Augment II 8% → 12%.
+** Mana Buffer: Multiplier 8→10.
+* Druid
+** Forked Glacier: Base damage 97→90.
+** Forked Thorns: Base damage 105→97.
+** Strong Ice Wave: Base damage 150→140.
+** Mana Buffer: Multiplier 8→10.
+* Monk
+** Chained Penance: Initial range increased to radius 4.
+}}

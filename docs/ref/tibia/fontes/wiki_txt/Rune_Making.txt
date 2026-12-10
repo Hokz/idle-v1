@@ -1,0 +1,56 @@
+This page shows how cost efficient runes are when making them. Note that even though some runes may seem more profitable due to their higher Gold per mana ration, they may not be worth farming since they are rarely used, such as the Intense Healing Rune. The runes most commonly used (and thus easier to sell or better to store) are:
+* {{Ilink|Sudden Death Rune}} Sudden Death Runes
+* {{Ilink|Avalanche Rune}} Avalanche Runes
+* {{Ilink|Thunderstorm Rune}} Thunderstorm Runes
+* {{Ilink|Great Fireball Rune}} Great Fireball Runes
+* {{Ilink|Energy Bomb Rune}} Energy Bomb Runes
+* {{Ilink|Wild Growth Rune}} Wild Growth Runes
+== Runes ==
+The Blank Rune price is included but food is not included. Mana regeneration is for druids and sorcerers.
+{| class="wikitable sortable" style="text-align:center;"
+!
+!Name
+!Prem
+!Mana
+!Amount
+!Soulpoint
+!NPC price
+!Gold per cast
+!Mana per gold
+!Gold per mana
+!Gold per hour
+!Gold per hour (Promoted)
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rune Spells
+| notcategory=Deprecated from Test Server
+| uses=Template:Infobox Spell
+| nottitlematch=Practise Magic Missile
+| namespace=
+| include=
+{Infobox Spell}:premium,
+{Infobox Spell}:mana,
+{Infobox Spell}:amount,
+{Infobox Spell}:soul
+| secseparators =
+²{#vardefine:name¦%TITLE%}² 
+²{#vardefine:sname¦ ²{#ifeq: ²{#rpos:%TITLE%¦Rune}² ¦ -1 ¦ %TITLE% Rune ¦ %TITLE% (Item)}² }² 
+²{#vardefine:price¦²{#dpl:title=²{#var:sname}²¦include={Infobox Object}:npcprice¦count=1}² }² 
+\n¦-
+\n¦²{Item Icon¦²{#var:sname}²}²
+\n¦%TITLE%
+\n¦²{Yes No¦²{#vardefineecho:prem¦,,}²}²
+\n¦¦²{#vardefineecho:mana¦²{#explode:,,¦ ¦0}²}² 
+\n¦¦²{#vardefineecho:amount¦,}²
+\n¦¦²{#vardefineecho:soul¦,,}²
+\n¦²{#var:price}²
+\n¦²{#vardefineecho:goldpcast¦²{#iferror: ²{#expr: ²{#var:price}² * ²{#var:amount}² -10 round 0}² ¦}²}² 
+\n¦²{#iferror: ²{#expr: ²{#var:mana}² / ²{#var:goldpcast}² round 4}²¦}² 
+\n¦²{#vardefineecho:goldpmana¦²{#iferror: ²{#expr: ²{#var:goldpcast}² / ²{#var:mana}² round 4}²¦}²}² 
+\n¦²{#iferror: ²{#expr:  2400 * ²{#var:goldpmana}² round 0}² ¦}²
+\n¦²{#iferror: ²{#expr:  3600 * ²{#var:goldpmana}² round 0}² ¦}²
+\n¦-\n
+| count=500
+}}
+|}

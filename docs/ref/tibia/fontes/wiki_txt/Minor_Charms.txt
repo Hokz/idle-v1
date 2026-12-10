@@ -1,0 +1,75 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 14.10.4e0c16
+}}
+ Minor Charms are a category of Charms introduced with the Winter Update 2024. Most of them were recategorized from regular Charms that existed since Winter Update 2017.
+== Unlocking ==
+Minor Charms are unlocked through spending  Minor Charm Echoes. These are earned by unlocking and upgrading Major Charms, i.e. Major Charm Stage 1 gives you  50, Major Charm Stage 2 gives you  100, and Major Charm Stage 3 gives you  200 Minor Charm Echoes (350 in total). Additionally promoted characters receive  100 echoes.
+The cost for unlocking a minor charm is the same for all of them:
+* Stage 1:  100 Minor Charm Echoes.
+* Stage 2:  150 Minor Charm Echoes.
+* Stage 3:  225 Minor Charm Echoes.
+* Total:  475 Minor Charm Echoes. 
+== Applying ==
+Differently from Major Charms, a Minor Charm does not require full Bestiary, and can be assigned to a creature as soon as Stage 2 of its Bestiary entry is unlocked.
+== List of Minor Charms ==
+{| class="wikitable sortable" width="100%" align="center"
+! | 
+! | Name
+! | Description
+! | Bonus Value(per stage)
+|-
+| style="text-align:center;" | {{ilink|Adrenaline Burst||png}}
+| Adrenaline Burst
+| After receiving an attack, increases your reflexes with a chance to move 150% faster for 10 seconds.
+| 6% / 9% / 12% chance
+|-
+| style="text-align:center;" | {{ilink|Bless||png}}
+| Bless
+| Blesses you and reduces the loss of Skills and Experience when killed by the chosen creature.
+| 6% / 9% / 12% reduction
+|-
+| style="text-align:center;" | {{ilink|Cleanse||png}}
+| Cleanse
+| After receiving an attack, grants a chance to remove a random Special Condition and become immune to it for 11 seconds.
+| 6% / 9% / 12% chance
+|-
+| style="text-align:center; height:50px;" | {{ilink|Cripple||png}}
+| Cripple
+| Cripples the creature with a chance of paralyzing the target for 10 seconds.
+| 6% / 9% / 12% chance
+|-
+| style="text-align:center; height:50px;" | {{ilink|Gut||png}}
+| Gut
+| Forces the creature to produce more Creature Products.
+| 6% / 9% / 12% extra
+|-
+| style="text-align:center; height:50px;" | {{ilink|Numb||png}}
+| Numb
+| After receiving an attack, has a chance to paralyze the attacker for 10 seconds.
+| 6% / 9% / 12% chance
+|-
+| style="text-align:center; height:50px;" | {{ilink|Scavenge||png}}
+| Scavenge
+| Improves your chances of Skinning/dusting on creatures that allow this action.
+| 60% / 90% / 120% extra chance
+|-
+| style="text-align:center; height:50px;" | {{ilink|Fatal Hold||png}}
+| Fatal Hold
+| Each attack has a chance to prevent the creature from fleeing at low health for 30 seconds.
+| 30% / 45% / 60% chance
+|-
+| style="text-align:center; height:50px;" | {{ilink|Vampiric Embrace||png}}
+| Vampiric Embrace
+| Increases your Life Leech when using equipment that has this function.
+| 1.6% / 2.4% / 3.2% additional leech
+|-
+| style="text-align:center; height:50px;" | {{ilink|Void Inversion||png}}
+| Void Inversion
+| Has a chance to gain mana instead of losing it when hit by Mana Drain attacks.
+| 20% / 30% / 40% chance
+|-
+| style="text-align:center; height:50px;" | {{ilink|Void's Call||png}}
+| Void's Call
+| Increases your Mana Leech when using equipment that has this function.
+| 0.8% / 1.2% / 1.6% additional leech
+|}

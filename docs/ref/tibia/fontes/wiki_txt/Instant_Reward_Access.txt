@@ -1,0 +1,11 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name         = Instant Reward Access
+| implemented  = 11.40.5409
+| image        = Instant Reward Access.png
+| status       =
+| seealso      = Store
+}}
+An Instant Reward Access gives players the option to pick up their Daily Reward from anywhere in the map, without having to use a Reward Shrine. They can be bought from the Store at the cost of 30 Instant Reward Accesses for 100 Tibia Coins. Some important notes about them are:
+* They are only usable by purchasing character.
+* The maximum amount that can be owned by character is 90.
+{{seealso|usage=article|Store}}

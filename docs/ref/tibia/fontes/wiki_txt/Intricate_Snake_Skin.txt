@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Snake Skin
+| actualname    = Intricate Snake Skin
+| prefix        = Intricate
+| type          = Snake Skin
+| category      = Earth Damage
+| effect        = {{Imbuement Effect/Snake Skin|8%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Piece of Swampling Wood: 25, Snake Skin: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Snake Skin Scroll}}{{Ilink|Intricate Snake Skin Scroll}}
+}}

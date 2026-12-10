@@ -1,0 +1,213 @@
+Magic Level is one of the skills that determines the power of your spells and runes.
+A higher Magic Level increases the damage or healing produced by your spells and runes. It does not affect the damage of Rods or Wands.
+== Increasing Magic Level ==
+Your Magic Level increases as you cast spells and consume mana. However, when using Magic Shield or an Energy Ring, damage converted into mana loss does not contribute to Magic Level advancement.
+Since the Winter Update 2008, certain pieces of Equipment can permanently increase Magic Level.  
+There are also temporary boosts available, such as:
+* Mastermind Potion
+* Tropical Fried Terrorbird
+* Specific Equipment that grants a Magic Level bonus while worn.
+== Vocational Progression ==
+Different vocations gain Magic Levels at different rates:
+* Knights advance the slowest.
+* Monks and Paladins advance at a moderate rate.
+* Druids and Sorcerers advance the fastest.
+This means Druids and Sorcerers require less mana to reach a given Magic Level than Monks, Paladins, or Knights.
+The first player in Tibia to reach Magic Level 100 was Averthith Solifitrotus.
+== Training Tips ==
+* Aim for the 6th daily reward bonus to double mana regeneration while in a Protection Zone — currently the fastest way to regain mana.
+* Always carry and eat food to maintain natural mana regeneration.
+* Use mana potions frequently during hunts to keep casting consistently.
+* Utilize Offline Training to continue improving Magic Level while logged out.
+== Magic Level Bonuses ==
+Magic Level bonuses can be either temporary or permanent.  
+The following items provide Magic Level bonuses:
+===Melee Weapons===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Melee Weapons
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Melee Weapons that boost Magic Level.
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+===Bows and Crossbows===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bows¦Crossbows
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow=
+| allowcachedresults=true
+}}
+===Rods and Wands===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rods¦Wands
+| category=Magic Booster
+| notcategory=Deprecated
+| nottitlematch=%Carving%¦%Mayhem%¦%Remedy%
+| namespace=
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+===Helmets===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Armors===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Armors
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Legs===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Legs
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Legs.include}}
+| table={{DPLPARM Legs.table}}
+| tablerow={{DPLPARM Legs.tablerow}}
+| allowcachedresults=true
+}}
+===Boots===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Boots that boost Magic Level.
+| namespace=
+| include={{DPLPARM Boots.include}}
+| table={{DPLPARM Boots.table}}
+| tablerow={{DPLPARM Boots.tablerow}}
+| allowcachedresults=true
+}}
+===Shields===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Shields
+| category=Magic Booster
+| notcategory=Spellbooks
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Defense.include}}
+| table={{DPLPARM Defense.table}}
+| tablerow={{DPLPARM Defense.tablerow}}
+| allowcachedresults=true
+}}
+===Spellbooks===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Spellbooks
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Spellbook.include}}
+| table={{DPLPARM Spellbook.table}}
+| tablerow={{DPLPARM Spellbook.tablerow}}
+| allowcachedresults=true
+}}
+===Rings===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Rings that boost Magic Level.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Amulets and Necklaces===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Amulets and Necklaces that boost Magic Level.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Light Sources===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Light Sources
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Light Sources that boost Magic Level.
+| namespace=
+| include={{DPLPARM LightSource.include}}
+| table={{DPLPARM LightSource.table}}
+| tablerow={{DPLPARM LightSource.tablerow}}
+| allowcachedresults=true
+}}
+===Consumables===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Plants, Animal Products, Food and Drink
+| category=Magic Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Item.include}}
+| table={{DPLPARM Item.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+== See Also ==
+* Magic Level Table
+* Mana Sitting
+* Mana Potion
+* Spells
+{{Combat}}

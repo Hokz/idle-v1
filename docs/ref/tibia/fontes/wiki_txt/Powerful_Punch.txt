@@ -1,0 +1,14 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Punch
+| actualname    = Powerful Punch
+| prefix        = Powerful
+| type          = Punch
+| category      = Fist Fighting
+| effect        = {{Imbuement Effect/Punch|4}}
+| slots         = helmets, fists
+| astralsources = Tarantula Egg: 25, Mantassin Tail: 20, Gold-Brocaded Cloth: 15
+| implemented   = 15.00.249ccc
+| notes         = The ability to apply this imbuement can be obtained by defeating Lloyd during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Punch Scroll}}{{Ilink|Powerful Punch Scroll}}
+| history       = 
+}}

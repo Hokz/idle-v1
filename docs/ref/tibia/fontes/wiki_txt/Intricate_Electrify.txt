@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Electrify
+| actualname    = Intricate Electrify
+| prefix        = Intricate
+| type          = Electrify
+| category      = Energy Damage
+| effect        = {{Imbuement Effect/Electrify|25%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Rorc Feather: 25, Peacock Feather Fan: 5
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Electrify Scroll}}{{Ilink|Intricate Electrify Scroll}}
+}}

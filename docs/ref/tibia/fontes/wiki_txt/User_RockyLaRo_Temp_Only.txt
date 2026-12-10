@@ -1,0 +1,437 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Freeze
+| type          = Major
+| cost          = 320 / 480 / 1600
+| image         = 
+Freeze.png|Freeze
+Freeze Grade 1.gif|Grade 1
+Freeze Grade 2.gif|Grade 2
+Freeze Grade 3.gif|Grade 3
+| effect        = Each attack on a creature has a 5% / 10% / 11% chance to trigger and deal 5% of its maximum Hit Points as Ice Damage once.
+| implemented   = 11.50.6055
+| notes         = Damage is limited to 2 times the character's level (applied before resistances). Since the elemental damage charms are applied on top of the creature's elemental resistances, the Freeze charm is recommended for creatures that are weak to Ice Damage. 
+| history       = 
+| status        = active
+}}
+== Creature Products ==
+{| class="wikitable sortable"
+! Creature Prodcut
+!
+! Category
+! Quantity
+! Equipment Types
+|-
+| Fiery Hearts
+| {{Ilink|Fiery Heart}}
+| Fire Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Green Dragon Scales
+| {{Ilink|Green Dragon Scale}}
+| Fire Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Demon Horns
+| {{Ilink|Demon Horn}}
+| Fire Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Swamp Grass
+| {{Ilink|Swamp Grass}}
+| Earth Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Poisonous Slimes
+| {{Ilink|Poisonous Slime}}
+| Earth Damage
+| align="center"{{!}} 20
+| swords, clubs, axes
+|-
+| Slime Hearts
+| {{Ilink|Slime Heart}}
+| Earth Damage
+| align="center"{{!}} 2
+| swords, clubs, axes
+|-
+| Polar Bear Paws
+| {{Ilink|Polar Bear Paw}}
+| Ice Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Frosty Hearts
+| {{Ilink|Frosty Heart}}
+| Ice Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Seacrest Hair
+| {{Ilink|Seacrest Hair}}
+| Ice Damage
+| align="center"{{!}} 10
+| swords, clubs, axes
+|-
+| Rorc Feathers
+| {{Ilink|Rorc Feather}}
+| Energy Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Peacock Feather Fans
+| {{Ilink|Peacock Feather Fan}}
+| Energy Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Energy Vein
+| {{Ilink|Energy Vein}}
+| Energy Damage
+| align="center"{{!}} 1
+| swords, clubs, axes
+|-
+| Piles of Grave Earth
+| {{Ilink|Pile of Grave Earth}}
+| Death Damage
+| align="center"{{!}} 25
+| swords, clubs, axes
+|-
+| Demonic Skeletal Hands
+| {{Ilink|Demonic Skeletal Hand}}
+| Death Damage
+| align="center"{{!}} 20
+| swords, clubs, axes
+|-
+| Petrified Screams
+| {{Ilink|Petrified Scream}}
+| Death Damage
+| align="center"{{!}} 5
+| swords, clubs, axes
+|-
+| Vampire Teeth
+| {{Ilink|Vampire Teeth}}
+| Hit Points Leech
+| align="center"{{!}} 25
+| Axes, clubs, swords, wands, rods, bows, Armors
+|-
+| Bloody Pincers
+| {{Ilink|Bloody Pincers}}
+| Hit Points Leech
+| align="center"{{!}} 15
+| Axes, clubs, swords, wands, rods, bows, Armors
+|-
+| Piece of Dead Brain
+| {{Ilink|Piece of Dead Brain}}
+| Hit Points Leech
+| align="center"{{!}} 5
+| Axes, clubs, swords, wands, rods, bows, Armors
+|-
+| Rope Belts
+| {{Ilink|Rope Belt}}
+| Mana Leech
+| align="center"{{!}} 25
+| helmets, swords, clubs, axes, bows, wands, rods
+|-
+| Silencer Claws
+| {{Ilink|Silencer Claws}}
+| Mana Leech
+| align="center"{{!}} 25
+| helmets, swords, clubs, axes, bows, wands, rods
+|-
+| Some Grimeleech Wings
+| {{Ilink|Some Grimeleech Wings}}
+| Mana Leech
+| align="center"{{!}} 5
+| helmets, swords, clubs, axes, bows, wands, rods
+|-
+| Protective Charms
+| {{Ilink|Protective Charm}}
+| Critical Hit
+| align="center"{{!}} 20
+| swords, clubs, axes, bows, wands, rods
+|-
+| Sabreteeth
+| {{Ilink|Sabretooth}}
+| Critical Hit
+| align="center"{{!}} 25
+| swords, clubs, axes, bows, wands, rods
+|-
+| Vexclaw Talons
+| {{Ilink|Vexclaw Talon}}
+| Critical Hit
+| align="center"{{!}} 5
+| swords, clubs, axes, bows, wands, rods
+|-
+| Flasks of Embalming Fluid
+| {{Ilink|Flask of Embalming Fluid}}
+| Death Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Gloom Wolf Furs
+| {{Ilink|Gloom Wolf Fur}}
+| Death Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Mystical Hourglasses
+| {{Ilink|Mystical Hourglass}}
+| Death Damage
+| align="center"{{!}} 5
+| armors, shields, spellbooks
+|-
+| Pieces of Swampling Wood
+| {{Ilink|Piece of Swampling Wood}}
+| Earth Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Snake Skins
+| {{Ilink|Snake Skin}}
+| Earth Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Brimstone Fangs
+| {{Ilink|Brimstone Fangs}}
+| Earth Damage
+| align="center"{{!}} 10
+| armors, shields, spellbooks
+|-
+| Green Dragon Leathers
+| {{Ilink|Green Dragon Leather}}
+| Fire Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Blazing Bones
+| {{Ilink|Blazing Bone}}
+| Fire Damage
+| align="center"{{!}} 10
+| armors, shields, spellbooks
+|-
+| Draken Sulphur
+| {{Ilink|Draken Sulphur}}
+| Fire Damage
+| align="center"{{!}} 5
+| armors, shields, spellbooks
+|-
+| Winter Wolf Furs
+| {{Ilink|Winter Wolf Fur}}
+| Ice Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Thick Furs
+| {{Ilink|Thick Fur}}
+| Ice Damage
+| align="center"{{!}} 15
+| armors, shields, spellbooks
+|-
+| Deepling Warts
+| {{Ilink|Deepling Warts}}
+| Ice Damage
+| align="center"{{!}} 10
+| armors, shields, spellbooks
+|-
+| Wyvern Talismans
+| {{Ilink|Wyvern Talisman}}
+| Energy Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Crawler Head Platings
+| {{Ilink|Crawler Head Plating}}
+| Energy Damage
+| align="center"{{!}} 15
+| armors, shields, spellbooks
+|-
+| Wyrm Scales
+| {{Ilink|Wyrm Scale}}
+| Energy Damage
+| align="center"{{!}} 10
+| armors, shields, spellbooks
+|-
+| Cultish Robes
+| {{Ilink|Cultish Robe}}
+| Holy Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Cultish Masks
+| {{Ilink|Cultish Mask}}
+| Holy Damage
+| align="center"{{!}} 25
+| armors, shields, spellbooks
+|-
+| Hellspawn Tails
+| {{Ilink|Hellspawn Tail}}
+| Holy Damage
+| align="center"{{!}} 20
+| armors, shields, spellbooks
+|-
+| Damselfly Wings
+| {{Ilink|Damselfly Wing}}
+| Speed
+| align="center"{{!}} 15
+| boots
+|-
+| Compasses
+| {{Ilink|Compass}}
+| Speed
+| align="center"{{!}} 25
+| boots
+|-
+| Waspoid Wings
+| {{Ilink|Waspoid Wing}}
+| Speed
+| align="center"{{!}} 20
+| boots
+|-
+| Orc Teeth
+| {{Ilink|Orc Tooth}}
+| Axe Fighting
+| align="center"{{!}} 20
+| helmets, axes
+|-
+| Battle Stones
+| {{Ilink|Battle Stone}}
+| Axe Fighting
+| align="center"{{!}} 25
+| helmets, axes
+|-
+| Moohtant Horns
+| {{Ilink|Moohtant Horn}}
+| Axe Fighting
+| align="center"{{!}} 20
+| helmets, axes
+|-
+| Lion's Manes
+| {{Ilink|Lion's Mane}}
+| Sword Fighting
+| align="center"{{!}} 25
+| helmets, swords
+|-
+| Mooh'tah Shells
+| {{Ilink|Mooh'tah Shell}}
+| Sword Fighting
+| align="center"{{!}} 25
+| helmets, swords
+|-
+| War Crystals
+| {{Ilink|War Crystal}}
+| Sword Fighting
+| align="center"{{!}} 5
+| helmets, swords
+|-
+| Cyclops Toes
+| {{Ilink|Cyclops Toe}}
+| Club Fighting
+| align="center"{{!}} 20
+| helmets, clubs
+|-
+|  Ogre Nose Rings
+| {{Ilink|Ogre Nose Ring}}
+| Club Fighting
+| align="center"{{!}} 15
+| helmets, clubs
+|-
+| Warmaster's Wristguards
+| {{Ilink|Warmaster's Wristguards}}
+| Club Fighting
+| align="center"{{!}} 10
+| helmets, clubs
+|-
+| Elven Scouting Glasses
+| {{Ilink|Elven Scouting Glass}}
+| Distance Fighting
+| align="center"{{!}} 25
+| helmets, bows
+|-
+| Elven Hoofs
+| {{Ilink|Elven Hoof}}
+| Distance Fighting
+| align="center"{{!}} 20
+| helmets, bows
+|-
+| Metal Spikes
+| {{Ilink|Metal Spike}}
+| Distance Fighting
+| align="center"{{!}} 10
+| helmets, bows
+|-
+| Pieces of Scarab Shell
+| {{Ilink|Piece of Scarab Shell}}
+| Shielding
+| align="center"{{!}} 20
+| helmets, shields, spellbooks
+|-
+| Brimstone Shells
+| {{Ilink|Brimstone Shell}}
+| Shielding
+| align="center"{{!}} 25
+| helmets, shields, spellbooks
+|-
+| Frazzle Skins
+| {{Ilink|Frazzle Skin}}
+| Shielding
+| align="center"{{!}} 25
+| helmets, shields, spellbooks
+|-
+| Elvish Talismans
+| {{Ilink|Elvish Talisman}}
+| Magic Level
+| align="center"{{!}} 25
+| wands, rods, helmets (sorc, druid)
+|-
+| Broken Shamanic Staffs
+| {{Ilink|Broken Shamanic Staff}}
+| Magic Level
+| align="center"{{!}} 15
+| wands, rods, helmets (sorc, druid)
+|-
+| Strands of Medusa Hair
+| {{Ilink|Strand of Medusa Hair}}
+| Magic Level
+| align="center"{{!}} 15
+| wands, rods, helmets (sorc, druid)
+|-
+| Fairy Wings
+| {{Ilink|Fairy Wings}}
+| Capacity
+| align="center"{{!}} 20
+| backpacks
+|-
+| Little Bowls of Myrrh
+| {{Ilink|Little Bowl of Myrrh}}
+| Capacity
+| align="center"{{!}} 10
+| backpacks
+|-
+| Goosebump Leather
+| {{Ilink|Goosebump Leather}}
+| Capacity
+| align="center"{{!}} 5
+| backpacks
+|-
+| Wereboar Hooves
+| {{Ilink|Wereboar Hooves}}
+| Paralysis
+| align="center"{{!}} 20
+| boots
+|-
+| Crystallized Anger
+| {{Ilink|Crystallized Anger}}
+| Paralysis
+| align="center"{{!}} 15
+| boots
+|-
+| Quills
+| {{Ilink|Quill}}
+| Paralysis
+| align="center"{{!}} 5
+| boots
+|}

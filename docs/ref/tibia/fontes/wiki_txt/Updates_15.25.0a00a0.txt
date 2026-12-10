@@ -1,0 +1,18 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.25.0a00a0
+| date           = June 30, 2026
+| newsid         = 
+| previous       = 15.25.4202a3
+| next           = 
+| previousmajor  = 15.20.7a5cc9
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     = Dear Tibians!With today's server save, the transfer block of Ignitera, Xybra, Noctalia, Sonira, Luzibra and Kalimera has been lifted.
+Furthermore, we have implemented the following fixes and changes:
+Great mana potions are now available for knights as daily rewards.We fixed an issue where Shared Healing (Shared Conservation) ignored Protection Zone and Soulpit restrictions.We fixed an issue where Enlighten Party consumed mana even when the caster was not in a party or had no party members in range.
+Happy hunting,Your Community Managers    
+}}

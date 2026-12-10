@@ -1,0 +1,21 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.eb0021
+| date             = April 14, 2026
+| primarytype      = Patch
+| newsid           = 8760
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.c50b3f
+| next             = 15.24.102f89
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue that prevented sand castles from being destroyed
+* Fixed a problem that sometimes caused the Supply Analyser to display the wrong time period
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

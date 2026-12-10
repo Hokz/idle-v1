@@ -1,0 +1,21 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.e96518
+| date             = April 28, 2026
+| primarytype      = Patch
+| newsid           = 8786
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.102f89
+| next             = 15.24.845104
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Fixed an issue where the Hunting Session Analyser was displaying incorrect or incomplete data.
+* Performance should remain more stable when switching sound devices
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

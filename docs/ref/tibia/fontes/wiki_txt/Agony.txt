@@ -1,0 +1,9 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 13.20.13560
+| seealso        = 
+}} Agony is a Special Condition in which the character takes Agony Damage over time. It's especially dangerous because Agony is a damage type that cannot be mitigated in any way, and the damage is often based on the character's maximum health. 
+== Getting in Agony ==
+Currently, the only way to receive the Agony condition is through Darkfields, which are created by spells of the creatures from the Darklight Core area of the Rotten Blood Quest. These fields deal 2% of the character's maximum health per second for 11 seconds. 
+== Removing Agony ==
+There is no known way to remove or mitigate the Agony condition.
+{{Special Conditions}}

@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Zap
+| type          = Major
+| cost          = 320 / 480 / 1600
+| effect        = Each attack on a creature has a 5% / 10% / 11% chance to trigger and deal 5% of its maximum Hit Points as Energy Damage once.
+| implemented   = 11.50.6055
+| notes         = Damage is limited to 2 times the character's level (applied before resistances). Since the elemental damage charms are applied on top of the creature's elemental resistances, the Zap charm is recommended for creatures that are weak to Energy Damage. 
+| history       = 
+| status        = active
+}}

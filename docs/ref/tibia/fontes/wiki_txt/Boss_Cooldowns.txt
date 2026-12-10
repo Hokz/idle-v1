@@ -1,0 +1,7 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 12.90.12182
+| status       =
+| seealso      = Analytics Selector, Bosstiary
+}}The Boss Cooldowns widget displays the cooldown of bosses you have killed at least once and that are classified as Archfoe (i.e. those with cooldown between 20 and 48h) in the Bosstiary, as well as the following special Nemesis bosses: Ferumbras Mortal Shell, Goshnar's Megalomania, The Last Lore Keeper and World Devourer.
+Boss Cooldowns.png|Boss Cooldowns
+{{Client Features}}

@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Blockade
+| actualname    = Powerful Blockade
+| prefix        = Powerful
+| type          = Blockade
+| category      = Shielding
+| effect        = {{Imbuement Effect/Blockade|4}}
+| slots         = helmets, shields, spellbooks
+| astralsources = Piece of Scarab Shell: 20, Brimstone Shell: 25, Frazzle Skin: 25
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating the Melting Frozen Horror during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Blockade Scroll}}{{Ilink|Powerful Blockade Scroll}}
+}}

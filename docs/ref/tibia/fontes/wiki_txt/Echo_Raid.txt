@@ -1,0 +1,16 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.30.a30dad
+}}
+ An Echo Raid is a mechanic added with the Summer Update 2026. They are world events in which a monster can spawn additional creatures, or manifest more powerful variants under certain conditions.
+The design vision for the raids was to make hunting in Tibia more varied and exciting by creating special moments even during regular hunts.
+Echo Raids spawn in every subarea. One common or uncommon spawn will turn into an Echo Raid at Server Save. Once it is triggered, a new Echo Raid will spawn after a certain amount of time. The spawned creatures will stay alive for 10 minutes, then disappear. 
+The raids will be far more common than fiendish creatures, although player cannot hunt them specifically. Once a raid is triggered, it would take around 20-30 minutes for it to spawn again on that area. Additionally, whenever a creature dies by any means, such as by a player, a trap, a field, or another creature, it has a small chance to trigger a raid, spawning the raid trigger on top of the corpse.
+Triggering an Echo Raid spawns either 8 regular creatures or 4 influenced creatures. However, there is also a 10% chance to spawn an Echo Warden. If players have the bestiary for that creature, the chance is doubled to 20%. Wardens are stronger versions of the triggering creature and empower nearby monsters, making the fight more dangerous. Wardens always drop one of the new Imbuement Scrolls for Basic Imbuements, and one of the Weapon Proficiency Catalysts.
+Defeating a Warden for the first time for a specific creature type will also grant characters additional Charm points, depending on that creature’s difficulty. The progress will be visible in the Bestiary, similar to Animus Mastery.
+== Related Achievements ==
+{{Achievement List
+|Echo Initiate
+|Echo Hunter
+|Echo Conqueror
+|Echo Walker
+}}

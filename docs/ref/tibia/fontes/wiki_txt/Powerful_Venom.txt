@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Venom
+| actualname    = Powerful Venom
+| prefix        = Powerful
+| type          = Venom
+| category      = Earth Damage
+| effect        = {{Imbuement Effect/Venom|50%}}
+| slots         = swords, clubs, axes, bows, crossbows, fists
+| astralsources = Swamp Grass: 25, Poisonous Slime: 20, Slime Heart: 2
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating The Enraged Thorn Knight during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Venom Scroll}}{{Ilink|Powerful Venom Scroll}}
+}}

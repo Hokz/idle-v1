@@ -1,0 +1,34 @@
+The so-called Tibia "Bosses" are unique in their own races. They are stronger than any of the creatures like them, and some of them are relatively rare to encounter. Most bosses are also 'leaders' of the groups they belong to. 
+Many Bosses do not spawn like normal creatures and are only found in a world on rare occasions depending upon the abilities of the players in that world. If they are not killed in one day, then they disappear until another time. Some powerful bosses (like Orshabaal) are usually forewarned by multiple white text messages appearing onscreen, like the monster raids. Most other bosses randomly spawn without warning, providing an unpleasant surprise for anyone in the area. These raid bosses are not restricted by the normal "anti-luring" boundaries, and they will not "poof" when they wander too far from their spawn point. However, most of them disappear if they aren't killed in a certain amount of time (e.g. Ghazbaran).
+There are also many bosses with known spawn mechanics, which are usually part of a quest. In theses cases, there's usually some sort of system that prevents players from killing the bosses multiple times, such as a cooldown to access the fight (e.g. 20 hours or 14 days, like most Lever Bosses), a time-limit inside the boss room (e.g. Jaul) or a price to be paid (e.g. Prince Drazzak). 
+{{Seealso|List of Bosses by Cooldown|Bosstiary/Categories}}
+Bosses with regular spawn and no system limiting access to them are frequently called minibosses or even microbosses, for example, Gaffir. 
+TibiaWiki uses stars and markup to highlight bosses in articles. The color of the star represents a certain category the boss belongs to, notedly:
+{| class="wikitable"
+|-
+! style="width:60px;" | Style !!  Description !! Example !! Notes
+|-
+| Italic || Deprecated Bosses || Apocalypse || Bosses that were removed from the game.
+|-
+| &#9734; || Rare-Spawn Creatures || Midnight Panther || Rare spawn creatures.
+|-
+| &#9734; || Bane bosses & Non-Bosstiary Bosses || Gaffir || Bosses that can be fought more than once every 20h, and non-bosstiary bosses. 
+|-
+| &#9734; || Archfoe Bosses || Scarlett Etzel || Bosses that can be fought every 20h-48h.
+|-
+| &#9734; || Nemesis Bosses || Ferumbras || Bosses that have a longer cooldown than 48h, or are rare.
+|}
+== Bosses ==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Creatures
+| category=Bosses
+| notcategory=Deprecated
+| notcategory=Arena Bosses
+| noresultsheader=There are no Bosses listed in TibiaWiki.
+| namespace=
+| include={Infobox Creature}/Wikitable
+| table={table}}
+}}
+{{Creature Types}}

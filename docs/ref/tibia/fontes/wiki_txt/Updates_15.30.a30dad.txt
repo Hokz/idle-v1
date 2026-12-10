@@ -1,0 +1,120 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = Summer Update 2026
+| implemented    = 15.30.a30dad
+| date           = July 13, 2026
+| primarytype    = Major
+| newsid         = 8845
+| secondarytype  = Summer
+| image          = Phosphorus (Final).gif
+| previous       = 15.25.bd5a04
+| next           = 15.30.004fb1
+| previousmajor  = 15.20.7a5cc9
+| nextmajor      = 
+| itemsections   = {{ItemDPLs|15.30.a30dad|Helmets|Amulets and Necklaces|Weapons|Soul Cores|Creature Products}}
+| summary        = Introduction of the Make Believe Quest, containing the toughest boss fights released yet, as well as the new Moonsilver Set best-in-slot equipment. Introduction of the Shards of a Broken Moon Quest. Implementation of Echo Raids, new achievements, highscores, mounts, improvements of the Discovery System and Weapon Proficiency system, etc.
+| teasers        = # {{OfficialNewsArchive|8816|Shards of a Broken Moon}}
+# {{OfficialNewsArchive|8834|Echo Raids and Discovery System}}
+# {{OfficialNewsArchive|8843|Rise to the Heavens}}
+# {{OfficialNewsArchive|8847|Make Believe}}
+# {{OfficialNewsArchive|8850|Weapon Proficiency Update}}
+# {{OfficialNewsArchive|8819|Summer Update Changes during Test Server}}
+== Test Server ==
+* On {{OfficialNewsArchive|8806|June 23, 2026}}, the Summer Update 2026 Test Server began.
+* On {{OfficialNewsArchive|8820|July 07, 2026}}, the Summer Update 2026 Test Server closed.
+| changelist     = * Implementation of Shards of a Broken Moon Quest, a new premium account quest that leads players deeper into the realm of the Asuri.
+** New mounts, new items, and new achievements as rewards.
+** New Asura Citadel hunting place, with difficulty is comparable to Asura Vaults.
+* Echo Raids
+** Creatures can occasionally turn into stationary echoes, that trigger a small raid with creatures of the same kind.
+** Triggering an Echo Raid usually spawns regular creatures or a smaller group of influenced creatures, rarely an Echo Warden.
+*** Echo Wardens are stronger versions of the creature that empower nearby creatures, making the fight more dangerous. 
+*** Defeating an Echo Warden for the first time for a specific creature type will grant additional Charm Points. The progress will be visible in the Bestiary.
+** New achievements are available tied to Echo Raids.
+* Discovery System
+** All subareas are now active automatically. It is not needed anymore to manually start discoveries per area in the Cyclopedia.
+** You can still reset points of interest via the Cyclopedia; related messages/quest texts will be adjusted.
+** Fully discovering areas now grants extra movement speed within those areas, with the bonus scaling from 100 to 195 speed.
+* Introduction of Make Believe Quest as a new, dynamic, high risk/high reward experience, where a dubious prophet preaches a gospel that godhood is not only within his reach, but also his birthright.
+** Extra challenging bosses (Tibia's most challenging boss experience yet) and gameplay mechanics for high level players, especially calling on those who already conquered Rotten Blood Quest, Soul War Quest, and Primal Ordeal Quest.
+*** Introduction of the Boss Difficulty System:
+**** Higher difficulties must first be unlocked by defeating bosses. Every character unlocks progress individually, encouraging groups to steadily work their way upwards.
+**** Greater risks come with greater rewards. Higher difficulties increase loot chances and are required for exclusive rewards. To reward persistence, your chance of obtaining new Moonsilver equipment increases until you receive one.
+*** Competitive players can climb the new Phosphorus Record, a highscores ranking based on the highest boss difficulty completed or try to get the new achievements.
+** New best-in-slot weapons and helmets for all vocations.
+*** Moonsilver weapons and helmets become the new best-in-slot equipment. Through Weapon Proficiency, the weapons can be tailored to suit your preferred playstyle and individual needs.
+*** Even stronger Stellar Moonsilver variants can be crafted.
+** Players who face the new bosses will get to choose how merciless the fight should be, having the possibility to scale the difficulty of fights in an accessible way, allowing fine-tuning in its severity.
+*** Every group can choose how challenging a fight should be, from a safe learning mode to the highest difficulties, with new mechanics, stronger bosses and greater rewards.
+*** Some rewards are only available to higher difficulties.
+*** New achievements will be available regarding the boss fights.
+*** A new highscore, the Phosphorus Record, will be introduced to list every player who has slain the end boss, ranked by the highest difficulty of a single victorious fight.
+** A new mount and a new outfit also introduced as reward.
+* Weapon Proficiency Update
+** A new system allows players to manipulate up to two perk slots of each weapon's proficiency tree, replacing effects for others that might be more suitable for their needs.
+** Modifying the first slot costs 250 Dust {{Icon|Influenced}} and requires at least Proficiency Level 3; a second slot costs 1,000 Dust and requires that players have mastered the weapon.
+** When a slot is modified, a random effect is rolled at its lowest value. Modified slots can:
+*** be refined to raise their value step by step at a rising Dust cost
+*** maximised straight to the highest value using a new tradeable loot item
+*** reshaped to roll three fresh effects to swap in or skip
+*** cleared to restore the original perk for free
+** The pool of possible effects is large and varied. Some effects augment specific spells per vocation, making it hit harder or return more mana and HP.
+** The core resource is dust, which is bound to the character and cannot be transferred, while modified perks and their values stay intact when a character is traded.
+** The maximum amount of dust a character can carry has been raised considerably: every dust limit stage unlocked in the Exaltation Forge now grants far more capacity, while the unlock costs stay the same.
+| artwork        = Summer 2026 Update.jpg
+| notes          = 
+| video          = Tibia - Summer Update 2026 Out Now!
+| galleries      =
+Background Artwork 15.30.a30dad.jpg|Summer 2026 Tibia.com Background
+Client Artwork 15.30.a30dad.jpg|Summer 2026 Login Screen
+SU26 T1 - Shards of a Broken Moon 1.png
+SU26 T1 - Shards of a Broken Moon 2.png
+SU26 T1 - Shards of a Broken Moon 3.png
+SU26 T1 - Shards of a Broken Moon 4.png
+SU26 T1 - Shards of a Broken Moon 5.png
+SU26 T1 - Shards of a Broken Moon 6.png
+SU26 T1 - Shards of a Broken Moon 7.png
+SU26 T1 - Shards of a Broken Moon 8.png
+SU26 T1 - Shards of a Broken Moon 9.png
+SU26_T3_-_Make_Believe_1.png
+SU26_T3_-_Make_Believe_2.png
+SU26_T3_-_Make_Believe_3.png
+SU26_T3_-_Make_Believe_4.png
+SU26_T3_-_Make_Believe_5.png
+SU26_T3_-_Make_Believe_6.png
+SU26_T3_-_Make_Believe_7.png
+SU26_T3_-_Make_Believe_8.png
+SU26_T3_-_Make_Believe_9.png
+SU26_T3_-_Make_Believe_10.png
+SU26_T3_-_Make_Believe_11.png
+SU26 T4 - Boss UI.jpg|Boss Difficulty UI
+SU26 T5 - Weapon Proficiency 1.png|Weapon Proficiency Update - Reshape
+SU26 T5 - Weapon Proficiency 2.png|Weapon Proficiency Update
+SU26 T2 Raid.png|Echo Raid
+{{Anchor|Creature Cards}}
+Illuminated Warrior Outfits Artwork.jpg|Illuminated Warrior Outfits Artwork
+Jaracal Artwork.jpg|Jaracal Artwork
+Silverfrost Sentinel Artwork.jpg|Silverfrost Sentinel Artwork
+Iceplume Strider Artwork.png|Iceplume Strider Artwork
+Moonspawn Artwork.jpg|Moonspawn Blightspitter and Moonspawn Oozecrown Artwork
+Paladin of Light Artwork.jpg|Radiants Artwork
+Shards of a Broken Moon - Impact Crater Concept I.jpg|Shards of a Broken Moon Quest - Impact Crater Concept: I
+Shards of a Broken Moon - Impact Crater Concept II.jpg|Shards of a Broken Moon Quest - Impact Crater Concept: II
+Shards of a Broken Moon - Asura Citadel - Interior Props I.jpg|Shards of a Broken Moon Quest - Asura Citadel - Interior Props I
+Shards of a Broken Moon - Asura Citadel - Interior Props II.jpg|Shards of a Broken Moon Quest - Asura Citadel - Interior Props II
+Shards of a Broken Moon - Asura Citadel Interior.jpg|Shards of a Broken Moon Quest - Asura Citadel Interior
+Shards of a Broken Moon Plants and Lightsources.jpg|Shards of a Broken Moon Quest - Plants and Lightsources
+Shards of a Broken Moon - Wall Designs.jpg|Shards of a Broken Moon Quest - Wall Designs
+Shards of a Broken Moon - Asura Citadel - Wall Designs and Props.jpg|Shards of a Broken Moon Quest - Wall Designs and Props
+Shards of a Broken Moon - Moonsilver Props.jpg|Make Believe Quest - Moonsilver Props
+Shards of a Broken Moon - Shrine Designs.jpg|Shards of a Broken Moon Quest - Shrine Designs
+Shards of a Broken Moon - Moonsilver Colour Exploration.jpg|Make Believe Quest - Moonsilver Colour Exploration
+Make Believe - Cloud Castle Architecture.jpg|Make Believe Quest - Cloud Castle: Architecture
+Make Believe - Cloud Castle - Layout Designs.jpg|Make Believe Quest - Cloud Castle: Layout Designs
+Make Believe - Cloud Castle - Furniture.jpg|Make Believe Quest - Cloud Castle: Furniture
+Make Believe - Cloud Castle - Pipe Designs.jpg|Make Believe Quest - Cloud Castle: Pipe Designs
+Make Believe - Cloud Castle - Wall Designs.jpg|Make Believe Quest - Cloud Castle: Wall Designs
+Make Believe - Salgadara Concept.jpg|Make Believe Quest - Salgadara Concept
+Make Believe Moonsilver Harvesting Ideas 1.jpg|Make Believe Quest - Moonsilver Harvesting Ideas I
+Make Believe Moonsilver Harvesting Ideas 2.jpg|Make Believe Quest - Moonsilver Harvesting Ideas II
+Make Believe - Phosphorus Concept.jpg|Make Believe Quest - Phosphorus Concept
+}}

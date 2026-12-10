@@ -1,0 +1,11 @@
+
+Epiphany is an imbuement that can be applied to Wands, Rods, the  mage-exclusive helmets among this list, the Falcon Coif for Knights and Paladins, and also Dark Whispers can only be imbued with the basic version. It increases your Magic Level.
+Three Epiphany imbuements are available:
+#Basic Epiphany
+#Intricate Epiphany
+#Powerful Epiphany
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by finishing it or by completing the Heart of Destruction Quest.
+Related Astral Sources:
+*Elvish Talisman
+*Broken Shamanic Staff
+*Strand of Medusa Hair

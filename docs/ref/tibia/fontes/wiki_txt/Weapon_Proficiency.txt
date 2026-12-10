@@ -1,0 +1,103 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 15.10.46b862
+}}
+The Weapon Proficiency System, introduced in Summer Update 2025, allows players to gain Proficiency Progress for a weapon by killing creatures while it is equipped or by using a Proficiency Catalyst.
+The Summer Update 2026 introduced a way to customize proficiencies in weapons. It allows two default perks from the weapon to be replaced with other selectable perks.
+__TOC__
+== General ==
+As the proficiency rises for a specific weapon, different perks are unlocked and become available for that character when using that weapon if the class requirements for using it are met.
+* Only one perk per Proficiency Level can be active at a time.
+* Selecting a perk if none is selected can be done anywhere, but changing or removing a perk is only possible in Protection Zones.
+* Proficiency Progress is bound to the character and cannot be transferred.
+* Proficiency Progress from monster kills follows the same rules as Bestiary and Bosstiary Progress: anyone who contributed damage gains progress.
+** Progress Experience is based on Creature Difficulty or Boss Category
+*** A bonus of 10% is granted per stack if the Creature is Influenced or Fiendish.
+** Only the equipped weapon is rewarded experience when the creature dies, even if multiple weapons were used to damage the creature and even if it wasn't equipped when the creature was damaged by the player.
+*** It is not necessary to directly use the weapon, using Runes, including Fields, will award progress.
+*** If the weapon breaks while killing the creature, even if it is the last unit equipped, Proficiency Progress will still be awarded as normal.
+** Creatures without a Bestiary or Bosstiary entry doesn't count for progress. For example, a White Deer does count, but not a Desperate White Deer.
+*** As a result, Dawnport exclusive creatures like the Mountain Troll doesn't award progress.
+** As a summoned creature kill doesn't count for the Bestiary, it also doesn't count for the Weapon Proficiency.
+* As weapons of other classes can be equipped, Proficiency Progress can be accumulated and perks selected for them, although the perks remain inactive due to the character not meeting class requirements to use the weapon.
+== Progression ==
+Each weapon has different levels of proficiency available. The maximum level of proficiency that brings perks is 7.
+However, players can also reach two additional levels for each and every weapon, and by doing so they achieve "Mastery". Reaching mastery proficiency in weapons provide only titles and achievements, no gameplay advantages.
+For example, if a weapon has 3 levels of proficiency, reaching level 5 would be required for Mastery.
+=== Levels ===
+The required Proficiency Progress for each level and weapon type can be found in the following table. Note that levels 8 and 9 are exclusively for Mastery.
+{|class="wikitable" style="text-align: center;"
+|-
+! rowspan="2" colspan="2" | Level
+! colspan="3" | Proficiency Exp
+|-
+! Standard
+! Knight Weapons
+! Crossbows
+|-
+| colspan="2" | 1 || 1,750 || 1,250 || 600
+|-
+| colspan="2" | 2 || 25,000 || 20,000 || 8,000
+|-
+| colspan="2" | 3 || 100,000 || 80,000 || 30,000
+|-
+| colspan="2" | 4 || 400,000 || 300,000 || 150,000
+|-
+| colspan="2" | 5 || 2,000,000 || 1,500,000 || 650,000
+|-
+| colspan="2" | 6 || 8,000,000 || 6,000,000 || 2,500,000
+|-
+| colspan="2" | 7 || 30,000,000 || 20,000,000 || 10,000,000
+|-
+| rowspan="2" | Mastery || 8 || 60,000,000 || 40,000,000 || 20,000,000
+|-
+| 9 || 90,000,000 || 60,000,000 || 30,000,000
+|-
+|}
+=== Experience by Creature Type ===
+The following table shows the Proficiency experience gain by monster type and influence stacks:
+{|class="wikitable" style="text-align: center;"
+|-
+! rowspan="2" | Difficulty
+! colspan="7" | Influence Stacks
+|-
+! 0 !! 1 !! 2 !! 3 !! 4 !! 5 !! Fiend
+|-
+| Harmless || 1 || 1 || 1 || 1 || 1 || 1 || 2
+|-
+| Trivial || 30 || 33 || 36 || 39 || 42 || 45 || 75
+|-
+| Easy || 70 || 77 || 84 || 91 || 98 || 105 || 175
+|-
+| Medium || 100 || 110 || 120 || 130 || 140 || 150 || 250
+|-
+| Hard || 165 || 181 || 198 || 214 || 230 || 247 || 412
+|-
+| Challenging || 240 || 264 || 288 || 312 || 336 || 360 || 600
+|-
+| Bane || colspan="7" | 500
+|-
+| Archfoe || colspan="7" | 5,000
+|-
+| Nemesis || colspan="7" | 15,000
+|-
+|}
+== Customization ==
+With the Summer Update 2026, each weapon proficiency can be customized according to players choices. There are some requirements:
+* For the first perk to be replaced, the weapon must be at least at proficiency level 3. It costs 250 Dust.
+* For the second perk to be replaced, the weapon must have been mastered. It costs 1,000 Dust
+A pool of available perks is available in game.
+== Related Items ==
+{{ItemList|type=List/Sorted
+|Lesser Proficiency Catalyst
+|Proficiency Catalyst	
+|Greater Proficiency Catalyst
+}}
+== Related Achievements ==
+{{Achievement List
+|The First of Many
+|A Well-Honed Arsenal
+|Arsenal of War
+|The Forbidden Build
+}}
+== List of Weapons with Proficiency by Perks==
+The list can be found in this page.

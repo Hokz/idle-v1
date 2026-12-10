@@ -1,0 +1,48 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.30.a30dad
+}}
+An Echo Warden is a powerful creature variant that can appear during an Echo Raid. Their appearance is rare and represents the most challenging encounter within this optional hunting event.
+Echo Wardens are echoes of the past that manifest as stronger versions of the creature that triggered the raid. They also empower nearby creatures, making the encounter more dangerous.
+Echo Wardens and empowered creatures are identified by the appearance of their names:
+* {{Message|type=Warden|Echo Warden}}
+* {{Message|type=Empowered|Empowered Creature}}
+== Characteristics ==
+Echo Wardens have several differences compared to normal creatures:
+* Echo Wardens remain spawned for up to 10 minutes after appearing, after which they disappear if they have not been defeated.
+* They are stronger versions of the creature that triggered the Echo Raid.
+* They empower nearby creatures during combat.
+* They appear as the leader of an Echo Raid.
+== Appearance ==
+When an Echo Raid is triggered, there is a chance that an Echo Warden will appear instead of a group of creatures.
+Most Echo Raids will summon either 8 regular creatures or 4 influenced creatures. In rare cases, an Echo Warden may appear as the leader of the raid.
+== Rewards ==
+Defeating an Echo Warden for the first time for a specific creature type grants additional Charm Points, with the amount depending on the creature's difficulty. The reward is granted independently to every player who deals damage to the Echo Warden and participates in defeating it, allowing multiple players to earn the first-time reward from the same encounter.
+The progress is tracked in the Bestiary using the  indicator, similarly to Animus Mastery.
+{| class="wikitable" style="text-align:center;"
+! Creature Difficulty
+! Charm Points
+|-
+| Harmless
+| 1
+|-
+| Trivial
+| 2
+|-
+| Easy
+| 5
+|-
+| Medium
+| 10
+|-
+| Hard
+| 15
+|-
+| Challenging
+| 30
+|}
+Additionally, Echo Wardens always drop one Basic Imbuement Scroll and one random Weapon Proficiency Catalyst upon defeat.
+The possible Catalyst rewards are:
+* {{Ilink|Lesser Proficiency Catalyst}}Lesser Proficiency Catalyst
+* {{Ilink|Proficiency Catalyst}}Proficiency Catalyst
+* {{Ilink|Greater Proficiency Catalyst}}Greater Proficiency Catalyst
+Basic Imbuement Scrolls function similarly to Intricate Imbuement Scrolls and Powerful Imbuement Scrolls and are available for all Imbuements.

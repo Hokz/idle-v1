@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Cripple
+| type          = Minor
+| cost          =  100 / 150 / 225
+| effect        = Cripples the creature with a 6% / 9% / 12% chance and paralyses it for 10 seconds.
+| implemented   = 11.50.6055
+| notes         = This affects creatures even if they are immune to the Paralyse Rune. It is not affected by Charm Upgrade.
+| history       = 
+| status        = active
+}}

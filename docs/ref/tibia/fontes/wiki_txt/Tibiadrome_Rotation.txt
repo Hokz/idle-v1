@@ -1,0 +1,13 @@
+
+{| class="wikitable"
+|-
+! Current rotation
+| #{{#expr:ceil(({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) / 1209600)}}
+|-
+! Current rotation started
+| {{#expr:floor((({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) mod 1209600) / 86400)}} {{plural:{{#expr:floor((({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) mod 1209600) / 86400)}}|day|days}}, {{#expr:floor(((({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) mod 1209600) mod 86400) / 3600)}}h, {{#expr:((((({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) mod 1209600) mod 86400) mod 3600) / 60) round 0}} min ago
+|-
+! Next rotation starts in
+| {{#expr:floor((1209600-(({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) mod 1209600)) / 86400)}} {{plural:{{#expr:floor((1209600-(({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) mod 1209600)) / 86400)}}|day|days}}, {{#expr:floor(((1209600-(({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) mod 1209600)) mod 86400) / 3600)}}h, {{#expr:((((1209600-(({{#time:U|now}}-{{#time:U|July 14, 2021, 10:00 CEST}}) mod 1209600)) mod 86400) mod 3600) / 60) round 0}} min
+|}[{{FULLURL:Tibiadrome/Rotation|action=purge}} Click here to purge the cache and update the time values.]
+Tibiadrome

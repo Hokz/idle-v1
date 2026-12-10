@@ -1,0 +1,7 @@
+{{Version Widget|implemented=9.70|image=Conduct level girl.jpg}}
+==About the system==
+The conduct level indicator is shown if you have one or more entries in your Rule Violation record. It comes in various colours: green indicates the most harmless level, while yellow, orange, red and finally black indicate a progressively more serious situation. If your conduct level is green, you have only committed minor rule violations or a long time has passed since you last violated the Tibia Rules. On the other hand, if your account's conduct level is black, you have violated the Tibia Rules many times or in a very serious manner. It is important to note that as your conduct level colour gets darker, further punishments will result in progressively tougher punishments. In other words, the darker your conduct level colour the closer your account is to deletion!
+ →  →  →  → 
+==Other information==
+*Since introducing conduct level system every single Final Warning was changed into black level.
+*If you're a tutor, you will keep the position while having green or yellow conduct status, but any conduct level above this will dismiss you of your duties. You'll be informed about it via mail.

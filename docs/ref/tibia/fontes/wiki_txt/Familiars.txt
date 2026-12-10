@@ -1,0 +1,149 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 11.40.5409
+}}
+Familiars, also known as Special Summons or Mighty Summons, can be summoned by all Vocations using a Spell that is available for players above level 200. These summons are very strong and have some key differences when compared to those created using the Summon Creature spell. They used to be called just Summons until the Winter Update 2020, when players became able to obtain multiple "outfits" for them.
+The new spells were the target of a Dev Note on {{OfficialNewsArchive|3970|March 02, 2017}}, but the Dev Note did not reveal details about the spells, only that they were considering making it cost Soul Points.
+== Characteristics ==
+* Their speed is the same as their master's.
+* If they get too far behind their master, they teleport themselves to him/her.
+* They automatically go up and down ramps, stairs, etc., as well as travel together when their master uses any travel system or teleport.
+* When they are not in battle, their health regenerates very quickly.
+* Your summon will only remain active for 15 minutes. This timer doesn't run when your character is offline or while they are Swimming. However, while you're Swimming, the cooldown for your summon spell does indeed decrease.
+* They are not allowed in fights against Lever Bosses.
+== Creatures ==
+The Familiars do not exist as wild creatures in the game, but only in summon form.
+{| class="wikitable full-width" style="text-align: center;"
+! Name !! Link !! Vocation !! HP !! Abilities
+|-
+| Paladin Familiar || {{Ilink|Emberwing}} || Paladin || 15000 || Melee (0-200?), Great Fireball (170-230?), Great Holyball (170-230?), Fire Bomb (200-270?), Holy Bomb (200-270?), Self-Healing (450)
+|-
+| Druid Familiar || {{Ilink|Grovebeast}} || Druid || 20000 || Melee (0-300?), Root Missile (230-260?), Earth Beam (2 sqm) (90-150?), Self-Healing (600), Challenge
+|-
+| Knight Familiar || {{Ilink|Skullfrost}} || Knight || 10000 || Melee (0-200?), Ice Strike (300-350?), Sudden Death (300-350?), plus-shaped Ice Explosion (200-250?), plus-shaped Death Explosion (200-250?), Ice Bomb (180-250?), Death Bomb (180-250?), Self-Healing (300)
+|-
+| Sorcerer Familiar || {{Ilink|Thundergiant}} || Sorcerer || 20000 || Melee (0-280?), Energy Beam (2 sqm, 190-210?), Blood Beam (2 sqm, 90-150?), Self-Healing (600), Challenge
+|-
+| Monk Familiar || {{Ilink|Omniphant}} || Monk ||  || 
+|}
+== Familiars ==
+Different Mighty Summons for the same vocation are denominated Familiars. The only difference between familiars is their names and outfit sprites. The first four familiars were implemented with the Summer Update 2017. Additional familiars were implemented in the Winter Update 2020. The familiar that will be summoned can be viewed and selected in the "Customize Character" dialog.
+{| class="wikitable" style="width: 100%; text-align: center;"
+|-
+! Paladin
+! Druid
+! Knight
+! Sorcerer
+! Monk
+|-
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+! Name !! Link
+|-
+| Emberwing || {{Ilink|Emberwing}}
+|-
+| Sandscourge || {{Ilink|Sandscourge}}
+|}
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+! Name !! Link
+|-
+| Grovebeast || {{Ilink|Grovebeast}}
+|-
+| Mossmasher || {{Ilink|Mossmasher}}
+|}
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+! Name !! Link
+|-
+| Skullfrost || {{Ilink|Skullfrost}}
+|-
+| Snowbash || {{Ilink|Snowbash}}
+|}
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+! Name !! Link
+|-
+| Thundergiant || {{Ilink|Thundergiant}}
+|-
+| Bladespark || {{Ilink|Bladespark}}
+|}
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+! Name !! Link
+|-
+| Omniphant || {{Ilink|Omniphant}}
+|-
+| Moonhunter || {{Ilink|Moonhunter}}
+|}
+|}
+== Matching Figurines ==
+{| class="wikitable" style="width: 100%; text-align: center;"
+|-
+! Paladin
+! Druid
+! Knight
+! Sorcerer
+! Monk
+|-
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+|-
+| Emberwing Figurine || {{Ilink|Emberwing Figurine}}
+|-
+| Sandscourge Figurine || {{Ilink|Sandscourge Figurine}}
+|}
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+|-
+| Grovebeast Figurine || {{Ilink|Grovebeast Figurine}}
+|-
+| Mossmasher Figurine || {{Ilink|Mossmasher Figurine}}
+|}
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+|-
+| Skullfrost Figurine || {{Ilink|Skullfrost Figurine}}
+|-
+| Snowbash Figurine || {{Ilink|Snowbash Figurine}}
+|}
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+|-
+| Thundergiant Figurine || {{Ilink|Thundergiant Figurine}}
+|-
+| Bladespark Figurine || {{Ilink|Bladespark Figurine}}
+|}
+| 
+{| class="wikitable" style="width: 100%; text-align: center;"
+|-
+| Omniphant Figurine || {{Ilink|Omniphant Figurine}}
+|-
+| Moonhunter Figurine || {{Ilink|Moonhunter Figurine}}
+|}
+|}
+== Spells ==
+Each Familiar has its own exclusive spell that can only be learned by the corresponding vocation. The spells have a Cooldown of 30 minutes, meaning it's not possible for a character to have their summon all the time. Because of that, knowing when to cast the spell is very important to maximize its use.
+{{#dpl:
+| tablesortcol = 1
+| noresultsheader =There are no results to display
+| mode=userformat
+| category=Spells
+| notcategory=Pages with no Implementation Parameter
+| titlematch=Summon%
+| include={{DPLPARM Spell.include}}
+| table={{DPLPARM Spell.table}}
+| tablerow={{DPLPARM Spell.tablerow}}
+| allowcachedresults=true
+}}
+== List of Familiars ==
+{{#dpl:
+| tablesortcol = 3
+| noresultsheader=There are no results to display.
+| category=Familiars
+| uses=Template:Infobox Familiar
+| mode=userformat
+| include={{DPLPARM Familiar.include}}
+| table={{DPLPARM Familiar.table}}
+| tablerow={{DPLPARM Familiar.tablerow}}
+| allowcachedresults = true
+}}

@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Void
+| actualname    = Powerful Void
+| prefix        = Powerful
+| type          = Void
+| category      = Mana Leech
+| effect        = {{Imbuement Effect/Void|8%|100%}}
+| slots         = helmets, swords, clubs, axes, bows, crossbows, wands, rods, fists
+| astralsources = Rope Belt: 25, Silencer Claws: 25, Some Grimeleech Wings: 5
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by finishing the Heart of Destruction Quest or by defeating the Soul of Dragonking Zyrtarch during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Void Scroll}}{{Ilink|Powerful Void Scroll}}
+}}

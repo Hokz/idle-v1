@@ -1,0 +1,29 @@
+ Blank Rune, the first tool you need in rune making.
+Runes can be further sub categorized into five types:
+* Attack Runes
+* Field Runes
+* Healing Runes
+* Summon Runes
+* Support Runes
+A rune is essentially a magic spell, stored in a stone. Each type of rune requires a different minimum level and magic level to use (e.g. an Ultimate Healing Rune requires level 24 and magic level 4 to use). A higher magic level increases the effects of the runes.
+In order to make a rune, you need to cast that rune's specific rune making spell while having a blank rune anywhere in your backpack. For example, to make an Intense Healing Rune (Item), you need to cast the Intense Healing Rune (spell). When making runes you will use your soul points.
+Rune spells always start with Ad. If you are interested in a developed study of spellwords, take time to check the Magic Syllables page.
+== List of Runes ==
+The following items are a blank rune turned into a spell rune.
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Runes
+| notcategory=deprecated
+| notcategory=deprecated-ts
+| noresultsheader=There are no runes in TibiaWiki.
+| uses=Template:Infobox Object
+| namespace=
+| include={{DPLPARM Rune.include}}
+| table={{DPLPARM Rune.table}}
+| tablerow=
+| allowcachedresults=true
+}}
+{{Seealso|usage=article|Rune Spells|Rune Making}}
+{{items}}

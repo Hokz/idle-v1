@@ -1,0 +1,6 @@
+{{Disambiguation|current_description=the counter|disambig_description=the mechanic with the same name|disambig_title=Rotten Charge}}
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 13.20.13560
+| seealso        = Rotten Charge, Rotten Blood Quest
+}}
+ The Rotten Charge counter, not to be misunderstood with the mechanic with the same name, is a special counter that shows up near a character's name in the areas of the Rotten Blood Quest. See the quest page for details on how it works in each area of the quest.

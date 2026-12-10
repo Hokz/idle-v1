@@ -1,0 +1,12 @@
+{{seealso|Energy Damage|Electrified}}
+Energy is one of the six types of magical damage. It comes in Many Forms.
+Energy Damage appears in purple text.
+When you are Electrified, this Icon appears under your ring slot:
+When you are electrified, you will lose 30HP of initial damage, and then an additional hit for 25HP after you walked off the Energy Field that electrified you. But if you remain on the energy field, you will lose 30 HP every few seconds.Total Damage: 55 hitpoints
+==How to get and get rid off Electrified Condition==
+===How to get Electrified===
+*Standing on an Energy Field
+===How to get rid of the Electrified Condition===
+*Asking an NPC in a Temple to heal you.
+*Wait until it disappears.
+*Go swimming.

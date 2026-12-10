@@ -1,0 +1,95 @@
+{{Review}}
+Repeatable tasks are actions or missions a player can repeat after a certain time frame. Usually daily tasks are repeatable after 20 hours and weekly after 6 days and 20 hours, to allow 4 hours for the task to be completed, but this is not a rule. Some tasks do not require a waiting period, thus being repeatable as soon as they are finished.
+{{Warning|Quest Spoiling|The following sections contain and link to quest spoiling information.}}
+== Missions ==
+Repeatable tasks classified as missions appear in the Quest Log and are received from a NPC, usually after completing a quest.
+=== Instantly ===
+* Oramond Quest
+** many tasks are repeatable immediately
+* Liquid Black Quest
+** Soul Net
+* War Against the Hive Quest
+** All missions are repeatable immediately
+=== Daily ===
+* The Repenters Quest
+** About Watering a Garden
+** Mushroom Soup
+** Catching Fire
+** Cultivated Magic
+* Venore Daily Tasks Quest
+** Maintenance
+** Pathfinder
+** Sabotage
+* Goblin Merchant Quest
+** Business Opportunities
+** Goblin Advertisement
+** Guardian Angel - Kind Of
+** Hungry Birds
+** Rattraction
+** To Piss Off Some Rats
+* Unnatural Selection Quest
+** Colour Me Good
+** Magic Mushrooms
+** Two Orcs with one Stone
+* An Uneasy Alliance Quest
+** Curos Daily Task
+* Bigfoot's Burden Quest
+** Crystal Keeper
+** Raiders of the Lost Spark
+** Exterminators
+** Mushroom Digger
+** The Tinker's Bell
+** Matchmaker
+** Spore Gathering
+** Grindstone Hunt
+** Warzone 1, 2 and 3 bosses
+* Children of the Revolution Quest
+** Zzuppliezz
+** Collect
+* Rottin Wood and the Married Men Quest
+** Lucky Loop
+** Handyman
+* Spirithunters Quest
+** More Research
+* The Scatterbrained Sorcerer Quest
+** Sweep
+** Feed
+** Polish
+** Exterminate
+** Prevent
+* Spike Tasks Quest
+** many tasks repeatable daily
+=== Weekly ===
+* Children of the Revolution Quest
+** Zze Art of War
+== Actions ==
+Some repeatable actions can be completed quicker and usually do not require previously completed quests.
+=== Hourly ===
+* Opening usable crates
+* Trying to break a jar in the Horestis Tomb during The Mummy's Curse World Change
+* Receiving a Pint of Glooth from Roswitha
+=== Daily ===
+* Receiving an Obsidian Knife from Uzgod
+* Handing a Tome of Knowledge to Cael
+* Using Mysterious Voodoo Skulls (applies to item)
+* Watering Flower Pots (applies to item)
+* Opening Large Seashells
+* Fishing a Shimmer Swimmer
+* Harvesting a Blooming Griffinclaw (as long as you are on the right mission)
+* Obtaining a Magical Cage Key (every 24 hours, not 20)
+* Pleasing a Demon Infant (only during the Demon's Lullaby World Event)
+* Obtaining a Tinder Box during the Chyllfroest Mini World Change
+* Receiving rewards from the Nomads Mini World Change
+* Killing Bibby Bloodbath during the Warpath Mini World Change
+=== Weekly ===
+* Using shovel on a Swamp (Diggable)
+* Getting a Wooden Stake blessed by Chondur
+* Obtaining Gooey Masses from each of the Insectoid Cells in The Hive.
+=== Biweekly ===
+* Completing the Noodles is Gone world change. (After 2 weeks you can repeat it, but you do require Noodles to disappear before you can.)
+=== Monthly ===
+* Trading a Red Piece of Cloth for a Dragon Throne Kit from Cael. You must have handed in at least 12 Tomes of Knowledge.
+=== Annually ===
+* Cooking each meal from the Hot Cuisine Quest (only during August when Jean Pierre is around). An exception is made the first year you participate, in which you can cook each meal twice.
+* Receiving presents from Santa Claus (only during Christmas season)
+* Handing in a Stone of Insight to Milos or Trimegis (only during Rise of Devovorga world event)

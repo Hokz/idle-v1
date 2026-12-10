@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Dodge
+| type          = Major
+| cost          = 240 / 360 / 1200
+| effect        = Dodges an attack with a 5% / 10% / 11% chance, taking no damage at all.
+| implemented   = 11.50.6055
+| notes         = There are some important factors to take into account when choosing a creature to activate this charm on:
+* Overall damage taken during a hunt: When choosing a creature to bind this charm during a hunt, you should choose the one that deals most damage to you overall during the hunting session, which is not necessarily the strongest creature of the dungeon. For instance, even though Juggernauts and Hellhounds are the strongest creatures in the Roshamuul Prison, it would be better to use the charm in Demon Outcasts or Dark Torturers instead since they are present in a much higher number. 
+* Protection from Equipment and Imbuements: It's also important to note what other protections the player already has. For example, if a lot of Fire Damage protection is being used, it may be more efficient to use the charm on a creature that deals high damage of another element, e.g. Life Drain. 
+* Number of abilities used by the creature: Even though this may be quite hard to evaluate, it may be the decisive point when in doubt about 2 creatures. Since the Charm has a 10% chance of triggering for each attack received, the higher the number of attacks taken, the most efficient the charm will be. Of course, this is completely dependent on the strength of these attacks, but it's something to keep in mind.
+| history       = 
+| status        = active
+}}

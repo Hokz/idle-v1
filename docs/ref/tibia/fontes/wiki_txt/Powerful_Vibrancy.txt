@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Vibrancy
+| actualname    = Powerful Vibrancy
+| prefix        = Powerful 
+| type          = Vibrancy
+| category      = Paralysis Deflection
+| effect        = {{Imbuement Effect/Vibrancy|50%}}
+| slots         = boots
+| astralsources = Wereboar Hooves: 20, Crystallized Anger: 15, Quill: 5
+| implemented   = 12.00.7695
+| notes         = The ability to apply this imbuement can be obtained by finishing The Dream Courts Quest.
+{{Seealso|Powerful Vibrancy Scroll}}{{Ilink|Powerful Vibrancy Scroll}}
+}}

@@ -1,0 +1,82 @@
+The Social window is home to several different Features that allows you to interact with other players. It was initially called Friends as its first feature was the Friend List, introduced in the Summer Update 2019.
+__TOC__
+==  Friend List ==
+The Friend List allows you to better organize and keep track of your in-game friends. It's independent from the VIP list and differs specially because to be Friends one player must request and the other one has to accept the request, whereas anyone can add anyone to their VIP list, including e.g. enemies they want to keep track of. 
+This feature lets you keep track of your friends (regardless of the game world or character they are playing on, if they agree to it). With the name of their main character of their account, you can invite friends and sort them into different friend groups: Close Friends, Friends, and Contacts. Via your friend lists, you can see the online status or the last game login of your friends, the account status and loyalty title and a list of all non hidden characters. You are also able to perform a character view that will let you see the complete character summary.
+Only Premium players can send Friend invitations, but Free Accounts can accept, manage and view their friends.
+There are three tabs on the Social window that belong to the Friends Lists:
+* Friend List: this tab shows you your current friends' Main Character and allows you to change their Friend Group and to terminate the friendship. 
+* Invitations: this tab shows your received and sent invitations, as well as your blacklist (i.e. players you have forbid from sending you an invitation). 
+* Friends Search: on this tab you can search for characters, send invitations and also inspect other characters if their settings allow it. 
+* Friends Config: on this tab you can select what level of access each of your Friend Groups (or the public - Others) have about your account's characters' information. Options you select for Others will be also checked for the groups. Note that in order for your Badges to show up on the official website, Show Account Info must be selected for Others. 
+==  Team Finder ==
+The Team Finder is a feature that aims at helping players find partners for hunts, quests and bosses. Players can Assemble Teams with several different settings such as a level range, team size, vocations required and more. Every team must have one activity assigned (or the -- unspecified -- activity), which has to be selected from the available list. Other players will be able to view the current open teams on the Join Team tab and also filter them according to their preferred settings. Once a Team is created, all team members will have access to the Team Channel. 
+Teams must not be confused with the Party system. The Team Finder's only goal is to unite players, but they still have to use the regular Party functions to e.g. share experience and be able to loot corpses of creatures killed by another party member. 
+It's also important to note that the Team Finder is only a social feature and isn't directly related to the game content. This means that players can join Teams that are set for an activity they don't have access to, or that a given Hunt location may be occupied by other players even if there's no record of it on the Team Finder. 
+The Team Finder was added with the Summer Update 2020 and is only available for Premium players.
+==  Badges ==
+Badges are awarded to player accounts as recognition for meeting various milestones, such as account age, loyalty points earned, total character levels, tournament participation, and more. Once earned, badges remain permanently on your account, even if the original requirements are no longer met.
+Badges were first introduced in the game with the release of the Summer Update 2019, and additional badges were added with the introduction of the fifth vocation on {{OfficialNewsArchive|8317|April 08, 2025}}.
+You can view all your earned badges on your account management page, where you also have the option to select which badges to display publicly.
+{| class="wikitable sortable"
+! Image !! Badge !! Description !! Implemented
+|-
+|  || {{Anchor|Fledgeling Hero}} Fledgeling Hero || Neat! Your account is older than 1 years. || Summer Update 2019
+|-
+|  || {{Anchor|Veteran Hero}} Veteran Hero || Neat! Your account is older than 5 years. || Summer Update 2019
+|-
+|  || {{Anchor|Senior Hero}} Senior Hero || Neat! Your account is older than 10 years. || Summer Update 2019
+|-
+|  || {{Anchor|Ancient Hero}} Ancient Hero || Neat! Your account is older than 15 years. || Summer Update 2019
+|-
+|  || {{Anchor|Exalted Hero}} Exalted Hero || Neat! Your account is older than 20 years. || Summer Update 2019
+|-
+|  || {{Anchor|Global Player (Grade 1)}} Global Player (Grade 1) || Stunning! Summing up the level of all your characters amounts to more than 500. || Summer Update 2019
+|-
+|  || {{Anchor|Global Player (Grade 2)}} Global Player (Grade 2) || Stunning! Summing up the level of all your characters amounts to more than 1000. || Summer Update 2019
+|-
+|  || {{Anchor|Global Player (Grade 3)}} Global Player (Grade 3) || Stunning! Summing up the level of all your characters amounts to more than 2000. || Summer Update 2019
+|-
+|  || {{Anchor|Master Class (Grade 1)}} Master Class (Grade 1)* || Brilliant! You have reached at least level 100 with all four vocations. || Summer Update 2019
+|-
+|  || {{Anchor|Master Class (Grade 2)}} Master Class (Grade 2)* || Brilliant! You have reached at least level 250 with all four vocations. || Summer Update 2019
+|-
+|  || {{Anchor|Master Class (Grade 3)}} Master Class (Grade 3)* || Brilliant! You have reached at least level 500 with all four vocations. || Summer Update 2019
+|-
+|  || {{Anchor|Extended Master Class (Grade 1)}} Extended Master Class (Grade 1)* || Brilliant! You have reached at least level 100 with all five vocations. || Spring 2025
+|-
+|  || {{Anchor|Extended Master Class (Grade 2)}} Extended Master Class (Grade 2)* || Brilliant! You have reached at least level 250 with all five vocations. || Spring 2025
+|-
+|  || {{Anchor|Extended Master Class (Grade 3)}} Extended Master Class (Grade 3)* || Brilliant! You have reached at least level 500 with all five vocations. || Spring 2025
+|-
+|  || {{Anchor|Enlightened Student (Grade 1)}} Enlightened Student (Grade 1) || The account has reached at least level 100 with the monk. || Spring 2025
+|-
+|  || {{Anchor|Enlightened Student (Grade 2)}} Enlightened Student (Grade 2) || The account has reached at least level 250 with the monk. || Spring 2025
+|-
+|  || {{Anchor|Enlightened Student (Grade 3)}} Enlightened Student (Grade 3) ||The account has reached at least level 500 with the monk. || Spring 2025
+|-
+|  || {{Anchor|Tibia Loyalist (Grade 1)}} Tibia Loyalist (Grade 1) || Terrific! You earned more than 100 loyalty points. || Summer Update 2019
+|-
+|  || {{Anchor|Tibia Loyalist (Grade 2)}} Tibia Loyalist (Grade 2) || Terrific! You earned more than 1000 loyalty points. || Summer Update 2019
+|-
+|  || {{Anchor|Tibia Loyalist (Grade 3)}} Tibia Loyalist (Grade 3) || Terrific! You earned more than 5000 loyalty points. || Summer Update 2019
+|-
+|  || {{Anchor|Freshman of the Tournament}} Freshman of the Tournament** || Fantastic! You participated 1x in a Tournament. || Summer Update 2019
+|-
+|  || {{Anchor|Regular of the Tournament}} Regular of the Tournament** || Fantastic! You participated 5x in a Tournament. || Summer Update 2019
+|-
+|  || {{Anchor|Hero of the Tournament}} Hero of the Tournament** || Fantastic! You participated 10x in a Tournament. || Summer Update 2019
+|-
+|  || {{Anchor|Tournament Competitor}} Tournament Competitor** || Awesome! You reached a Tournament Rating of 1000 (equals the Tournament Coins you have earned in all Tournaments). || Summer Update 2019
+|-
+|  || {{Anchor|Tournament Challenger}} Tournament Challenger** || Awesome! You reached a Tournament Rating of 2500 (equals the Tournament Coins you have earned in all Tournaments). || Summer Update 2019
+|-
+|  || {{Anchor|Tournament Master}} Tournament Master** || Awesome! You reached a Tournament Rating of 5000 (equals the Tournament Coins you have earned in all Tournaments). || Summer Update 2019
+|-
+|  || {{Anchor|Tournament Champion}} Tournament Champion** || Awesome! You reached a Tournament Rating of 10000 (equals the Tournament Coins you have earned in all Tournaments). || Summer Update 2019
+|}
+Notes:
+* {{Anchor|note1}}* Characters purchased through the Char Bazaar will also count towards the badge requirements for Master Class aswell as Extended Master Class.
+* {{Anchor|note2}}** On {{OfficialNewsArchive|6180|June 14, 2021}}, CipSoft announced the Sunset of tournaments because they did not manage to catch the interest of a larger part of the community.
+−	
+{{Client Features}}

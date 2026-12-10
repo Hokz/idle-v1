@@ -1,0 +1,16 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Carnage
+| type          = Major
+| cost          = 600 / 900 / 3000
+| effect        = Killing a monster has 10% / 20% / 22% chance to deal Physical Damage equal to 15% of its maximum health to all monsters in a small radius.
+| implemented   = 14.10.4e0c16
+| notes         = * The effect radius of this charm will hit all nondiagonal squares around the killed creature, similarly to an Explosion Rune or a Berserk without diagonals.
+* Damage is limited up to 6 times the character level.
+* Creatures killed due to Carnage damage have no chance to trigger another instance of Carnage effect.
+* Charm only has a chance of working if the character with the charm activated makes the actual last hit to the selected creature.
+** Additionally, last hits performed by summons or Familiars of a player using this charm will not have a chance of triggering this charm's effect.
+* This charm does not trigger when killing a summon of a creature (i.e a Fire Elemental summoned by a Demon).
+* Unlike Wound, the damage from this charm is reduced by creatures' armor, however its damage {{OfficialNewsArchive|8610|is not increased with physical pierce}}.
+| history       = 
+| status        = active
+}}

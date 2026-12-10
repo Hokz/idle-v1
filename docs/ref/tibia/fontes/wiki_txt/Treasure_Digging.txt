@@ -1,0 +1,9 @@
+You can dig for treasures in the dry deserts of Ankrahmun and in the Treasure Island.
+To dig, you'll need a shovel or a light shovel, and some adventorious in your heart! 
+{{CreatureList|type=List/Sorted|caption=Creatures that can be dug up
+ |Scarab
+ |Scorpion
+}}
+{{ItemList|type=Loot|caption=Loot Items
+ |Scarab Coin
+}}

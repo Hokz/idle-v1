@@ -1,0 +1,45 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 13.20.13560
+| seealso        = 
+}}
+Bakragore's Burden is a special mechanic that can be applied previously to fighting Bakragore, by making sacrifices of his children's essences. Defeating Bakragore while suffering from his burden is the only way to have a chance at looting special Grand Sanguine versions of the Sanguine Set weapons. They are brimming with Sanguine Power Augments, which gives them an edge over the regular ones. The higher the burden stage, the higher the chance to:
+* loot a Sanguine Set's item from Bakragore
+* loot a special Grand Sanguine version of these items
+* loot better versions of Promotion Scrolls
+== Obtaining Essences ==
+When players fight Bakragore's progeny while under the influence of its final taint, there is a chance to drop {{ilink|The Essence of Murcion}} The Essence of Murcion, {{ilink|The Essence of Vemiath}} The Essence of Vemiath, {{ilink|The Essence of Ichgahal}} The Essence of Ichgahal, and {{ilink|The Essence of Chagorz}} The Essence of Chagorz. These can be used by characters, consuming them and "imbuing" the character with its power. 
+== Sacrificing Essences ==
+When pulling the lever to fight Bakragore while each team member bears four Bakragore's Taints plus the final taint, the team will arrive in a special antechamber, which is another lever room. There, players will have 3 minutes to prepare ({{Sound|You have only 3 minutes to prepare for the fight. To reset your sacrifice you will have to leave this room and reenter!}}). Essence Devourers can be found in this chamber, and characters that have previously consumed essences can use these devourers to sacrifice their essences, thereby inflicting Bakragore's Burden upon the next fight ({{Sound|The difficulty of the upcoming battle has increased!}}).
+]]
+* In the antechamber, one devourer for each essence type will be available: {{ilink|Essence Devourer (Vemiath)}} {{ilink|Essence Devourer (Murcion)}} {{ilink|Essence Devourer (Ichgahal)}} {{ilink|Essence Devourer (Chagorz)}}
+* Using them sacrifices a player's essence, charging the devourers up: {{ilink|Charged Essence Devourer (Vemiath)}} {{ilink|Charged Essence Devourer (Murcion)}} {{ilink|Charged Essence Devourer (Ichgahal)}} {{ilink|Charged Essence Devourer (Chagorz)}}
+Sacrificed essences only inflict a burden for the next Bakragore fight, and this burden is taken away at the end, regardless of the outcome of the battle (success or failure). Players need to gather and sacrifice further essences if they want to fight with the burden active again.
+=== Outcome of Sacrifices ===
+Each sacrifice will increase the impact of Bakragore's Burden, raising both the difficulty and the rewards of the team's next fight against Bakragore. There are four stages, one for each essence sacrificed:
+{{{!}}class="wikitable" style="text-align: center;"
+{{!}}-
+! Bakragore's Burden !! Stage 1 !! Stage 2 !! Stage 3 !! Stage 4
+{{!}}-
+! Reduced damage dealt
+{{!}} 10% {{!}}{{!}} 20% {{!}}{{!}} 30% {{!}}{{!}} 40%
+{{!}}-
+! Increased damage taken
+{{!}} 25% {{!}}{{!}} 50% {{!}}{{!}} 75% {{!}}{{!}} 100%
+{{!}}-
+! Additional loot
+{{!}} 5% {{!}}{{!}} 15% {{!}}{{!}} 35% {{!}}{{!}} 75%
+{{!}}-
+! Additional experience
+{{!}} 15% {{!}}{{!}} 45% {{!}}{{!}} 105% {{!}}{{!}} 225%
+{{!}}}
+Additionally, for each sacrificed essence, one Elder Bloodjaw will be replaced with one echo of a Bakragore's progeny:
+{|
+|-
+| {{Item Tile|Echo of Chagorz}} || {{Item Tile|Echo of Murcion}} || {{Item Tile|Echo of Ichgahal}} || {{Item Tile|Echo of Vemiath}}
+|}
+After being killed, an Elder Bloodjaw will respawn in the room to replace them. These echoes are not as strong as their real versions, but each one has a separate set of skills and are still strong minions, making the fight even harder because:
+* they do not interact with the tracks left on the ground by players or the boss, including the Rotten Charge
+* they will get in the way of executing the mechanic with an Elder Bloodjaw
+* they will not be removed from the room together with the Elder Bloodjaws
+== Extracting Essences ==
+In the same antechamber, when a character has already been imbued with an essence previously, they can click the respective {{ilink|Essence Extractor}} Essence Extractor in the room to extract the essence from the character and put it back to their backpack.

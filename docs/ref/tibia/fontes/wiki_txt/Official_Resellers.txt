@@ -1,0 +1,141 @@
+Alternatively to buying Premium time or an extra service via Tibia.com, there is also the possibility of buying these services through official resellers. Currently you can buy these services via resellers:
+*Change a characters sex.
+*Change a characters name
+*Change an accounts name
+*Character World Transfer
+*New Recovery Key
+*Premium time
+{| class="wikitable sortable" style="text-align: center;"
+!Name
+!E-mail
+!Website
+!Countries
+!30 days price
+!30 days price (&euro;)
+!Difference with &euro; 8.65
+|-
+| Chilepaccs
+| contacto@chilepaccs.com
+| 
+| Chile 
+| $ 6500.00
+| 8.85 xe
+|{{#expr:((8.85/8.65)*100)-100 round 2}}%
+|-
+| Etien
+| 
+| 
+| BoliviaChileMexicoPeruVenezuela 
+|
+|
+|
+|-
+| G2A.com
+| office@gatearena.com
+| 
+| Poland 
+| 44.33 zł
+| 10.45 xe
+| {{#expr:((10.45/8.65)*100)-100 round 2}}%
+|-
+| G4L.pl
+| sklep@g4l.pl
+| 
+| Poland 
+| 41.90 zł
+| 9.88 xe
+| {{#expr:((9.88/8.65)*100)-100 round 2}}%
+|-
+| J&M CONSULTING, INC
+| 
+| 
+| CanadaGermanyFranceUnited KingdomPolandUnited States 
+| US$ 10.49
+| 9.03 xe
+| {{#expr:((9.03/8.65)*100)-100 round 2}}%
+|-
+| Jay NET Przemyslaw Chylinski
+| jaychyl@gmail.com
+| 
+| Poland 
+| 41.00 zł
+| 9.67 xe
+| {{#expr:((9.67/8.65)*100)-100 round 2}}%
+|-
+| KeyChe.com
+| hello@keyche.com
+| 
+| SpainUnited KingdomPolandPortugalSweden 
+| &euro; 8.99
+| 8.99
+| {{#expr:((8.99/8.65)*100)-100 round 2}}%
+|-
+| MoreGameCodes
+| support@moregamecodes.com
+| 
+| AustraliaCanadaUnited KingdomMexicoUnited States 
+| US$ 13.90
+| 11.97 xe
+| {{#expr:((11.97/8.65)*100)-100 round 2}}%
+|-
+| One Card Inc.
+| 
+| 
+| BahrainAlgeriaEgyptSaudi Arabia 
+|
+|
+|
+|-
+| ProKey Zajac, Drewnowski Spolka Jawna
+| zachej@gmail.com
+| 
+| Poland 
+| 41.20 zł
+| 9.72 xe
+| {{#expr:((9.72/8.65)*100)-100 round 2}}%
+|-
+| Tibia Mexico
+| contacto@tibiamexico.com.mx
+| 
+| SpainMexicoPanamaPeruUnited States 
+| $ 200.00
+| 9.05 xe
+| {{#expr:((9.05/8.65)*100)-100 round 2}}%
+|-
+| TibiaLatino
+| soporte@tibialatino.org
+| 
+| BoliviaMexicoVenezuela 
+| 
+|
+|
+|-
+| Tibiaplanet
+| contacto@tibiaplanet.com
+| 
+| Mexico 
+| $ 200.00
+| 9.05 xe
+| {{#expr:((9.05/8.65)*100)-100 round 2}}%
+|-
+| TibiaPraTodos
+| tibiapratodos@hotmail.com
+| 
+| ArgentinaChileMexico 
+| R$ 33.00
+| 8.75 xe
+| {{#expr:((8.75/8.65)*100)-100 round 2}}%
+|-
+| Tibiaservice.cl
+| ventas@tibiaservice.cl
+| 
+| Chile 
+| $ 7500.00
+| 10.21 xe
+|{{#expr:((10.21/8.65)*100)-100 round 2}}%
+|}
+Note: The price of premium time purchased via Tibia.com is &euro; 8.651. The prices shown in the above table may differ depending on the exchange rate of currencies, it was last updated November 06, 2017.
+{{seealso|Premium Account|usage=article}}
+== External Links ==
+*Official resellers page
+*Universal Currency Converter

@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Demon Presence
+| actualname    = Powerful Demon Presence
+| prefix        = Powerful
+| type          = Demon Presence
+| category      = Holy Damage
+| effect        = {{Imbuement Effect/Demon Presence|15%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Cultish Robe: 25, Cultish Mask: 25, Hellspawn Tail: 20
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating The Time Guardian during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Demon Presence Scroll}}{{Ilink|Powerful Demon Presence Scroll}}
+}}

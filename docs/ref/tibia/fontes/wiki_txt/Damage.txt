@@ -1,0 +1,110 @@
+Damage is applied when players or creatures are hit by attacks, causing the loss of Hitpoints (or Mana when protected by Magic Shield or an Energy Ring). Sources include weapon attacks, spells, runes, or environmental hazards like quest or boss mechanics. Understanding how damage is delivered and mitigated helps players choose optimal armor, shielding, and combat strategies.
+== Overview ==
+There are three main categories of damage:
+* {{Icon|Physical}} Physical Damage: usually from melee attacks and Distance Weapons, but also from certain runes and spells.
+* {{Icon|Magic Level}} Magical Damage: caused by most offensive spells and many runes.
+* {{Icon|Agony}} Agony Damage: more rare, unmitigable ("true damage").
+== Blocking and Mitigation ==
+* Shielding (block): some physical damage can be partially or completely blocked by a target’s Shielding. Magical damage cannot be blocked.
+* Armor: always reduces physical damage. Magical damage is unaffected by armor.
+* Mana protection: when Magic Shield or an Energy Ring is active, incoming damage is converted into mana loss instead.
+* Immunities: many creatures are immune to certain types of magical or physical damage. Examples immune to physical damage include Ghost, Pirate Ghost, Spectre, Phantasm, and Dipthrah. Some creatures are immune to all damage types, like The Librarian.
+== Special Cases ==
+Most offensive spells and runes deal magical damage. Exceptions that deal physical damage include the Explosion Runes and spells such as Physical Strike. Some runes and spells apply additional effects, such as Life Drain, Poison, or Agony.
+== Damage Colors ==
+Each damage type appears with a distinct color in the game client, allowing quick identification. While Magic Shield or an Energy Ring is active, damage transferred to mana will use the mana/mana-drain color.
+{| class="wikitable sortable" style="text-align:center;
+|-
+! Color
+! Icon
+! Type
+! style="width:120px;" | Reduced by Armor
+! style="width:120px;" | Can Be Dealt by Players
+! Notes
+|-
+| Red
+| {{Icon|Physical}}
+| Physical Damage
+| {{Yes No|yes}}
+| {{Yes No|yes}}
+| Standard damage type from most weapon attacks.
+|-
+| Green
+| {{Icon|Earth}}
+| Earth Damage
+| {{Yes No|no}}
+| {{Yes No|yes}}
+| 
+|-
+| Orange
+| {{Icon|Fire}}
+| Fire Damage
+| {{Yes No|no}}
+| {{Yes No|yes}}
+| 
+|-
+| Purple
+| {{Icon|Energy}}
+| Energy Damage
+| {{Yes No|no}}
+| {{Yes No|yes}}
+| 
+|-
+| Sea Blue
+| {{Icon|Ice}}
+| Ice Damage
+| {{Yes No|no}}
+| {{Yes No|yes}}
+| 
+|-
+| Dark Red
+| {{Icon|Death}}
+| Death Damage
+| {{Yes No|no}}
+| {{Yes No|yes}}
+| 
+|-
+| Yellow
+| {{Icon|Holy}}
+| Holy Damage
+| {{Yes No|no}}
+| {{Yes No|yes}}
+| 
+|-
+| Cyan
+| {{Icon|Drown}}
+| Drown Damage
+| {{Yes No|no}}
+| {{Yes No|no}}
+| Usually caused by environmental hazards or aquatic creatures; not normally usable by players.
+|-
+| Blue
+| {{Icon|Mana Drain}}
+| Mana Drain
+| {{Yes No|no}}
+| {{Yes No|no}}
+| Indicates loss of mana, including when Magic Shield or Energy Ring absorbs damage.
+|-
+| Red
+| {{Icon|Life Drain}}
+| Life Drain
+| {{Yes No|no}}
+| {{Yes No|no}}
+| Removes hitpoints and often transfers them to the attacker.
+|-
+| Brown
+| {{Icon|Agony}}
+| Agony Damage
+| {{Yes No|no}}
+| {{Yes No|no}}
+| Can not be mitigated or reduced.
+|}
+== See Also ==
+* Physical Damage
+* Magical Damage
+* Magic Shield
+* Shielding
+* Creatures Immune to all Damage Types
+* Damage Types
+{{Damage Types}}
+{{Combat}}

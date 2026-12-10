@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Quara Scale
+| actualname    = Intricate Quara Scale
+| prefix        = Intricate
+| type          = Quara Scale
+| category      = Ice Damage
+| effect        = {{Imbuement Effect/Quara Scale|8%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Winter Wolf Fur: 25, Thick Fur: 15
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Quara Scale Scroll}}{{Ilink|Intricate Quara Scale Scroll}}
+}}

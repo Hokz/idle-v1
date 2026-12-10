@@ -1,0 +1,25 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Tibia Coins
+| actualname    = Tibia coins
+| plural        = Tibia coins
+| itemid        = 22118
+| objectclass   = Household Items
+| primarytype   = Valuables
+| flavortext    = Tibia Coins are needed to shop exclusive products in the Store, including fabulous mounts, classy outfits, a Name Change or even Premium Time.
+| implemented   = 10.80
+| immobile      = no
+| walkable      = yes
+| pickupable    = yes
+| weight        = 0.00
+| stackable     = yes
+| marketable    = yes
+| droppedby     = {{Dropped By|}}
+| value         = Negotiable
+| npcvalue      = 0
+| npcprice      = 0
+| buyfrom       = --
+| sellto        = --
+| notes         = You can exchange them for Premium Time, Extra Services (Sex Change, Name Change, World Transfer and Express World Transfer), Blessings, Potions, Runes, Mounts, Outfits, House Equipment, XP Boost and Useful Things (Charm Expansion Offer, Instant Reward Access, Prey Bonus Reroll, Permanent Prey Slot, Gold Pouch, Gold Converter and Temple Teleport) via the Store. They can be traded with other players via the Market. Once bought, they are available to all characters of the same account no matter the Game World and it's also possible to transfer them to any player anywhere. Tibia Coins are therefore the only items which can cross server boundaries. They are also only items for which free players can place 'buy'-offers in the market and the only items to hold a Market category of their own. 
+After 3 years an account hasn't been used, all Tibia Coins on it are deleted. Several emails are sent beforehand to the account's email address warning inactive players about this procedure. A single login before the 3 years are over will prevent the deletion of the Tibia Coins.
+Note: Two asterisks (**) after a payment method name indicate that Tibia Coins bought with this service will only become transferable 6 months after their purchase. These methods include BoaCompra Gold, Boku (appears as Mobile Payment on the Webshop), Boleto Bancário and PagSeguro. Depending on the country, Credit/Debit Card and/or PayPal may also sell temporarily untransferable Tibia Coins, so pay attention to the asterisks.
+}}

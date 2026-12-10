@@ -1,0 +1,95 @@
+In Tibia besides killing frenzy of hundreds of innocent orcs, dragons and demons each login day, exists also elements of roleplaying in some player's works. Here you can cook your breakfast and take it on a long expeditions, but be aware of hungry thieves!
+== Baking Bread ==
+To cook bread you need wheat, first, harvest wheat at a wheat field. You can harvest wheat by cutting it with a scythe.
+After attaining wheat, find a millstone (usually around farms) and grind it into flour.
+Bring the flour to a portable containment of water, such as a trough or a bucket &mdash; the latter is usually preferred as buckets are portable.
+You can collect water by using the container on a body of water, or a well.
+Having dampened the flour, you should now have a lump of dough. Put this on an oven or another heat source (such as a coal basin) to bake the bread.
+{{Ilink|Scythe}}+{{Ilink|Wheat}}={{Ilink|Bunch of Wheat}}
+{{Ilink|Bunch of Wheat}}+={{Ilink|Flour}}
+{{Ilink|Flour}}+{{Ilink|Water}}={{Ilink|Lump of Dough}}
+{{Ilink|Lump of Dough}}+{{Ilink|Oven}}={{Ilink|Bread}}
+== Baking Garlic Bread ==
+To cook bread you need wheat, first, harvest wheat at a wheat field. You can harvest wheat by cutting it with a scythe.
+After attaining wheat, find a millstone (usually around farms) and grind it into flour.
+For this special bread you will need a Special Flask of Holy Water, use the Flour on the Holy Water.
+Having dampened the flour, you should now have a lump of holy water dough. Use this special dough on a Bulb of Garlic. Then put the lump of garlic dough on an oven or another heat source (such as a coal basin) to bake this bread.
+{{Ilink|Flour}}+{{Ilink|Special Flask (Holy Water)}}={{Ilink|Lump of Holy Water Dough}}
+{{Ilink|Lump of Holy Water Dough}}+{{Ilink|Bulb of Garlic}}={{Ilink|Lump of Garlic Dough}}
+{{Ilink|Lump of Garlic Dough}}+{{Ilink|Oven}}={{Ilink|Garlic Bread}}
+Item needed in the Blood Brothers Quest.
+== Baking a Cake ==
+To bake a cake you need 1oz of flour and a liquid container filled with milk. Use the milk on the flour to get lump of cake dough. Than just use it on some fire source like oven to get a tasty cake.
+{{Ilink|Flour}}+{{Ilink|Milk}}={{Ilink|Lump of Cake Dough}}
+{{Ilink|Lump of Cake Dough}}+{{Ilink|Oven}}={{Ilink|Cake}}
+=== Decorating a Cake (Creates a Cake (Decorated)) ===
+To make the decorated cake {{Ilink|Cake (Decorated)}} you need a cake {{Ilink|Cake}}, a kitchen knife {{Ilink|Kitchen Knife}} and a fruit like red apple {{Ilink|Red Apple}} or Blueberry {{Ilink|Blueberry}} (check table below). Use the knife on the fruit while having cake in backpack to get a decorated cake.
+==== Adding a Candle (Creates a Party Cake) ====
+To make a party cake {{Ilink|Party Cake}} you need a decorated cake {{Ilink|Cake (Decorated)}} and a candlestick {{Ilink|Candlestick}}. Just put the cake on a surface and drop a candle on it, and make a wish!
+== Baking Chocolate Cake ==
+To make the chocolate cake you need to use a lump of cake dough on bar of chocolate to get a lump of chocolate dough. Than just use it on some fire source like oven to get a delicious chocolate cake.
+{{Ilink|Flour}}+{{Ilink|Milk}}={{Ilink|Lump of Cake Dough}}
+{{Ilink|Lump of Cake Dough}}+{{Ilink|Bar of Chocolate}}={{Ilink|Lump of Chocolate Dough}}
+{{Ilink|Lump of Chocolate Dough}}+{{Ilink|Oven}}={{Ilink|Chocolate Cake}}
+== Baking Cookies ==
+To make the cookies you need to put a Lump of Dough on baking tray to make baking tray with cookie dough. Filled baking tray put as normal at some oven to get 12 finger licking cookies.
+{{Ilink|Flour}}+{{Ilink|Milk}}={{Ilink|Lump of Cake Dough}}
+{{Ilink|Lump of Cake Dough}}+{{Ilink|Baking Tray}}={{Ilink|Baking Tray (with Dough)}}
+{{Ilink|Baking Tray (with Dough)}}+{{Ilink|Oven}}={{Ilink|Cookie}}
+== Baking Garlic Cookies ==
+To bake garlic cookies, you will need to use Flour on a Special Flask of Holy Water. Having dampened the flour, you should now have a lump of holy water dough. Use this special dough on a Bulb of Garlic. Then use the lump of garlic dough on a Baking Tray and then the Baking Tray with Garlic Dough on the Oven to make to get 12 garlic cookies.
+{{Ilink|Flour}}+{{Ilink|Special Flask (Holy Water)}}={{Ilink|Lump of Holy Water Dough}}
+{{Ilink|Lump of Holy Water Dough}}+{{Ilink|Bulb of Garlic}}={{Ilink|Lump of Garlic Dough}}
+{{Ilink|Lump of Garlic Dough}}+{{Ilink|Baking Tray}}={{Ilink|Baking Tray (with Garlic Dough)}}
+{{Ilink|Baking Tray (with Garlic Dough)}}+{{Ilink|Oven}}={{Ilink|Garlic Cookie}}
+Garlic Cookies are used in the Blood Brothers Quest.
+== Baking Gingerbreadman ==
+To make the gingerbreadman {{Ilink|Gingerbreadman}} you have to learn the recipe {{Ilink|Gingerbread Recipe}}. After that you can use lump of cake dough {{Ilink|Lump of Cake Dough}} on an oven at the Christmas Bakery located in Vega under Santa's house.
+== Cooking with Jean Pierre ==
+During August players can cook several special dishes along with Jean Pierre. See Hot Cuisine Quest.
+== Making Fruit Juice ==
+To make fruit juice you will need an empty Vial {{Ilink|Vial}}, a Juice Squeezer and a fruit of your choice (e.g Red Apple {{Ilink|Red Apple}}, check table below). While having the vial in your inventory, use the juice squeezer on the fruit, and there you have it.
+{{Ilink|Red Apple}}+{{Ilink|Juice Squeezer}}={{Ilink|Fruit Juice}}
+== Fruits for Decorated Cake and Fruit Juice ==
+The following fruits may be used to decorate Cakes and make Fruit Juice.
+{| class="wikitable" style="text-align:center;"
+!Fruit !! Decorated Cake !! Fruit Juice
+|-
+|Banana || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Blueberry || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Cherry || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Coconut || {{Yes No|no}} || {{Yes No|yes}}
+|-
+|Fresh Fruit || {{Yes No|no}} || {{Yes No|no}}
+|-
+|Grapes || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Lemon || {{Yes No|no}} || {{Yes No|yes}}
+|-
+|Mango || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Melon || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Orange || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Pear || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Pineapple || {{Yes No|no}} || {{Yes No|no}}
+|-
+|Plum || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Prickly Pear || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Pumpkin || {{Yes No|no}} || {{Yes No|no}}
+|-
+|Raspberry || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Red Apple || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Strawberry || {{Yes No|yes}} || {{Yes No|yes}}
+|-
+|Sun Fruit || {{Yes No|no}} || {{Yes No|no}}
+|}

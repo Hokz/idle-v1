@@ -1,0 +1,2264 @@
+{
+ "slots": [
+  {
+   "id": 1,
+   "name": "SLOT_GREEN_200",
+   "domain": "Green",
+   "capacity": 200,
+   "adj": {
+    "min_points": 375,
+    "needs": [
+     "SLOT_GREEN_TOP_150",
+     "SLOT_GREEN_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto",
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Passiva: Battle Instinct"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto",
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Passiva: Positional Tactics"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto",
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Passiva: Runic Mastery"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto",
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Passiva: Healing Link"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto",
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Passiva: Guiding Presence"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 2,
+   "name": "SLOT_GREEN_TOP_150",
+   "domain": "Green",
+   "capacity": 150,
+   "adj": {
+    "min_points": 225,
+    "needs": [
+     "SLOT_GREEN_TOP_100",
+     "SLOT_GREEN_MIDDLE_100",
+     "SLOT_GREEN_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 3,
+   "name": "SLOT_GREEN_TOP_100",
+   "domain": "Green",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_RED_TOP_100",
+     "SLOT_GREEN_TOP_75",
+     "SLOT_GREEN_MIDDLE_100",
+     "SLOT_GREEN_MIDDLE_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 4,
+   "name": "SLOT_RED_TOP_100",
+   "domain": "Red",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_RED_TOP_75",
+     "SLOT_GREEN_TOP_100",
+     "SLOT_RED_MIDDLE_100",
+     "SLOT_RED_TOP_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Skill melee +1"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Skill distance +1"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Skill magic +1"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Skill magic +1"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Skill fist +1"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 5,
+   "name": "SLOT_RED_TOP_150",
+   "domain": "Red",
+   "capacity": 150,
+   "adj": {
+    "min_points": 225,
+    "needs": [
+     "SLOT_RED_TOP_100",
+     "SLOT_RED_MIDDLE_100",
+     "SLOT_RED_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 6,
+   "name": "SLOT_RED_200",
+   "domain": "Red",
+   "capacity": 200,
+   "adj": {
+    "min_points": 375,
+    "needs": [
+     "SLOT_RED_TOP_150",
+     "SLOT_RED_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto",
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Augment: Front Sweep"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto",
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Augment: Sharpshooter"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto",
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Augment: Focus Spells"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto",
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Augment: Strong Ice Wave"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto",
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Sweeping Takedown"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 7,
+   "name": "SLOT_GREEN_BOTTOM_150",
+   "domain": "Green",
+   "capacity": 150,
+   "adj": {
+    "min_points": 225,
+    "needs": [
+     "SLOT_GREEN_MIDDLE_100",
+     "SLOT_GREEN_BOTTOM_100",
+     "SLOT_GREEN_TOP_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 8,
+   "name": "SLOT_GREEN_MIDDLE_100",
+   "domain": "Green",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_GREEN_TOP_100",
+     "SLOT_GREEN_TOP_75",
+     "SLOT_GREEN_BOTTOM_75",
+     "SLOT_GREEN_BOTTOM_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto"
+     ],
+     "conv": [
+      "Augment: Groundshaker"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Strong Ethereal Spear"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Augment: Special Spells"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Augment: Mass Healing"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Mass Spirit Mend"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 9,
+   "name": "SLOT_GREEN_TOP_75",
+   "domain": "Green",
+   "capacity": 75,
+   "adj": {
+    "min_points": 50,
+    "needs": [
+     "SLOT_GREEN_50",
+     "SLOT_RED_TOP_75",
+     "SLOT_GREEN_BOTTOM_75",
+     "SLOT_GREEN_MIDDLE_100",
+     "SLOT_GREEN_TOP_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 10,
+   "name": "SLOT_RED_TOP_75",
+   "domain": "Red",
+   "capacity": 75,
+   "adj": {
+    "min_points": 50,
+    "needs": [
+     "SLOT_RED_50",
+     "SLOT_GREEN_TOP_75",
+     "SLOT_RED_TOP_100",
+     "SLOT_RED_MIDDLE_100",
+     "SLOT_RED_BOTTOM_75"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Capacidade +4 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 11,
+   "name": "SLOT_RED_MIDDLE_100",
+   "domain": "Red",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_RED_TOP_75",
+     "SLOT_RED_BOTTOM_75",
+     "SLOT_RED_BOTTOM_100",
+     "SLOT_RED_TOP_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Augment: Chivalrous Challenge"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Augment: Divine Dazzle"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Augment: Death Echo"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Augment: Nature's Embrace"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Mystic Repulse"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 12,
+   "name": "SLOT_RED_BOTTOM_150",
+   "domain": "Red",
+   "capacity": 150,
+   "adj": {
+    "min_points": 225,
+    "needs": [
+     "SLOT_RED_MIDDLE_100",
+     "SLOT_RED_BOTTOM_100",
+     "SLOT_RED_TOP_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 13,
+   "name": "SLOT_GREEN_BOTTOM_100",
+   "domain": "Green",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_GREEN_MIDDLE_100",
+     "SLOT_GREEN_BOTTOM_75",
+     "SLOT_BLUE_TOP_100",
+     "SLOT_GREEN_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto"
+     ],
+     "conv": [
+      "Augment: Intense Wound Cleansing"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Swift Foot"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Augment: Energy Wave"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Augment: Terra Wave"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Chained Penance"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 14,
+   "name": "SLOT_GREEN_BOTTOM_75",
+   "domain": "Green",
+   "capacity": 75,
+   "adj": {
+    "min_points": 50,
+    "needs": [
+     "SLOT_GREEN_50",
+     "SLOT_BLUE_TOP_75",
+     "SLOT_GREEN_MIDDLE_100",
+     "SLOT_GREEN_BOTTOM_100",
+     "SLOT_GREEN_TOP_75"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Skill melee +1"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Skill distance +1"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Skill magic +1"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Skill magic +1"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Skill fist +1"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 15,
+   "name": "SLOT_GREEN_50",
+   "domain": "Green",
+   "capacity": 50,
+   "adj": {
+    "min_points": 0,
+    "needs": [],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Capacidade +4 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Green)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 16,
+   "name": "SLOT_RED_50",
+   "domain": "Red",
+   "capacity": 50,
+   "adj": {
+    "min_points": 0,
+    "needs": [],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Fierce Berserk"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Divine Caldera"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Great Fire Wave"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Heal Friend"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Flurry of Blows"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 17,
+   "name": "SLOT_RED_BOTTOM_75",
+   "domain": "Red",
+   "capacity": 75,
+   "adj": {
+    "min_points": 50,
+    "needs": [
+     "SLOT_RED_50",
+     "SLOT_PURPLE_TOP_75",
+     "SLOT_RED_BOTTOM_100",
+     "SLOT_RED_MIDDLE_100",
+     "SLOT_RED_TOP_75"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Capacidade +4 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 18,
+   "name": "SLOT_RED_BOTTOM_100",
+   "domain": "Red",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_RED_BOTTOM_75",
+     "SLOT_PURPLE_TOP_100",
+     "SLOT_RED_MIDDLE_100",
+     "SLOT_RED_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Red)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 19,
+   "name": "SLOT_BLUE_TOP_100",
+   "domain": "Blue",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_BLUE_TOP_75",
+     "SLOT_GREEN_BOTTOM_100",
+     "SLOT_BLUE_MIDDLE_100",
+     "SLOT_BLUE_TOP_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 20,
+   "name": "SLOT_BLUE_TOP_75",
+   "domain": "Blue",
+   "capacity": 75,
+   "adj": {
+    "min_points": 50,
+    "needs": [
+     "SLOT_BLUE_50",
+     "SLOT_GREEN_BOTTOM_75",
+     "SLOT_BLUE_BOTTOM_75",
+     "SLOT_BLUE_MIDDLE_100",
+     "SLOT_BLUE_TOP_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 21,
+   "name": "SLOT_BLUE_50",
+   "domain": "Blue",
+   "capacity": 50,
+   "adj": {
+    "min_points": 0,
+    "needs": [],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Augment: Front Sweep"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Augment: Sharpshooter"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Augment: Focus Spells"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Augment: Strong Ice Wave"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Sweeping Takedown"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 22,
+   "name": "SLOT_PURPLE_50",
+   "domain": "Purple",
+   "capacity": 50,
+   "adj": {
+    "min_points": 0,
+    "needs": [],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 23,
+   "name": "SLOT_PURPLE_TOP_75",
+   "domain": "Purple",
+   "capacity": 75,
+   "adj": {
+    "min_points": 50,
+    "needs": [
+     "SLOT_PURPLE_50",
+     "SLOT_RED_BOTTOM_75",
+     "SLOT_PURPLE_BOTTOM_75",
+     "SLOT_PURPLE_MIDDLE_100",
+     "SLOT_PURPLE_TOP_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill melee +1"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill distance +1"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill magic +1"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill magic +1"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill fist +1"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 24,
+   "name": "SLOT_PURPLE_TOP_100",
+   "domain": "Purple",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_PURPLE_TOP_75",
+     "SLOT_RED_BOTTOM_100",
+     "SLOT_PURPLE_MIDDLE_100",
+     "SLOT_PURPLE_TOP_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Augment: Groundshaker"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Capacidade +4 por ponto"
+     ],
+     "conv": [
+      "Augment: Strong Ethereal Spear"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Special Spells"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Mass Healing"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Augment: Mass Spirit Mend"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 25,
+   "name": "SLOT_BLUE_TOP_150",
+   "domain": "Blue",
+   "capacity": 150,
+   "adj": {
+    "min_points": 225,
+    "needs": [
+     "SLOT_BLUE_MIDDLE_100",
+     "SLOT_BLUE_TOP_100",
+     "SLOT_BLUE_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Capacidade +4 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 26,
+   "name": "SLOT_BLUE_MIDDLE_100",
+   "domain": "Blue",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_BLUE_TOP_75",
+     "SLOT_BLUE_BOTTOM_75",
+     "SLOT_BLUE_BOTTOM_100",
+     "SLOT_BLUE_TOP_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Chivalrous Challenge"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Divine Dazzle"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Death Echo"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Nature's Embrace"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Augment: Mystic Repulse"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 27,
+   "name": "SLOT_BLUE_BOTTOM_75",
+   "domain": "Blue",
+   "capacity": 75,
+   "adj": {
+    "min_points": 50,
+    "needs": [
+     "SLOT_BLUE_50",
+     "SLOT_PURPLE_BOTTOM_75",
+     "SLOT_BLUE_TOP_75",
+     "SLOT_BLUE_MIDDLE_100",
+     "SLOT_BLUE_BOTTOM_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 28,
+   "name": "SLOT_PURPLE_BOTTOM_75",
+   "domain": "Purple",
+   "capacity": 75,
+   "adj": {
+    "min_points": 50,
+    "needs": [
+     "SLOT_PURPLE_50",
+     "SLOT_BLUE_BOTTOM_75",
+     "SLOT_PURPLE_TOP_75",
+     "SLOT_PURPLE_MIDDLE_100",
+     "SLOT_PURPLE_BOTTOM_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Mana Leech"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 29,
+   "name": "SLOT_PURPLE_MIDDLE_100",
+   "domain": "Purple",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_PURPLE_TOP_75",
+     "SLOT_PURPLE_BOTTOM_75",
+     "SLOT_PURPLE_BOTTOM_100",
+     "SLOT_PURPLE_TOP_100"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Augment: Intense Wound Cleansing"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Capacidade +4 por ponto"
+     ],
+     "conv": [
+      "Augment: Swift Foot"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Energy Wave"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Terra Wave"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Augment: Chained Penance"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 30,
+   "name": "SLOT_PURPLE_TOP_150",
+   "domain": "Purple",
+   "capacity": 150,
+   "adj": {
+    "min_points": 225,
+    "needs": [
+     "SLOT_PURPLE_MIDDLE_100",
+     "SLOT_PURPLE_TOP_100",
+     "SLOT_PURPLE_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 31,
+   "name": "SLOT_BLUE_200",
+   "domain": "Blue",
+   "capacity": 200,
+   "adj": {
+    "min_points": 375,
+    "needs": [
+     "SLOT_BLUE_TOP_150",
+     "SLOT_BLUE_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto",
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Augment: Fierce Berserk"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto",
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Augment: Divine Caldera"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto",
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Augment: Great Fire Wave"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto",
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Augment: Heal Friend"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto",
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Augment: Flurry of Blows"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 32,
+   "name": "SLOT_BLUE_BOTTOM_150",
+   "domain": "Blue",
+   "capacity": 150,
+   "adj": {
+    "min_points": 225,
+    "needs": [
+     "SLOT_BLUE_MIDDLE_100",
+     "SLOT_BLUE_BOTTOM_100",
+     "SLOT_BLUE_TOP_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Capacidade +4 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Blue)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 33,
+   "name": "SLOT_BLUE_BOTTOM_100",
+   "domain": "Blue",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_BLUE_BOTTOM_75",
+     "SLOT_PURPLE_BOTTOM_100",
+     "SLOT_BLUE_MIDDLE_100",
+     "SLOT_BLUE_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill melee +1"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill distance +1"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill magic +1"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill magic +1"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mitigação (multiplicador por ponto)"
+     ],
+     "conv": [
+      "Skill fist +1"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 34,
+   "name": "SLOT_PURPLE_BOTTOM_100",
+   "domain": "Purple",
+   "capacity": 100,
+   "adj": {
+    "min_points": 125,
+    "needs": [
+     "SLOT_PURPLE_BOTTOM_75",
+     "SLOT_BLUE_BOTTOM_100",
+     "SLOT_PURPLE_MIDDLE_100",
+     "SLOT_PURPLE_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Capacidade +4 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Capacidade +2 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Capacidade +5 por ponto"
+     ],
+     "conv": [
+      "Vessel Resonance (Purple)"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 35,
+   "name": "SLOT_PURPLE_BOTTOM_150",
+   "domain": "Purple",
+   "capacity": 150,
+   "adj": {
+    "min_points": 225,
+    "needs": [
+     "SLOT_PURPLE_MIDDLE_100",
+     "SLOT_PURPLE_BOTTOM_100",
+     "SLOT_PURPLE_TOP_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Life Leech"
+     ],
+     "other": []
+    }
+   }
+  },
+  {
+   "id": 36,
+   "name": "SLOT_PURPLE_200",
+   "domain": "Purple",
+   "capacity": 200,
+   "adj": {
+    "min_points": 375,
+    "needs": [
+     "SLOT_PURPLE_TOP_150",
+     "SLOT_PURPLE_BOTTOM_150"
+    ],
+    "start": false
+   },
+   "voc": {
+    "Knight": {
+     "ded": [
+      "HP +3 por ponto",
+      "Mana +1 por ponto"
+     ],
+     "conv": [
+      "Passiva: Battle Healing"
+     ],
+     "other": []
+    },
+    "Paladin": {
+     "ded": [
+      "HP +2 por ponto",
+      "Mana +3 por ponto"
+     ],
+     "conv": [
+      "Passiva: Ballistic Mastery"
+     ],
+     "other": []
+    },
+    "Sorcerer": {
+     "ded": [
+      "HP +1 por ponto",
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Passiva: Focus Mastery"
+     ],
+     "other": []
+    },
+    "Druid": {
+     "ded": [
+      "HP +1 por ponto",
+      "Mana +6 por ponto"
+     ],
+     "conv": [
+      "Passiva: Runic Mastery"
+     ],
+     "other": []
+    },
+    "Monk": {
+     "ded": [
+      "HP +2 por ponto",
+      "Mana +2 por ponto"
+     ],
+     "conv": [
+      "Passiva: Sanctuary"
+     ],
+     "other": []
+    }
+   }
+  }
+ ]
+}

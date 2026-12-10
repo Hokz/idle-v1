@@ -1,0 +1,48 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| name         = Augments
+| implemented  = 13.10.12852
+| image        = 
+| status       =
+| seealso      = Wheel of Destiny
+}}
+Augments are temporary modifications to spells a character has already learned. They were first introduced with the Winter Update 2022 and made available through the Wheel of Destiny. Later, the first items having augments were implemented with the Summer Update 2023 through the Sanguine Set weapons, with the bonuses provided by equipments stacking with the ones from the Wheel of Destiny.
+For augments that increase damage or healing, it was confirmed on {{OfficialNewsArchive|7880|May 17, 2024}} that the bonus is applied only on the respective base damage/healing of the affected spell.
+== Types of Augments ==
+There are six different types of Augments currently available:
+* Impact: Increases damage or healing of a spell by a certain percentage, but exact values are not disclosed by CipSoft. 
+** The first equipment to have it were the Sanguine Set weapons, with Strong and Powerful impacts providing approximately half and the same as the Wheel of Destiny's augments, respectively. It is assumed that the same is true for other equipment released after Summer Update 2023.
+* Critical extra damage: Increases the critical extra damage of a spell. If a character would not have any critical hit chance this augment would grant it to the specific spell.
+* Chain: Increases the amount of chains for chainspells.
+* Cooldown: Reduces the cooldown of a spell.
+* Life leech: Grants the spell additional Life Leech.
+* Mana leech: Grants the spell additional Mana Leech.
+== Items with Augments ==
+=== Weapons ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Weapons
+| category=Items with Augments
+| notcategory=Deprecated
+| notcategory=Unavailable
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+=== Body Equipment ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Body Equipment
+| category=Items with Augments
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+== References ==

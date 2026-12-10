@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Slash
+| actualname    = Basic Slash
+| prefix        = Basic
+| type          = Slash
+| category      = Sword Fighting
+| effect        = {{Imbuement Effect/Slash|1}}
+| slots         = helmets, swords
+| astralsources = Lion's Mane: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Slash Scroll}}{{Ilink|Basic Slash Scroll}}
+}}

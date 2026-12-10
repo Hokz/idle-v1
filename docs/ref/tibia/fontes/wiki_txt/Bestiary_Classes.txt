@@ -1,0 +1,383 @@
+The Bestiary, introduced in the Winter Update 2017, features several creature classes which differ a little bit from this wiki's creature classes. After fully unlocking all entries of one class you will get an according character title, which is semipermanent, that is, you will only lose it if a future update adds new creatures under the said unlocked class. To regain the title, it will only be necessary to fully unlock the new creatures, not the older ones.
+Also, the title Executioner is granted if all Bestiary classes are completed. It is lost and regained the same way for individual classes' titles, but with a lot more of effort involved, a true challenge for completionists.
+== Classes ==
+{| class="wikitable sortable full-width" style="text-align: center;"
+!Name!!Image!!Total Creatures!!Title
+|-
+|Amphibic
+| 
+| {{PAGESINCAT:Bestiary Amphibic Creatures}}
+| Coldblooded
+|-
+|Aquatic
+| 
+| {{PAGESINCAT:Bestiary Aquatic Creatures}}
+| Sea Bane
+|-
+|Bird
+| 
+| {{PAGESINCAT:Bestiary Bird Creatures}}
+| Death from Below
+|-
+|Construct
+| 
+| {{PAGESINCAT:Bestiary Construct Creatures}}
+| Handyman/Handywoman
+|-
+|Demon
+| 
+| {{PAGESINCAT:Bestiary Demon Creatures}}
+| Demonator
+|-
+|Dragon
+| 
+| {{PAGESINCAT:Bestiary Dragon Creatures}}
+| Dragonslayer
+|-
+|Elemental
+| 
+| {{PAGESINCAT:Bestiary Elemental Creatures}}
+| Elementalist
+|-
+|Extra Dimensional
+| 
+| {{PAGESINCAT:Bestiary Extra Dimensional Creatures}}
+| Interdimensional Destroyer
+|-
+|Fey
+| 
+| {{PAGESINCAT:Bestiary Fey Creatures}}
+| Fey Swatter
+|-
+|Giant
+| 
+| {{PAGESINCAT:Bestiary Giant Creatures}}
+| Tumbler
+|-
+|Human
+| 
+| {{PAGESINCAT:Bestiary Human Creatures}}
+| Manhunter/Manhuntress
+|-
+|Humanoid
+| 
+| {{PAGESINCAT:Bestiary Humanoid Creatures}}
+| Bipedantic
+|-
+|Inkborn
+| 
+| {{PAGESINCAT:Bestiary Inkborn Creatures}}
+| Ink Eraser
+|-
+|Lycanthrope
+| 
+| {{PAGESINCAT:Bestiary Lycanthrope Creatures}}
+| Blood Moon Hunter/Huntress
+|-
+|Magical
+| 
+| {{PAGESINCAT:Bestiary Magical Creatures}}
+| Master/Mistress of Illusion
+|-
+|Mammal
+| 
+| {{PAGESINCAT:Bestiary Mammal Creatures}}
+| Huntsman/Huntress
+|-
+|Plant|| 
+| {{PAGESINCAT:Bestiary Plant Creatures}}
+| Weedkiller
+|-
+|Reptile|| 
+| {{PAGESINCAT:Bestiary Reptile Creatures}}
+| Snake Charmer
+|-
+|Slime|| 
+| {{PAGESINCAT:Bestiary Slime Creatures}}
+| Ooze Blues
+|-
+|Undead
+| 
+| {{PAGESINCAT:Bestiary Undead Creatures}}
+| Ghosthunter/Ghosthuntress
+|-
+|Vermin
+| 
+| {{PAGESINCAT:Bestiary Vermin Creatures}}
+| Exterminator
+|}
+== Creatures ==
+=== Amphibic ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Amphibic Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Amphibic Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Aquatic ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Aquatic Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Aquatic Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Bird ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Bird Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Bird Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Construct ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Construct Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Construct Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Demon ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Demon Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Demon Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Dragon ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Dragon Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Dragon Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Elemental ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Elemental Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Elemental Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Extra Dimensional ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Extra Dimensional Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Extra Dimensional Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Fey ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Fey Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Fey Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Giant ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Giant Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Giant Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Human ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Human Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Human Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Humanoid ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Humanoid Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Humanoid Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Inkborn ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Inkborn Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Inkborn Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Lycanthrope ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Lycanthrope Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Lycanthrope Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Magical ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Magical Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Magical Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Mammal ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Mammal Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Mammal Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Plant ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Plant Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Plant Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Reptile ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Reptile Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Reptile Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Slime ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Slime Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Slime Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Undead ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Undead Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Undead Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+=== Vermin ===
+{{#dpl:
+| mode=userformat
+| category=Bestiary Vermin Creatures
+| include={Infobox Creature}:race_id
+| secseparators = 
+\n
+²{Creature Icon¦%TITLE%}²«br»%TITLE%
+| allowcachedresults = false
+| count={{PAGESINCAT:Bestiary Vermin Creatures}}
+| resultsheader= «div class="bestiary_flex_table"»
+| resultsfooter =«/div»
+}}
+{{seealso|Bestiary|Bestiary/Difficulties|Bestiary/Occurrences|usage=article}}

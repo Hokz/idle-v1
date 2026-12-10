@@ -1,0 +1,11 @@
+
+Vibrancy is a imbuement that can be applied to boots. It can give a chance to remove paralysis, and in PvP fights, it always deflects additional paralysis attacks if initially successful. For example, with this imbuement active, when you are already paralyzed and someone paralyzes you in PvP, there is a 50% chance that you’ll no longer be paralyzed.
+Three Vibrancy imbuements are available:
+#Basic Vibrancy
+#Intricate Vibrancy
+#Powerful Vibrancy
+The ability to apply the basic and intricate forms can be obtained in the Forgotten Knowledge Quest and the Powerful version by finishing The Dream Courts Quest.
+Related Astral Sources:
+*Wereboar Hooves
+*Crystallized Anger
+*Quill

@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Cloud Fabric
+| actualname    = Intricate Cloud Fabric
+| prefix        = Intricate
+| type          = Cloud Fabric
+| category      = Energy Damage
+| effect        = {{Imbuement Effect/Cloud Fabric|8%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Wyvern Talisman: 20, Crawler Head Plating: 15
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Cloud Fabric Scroll}}{{Ilink|Intricate Cloud Fabric Scroll}}
+}}

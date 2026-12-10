@@ -1,0 +1,17 @@
+A Recovery Key is a combination of numbers and letters that is attributed to your account after you register your account. This combination is asked in the Lost Account Interface in case you are hacked and lose access to your e-mail, and, if entered correctly, it instantly changes the e-mail attributed to the account.
+== Requesting a new recovery key ==
+If you lose your recovery key, you can request one for €5. A letter will be sent to the address that you provided into the account registration process with a confirmation key.
+Using this key in the lost account interface:
+# Go to account
+# Go to lost account
+# Enter one of the characters of your account name
+# Click "I need a new recovery key" (you won't see this option if your account wasn't registered)
+# Click "I have already received the letter with the confirmation key for a new recovery key"
+# Click "Yes, I would like to get a new recovery key"
+# Enter the key. This way you will get your new recovery key.
+The total process can take up to a month. Be careful, the confirmation key is only valid for a period of 180 days.
+=== Important ===
+* Write down this recovery key carefully.
+* Store it at a safe place! Do not save it on your computer!
+* You will not receive an email containing this recovery key.
+* You cannot use your confirmation key twice to get a new recovery key. If you lose this new recovery key you must request a new recovery letter for another fee.

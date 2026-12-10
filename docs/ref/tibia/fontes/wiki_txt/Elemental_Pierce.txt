@@ -1,0 +1,40 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.20.7a5cc9
+}}
+Elemental Pierce was introduced in the game with Winter Update 2025, initially available through the Weapon Proficiency of Crypt Set weapons. It increases the sensitivity of an enemy by a given percentage. It does not affect damage dealt by Charms.
+Along with its introduction, Tibiadrome potions, Ballistic Mastery, and Expose Weakness all had their values doubled and were updated to use the same rules.
+The following rules are applied for the calculations:
+* The increase is halved above sensitivities of 100% (rounded up).
+* Sensitivities of 0% can never be increased.
+* At most, it can double the sensitivity.
+{|class="wikitable" style="text-align: center;"
+|-
+! Monster Sensitivity !! Elemental Pierce !! Result
+|-
+| Holy 90% || Holy +6% || Holy 96%
+|-
+| Holy 104% || Holy +6% || Holy 107%
+|-
+| Holy 96% || Holy +8% || Holy 102%
+|-
+| Physical 4% || Physical +20% || Physical 8%
+|-
+| Ice 0% || Ice +20% || Ice 0%
+|}
+== List of Equipment ==
+=== Weapons ===
+{{#dpl:
+| mode=userformat
+| namespace=
+| category=Death Pierce Perk¦Earth Pierce Perk¦Energy Pierce Perk¦Fire Pierce Perk¦Holy Pierce Perk¦Ice Pierce Perk¦Physical Pierce Perk
+| table=class="wikitable sortable",title,1
+| tablerow=%%,%%
+| allowcachedresults=false
+| offset=0
+| include={Infobox Object}:name:weight:imbueslots:attack:defense:attrib:resist:vocrequired
+| table=width="100%" class="sortable wikitable",Name,,Weight,Slots,Atk,Def,Attributes,Resist,Vocations
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%
+| allowcachedresults=true
+}}
+== History ==
+* As announced on {{OfficialNewsArchive|8610|November 25, 2025}}, the patch updated it to stop working in combination with charms.

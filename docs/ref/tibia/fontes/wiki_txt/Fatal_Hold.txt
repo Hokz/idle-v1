@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Fatal Hold
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = Your attacks have a 30% / 45% / 60% chance to prevent creatures from fleeing due to low health for 30 seconds.
+| implemented   = 14.10.4e0c16
+| notes         = 
+| history       = * As announced on {{OfficialNewsArchive|8263|February 18, 2025}}, the patch made this charm not be affected by Charm Upgrade potions anymore.
+| status        = active
+}}

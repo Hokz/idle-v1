@@ -1,0 +1,37 @@
+A temple is a PZ (protection zone) where players are sent to when they have died or are teleported. Every major city has such a temple. Rookgaard's temple is the only one that's not a PZ, whereas the temple on the Plains of Havoc is the only temple at which players cannot respawn and cannot be teleported to. Apart from these 2 temples, all other temples are also Resting Areas. 
+Every major city's temple has a portal you can enter to set that city as your home city. When you die, you will instead be teleported to that city. One thing a smart player wants to keep in mind is to set the nearest city to their hunting area as their home, that way they are closer to their body if things go badly.
+In addition, every temple has an NPC that will heal players that are below 50 health. They also remove poison, burning, dazzle, freezing, electrification, drown, paralyzation and curse effects or any other similar status from players.
+Also, in many cities, you can find teleporters to Holy Shrines in temples.
+{| class="wikitable sortable"
+! City !! Cleric NPC !! Location 
+|-
+| Ab'Dendriel || Maealil || {{Mapper Coords|127.220|123.146|7|4|text=here}}
+|-
+| Ankrahmun || Rahkem || {{Mapper Coords|129.170|128.84|7|4|text=here}}
+|-
+| Carlin || Alia || {{Mapper Coords|126.103|124.38|7|4|text=here}}
+|-
+| Darashia || Kasmir || {{Mapper Coords|129.189|126.199|1|4|text=here}}
+|-
+| Edron || Amanda || {{Mapper Coords|129.186|124.70|8|4|text=here}}
+|-
+| Farmine || Prezil || {{Mapper Coords|129.1|123.34|11|4|text=here}}
+|-
+| Kazordoon || Ferus || {{Mapper Coords|127.138|124.166|11|4|text=here}}
+|-
+| Liberty Bay || Tyrias|| {{Mapper Coords|126.60|128.56|7|4|text=here}}
+|-
+| Port Hope || Brewster || {{Mapper Coords|127.83|127.233|7|4|text=here}}
+|-
+| Rathleton || Azalea || {{Mapper Coords|131.57|124.154|6|4|text=here}}
+|-
+| Roshamuul || Zedrulon the Fallen || {{Mapper Coords|130.233|126.106|6|4|text=here}}
+|-
+| Svargrond || Kjesse || {{Mapper Coords|125.212|121.155|7|4|text=here}}
+|-
+| Thais || Quentin || {{Mapper Coords|126.113|125.238|7|4|text=here}}
+|-
+| Venore || Yberius || {{Mapper Coords|128.186|125.78|7|4|text=here}}
+|-
+| Yalahar || Lorietta || {{Mapper Coords|128.19|122.46|7|4|text=here}}
+|}

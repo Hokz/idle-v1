@@ -1,0 +1,171 @@
+This page is intended to maximize the amount of experience obtained when deliviring Midnight Shard to Lucius. As each midnight shard grants 300 times your current level, it is better to deliver them incrementally, which means many travels to Lucius have to be made, instead of a single one. The best way to deliver them is by calculating the amount of experience necessary to the next level and dividing by 300 times your current level, repeating the process each time you level up. The table below is a reference to how many shards are necessary to level up (from 0% to 100%). For instance, a level 24 needs 4 shards to level up, so it's better to give Lucius only 4 to reach level 25, check the table again and repeat the process.
+Note: The level in the table is always assumed to be at %100 experience needed to the next,Following the table is not the same as calculating the exact amount of experience needed to level up. It is simplified to illustrate the idea.
+{| class="article-table" style=""
+! Level 
+! Shards needed to Level up
+|- 
+| 1 to 8 || 1
+|- 
+| 9 to 14 || 2
+|- 
+| 15 to 20 || 3
+|- 
+| 21 to 26 || 4
+|- 
+| 27 to 32 || 5
+|- 
+| 33 to 38 || 6
+|- 
+| 39 to 44 || 7
+|- 
+| 45 to 50 || 8
+|- 
+| 51 to 56 || 9
+|- 
+| 57 to 62 || 10
+|- 
+| 63 to 68 || 11
+|- 
+| 69 to 74 || 12
+|- 
+| 75 to 80 || 13
+|- 
+| 81 to 86 || 14
+|- 
+| 87 to 92 || 15
+|- 
+| 93 to 98 || 16
+|- 
+| 99 to 104 || 17
+|- 
+| 105 to 110 || 18
+|- 
+| 111 to 116 || 19
+|- 
+| 117 to 122 || 20
+|- 
+| 123 to 128 || 21
+|- 
+| 129 to 134 || 22
+|- 
+| 135 to 140 || 23
+|- 
+| 141 to 146 || 24
+|- 
+| 147 to 152 || 25
+|- 
+| 153 to 158 || 26
+|- 
+| 159 to 164 || 27
+|- 
+| 165 to 170 || 28
+|- 
+| 171 to 176 || 29
+|- 
+| 177 to 182 || 30
+|- 
+| 183 to 188 || 31
+|- 
+| 189 to 194 || 32
+|- 
+| 195 to 200 || 33
+|- 
+| 201 to 206 || 34
+|- 
+| 207 to 212 || 35
+|- 
+| 213 to 218 || 36
+|- 
+| 219 to 224 || 37
+|- 
+| 225 to 230 || 38
+|- 
+| 231 to 236 || 39
+|- 
+| 237 to 242 || 40
+|- 
+| 243 to 248 || 41
+|- 
+| 249 to 254 || 42
+|- 
+| 255 to 260 || 43
+|- 
+| 261 to 266 || 44
+|- 
+| 267 to 272 || 45
+|- 
+| 273 to 278 || 46
+|- 
+| 279 to 284 || 47
+|- 
+| 285 to 290 || 48
+|- 
+| 291 to 296 || 49
+|- 
+| 297 to 302 || 50
+|- 
+| 303 to 308 || 51
+|- 
+| 309 to 314 || 52
+|- 
+| 315 to 320 || 53
+|- 
+| 321 to 326 || 54
+|- 
+| 327 to 332 || 55
+|- 
+| 333 to 338 || 56
+|- 
+| 339 to 344 || 57
+|- 
+| 345 to 350 || 58
+|- 
+| 351 to 356 || 59
+|- 
+| 357 to 362 || 60
+|- 
+| 363 to 368 || 61
+|- 
+| 369 to 374 || 62
+|- 
+| 375 to 380 || 63
+|- 
+| 381 to 386 || 64
+|- 
+| 387 to 392 || 65
+|- 
+| 393 to 398 || 66
+|- 
+| 399 to 404 || 67
+|- 
+| 405 to 410 || 68
+|- 
+| 411 to 416 || 69
+|- 
+| 417 to 422 || 70
+|- 
+| 423 to 428 || 71
+|- 
+| 429 to 434 || 72
+|- 
+| 435 to 440 || 73
+|- 
+| 441 to 446 || 74
+|- 
+| 447 to 452 || 75
+|- 
+| 453 to 458 || 76
+|- 
+| 459 to 464 || 77
+|- 
+| 465 to 470 || 78
+|- 
+| 471 to 476 || 79
+|- 
+| 477 to 482 || 80
+|}
+* Comparison following the table:
+If a level 39 delivers 40 shards, it will grant them 468.000 experience points.
+If a level 39 delivers 7 shards to reach level 40, 7 shards to reach level 41, 7 shards to reach level 42, 7 shards to reach level 43, 7 shards to reach level 44, and the last 5 shards at level 44, it will grant them 496.500 experience points.
+If a level 99 delivers 40 shards, it will grant them 1.188.000 experience points.
+If a level 99 delivers 17 shards to reach level 100, 17 shards to reach level 101, and the last 6 shards at level 101, it will grant them  1.196.700 experience points.

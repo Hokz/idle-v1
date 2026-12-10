@@ -1,0 +1,38 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.24.845104
+| date             = May 5, 2026
+| primarytype      = Patch
+| newsid           = 8794
+| secondarytype    = 
+| image            = 
+| previous         = 15.24.e96518
+| next             = 15.24.d0c720
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Adjustments to fiendish creatures:
+** Port Hope Surroundings - 24 spiders (different types)
+** Feyrist Meadows - 4 Weakened Frazzlemaws
+** Ankrahmun City - 1 Behemoth and 1 Vampire
+** Ogre Village - 1 Clomp and 1 Corym Charlatan
+** Yalahar Centre - 3 Cave Rats
+** Deeper Drefia - 5 Nomads and 2 Rats
+** Beregar Mines - 6 Troll Legionnaires
+** Blue Valley - 1 Rat
+* Adjustments to teleporter traps, shifted the entrance points to teleport players right next to the teleports:
+** Deep Desert
+** Buried Cathedral
+** Warzones 4,5 and 6
+** Deep Hub - Pump Stations
+** Lava Hot Spot
+** Crystal Grounds
+** Antrum of the Fallen
+** Grotto of the Lost
+** Dwelling of the Forgotten
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

@@ -1,0 +1,6 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 12.30.9287
+| status       =
+| seealso      = Analytics Selector
+}}The Party Hunt Analyser is one of the tools under the Analytics Selector feature. It gives an overview of your party's last hunting session, including information such as duration, loot, supplies etc. of up to 50 single party members as well as of the complete party. Note that the values of all members that exceed the limit for individual display are summarised at the bottom.
+Party Hunt Analyser.png|The Party Hunt Analyser

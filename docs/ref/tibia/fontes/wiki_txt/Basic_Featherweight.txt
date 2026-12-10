@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Featherweight
+| actualname    = Basic Featherweight
+| prefix        = Basic
+| type          = Featherweight
+| category      = Capacity
+| effect        = {{Imbuement Effect/Featherweight|3%}}
+| slots         = containers
+| astralsources = Fairy Wings: 20
+| implemented   = 11.50.6055
+| notes         = {{Seealso|Basic Featherweight Scroll}}{{Ilink|Basic Featherweight Scroll}}
+}}

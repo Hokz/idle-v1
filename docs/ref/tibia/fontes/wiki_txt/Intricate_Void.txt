@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Void
+| actualname    = Intricate Void
+| prefix        = Intricate
+| type          = Void
+| category      = Mana Leech
+| effect        = {{Imbuement Effect/Void|5%|100%}}
+| slots         = helmets, swords, clubs, axes, bows, crossbows, wands, rods, fists
+| astralsources = Rope Belt: 25, Silencer Claws: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Void Scroll}}{{Ilink|Intricate Void Scroll}}
+}}

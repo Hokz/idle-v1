@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Chop
+| actualname    = Basic Chop
+| type          = Chop
+| prefix        = Basic
+| category      = Axe Fighting
+| effect        = {{Imbuement Effect/Chop|1}}
+| slots         = helmets, axes
+| astralsources = Orc Tooth: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Chop Scroll}}{{Ilink|Basic Chop Scroll}}
+}}

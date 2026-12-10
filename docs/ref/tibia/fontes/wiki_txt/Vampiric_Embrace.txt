@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Vampiric Embrace
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = Adds 1.6% / 2.4% / 3.2% Life Leech to attacks if wearing equipment that provides life leech.
+| implemented   = 12.40.9997
+| notes         =
+| history       = 
+| status        = active
+}}

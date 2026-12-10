@@ -1,0 +1,33 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.00.249ccc
+| image = 
+}}
+The harmony system was {{OfficialNewsArchive|8215|announced}} as the primary system that makes the Monk stand out against the other vocations via a builder/spender play style.
+* The Monk builds harmony by using Builder Spells, storing up to five harmony at a time.
+* A second group of spells, called Spenders, consumes all available harmony on use to heavily boost their power.
+* Whenever a harmony point is gained or spent, the lowest % HP member of the Monk's party is healed (healing themselves if solo). See Virtue Healing for more details.
+From a gameplay perspective, the Monk will always be able to make a small decision on how to use their harmony. It can be used for a powerful area heal, to punish a single target, or to damage a large group of enemies. The harmony system also discourages the use of runes, because using a rune does not generate any harmony.
+The base bonus of harmony is 7%. This bonus is doubled with each additional harmony point, reaching a maximum of 112% if a spender spell is used when the Monk has built up all five harmony points.
+The base bonus can be increased by various means:
+* Virtue of Harmony: +3%, or +6% if the Monk is Serene
+* Ascetic: +1% / +2% / +3% depending on the stage
+{| class="wikitable" style="text-align: center;"
+|-
+! rowspan="2" | Harmony points used
+! colspan="3" | Harmony bonus
+|-
+! No buffs to base Harmony !! Virtue of Harmony + Serene !! Virtue of Harmony + Serene + Stage 3 Ascetic
+|-
+| 1 || 7% || 13% || 16%
+|-
+| 2 || 14% || 26% || 32%
+|-
+| 3 || 28% || 52% || 64%
+|-
+| 4 || 56% || 104% || 128%
+|-
+| 5 || 112% || 208% || 256%
+|}
+=== History ===
+* On {{OfficialNewsArchive|8366|May 6, 2025}}, the patch lowered its base bonus from 10% > 8%.
+* On {{OfficialNewsArchive|8553|October 21, 2025}}, the patch reduced Harmony base bonus from 8% to 7%, and Virtue of Harmony base bonus from 4% to 3% (8% to 6% when Serene).

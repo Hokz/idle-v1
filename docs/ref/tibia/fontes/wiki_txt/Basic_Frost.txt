@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Frost
+| actualname    = Basic Frost
+| prefix        = Basic
+| type          = Frost
+| category      = Ice Damage
+| effect        = {{Imbuement Effect/Frost|10%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Frosty Heart: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Frost Scroll}}{{Ilink|Basic Frost Scroll}}
+| history       = On {{OfficialNewsArchive|4039|April 25, 2017}}, it was announced that the astral sources required for this imbuement would be changed from 25 Polar Bear Paws to 25 Frosty Hearts. However, this change did not take effect until {{OfficialNewsArchive|4127|June 08, 2017}}.
+}}

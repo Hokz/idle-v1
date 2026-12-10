@@ -1,0 +1,24 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = Primal Ordeal Quest
+| aka            = Primal Quest
+| reward         = For finishing the main questline:
+* The base Fire-Fighter Outfits 
+For optionally achieving higher hazard levels:
+* {{Ilink|Ripptor}} The Ripptor mount 
+* One random item from the Primal Set
+| location       = Gnomprona, Monster Graveyard, Crystal Enigma and Sparkling Pools.
+| type           = 
+| lvl            = 250
+| lvlrec         = 400
+| lvlnote        = 
+| log            = yes
+| time           = 
+| timealloc      = 
+| premium        = yes
+| transcripts    = yes
+| dangers        = Crystal Enigma: Headpecker, Mantosaurus, Mercurial Menace, Noxious Ripptor, Shrieking Cry-StalMonster Graveyard: Sulphider, Sulphur Spouter, Nighthunter, Stalking Stalk, UndertakerSparkling Pools: Emerald Tortoise, Gore Horn, Gorerilla, Hulking Prehemoth, SabretoothOthers dangers: Fungosaurus, Magma Bubble, The Primal Menace
+| legend         = The Gnomes have discovered a marvelous new place deep under the surface of the world and need help exploring it.
+| implemented    = 12.90.12182
+| history        = 
+| status         = Active
+}}

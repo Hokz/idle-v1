@@ -1,0 +1,11 @@
+
+Precision is an imbuement that can be applied to distance weapons and helmets. It increases your Distance Fighting skill.
+Three Precision imbuements are available:
+#Basic Precision
+#Intricate Precision
+#Powerful Precision
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating The Time Guardian during the same quest.
+Related Astral Sources:
+*Elven Scouting Glass
+*Elven Hoof
+*Metal Spike

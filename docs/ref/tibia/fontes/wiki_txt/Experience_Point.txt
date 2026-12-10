@@ -1,0 +1,99 @@
+Almost all creatures in Tibia give some experience points when they are slain. The amount of experience points earned by killing a creature depends roughly on how difficult it is to defeat that creature. It varies from a Penguin which will give 1 single experience up to the Cloak of Terror and Vibrant Phantom which will give 19,700 experience when killed. There are also a lot different kind of bosses in Tibia, which might yield even more experience (including Inquisition Bosses). There are also some creatures that give no experience at all, those are no challenge to kill since they don't fight back when attacked.
+All characters start without experience points when they first enter the game, on a small island south of Rookgaard. By doing The Beginning Quest they get experience, on Rookgaard they can kill monsters which give experience, which can become a very large number. The experience is represented by a characters level. On the official website is the full experience table where is listed how much experience is needed to reach a certain level.
+A player with a Premium Account will receive extra experience (+50%) while the Stamina is between 42:00 and 39:00.
+Find out more about your experience by using the Experience Formula.
+== Bonuses ==
+There are bonuses available which multiply the experience yielded by monsters.
+=== Premium Stamina Bonus ===
+On the first three hours of Stamina, premium players have an experience bonus of 150%. These three hours of stamina recover at a much slower rate than normal stamina time.
+=== Shared Experience ===
+Shared Experience offers bonuses depending on the circumstances. Parties with differing vocations receive more bonus shared experience, e.g. a Knight and Druid team will receive more than a 2 Druid team, and a full 4-vocation team will receive more than a Knight and Druid team.
+=== World Events ===
+Worlds may be blessed with bonus experience rates by completing World Quests and World Tasks. Bonus experience applies to all characters regardless of their participation in the event. Bonuses typically last until the end of the month but may have different durations as well as and conditions such as Spring into Life which applies only to Dragon Hatchling experience yield. The table below summarizes the events that reward bonus experience.
+{| class="wikitable sortable"
+! Event !! Bonus Experience !! Duration !! Conditions
+|-
+| A Piece of Cake || 50% || 7 days || 
+|-
+| Bewitched || 50% || 10 days || 
+|-
+| Demon's Lullaby || 50% || 7 days || 
+|-
+| Spring into Life|| 25% || 7 days || During the event, not on completion. Applies only to Dragon Hatchling kills.
+|-
+| The Colours of Magic || 25% || 7 days || Only if Feiz of Power (Violet) wins. Applies to spellcaster creatures only. Also has other bonuses for the duration.
+|-
+| The Colours of Magic || 30% || 7 days || Only if Furb of Fun (Orange) wins. Applies to party-shared experience only. Also has other bonuses for the duration.
+|-
+| The Lightbearer || 10% || 15 days || Party-shared experience bonus only.
+|-
+| A Pirate's Death to Me || 10% || 5 days || Applies to Undead creatures only.
+|}
+=== Low Level Bonus ===
+Since September 9, 2014, all players below level 50 have a passive experience bonus, which steadily declines until the player reaches 0% bonus at level 50. This bonus is intended to fast-forward a new player into the more exciting parts of the game.
+The bonus declines at a linear rate of 2 + 1 / 12 \approx 2.083 percent per level. This would be 2% if the decline began at level 1. This fractional decline creates a 3% jump on levels 3, 15, 27 and 39. Most players won't be affected by this because the experience is rounded anyway. The precise formula is thus:
+L = \max(2, \min(50, Level)) - 2 (because the decline starts at Level 3 and the bonus ends at 50)
+Bonus = 100 - \left \lceil L \times \left ( 2 + \frac{1}{12} \right ) \right \rceil \%
+::See also the table below:
+{{Show-Hide
+ |class=exp-table
+ |title=Click Here to Show/Hide Experience Rates
+ |content=
+LevelShown XP bonusActual XP bonus
+ 1100%100.00%
+ 2100%100.00%
+ 398%97.92%
+ 496%95.83%
+ 594%93.75%
+ 692%91.67%
+ 790%89.58%
+ 888%87.50%
+ 986%85.42%
+ 1084%83.33%
+ 1182%81.25%
+ 1280%79.17%
+ 1378%77.08%
+ 1475%75.00%
+ 1573%72.92%
+ 1671%70.83%
+ 1769%68.75%
+ 1867%66.67%
+ 1965%64.58%
+ 2063%62.50%
+ 2161%60.42%
+ 2259%58.33%
+ 2357%56.25%
+ 2455%54.17%
+ 2553%52.08%
+ 2650%50.00%
+ 2748%47.92%
+ 2846%45.83%
+ 2944%43.75%
+ 3042%41.67%
+ 3140%39.58%
+ 3238%37.50%
+ 3336%35.42%
+ 3434%33.33%
+ 3532%31.25%
+ 3630%29.17%
+ 3728%27.08%
+ 3825%25.00%
+ 3923%22.92%
+ 4021%20.83%
+ 4119%18.75%
+ 4217%16.67%
+ 4315%14.58%
+ 4413%12.50%
+ 4511%10.42%
+ 469%8.33%
+ 477%6.25%
+ 485%4.17%
+ 493%2.08%
+ 500%0.00%
+}}
+=== Double Experience ===
+Occasionally, to compensate for loss of experience due to death or an extended period where players are unable to hunt as a result of DDoS attacks, or even just to celebrate holidays like Christmas, CipSoft may establish a period in which monsters yield double the experience they would normally when they are killed.
+In the past these events were held rarely. The first time from November 27th, 2007 to December 4th, 2007, to compensate for lag and kicks as a result of DDoS attacks. The second time from March 18th, 2009 to March 25th, 2009; to celebrate Christmas, and the third time from April 20th, 2013 to April 30th, 2013; again to compensate players for experience and play time lost due to DDoS attacks. In recent years the double exp events were held regularly, at a rate of about 6 events per year.
+During Double Experience events, Premium Players with enough stamina still gain an additional 50% experience over the double experience awarded to other players.
+=== Double Experience Vouchers ===
+To respond to player requests, CipSoft created double experience vouchers to be used instead of double experience periods. These vouchers were also awarded as compensation of instability in the game servers, usually due to DDoS attacks. Vouchers gave the player a choice of using the double experience when it suits them. In 2015, vouchers were handed for the {{OfficialNewsArchive|3255|last time}}, and all existing vouchers received an expiration limit of August 01, 2017. After these vouchers {{OfficialNewsArchive|4190|expired}}, no more vouchers were handed.

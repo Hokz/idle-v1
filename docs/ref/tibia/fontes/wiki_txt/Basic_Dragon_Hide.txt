@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Dragon Hide
+| actualname    = Basic Dragon Hide
+| prefix        = Basic
+| type          = Dragon Hide
+| category      = Fire Damage
+| effect        = {{Imbuement Effect/Dragon Hide|3%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Green Dragon Leather: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Dragon Hide Scroll}}{{Ilink|Basic Dragon Hide Scroll}}
+}}

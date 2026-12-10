@@ -1,0 +1,12 @@
+
+Dragon Hide is an imbuement that can be applied to armors, shields and spellbooks . It reduces a percentage of Fire Damage taken.
+Three Dragon Hide imbuements are available:
+#Basic Dragon Hide
+#Intricate Dragon Hide
+#Powerful Dragon Hide
+Note: Usually Pieces of equipment with native protection against Elemental Damage do not have imbuing slots and therefore cannot be imbued with any of the elemental damage reduction Imbuements. There are some exceptions of course.
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating the Soul of Dragonking Zyrtarch during the same quest.
+Related Astral Sources:
+*Green Dragon Leather
+*Blazing Bone
+*Draken Sulphur

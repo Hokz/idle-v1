@@ -1,0 +1,278 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.20.7a5cc9
+}}  The Task Board allows players to take on Bounty Tasks and Weekly Tasks, each having different reward currency that can be spent in different ways.
+== Bounty Tasks ==
+You can take tasks for hunting specific creatures, and earn {{Icon|Bounty Points}} Bounty Points. These points can be used to upgrade the Bounty Talisman, reroll tasks, and manage preferred or avoided creatures. There is also a chance of rolling:
+* Silver Tasks  - 2x Exp Reward and Bounty Points.
+* Gold Tasks  - 4x Exp Reward and Bounty Points.
+When a creature is selected for the Bounty Task, an {{icon|Bounty Task}} icon will appear besides its name. This can be helpful to differentiate creatures that share the same name with their summons, like Acid Blobs, since summon kills do not count as progress.
+Normally, the player who deals the most damage receives kill credit. However, in a party with shared experience enabled, everyone receives kill credit.
+{| class="wikitable"
+|-
+! !! Bounty Points !! Reroll Tokens || Kill Amount Range
+|-
+| Beginner Tasks || 3 || 1 || 50-100
+|-
+| Adept Tasks|| 7 || 1 || 100-200
+|-
+| Expert Tasks|| 16 || 1|| 200-400
+|-
+| Master Tasks|| 27 || 1 || 300-600
+|}
+=== Bounty Ring Upgrade ===
+* Damage Against Creature - to a maximum of 50%
+** This also influences Damage Prey effects
+* Life Leech - to a maximum of 50%
+* More Loot - to a maximum of 50%
+* Chance for Double Bestiary progress - to a maximum of 100%
+=== Hunting Tasks Creatures ===
+|-|Beginner Tasks=
+{{#dpl:
+| mode=userformat
+| category = Bestiary Easy Creatures
+| category = Bestiary Common Creatures ¦ Bestiary Uncommon Creatures
+| uses=Template:Infobox Creature
+| namespace=
+| include={Infobox Creature}:name:hp:exp
+| table=class="wikitable sortable mw-collapsible ",-,,Name,Hp,Exp
+| tablerow= ¦¦%%
+| ordermethod=title
+| allowcachedresults=false
+| resultsheader = {{=}}{{=}}{{=}}Beginner Tasks (%PAGES%){{=}}{{=}}{{=}}\n
+}}
+|-|Adept Tasks=
+{{#dpl:
+| mode=userformat
+| category= Bestiary Easy Creatures ¦ Bestiary Medium Creatures 
+| category = Bestiary Common Creatures ¦ Bestiary Uncommon Creatures ¦ Bestiary Rare Creatures
+| uses=Template:Infobox Creature
+| namespace=
+| include={Infobox Creature}:name:hp:exp
+| table=class="wikitable sortable mw-collapsible",-,,Name,Hp,Exp
+| tablerow= ¦¦%%
+| ordermethod=title
+| allowcachedresults=false
+| resultsheader = {{=}}{{=}}{{=}}Adept Tasks (%PAGES%){{=}}{{=}}{{=}}\n
+}}
+|-|Expert Tasks=
+{{#dpl:
+| mode=userformat
+| category= Bestiary Medium Creatures ¦ Bestiary Hard Creatures 
+| category = Bestiary Common Creatures ¦ Bestiary Uncommon Creatures ¦ Bestiary Rare Creatures
+| uses=Template:Infobox Creature
+| namespace=
+| include={Infobox Creature}:name:hp:exp
+| table=class="wikitable sortable mw-collapsible",-,,Name,Hp,Exp
+| tablerow= ¦¦%%
+| ordermethod=title
+| allowcachedresults=false
+| resultsheader = {{=}}{{=}}{{=}}Expert Tasks (%PAGES%){{=}}{{=}}{{=}}\n
+}}
+|-|Master Tasks=
+{{#dpl:
+| mode=userformat
+| category= Bestiary Hard Creatures ¦ Bestiary Challenging Creatures 
+| category = Bestiary Common Creatures ¦ Bestiary Uncommon Creatures ¦ Bestiary Rare Creatures
+| uses=Template:Infobox Creature
+| namespace=
+| include={Infobox Creature}:name:hp:exp
+| table=class="wikitable sortable mw-collapsible",-,,Name,Hp,Exp
+| tablerow= ¦¦%%
+| ordermethod=title
+| allowcachedresults=false
+| resultsheader = {{=}}{{=}}{{=}}Master Tasks (%PAGES%){{=}}{{=}}{{=}}\n
+}}
+== Weekly Tasks ==
+ Every week, resetting on Mondays, players will reroll which weekly tasks are available for them. There are two types of tasks: Kill Tasks and Delivery Tasks, of which 6 of each type can be completed per week. If a character has bought the Permanent Weekly Task Expansion in the Store, this number is increased to 9 per week.
+=== Weekly Task Rewards ===
+Completing weekly tasks offers three types of rewards.
+==== {{Icon|Experience}} Experience ====
+On completing a Delivery Task, your character will immediately receive some experience points.
+If your character is level 82 or lower, you will receive experience points equal to 50% of a level. If your character is level 1000 or higher, you will receive experience points equal to 4% of a level. The number of experience points can also be found by using this formula:
+\text{Exp} = \begin{cases}
+25 L^2 - 75 L + 100, & \text{if } 82 \geq L \\
+ROUND(1994.008 L) , & \text{if }82 
+On completing a kill task, you will also receive experience points determined by the same rules and formula as the delivery tasks, but with an additional constraint. Beginner kill tasks are capped at 200,000 exp, adept kill tasks are capped at 800,000 exp and expert kill tasks are capped at 3,000,000 exp. There is no exp cap for master kill tasks.
+==== {{Icon|Hunting Task Points}} Hunting Task Points ====
+After the week ends, you will receive a number of hunting task points, determined by how many tasks you completed. Each delivery task gives you 75 points, and each kill task gives you points depending on the difficulty: 25 for beginner, 50 for adept, 100 for expert and 110 for master. Additionally, the points you receive will be multiplied by the reward multiplier, which increases as you complete more tasks. This multiplier is 2x for 4 tasks, 3x for 8 tasks, 5x for 12 tasks and 8x for 16 tasks.
+Thus, if you complete all 18 tasks, as beginner you will receive 7,200 points, as adept you will receive 9,000 points, as expert you will receive 12,600 points and as master you will receive 13,320 points.
+==== {{Icon|Soulseals}} Soulseals ====
+After the week ends, you will receive 1 Soulseal for each completed task. Soulseals can be used in the Soulpit. Click the obelisk there, then your character to open a menu where you can select a creature you want to challenge on your own.
+== Hunting Task Shop ==
+{| class="wikitable sortable" style="text-align: center;
+|-
+! Shop Product !! Cost
+|-
+| Feral Trapper Outfits (Base) || 100,000 {{Icon|Hunting Task Points}}
+|-
+| Feral Trapper Outfits (Addon 1) || 35,000 {{Icon|Hunting Task Points}}
+|-
+| Feral Trapper Outfits (Addon 2) || 35,000 {{Icon|Hunting Task Points}}
+|-
+| Falconer Outfits (Base) || 100,000 {{Icon|Hunting Task Points}}
+|-
+| Falconer Outfits (Addon 1) || 35,000 {{Icon|Hunting Task Points}}
+|-
+| Falconer Outfits (Addon 2) || 35,000 {{Icon|Hunting Task Points}}
+|-
+| Tidal Seawater Predator (Mount) || 145,000 {{Icon|Hunting Task Points}}
+|-
+| Ashen Coast Predator (Mount) || 145,000 {{Icon|Hunting Task Points}}
+|-
+| Crimson Bay Predator (Mount) || 145,000 {{Icon|Hunting Task Points}}
+|-
+| Antelope (Mount) || 145,000 {{Icon|Hunting Task Points}}
+|-
+| Falcon Pet || 135,000 {{Icon|Hunting Task Points}}
+|-
+| Cerberus Champion Puppy || 75,000 {{Icon|Hunting Task Points}}
+|-
+| Hellflayer Trophy || 80,000 {{Icon|Hunting Task Points}}
+|-
+| Gold Hunter Trophy || 80,000 {{Icon|Hunting Task Points}}
+|-
+| Brachiodemon Trophy || 80,000 {{Icon|Hunting Task Points}}
+|-
+| Many Faces Trophy || 50,000 {{Icon|Hunting Task Points}}
+|-
+| Sea Serpent Trophy || 15,000 {{Icon|Hunting Task Points}}
+|-
+| Silver Hunter Trophy || 15,000 {{Icon|Hunting Task Points}}
+|-
+| Bronze Hunter Trophy || 3,000 {{Icon|Hunting Task Points}}
+|-
+| Gozzler Trophy || 3,000 {{Icon|Hunting Task Points}}
+|-
+| Demon Doll || 37,500 {{Icon|Hunting Task Points}}
+|-
+| Vexclaw Doll || 37,500 {{Icon|Hunting Task Points}}
+|-
+| Bone Bed || 35,000 {{Icon|Hunting Task Points}}
+|-
+| Promotion Points || See respective section
+|}
+=== Bonus Promotion Points ===
+Up to 50 Promotion Points can be bought in this shop, with increased cost for each point.
+{| class="wikitable" style="text-align: center;
+|-
+! Point !! Cost !! Accumulated Cost
+|-
+| 1 || 100 {{Icon|Hunting Task Points}} || 100 {{Icon|Hunting Task Points}}
+|-
+| 2 || 200 {{Icon|Hunting Task Points}} || 300 {{Icon|Hunting Task Points}}
+|-
+| 3 || 400 {{Icon|Hunting Task Points}} || 700 {{Icon|Hunting Task Points}}
+|-
+| 4 || 700 {{Icon|Hunting Task Points}} || 1,400 {{Icon|Hunting Task Points}}
+|-
+| 5 || 1,100 {{Icon|Hunting Task Points}} || 2,500 {{Icon|Hunting Task Points}}
+|-
+| 6 || 1,600 {{Icon|Hunting Task Points}} || 4,100 {{Icon|Hunting Task Points}}
+|-
+| 7 || 2,200 {{Icon|Hunting Task Points}} || 6,300 {{Icon|Hunting Task Points}}
+|-
+| 8 || 2,900 {{Icon|Hunting Task Points}} || 9,200 {{Icon|Hunting Task Points}}
+|-
+| 9 || 3,700 {{Icon|Hunting Task Points}} || 12,900 {{Icon|Hunting Task Points}}
+|-
+| 10 || 4,600 {{Icon|Hunting Task Points}} || 17,500 {{Icon|Hunting Task Points}}
+|-
+| 11 || 5,600 {{Icon|Hunting Task Points}} || 23,100 {{Icon|Hunting Task Points}}
+|-
+| 12 || 6,700 {{Icon|Hunting Task Points}} || 29,800 {{Icon|Hunting Task Points}}
+|-
+| 13 || 7,900 {{Icon|Hunting Task Points}} || 37,700 {{Icon|Hunting Task Points}}
+|-
+| 14 || 9,200 {{Icon|Hunting Task Points}} || 46,900 {{Icon|Hunting Task Points}}
+|-
+| 15 || 10,600 {{Icon|Hunting Task Points}} || 57,500 {{Icon|Hunting Task Points}}
+|-
+| 16 || 12,100 {{Icon|Hunting Task Points}} || 69,600 {{Icon|Hunting Task Points}}
+|-
+| 17 || 13,700 {{Icon|Hunting Task Points}} || 83,300 {{Icon|Hunting Task Points}}
+|-
+| 18 || 15,400 {{Icon|Hunting Task Points}} || 98,700 {{Icon|Hunting Task Points}}
+|-
+| 19 || 17,200 {{Icon|Hunting Task Points}} || 115,900 {{Icon|Hunting Task Points}}
+|-
+| 20 || 19,100 {{Icon|Hunting Task Points}} || 135,000 {{Icon|Hunting Task Points}}
+|-
+| 21 || 21,100 {{Icon|Hunting Task Points}} || 156,100 {{Icon|Hunting Task Points}}
+|-
+| 22 || 23,200 {{Icon|Hunting Task Points}} || 179,300 {{Icon|Hunting Task Points}}
+|-
+| 23 || 25,400 {{Icon|Hunting Task Points}} || 204,700 {{Icon|Hunting Task Points}}
+|-
+| 24 || 27,700 {{Icon|Hunting Task Points}} || 232,400 {{Icon|Hunting Task Points}}
+|-
+| 25 || 30,100 {{Icon|Hunting Task Points}} || 262,500 {{Icon|Hunting Task Points}}
+|-
+| 26 || 32,600 {{Icon|Hunting Task Points}} || 295,100 {{Icon|Hunting Task Points}}
+|-
+| 27 || 35,200 {{Icon|Hunting Task Points}} || 330,300 {{Icon|Hunting Task Points}}
+|-
+| 28 || 37,900 {{Icon|Hunting Task Points}} || 368,200 {{Icon|Hunting Task Points}}
+|-
+| 29 || 40,700 {{Icon|Hunting Task Points}} || 408,900 {{Icon|Hunting Task Points}}
+|-
+| 30 || 43,600 {{Icon|Hunting Task Points}} || 452,500 {{Icon|Hunting Task Points}}
+|-
+| 31 || 46,600 {{Icon|Hunting Task Points}} || 499,100 {{Icon|Hunting Task Points}}
+|-
+| 32 || 49,700 {{Icon|Hunting Task Points}} || 548,800 {{Icon|Hunting Task Points}}
+|-
+| 33 || 52,900 {{Icon|Hunting Task Points}} || 601,700 {{Icon|Hunting Task Points}}
+|-
+| 34 || 56,200 {{Icon|Hunting Task Points}} || 657,900 {{Icon|Hunting Task Points}}
+|-
+| 35 || 59,600 {{Icon|Hunting Task Points}} || 717,500 {{Icon|Hunting Task Points}}
+|-
+| 36 || 63,100 {{Icon|Hunting Task Points}} || 780,600 {{Icon|Hunting Task Points}}
+|-
+| 37 || 66,700 {{Icon|Hunting Task Points}} || 847,300 {{Icon|Hunting Task Points}}
+|-
+| 38 || 70,400 {{Icon|Hunting Task Points}} || 917,700 {{Icon|Hunting Task Points}}
+|-
+| 39 || 74,200 {{Icon|Hunting Task Points}} || 991,900 {{Icon|Hunting Task Points}}
+|-
+| 40 || 78,100 {{Icon|Hunting Task Points}} || 1,070,000 {{Icon|Hunting Task Points}}
+|-
+| 41 || 82,100 {{Icon|Hunting Task Points}} || 1,152,100 {{Icon|Hunting Task Points}}
+|-
+| 42 || 86,200 {{Icon|Hunting Task Points}} || 1,238,300 {{Icon|Hunting Task Points}}
+|-
+| 43 || 90,400 {{Icon|Hunting Task Points}} || 1,328,700 {{Icon|Hunting Task Points}}
+|-
+| 44 || 94,700 {{Icon|Hunting Task Points}} || 1,423,400 {{Icon|Hunting Task Points}}
+|-
+| 45 || 99,100 {{Icon|Hunting Task Points}} || 1,522,500 {{Icon|Hunting Task Points}}
+|-
+| 46 || 103,600 {{Icon|Hunting Task Points}} || 1,626,100 {{Icon|Hunting Task Points}}
+|-
+| 47 || 108,200 {{Icon|Hunting Task Points}} || 1,734,300 {{Icon|Hunting Task Points}}
+|-
+| 48 || 112,900 {{Icon|Hunting Task Points}} || 1,847,200 {{Icon|Hunting Task Points}}
+|-
+| 49 || 117,700 {{Icon|Hunting Task Points}} || 1,964,900 {{Icon|Hunting Task Points}}
+|-
+| 50 || 122,600 {{Icon|Hunting Task Points}} || 2,087,500 {{Icon|Hunting Task Points}}
+|}
+== Character Titles ==
+The following character titles are rewards related to Weekly Tasks.
+{| class="wikitable sortable" style="text-align:center;"
+! Name !!width=100| Permanent? !! Description
+|-
+| Aspiring Huntsman / Huntswoman || {{Yes No|yes}} || Spending 160,000 Hunting Task Points.
+|-
+| Competent Beastslayer || {{Yes No|yes}} || Spending 320,000 Hunting Task Points.
+|-
+| Feared Bountyhunter || {{Yes No|yes}} || Spending 430,000 Hunting Task Points.
+|}
+== Achievements ==
+The following achievements can be gained through completing tasks and spending points:
+* Verminbane: Obtainable by completing easy 100 Weekly Tasks.
+* Monsterhunter: Obtainable by completing adept 200 Weekly Tasks.
+* Taskmaster: Obtainable by completing expert/master 500 Weekly Tasks.
+* Falconer: Obtainable by getting the full Falconer Outfits.
+* Steppe Elegance: Obtainable by getting the Antelope mount.
+{{Client Features}}

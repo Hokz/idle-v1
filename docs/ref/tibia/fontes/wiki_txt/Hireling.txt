@@ -1,0 +1,59 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 12.05.7904
+| status       =
+| seealso      = Store
+}}A Hireling is a Store product which work as your own personal NPC. The Hirelings can be placed inside Houses and Guildhalls. The basic Hireling is called Hireling apprentice, but it can also be trained to learn other skills. When a Hireling skill is purchased, all Hirelings that you own will receive this skill. In case you own more than one, however, each Hireling can be customized to use different outfits (bought from the Store) and colors. 
+The following are the types of Hirelings that can be purchased:
+{|class="wikitable"
+|-
+! Hireling !! Abilities !! Price
+|-
+| Apprentice || Sells basic Furniture || 150 {{TC}}
+|-
+| Banker || Banker (deposit, withdraw, transfer) || 250 {{TC}}
+|-
+| Cook || Cook random buff food for a fee* || 900 {{TC}}
+|-
+| Steward || Provides access to Your Supply Stash || 250 {{TC}}
+|-
+| Trader || Trader and post clerk (buys and sells standard goods such as Runes, Potions or Tools) || 250 {{TC}}
+|}
+== Skill Details ==
+=== Hireling Apprentice ===
+The Hireling Apprentice sells general furniture for houses: Beds, Chairs, Tables, Wall Hangings, containers and more. They also sell Exercise Weapons for all skills. 
+{{Show-Hide|title=Click to toggle the display of the list of items
+|content={{Selling|Hireling Apprentice}}
+}}
+=== Banker ===
+The banker has the ability of regular Banker NPCs, i.e., you can deposit, withdraw and transfer money using it. 
+=== Cook ===
+The Cook can prepare different dishes upon your request, preparing a random dish for a 15,000 gold fee, or a specific dish for 90,000 gold fee. These are the options:
+* {{Ilink|Carrion Casserole}} Carrion Casserole: Restores 30% of your character's maximum health points.
+* {{Ilink|Consecrated Beef}} Consecrated Beef: Restores 30% of your character's maximum mana points.
+* {{Ilink|Chilli Con Carniphila}} Chilli Con Carniphila: Grants +80 speed boost for one hour.
+* {{Ilink|Overcooked Noodles}} Overcooked Noodles: Might not taste as bad as they sound but offer no special bonus.
+* {{Ilink|Svargrond Salmon Filet}} Svargrond Salmon Filet: Grants +30 fishing skill for one hour.
+* Skill Boost Food from which you can choose between:
+** {{Ilink|Tropical Marinated Tiger}} Tropical Marinated Tiger: Grants +3 magic level for one hour.
+** {{Ilink|Delicatessen Salad}} Delicatessen Salad: Grants +3 on all melee skills for one hour.
+** {{Ilink|Roasted Wyvern Wings}} Roasted Wyvern Wings: Grants +7 shielding for one hour.
+** {{Ilink|Carrot Pie}} Carrot Pie: Grants +7 distance skill for one hour.
+Since the chance to cook all dishes is the same (1/6), the average price of preparing a random dish is 90,000 gold. Any of the dishes can only be consumed once every 10 minutes (that is, they share the 10-minute cooldown), similar to those cooked by Jean Pierre and the Cupcakes. The dishes have the same restriction as Store products, meaning they cannot be sold on the market, given to other characters, etc.
+=== Steward ===
+The Hireling Steward grants you access to Your Supply Stash. You can open the Stash to retrieve items or use the Context Menu on items and containers to stow them, after having greeted the Hireling. 
+=== Trader ===
+The Hireling Trader buys and sells common magic supplies, such as Runes and Potions, for the same price the NPCs do. They also sell Post items like Parcels and Letters. 
+{{Show-Hide|title=Click to toggle the display of the list of items
+|content={{Selling|Hireling Trader}}
+}}
+== Hireling Outfits == 
+All Hirelings come with the Citizen Outfits, without any addons, which are not available. The colors can be changed at any time. The Hireling can also be customized using different exclusive outfits bought from the Store. The following outfits are available:
+*  Trader: 500 {{TC}}
+*  Steward: 500 {{TC}}
+*  Banker: 500 {{TC}}
+*  Cook: 500 {{TC}}
+*  Servant: 300 {{TC}}
+*  Hydra: 900 {{TC}}
+*  Ferumbras: 900 {{TC}}
+*  Bonelord: 900 {{TC}}
+*  Dragon: 900 {{TC}}

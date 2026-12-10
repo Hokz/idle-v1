@@ -1,0 +1,245 @@
+graph LR
+  subgraph M25["M25 Pipeline de dados e referência"]
+    S12_01["12.01 Pipeline de dados por patch "]
+    S12_05["12.05 Suíte de testes oráculo e si"]
+    S12_06["12.06 Localização PT/EN"]
+  end
+  subgraph M26["M26 Núcleo do personagem fiel"]
+    S01_01["01.01 Vocações (knight, paladin, s"]
+    S01_02["01.02 Level e fórmula de XP por le"]
+    S01_03["01.03 Ganho de XP (bônus de level "]
+    S01_04["01.04 Skills (fist, club, sword, a"]
+    S01_05["01.05 HP, mana, capacity, speed po"]
+    S01_06["01.06 Regeneração (HP/mana por tic"]
+    S01_07["01.07 Stamina (42h, bônus/penalida"]
+    S01_10["01.10 Morte, penalidade de XP/skil"]
+    S01_11["01.11 Blessings (regulares, twist "]
+    S05_12["05.12 Comida e efeitos"]
+    S01_08["01.08 Soul points"]
+  end
+  subgraph M27["M27 Combate 15.25"]
+    S05_01["05.01 Slots de equipamento e regra"]
+    S05_02["05.02 Atributos de itens (attack, "]
+    S05_03["05.03 Classificação e tier de iten"]
+    S05_07["05.07 Exaltation Forge (fusion, tr"]
+    S04_01["04.01 Atributos de criatura (HP, X"]
+    S03_03["03.03 Cooldowns individuais, primá"]
+    S02_01["02.01 Ataque melee (fórmula, attac"]
+    S02_02["02.02 Ataque à distância (hit chan"]
+    S02_03["02.03 Wands e rods"]
+    S02_04["02.04 Defesa, armadura, bloqueio e"]
+    S02_05["02.05 Tipos de dano, resistências "]
+    S02_06["02.06 Crítico, leech (life/mana), "]
+    S02_08["02.08 Exhaust e tempo de ataque (a"]
+    S02_10["02.10 Ordem de resolução por tick "]
+    S05_11["05.11 Munição (tipos, elemento, co"]
+    S02_07["02.07 Efeitos de tier (onslaught, "]
+  end
+  subgraph M28["M28 Magias, runas e condições"]
+    S03_04["03.04 Condições (burn, poison, ene"]
+    S03_01["03.01 Magias instantâneas de ataqu"]
+    S03_02["03.02 Magias de cura e suporte (ha"]
+    S05_10["05.10 Potions e consumíveis (exhau"]
+    S03_05["03.05 Runas (uso, cargas, área, al"]
+    S03_06["03.06 Conjuração (runas, munição, "]
+    S01_13["01.13 Vocation Adjustments 15.25 ("]
+  end
+  subgraph M29["M29 Criaturas e hunts reais"]
+    S04_02["04.02 Ataques e magias de criatura"]
+    S08_02["08.02 Movimento do jogador (veloci"]
+    S04_03["04.03 IA: alvo, distância, fuga (r"]
+    S04_04["04.04 Pathfinding e movimento de c"]
+    S08_01["08.01 Mapa (tiles, andares, LOS, á"]
+    S04_05["04.05 Spawn e respawn (tempo, raio"]
+    S08_03["08.03 Hunts/spawns como áreas reai"]
+    S04_07["04.07 Rare/elite spawns e mini bos"]
+    S04_06["04.06 Influenced, fiendish e forja"]
+  end
+  subgraph M30["M30 Itens e equipamento"]
+    S05_04["05.04 Containers (capacidade, anin"]
+    S05_05["05.05 Peso e capacidade"]
+    S05_08["05.08 Decay e duração de itens"]
+    S05_09["05.09 Cargas (charges) de anéis, a"]
+    S05_06["05.06 Imbuements (tipos, níveis, d"]
+    S05_13["05.13 Concoctions e boosts consumí"]
+  end
+  subgraph M31["M31 Loot e economia offline"]
+    S06_01["06.01 Tabelas de loot e raridade"]
+    S06_02["06.02 Quick loot, loot containers "]
+    S06_03["06.03 NPC trade (compra/venda, pre"]
+    S06_05["06.05 Depot, inbox, stash, mailbox"]
+    S06_06["06.06 Banco (saldo, transferências"]
+    S06_10["06.10 Fontes e sumidouros de gold "]
+    S07_09["07.09 Hunt Analyser, Loot/Supply/I"]
+  end
+  subgraph M32["M32 Sistemas de caça"]
+    S07_01["07.01 Bestiary (kills, estágios, d"]
+    S07_02["07.02 Charms e charm points"]
+    S07_04["07.04 Prey (slots, bônus, reroll, "]
+    S07_05["07.05 Hunting tasks, weekly tasks "]
+    S07_06["07.06 Bounty"]
+    S07_07["07.07 Boosted creature e boosted b"]
+    S10_06["10.06 Server save e rotinas diária"]
+  end
+  subgraph M33["M33 Progressão de longo prazo"]
+    S01_12["01.12 Wheel of Destiny (pontos, sl"]
+    S05_14["05.14 Proteções de equipamento (ge"]
+    S01_14["01.14 Weapon proficiency"]
+    S01_09["01.09 Offline training e exercise "]
+    S09_03["09.03 Bosses (mecânicas, cooldown,"]
+    S06_11["06.11 Reward chest e loot de bosse"]
+    S07_03["07.03 Bosstiary e boss points"]
+    S07_08["07.08 Soulpit e soul cores"]
+    S01_15["01.15 Animus mastery"]
+    S04_09["04.09 Hazard (hazard_primal, nívei"]
+  end
+  subgraph M34["M34 Monk, mundo e conteúdo"]
+    S03_09["03.09 Magias de monk e vocação nov"]
+    S03_07["03.07 Summons e familiars"]
+    S03_08["03.08 Campos (fire/energy/poison f"]
+    S08_04["08.04 Cidades, templos e residênci"]
+    S08_05["08.05 Viagens (barco, carpet, tele"]
+    S08_06["08.06 Zonas (zones), áreas especia"]
+    S08_07["08.07 Ciclo dia/noite e luz"]
+    S09_01["09.01 Quests e missões (storage, p"]
+    S09_02["09.02 Achievements, títulos e badg"]
+    S09_04["09.04 Daily reward e reward streak"]
+    S09_05["09.05 Eventos mundiais e calendári"]
+    S09_06["09.06 World changes"]
+    S09_08["09.08 Tutorial e onboarding (Dawnp"]
+    S04_08["04.08 Raids e invasões"]
+    S06_08["06.08 Casas: aluguel, leilão, deco"]
+    S06_09["06.09 Hirelings"]
+  end
+  subgraph M35["M35 Interface do cliente"]
+    S11_01["11.01 Janelas, sidebars e layout d"]
+    S11_02["11.02 Battle list, alvo e seguir"]
+    S11_03["11.03 Hotkeys / action bars"]
+    S11_04["11.04 Textos flutuantes, efeitos e"]
+    S11_05["11.05 Minimapa e marcadores"]
+    S11_06["11.06 Tooltips, inspeção e Look"]
+    S11_07["11.07 Opções do cliente e acessibi"]
+    S09_07["09.07 Cyclopedia (personagem, iten"]
+    S08_08["08.08 Outfits, addons e mounts (bô"]
+    S11_08["11.08 Sons e música"]
+  end
+  subgraph M36["M36 Online"]
+    S12_03["12.03 Arquitetura online (servidor"]
+    S10_01["10.01 Contas, personagens e mundos"]
+    S10_07["10.07 Persistência e saves (KV, st"]
+    S10_02["10.02 Party e XP compartilhada"]
+    S10_03["10.03 Guilds e guild war"]
+    S10_04["10.04 Chat, canais, VIP list"]
+    S10_05["10.05 Trade entre jogadores"]
+    S10_08["10.08 Anti-bot, banimentos, regras"]
+    S10_09["10.09 Highscores e estatísticas"]
+    S02_09["02.09 PvP: skulls, PZ lock, frags,"]
+    S06_04["06.04 Market (ofertas, taxas, hist"]
+    S06_07["06.07 Tibia Coins e Store"]
+    S01_16["01.16 Premium, loyalty e VIP (efei"]
+    S12_07["12.07 Telemetria e métricas de bal"]
+  end
+  subgraph TR["TR Transversal contínuo"]
+    S12_02["12.02 Determinismo (tick, RNG, arr"]
+    S12_04["12.04 Propriedade intelectual e su"]
+  end
+  S01_02 --> S01_03
+  S01_01 --> S01_04
+  S01_01 --> S01_05
+  S01_05 --> S01_06
+  S05_12 --> S01_06
+  S01_03 --> S01_07
+  S01_01 --> S01_08
+  S01_04 --> S01_09
+  S01_11 --> S01_10
+  S01_02 --> S01_12
+  S03_01 --> S01_12
+  S02_01 --> S01_13
+  S03_01 --> S01_13
+  S01_04 --> S01_14
+  S05_01 --> S01_14
+  S04_06 --> S01_15
+  S01_04 --> S02_01
+  S05_02 --> S02_01
+  S01_04 --> S02_02
+  S05_02 --> S02_02
+  S05_02 --> S02_03
+  S05_02 --> S02_04
+  S04_01 --> S02_05
+  S05_07 --> S02_07
+  S03_03 --> S02_08
+  S10_05 --> S02_09
+  S12_02 --> S02_10
+  S02_05 --> S03_01
+  S03_04 --> S03_02
+  S03_01 --> S03_05
+  S05_10 --> S03_05
+  S01_08 --> S03_06
+  S03_05 --> S03_06
+  S04_03 --> S03_07
+  S03_04 --> S03_08
+  S08_01 --> S03_08
+  S01_01 --> S03_09
+  S03_01 --> S04_02
+  S03_04 --> S04_02
+  S08_02 --> S04_03
+  S08_01 --> S04_04
+  S08_01 --> S04_05
+  S05_07 --> S04_06
+  S04_05 --> S04_07
+  S08_03 --> S04_08
+  S04_01 --> S04_09
+  S01_05 --> S05_05
+  S02_06 --> S05_06
+  S05_02 --> S05_06
+  S05_03 --> S05_07
+  S05_08 --> S05_09
+  S03_03 --> S05_10
+  S02_02 --> S05_11
+  S05_02 --> S05_14
+  S04_01 --> S06_01
+  S06_01 --> S06_02
+  S05_04 --> S06_02
+  S06_01 --> S06_03
+  S10_01 --> S06_04
+  S05_04 --> S06_05
+  S10_04 --> S06_07
+  S08_01 --> S06_08
+  S06_08 --> S06_09
+  S06_01 --> S06_10
+  S06_03 --> S06_10
+  S09_03 --> S06_11
+  S04_01 --> S07_01
+  S07_01 --> S07_02
+  S09_03 --> S07_03
+  S07_01 --> S07_04
+  S07_01 --> S07_05
+  S07_05 --> S07_06
+  S04_01 --> S07_07
+  S07_01 --> S07_08
+  S01_15 --> S07_08
+  S06_01 --> S07_09
+  S01_05 --> S08_02
+  S08_01 --> S08_02
+  S08_01 --> S08_03
+  S04_05 --> S08_03
+  S08_01 --> S08_04
+  S08_04 --> S08_05
+  S08_01 --> S08_06
+  S04_02 --> S09_03
+  S09_05 --> S09_06
+  S07_01 --> S09_07
+  S10_01 --> S10_02
+  S10_01 --> S10_03
+  S10_01 --> S10_04
+  S10_01 --> S10_05
+  S10_01 --> S10_08
+  S10_01 --> S10_09
+  S04_03 --> S11_02
+  S03_01 --> S11_03
+  S05_10 --> S11_03
+  S02_05 --> S11_04
+  S08_01 --> S11_05
+  S05_02 --> S11_06
+  S10_01 --> S12_03
+  S12_03 --> S12_07

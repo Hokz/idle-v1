@@ -1,0 +1,15 @@
+The guild boards are private boards accessible to you and your guildmates. Guild leaders must first create their guild's board from the guild's webpage.
+== 10.7 ==
+Update 10.7 is bringing new features to guild that have been proposed for years. Guild leaders and vice leaders can now moderate the boards. This adds the following controls to the webpage:
+* Each opened thread receives a checkbox.
+* On the bottom of a guild board page there is a link to "Mass Moderate" threads. Clicking this link will allow a single action to be performed on all checked items.
+* Closed threads can be moderated, but only individually because they do not receive a checkbox in the thread list.
+* On thread pages, there is a "Moderate Thread" button. This button will allow opening, closing, and deleting threads.
+File:Guild Board View Thread.png|Moderation features can be found on the top and bottom of the page as well as on individual posts.
+File:Guild Board Create Thread.png|You can sticky a thread on creation.
+File:Guild Board Mass Moderate Checkboxes.png|New checkboxes to select individual threads.
+File:Guild Board Mass Moderate Threads.png|Mass Moderation interface.
+File:Guild Board Moderation History.png|Moderation history. Mass Moderated threads will appear individually.
+File:Guild Board Moderation History Filter Options.png|Moderation filters.
+File:Guild Board Delete Post.png|It's possible to delete individual posts.
+{{seealso|usage=article|Guild}}

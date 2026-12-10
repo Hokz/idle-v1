@@ -1,0 +1,44 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Mailbox
+| article       = a
+| itemid        = 
+| objectclass   = Utilities
+| primarytype   = Utilities
+| flavortext    = Royal Tibia Mail.
+| implemented   = 4.0
+| immobile      = 
+| walkable      = no
+| pickupable    = no
+| location      = Mailboxes are found in every hometown, in or near depots, and other locations on the street throughout each town.
+| notes         = A mailbox is used to send Parcels or Letters to yourself or other players. See the page on Sending Parcels for more detailed instructions.
+| notes2        = There also are some Royal Mailboxes,which are close to Hunting Places, but you must have completed a quest in order to be able to use them. That way, you don't have to drag a Loot Bag all the way to the depot. Also, there is a mailbox in Vega, near Santa's House. This one, however, cannot be used.
+{{Warning|You cannot use royal mailboxes (usually near hunting grounds) unless you have completed the entire Postman Quest.}}
+=== Mailboxes Near Hunting Areas ===
+==== Available Mailboxes (not locked) ====
+* Three mailboxes west of the great hall of the Emperor of Beregar.
+* Fibula town.
+* Folda, Top of mountain ({{Mapper Coords|125.9|123.76|7|3|text=location}}).
+* Isle of Evil, outside the entrance to the castle.
+* Outlaw Camp, underground (here).
+==== Royal Mailboxes (locked) ====
+* Calassa.
+* Cyclopolis, far north-east part of first level ({{Mapper Coords|129.247|123.168|8|4|text=here}}).
+* Drefia, north beach, south of the main building (just east of the ship, {{Mapper Coords|128.227|126.191|7|3|text=here}}).
+* Formorgar Mines, just left of the hoist on the second floor of the mines.
+* At the entrance of the Fury Dungeon.
+* Four locations in Kazordoon Dwarf Mines, all surrounding the Mine Hub({{Mapper Coords|text=here|126.198|124.225|10|8|1|0.1250.125}}); you can also find one on the surface {{Mapper Coords|127.23|124.227|7|3|text=here}}.
+* Laguna Islands (a.k.a. Turtle Islands) at the center of the first island ({{Mapper Coords|text=here|126.130|128.182|7|8|1|0.1250.125}})after the teleport from Meriana.
+* Minotaur Pyramid near Darashia, ground floor, south side ({{Mapper Coords|130.27|126.36|7|3|text=here}}).
+* Mintwallin, north part of town {{Mapper Coords|text=here|126.167|125.95|15|4|1|0.250.25}}.
+* Mistrock, west of the boat ({{Mapper Coords|127.103|122.202|7|4|text=here}}).
+* Nargor On the second level in the main cave, just up the stairs to the right of the two docked boats and in the room to the right ({{Mapper Coords|125.8|128.94|5|4|text=here}}).
+* Orc Fortress, inside the fort on the main level, all the way to the east ({{Mapper Coords|128.202|124.34|7|3|text=here}}).
+* Raider Camps, north of Ragnir.
+* Razachai, in a room in the magistracy building just north of NPC Zlak. You can travel quickly to the aforementioned Zao Rebel Camp and buy Parcels and Labels there.
+* Robson's Isle, next to Robson. He sells Parcels and Labels.
+* Shadowthorn, at the southern part of the elven fortress. Go down to -1 at the {{Mapper Coords|129.60|125.189|7|3|text=shown area}} on the map, you should find the mailbox a few steps north.
+* Talahu (also known as Hydra Island) has a mailbox in its Teleportation Hub here.
+* Vengoth, outside the castle.
+* Zao Rebel Camp, southwest of NPC Chartan. You can also buy Parcels and Labels in the area, from the NPC Ezean.
+* Rascacoon ({{Mapper Coords|text=here|131.188|122.97|7|8|1|0.1250.125}})
+}}

@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Vampirism
+| actualname    = Basic Vampirism
+| prefix        = Basic
+| type          = Vampirism
+| category      = Hit Points Leech
+| effect        = {{Imbuement Effect/Vampirism|5%|100%}}
+| slots         = axes, clubs, swords, wands, rods, bows, armors, fists
+| astralsources = Vampire Teeth: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Vampirism Scroll}}{{Ilink|Basic Vampirism Scroll}}
+}}

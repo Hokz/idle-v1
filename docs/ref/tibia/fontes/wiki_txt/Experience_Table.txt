@@ -1,0 +1,9 @@
+Every players level depends on the amount of experience they have accumulated overtime, this is an experience table for levels 1 - 4000.
+The formula for determining the experience is:
+\frac{50x^3}{3} - {100x^2} + \frac{850x}{3} - 200
+{{seealso|Level|Experience|Experience Formula}}
+Experience Table
+	{{#invoke:ExpTable|generate_table|from=1|to=1000}}
+	{{#invoke:ExpTable|generate_table|from=1001|to=2000}}
+	{{#invoke:ExpTable|generate_table|from=2001|to=3000}}
+	{{#invoke:ExpTable|generate_table|from=3001|to=4000}}

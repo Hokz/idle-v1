@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Blockade
+| actualname    = Basic Blockade
+| prefix        = Basic
+| type          = Blockade
+| category      = Shielding
+| effect        = {{Imbuement Effect/Blockade|1}}
+| slots         = helmets, shields, spellbooks
+| astralsources = Piece of Scarab Shell: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Blockade Scroll}}{{Ilink|Basic Blockade Scroll}}
+}}

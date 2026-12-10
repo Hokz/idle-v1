@@ -1,0 +1,7 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 7.8
+| seealso        = Drown Damage
+}}
+ Drowning is a Special Condition where your character receives 20 drown damage over time, as long as they are drowning. When underwater, this damage is incurred every four seconds of standing still. This condition is indicated by the drowning icon on your character's status bar.
+Drowning can be stopped by wearing Diving Equipment. If you are not underwater, then the drowning condition will wear out eventually on its own too.
+{{Special Conditions}}

@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Frost
+| actualname    = Intricate Frost
+| prefix        = Intricate
+| type          = Frost
+| category      = Ice Damage
+| effect        = {{Imbuement Effect/Frost|25%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Frosty Heart: 25, Seacrest Hair: 10
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Frost Scroll}}{{Ilink|Intricate Frost Scroll}}
+| history       = Prior to {{OfficialNewsArchive|4039|April 25, 2017}}, this imbuement required 25 Polar Bear Paws and 20 Frosty Hearts.
+}}

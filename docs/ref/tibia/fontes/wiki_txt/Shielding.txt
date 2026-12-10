@@ -1,0 +1,197 @@
+__TOC__
+Shielding is a skill like Axe Fighting or Sword Fighting and decides how well you can stop Melee hits from creatures and other players.
+== Vocations ==
+Knights and Paladins advance faster in shielding than Druids and Sorcerers; who advance the slowest, and rarely get a skill much higher than 25~30.
+== Training ==
+To train your shielding, you need to have creatures attacking you while wearing a shield (or a spellbook for higher level Sorcerers and Druids). Your shield can only block two creatures at maximum, so more than two will not help to train your shielding since the rest of the monsters are not blocked by the shield, therefore their attack is absorbed completely or not by your armor. All kind of hits are counted for shielding skill (blood, spark or smoke puffs).
+While training, your shielding skill will advance optimally if you bleed your targets for any amount of damage once every 30 combat tries. A combat try is defined as either an attack made by or against you, thus with two creatures attacking you, it is necessary to bleed your target once every ten rounds for your shielding to advance.
+Also note that you need a shield to increase your shielding skill. Using a weapon without a shield won't work, unless you are using a training statue.
+== Character's Defense ==
+Note that your character's total defense is only taken from your shield, or if you don't have a shield equipped, your weapon. If a shield is equipped while using a weapon, then the weapon's defense will be negated regardless of whether its defensive value is higher or lower than the shield's defensive value.
+Some weapons have a defense modifier. If you use one of those weapons in combination with one shield, that defense modifier will be added or subtracted to the total defense of your shield. For example, if you're wearing a Justice Seeker (Atk:47, Def:24 +3) with one Mastermind Shield (Def:37), your total defense will be 40.
+== Shielding Bonuses ==
+Shielding bonuses can either be temporary or permanent. The following items provide a Shielding bonus:
+===Melee Weapons===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Melee Weapons
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Melee Weapons that boost Shielding.
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+===Bows and Crossbows===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bows¦Crossbows
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Bows and Crossbows that boost Shielding.
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow={{DPLPARM Bow.tablerow}}
+| allowcachedresults=true
+}}
+===Rods and Wands===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Weapons
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Rods and Wands that boost Shielding.
+| namespace=
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+===Helmets===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Armors===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Armors
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Legs===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Legs
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Legs that boost Shielding.
+| namespace=
+| include={{DPLPARM Legs.include}}
+| table={{DPLPARM Legs.table}}
+| tablerow={{DPLPARM Legs.tablerow}}
+| allowcachedresults=true
+}}
+===Boots===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Boots that boost Shielding.
+| namespace=
+| include={{DPLPARM Boots.include}}
+| table={{DPLPARM Boots.table}}
+| tablerow={{DPLPARM Boots.tablerow}}
+| allowcachedresults=true
+}}
+===Shields===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Shields
+| category=Shielding Booster
+| notcategory=Spellbooks
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Defense.include}}
+| table={{DPLPARM Defense.table}}
+| tablerow={{DPLPARM Defense.tablerow}}
+| allowcachedresults=true
+}}
+===Spellbooks===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Spellbooks
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Spellbooks that boost Shielding.
+| namespace=
+| include={{DPLPARM Spellbook.include}}
+| table={{DPLPARM Spellbook.table}}
+| tablerow={{DPLPARM Spellbook.tablerow}}
+| allowcachedresults=true
+}}
+===Rings===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Rings that boost Shielding.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Amulets and Necklaces===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Amulets and Necklaces that boost Shielding.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Light Sources===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Light Sources
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Light Sources that boost Shielding.
+| namespace=
+| include={{DPLPARM LightSource.include}}
+| table={{DPLPARM LightSource.table}}
+| tablerow={{DPLPARM LightSource.tablerow}}
+| allowcachedresults=true
+}}
+===Consumables===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Plants, Animal Products, Food and Drink
+| category=Shielding Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Item.include}}
+| table={{DPLPARM Item.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+{{combat}}

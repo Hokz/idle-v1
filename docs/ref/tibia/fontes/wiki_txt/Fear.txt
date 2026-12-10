@@ -1,0 +1,44 @@
+In case you are looking for the negative special condition, take a look at Feared.
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = Fear
+| article        = 
+| actualname     = fear
+| plural         = 
+| hp             = ?
+| exp            = ?
+| armor          = ?
+| summon         = --
+| convince       = --
+| illusionable   = no
+| creatureclass  = The Undead
+| primarytype    = Ghosts
+| spawntype      = 
+| isboss         = no
+| abilities      = {{Ability List| {{Melee|?}} }}
+| maxdmg         = ?
+| pushable       = no
+| pushobjects    = 
+| walksaround    = ?
+| walksthrough   = ?
+| paraimmune     = yes
+| senseinvis     = yes
+| physicalDmgMod = 100%?
+| earthDmgMod    = 100%?
+| fireDmgMod     = 100%?
+| deathDmgMod    = 100%?
+| energyDmgMod   = 100%?
+| holyDmgMod     = 100%?
+| iceDmgMod      = 100%?
+| hpDrainDmgMod  = 100%?
+| drownDmgMod    = 100%?
+| healMod        = 100%
+| sounds         = {{Sound List|}}
+| implemented    = 12.30.9287
+| behaviour      = 
+| runsat         = 0
+| speed          = ?
+| strategy       = 
+| location       = Zarganash
+| notes          = It's part of the Feaster of Souls Quest. 
+| loot           = {{Loot Table}}
+}}

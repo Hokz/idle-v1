@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Electrify
+| actualname    = Powerful Electrify
+| prefix        = Powerful
+| type          = Electrify
+| category      = Energy Damage
+| effect        = {{Imbuement Effect/Electrify|50%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Rorc Feather: 25, Peacock Feather Fan: 5, Energy Vein: 1
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating Lloyd during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Electrify Scroll}}{{Ilink|Powerful Electrify Scroll}}
+}}

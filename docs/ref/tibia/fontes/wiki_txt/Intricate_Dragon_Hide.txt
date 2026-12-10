@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Dragon Hide
+| actualname    = Intricate Dragon Hide
+| prefix        = Intricate
+| category      = Fire Damage
+| type          = Dragon Hide
+| effect        = {{Imbuement Effect/Dragon Hide|8%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Green Dragon Leather: 20, Blazing Bone: 10
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Dragon Hide Scroll}}{{Ilink|Intricate Dragon Hide Scroll}}
+}}

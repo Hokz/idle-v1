@@ -1,0 +1,18 @@
+{{Review|article}}
+Violating or attempting to violate  Tibia Rules will most likely result in some form of punishment depending on the severity of the violation. Regardless of the type of punishment, a criminal record entry will be issued. Criminal records remain until the first of the month after at least six months after the end date of the most recent entry. Some entries will never be deleted.
+With the exception of namelocks, punishments in Tibia always affect whole accounts, for example, if one character is banished for an offensive statament, it is impossible to log in with any character on that account until the banishment has expired.
+Banishments can be complained about via e-mail to support@tibia.com.  A player has 60 days after the banishment was issued to complain. Punishments as a result of the automated modified client detection system are final, and as such there is no complain option present. You can, however, report problems to Cipsoft using their support email address. If the banishment was automatic they will send you a generic email in responce, however if it's any other type of banishment they may reconsider at their own discretion.
+The presence of any of the following criminal record entries will prevent a player from becoming a tutor and will dismiss any current tutor. The reason for each entry is shown in the corresponding entry on the account's criminal record.
+__TOC__
+==Notation==
+{{:Notation}}
+==Namelock==
+{{:Namelock}}
+==Account Banishment==
+{{:Account Banishment}}
+==IP-Banishment==
+{{:IP-Banishment}}
+==Final Warning==
+{{:Final Warning}}
+==Account Deletion==
+{{:Account Deletion}}

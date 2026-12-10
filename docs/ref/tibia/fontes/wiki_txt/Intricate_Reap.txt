@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Reap
+| actualname    = Intricate Reap
+| prefix        = Intricate
+| type          = Reap
+| category      = Death Damage
+| effect        = {{Imbuement Effect/Reap|25%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Pile of Grave Earth: 25, Demonic Skeletal Hand: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Reap Scroll}}{{Ilink|Intricate Reap Scroll}}
+}}

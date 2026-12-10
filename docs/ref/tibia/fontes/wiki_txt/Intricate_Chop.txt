@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Chop
+| actualname    = Intricate Chop
+| prefix        = Intricate
+| type          = Chop
+| category      = Axe Fighting
+| effect        = {{Imbuement Effect/Chop|2}}
+| slots         = helmets, axes
+| astralsources = Orc Tooth: 20, Battle Stone: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Chop Scroll}}{{Ilink|Intricate Chop Scroll}}
+}}

@@ -1,0 +1,12 @@
+
+Swiftness is an imbuement that can be applied to some boots. It increases your walking speed.
+Three Swiftness imbuements are available:
+#Basic Swiftness
+#Intricate Swiftness
+#Powerful Swiftness
+Note: This imbuement's timer does not stop when you leave combat. It lasts for full 20 hours while having the boots equipped and being online, whether you are in combat or not.
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating Lloyd during the same quest.
+Related Astral Sources:
+*Damselfly Wing
+*Compass
+*Waspoid Wing

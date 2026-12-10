@@ -1,0 +1,280 @@
+{{outdated}}
+==Overview==
+All players automatically regenerate Mana and Hitpoints over time as long has they have eaten some kind of Food recently.
+All food regenerates mana and hitpoints for some length of time depending on the food. The longest you can regenerate for without consuming more Food is 1200 seconds (20 minutes).  See the Food page for more information on the different kinds of edible items.
+==Regeneration Rates==
+All vocations regenerate mana and hitpoints at different rates. Knights regenerate Hitpoints the fastest, while Druids and Sorcerers regenerate Mana the fastest. The kind of food eaten does not affect the regeneration rate.
+If a player has purchased a promotion, then they will regenerate Mana and/or Hitpoints faster.
+A character's regeneration rate will double while inside a Resting Area if he/she has a streak of 5 (health) and 6 (mana) or more consecutive days picking up daily rewards. This bonus also affects all regenerative items, meaning their efficiency will be twice the numbers displayed on the related pages. 
+For more information on regeneration rates, see pages specific to each vocation:
+					Mana Regeneration (per hour)
+					Rookie&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=None}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Knight&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=Knight}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Elite Knight&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=Elite Knight}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Paladin&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=Paladin}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Royal Paladin&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=Royal Paladin}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Sorcerer or Druid&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=Sorcerer}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Promoted Mage&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=Master Sorcerer}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Monk&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=Monk}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Exalted Monk&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 3600
+						| min = 0
+						| value = {{#expr:({{Calculator/Mana Per Second|voc=Exalted Monk}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						|}}
+					Hit Points Regeneration (per hour)
+					Rookie&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=None}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+					Knight&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=Knight}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+					Elite Knight&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=Elite Knight}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+					Paladin&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=Paladin}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+					Royal Paladin&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=Royal Paladin}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+					Sorcerer or Druid&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=Sorcerer}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+					Promoted Mage&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=Master Sorcerer}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+					Monk&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=Monk}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+					Exalted Monk&nbsp;
+						{{Graph/Horizontal Bar
+						| max = 1000
+						| min = 0
+						| value = {{#expr:({{Calculator/Hit Points Per Second|voc=Exalted Monk}} * 3600 round 0)}}
+						| width = 100
+						| height = 12
+						| showvalue = yes
+						| border = none
+						| barcolor = red
+						|}}
+==Special Items==
+Eating food is not the only way to regenerate Hitpoints and Mana. There are some special items that can be used.
+These items will instantly replenish Mana:
+* Mana Fluid: replenishes 100 mana on average
+* Mana Potion, Strong Mana Potion, Great Mana Potion, Ultimate Mana Potion, Great Spirit Potion, Ultimate Spirit Potion: replenishes 100/150/200/500 and 150/200 mana on average, respectively. The smaller the potion is, the more profitable MP/GP it becomes.
+* Blessed Steak instantly fills all your mana.
+These items will quickly replenish Hitpoints:
+* Life Fluid: replenishes a small amount of hitpoints
+* Small Health Potion, Health Potion, Strong Health Potion, Great Health Potion, Ultimate Health Potion, Supreme Health Potion, Great Spirit Potion, Ultimate Spirit Potion: replenishes 75/150/300/500/750/1000 and 300/500 hitpoints on average, respectively. The smaller the potion is, the more profitable HP/GP it becomes.
+* Healing Runes (Intense Healing Rune, Ultimate Healing Rune) replenishes hitpoints based on the user's level and magic level. Intense Healing Rune is more profitable than Ultimate Healing Rune.
+* Healing Spells (Bruise Bane, Light Healing, Intense Healing, Ultimate Healing, Divine Healing, Heal Friend, Mass Healing, Wound Cleansing) replenishes hitpoints based on the caster's level and magic level. The less mana a spell uses, the more profitable HP/MP it is.
+* Pot of Blackjack heals 5,000 hitpoints.
+* Rotworm Stew instantly fills all your hitpoints.
+=== Regenerative Amulets ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Regenerative Items
+| notcategory=Deprecated
+| namespace=
+| include={Infobox Object}:name:armor:weight:attrib:duration:levelrequired:vocrequired:droppedby
+| table=class="wikitable sortable",Name,,Arm,Weight,Attributes,Duration,Required Level,Required Vocation,Dropped By
+| tablerow=align="center" valign="middle"{{!}}{{Ilink|%%}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,%%
+| allowcachedresults=true
+}}
+=== Regenerative Boots ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Regenerative Items
+| notcategory=Deprecated
+| namespace=
+| include={Infobox Object}:name:armor:weight:attrib:resist:levelrequired:droppedby
+| table=class="wikitable sortable",Name,,Arm,Weight,Attributes,Resist,Required Level,Dropped By
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,%%
+| allowcachedresults=true
+}}
+=== Regenerative Helmets ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Regenerative Items
+| notcategory=Deprecated
+| namespace=
+| include={Infobox Object}:name:armor:weight:attrib:resist:levelrequired:vocrequired:droppedby
+| table=class="wikitable sortable",Name,,Arm,Weight,Attributes,Resist,Required Level,Required Vocation,Dropped By
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,%%
+| allowcachedresults=true
+}}
+=== Regenerative Shields ===
+{{#dpl:
+| tablesortcol = 2
+| mode=userformat
+| category=Shields
+| category=Regenerative Items
+| notcategory=Deprecated
+| namespace=
+| include={Infobox Object}:name:defense:weight:attrib:levelrequired:vocrequired:droppedby
+| table=class="wikitable sortable",Name,,Def,Weight,Attributes,Required Level,Required Vocation,Dropped By
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,%%
+| allowcachedresults=true
+}}
+=== Regenerative Rings ===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Regenerative Items
+| notcategory=Deprecated
+| namespace=
+| include={Infobox Object}:name:weight:attrib:duration:levelrequired:vocrequired
+| table=class="wikitable sortable",Name,,Weight,Attributes,Duration,Required Level,Required Vocation
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%
+| allowcachedresults=true
+}}
+Soft Boots are more profitable MP/GP and HP/GP than a Life Ring, and a Life Ring is more profitable MP/GP and HP/GP than a Ring of Healing.
+{{Seealso|Money Spent per Mana Point|Money Spent per Hit Point|Capacity Taken per Mana Point|Capacity Taken per Hit Point|usage=article}}

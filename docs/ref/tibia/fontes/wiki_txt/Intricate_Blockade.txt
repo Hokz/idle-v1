@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Blockade
+| actualname    = Intricate Blockade
+| prefix        = Intricate
+| type          = Blockade
+| category      = Shielding
+| effect        = {{Imbuement Effect/Blockade|2}}
+| slots         = helmets, shields, spellbooks
+| astralsources = Piece of Scarab Shell: 20, Brimstone Shell: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Blockade Scroll}}{{Ilink|Intricate Blockade Scroll}}
+}}

@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Demon Presence
+| actualname    = Intricate Demon Presence
+| prefix        = Intricate
+| type          = Demon Presence
+| category      = Holy Damage
+| effect        = {{Imbuement Effect/Demon Presence|8%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Cultish Robe: 25, Cultish Mask: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Demon Presence Scroll}}{{Ilink|Intricate Demon Presence Scroll}}
+}}

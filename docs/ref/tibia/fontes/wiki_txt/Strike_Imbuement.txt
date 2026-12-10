@@ -1,0 +1,12 @@
+
+Strike is an imbuement that can be applied to melee weapons, bows, crossbows, rods, and wands. It gives you more chance to connect a critical hit, and raises the damage dealt of said hit at the same time. 
+Three Strike imbuements are available:
+#Basic Strike
+#Intricate Strike
+#Powerful Strike
+Note: Although mages can have these boosts after level 200, this imbuement may not be applied to Cobra Wand, Deepling Fork, or Lion Rod
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by finishing it or by finishing Heart of Destruction Quest.
+Related Astral Sources:
+*Protective Charm
+*Sabretooth
+*Vexclaw Talon

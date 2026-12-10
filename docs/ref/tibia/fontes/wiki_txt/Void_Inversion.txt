@@ -1,0 +1,10 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Void Inversion
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = 20% / 30% /40% chance to gain mana instead of losing it when taking Mana Drain damage.
+| implemented   = 14.10.4e0c16
+| notes         = 
+| history       = 
+| status        = active
+}}

@@ -137,3 +137,5 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Fonte do cliente: só é usada quando o jogador tiver os arquivos em local-sprites/fonts/ (verdana-11px-rounded.otfont + verdana-11px-rounded_cp1252.png, do OTClient). Sem eles, Verdana bold 11 px com contorno de 1 px em 8 direções. Os arquivos nunca vão para o repositório.
 - Crítico: o catálogo não tem efeito de crítico do cliente; desenho original (raios dourados por 300 ms) no SQM. Trocar por sprite de efeito quando houver no catálogo.
 - O texto do canto (sala) e o aviso do meio continuam em Verdana do navegador.
+- Bestiary (C1): saves anteriores à versão 29 começam com 0 kills por criatura; as mortes de antes nunca foram registradas e não há como reconstruí-las.
+- Bestiary (C1): o crédito da kill no global exige dano nos últimos 5 minutos [WIKI Cyclopedia]; no jogo single player toda morte conta para o personagem. Summons (que não contam) não existem ainda.

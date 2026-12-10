@@ -1,0 +1,59 @@
+{
+ "fonte": "[WIKI] Bestiary/Difficulties, coleta 2026-12-10",
+ "dificuldades": [
+  {
+   "nome": "Harmless",
+   "kills": [
+    5,
+    10,
+    25
+   ],
+   "charm_points": 1
+  },
+  {
+   "nome": "Trivial",
+   "kills": [
+    10,
+    100,
+    250
+   ],
+   "charm_points": 5
+  },
+  {
+   "nome": "Easy",
+   "kills": [
+    25,
+    250,
+    500
+   ],
+   "charm_points": 15
+  },
+  {
+   "nome": "Medium",
+   "kills": [
+    50,
+    500,
+    1000
+   ],
+   "charm_points": 25
+  },
+  {
+   "nome": "Hard",
+   "kills": [
+    100,
+    1000,
+    2500
+   ],
+   "charm_points": 50
+  },
+  {
+   "nome": "Challenging",
+   "kills": [
+    200,
+    2000,
+    5000
+   ],
+   "charm_points": 100
+  }
+ ]
+}

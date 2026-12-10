@@ -1,0 +1,24 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.30.004fb1
+| date           = July 14, 2026
+| newsid         = 8887
+| previous       = 15.30.a30dad
+| next           = 15.30.358f69 
+| previousmajor  = 15.30.a30dad
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     =
+a number of fixes and changes have been implemented:
+* fixed an issue where the Weekly Tasks Completed category was missing from the high scores on the website.
+* fixed an issue where Spiritual Outburst was not hitting all targets.
+* fixed an issue where Battle Healing was displaying an incorrect multiplier in the Wheel of Destiny.
+* fixed an issue where crosshair spells were incorrectly cast when logging out using {{Key Press|Alt}} + {{Key Press|F4}}.
+* The Blood Rage skill bonus now grants the correct 25% bonus.
+* fixed an issue where a pending weapon proficiency level-up was incorrectly displayed for other characters after switching characters.
+* fixed an issue in the new account recovery system where confirming a secondary email after logging in led to the wrong confirmation page.
+* removed the Premium restriction for the game worlds Floribra, Junera and Maligna. They are now open to free account players.  
+}}

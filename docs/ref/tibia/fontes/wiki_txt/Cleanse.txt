@@ -1,0 +1,24 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Cleanse
+| type          = Minor
+| cost          = 100 / 150 / 225
+| effect        = Cleanses you from within with a 6% / 9% / 12% chance after you get hit and removes one random active negative status effect and temporarily makes you immune against it.
+| implemented   = 11.50.6055
+| notes         = Cleanse will remove one existing negative condition the character has when it's triggered, regardless if the condition was applied by the creature on which the charm is activated or not. If the character has more than one negative condition, the selection will be random. For example, if you are Burning (from a Dragon Lord's attack or from an environment Fire Field), you can remove this condition by being attacked by a Demon Skeleton, as long as you have Cleanse activated on it. The following Status Conditions can be removed with Cleanse:
+*  Poisoned
+*  Burning
+*  Electrified
+*  Freezing
+*  Cursed
+*  Dazzled
+*  Bleeding
+*  Slowed
+*  Rooted
+*  Feared
+*  Hexed
+Please note that skill debuffs cannot be removed with Cleanse. 
+It's often used by higher level players to remove a condition for which the character does not have a cleansing spell, allowing for faster removal of a Protection Zone Block by removing long duration burning effects such as Soulfire Runes, or even other debuffs like Paralysis. It is therefore common for PvP players to switch this charm onto a nearby creature while attempting to drop said effects, or simply to keep it active for one of the creatures found in recurring fighting areas places such as Roshamuul. 
+| history       = * On {{OfficialNewsArchive|7736|January 30, 2024}}: this charm will not be activated anymore if the attacker is a summoned creature
+* Since {{OfficialNewsArchive|8935|August 25, 2026}}, Cleanse is now able to remove the Hex effect.
+| status        = active
+}}

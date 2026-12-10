@@ -1,0 +1,74 @@
+
+{{Book|booktype=Receipt (Success)|content=Date: 28. Nov 2014 - 12:33:12Type: Guild WithdrawGold Amount: 10Receipt Owner: Player of GuildRecipient: PlayerWe are happy to inform you that your transfer request was successfully carried out.}}
+The Guild Bank is a Bank that is shared between a Guild. All players in a guild can deposit to their guild bank, but only the leader and vice leader can withdraw or transfer money from the guild bank.
+When players deposit, withdraw or transfer money from their guild bank, they will receive a Receipt. If the transaction was a success, it will be a Receipt (Success), otherwise it will be a Receipt (Fail). The receipt shown on the right is an example of a successful guild withdraw transaction.
+Players cannot transfer from their bank account to a guild bank account. Thus, in order to make a guild deposit, the player must carry the gold with him. Players can deposit into their guild bank with the keyword chain guild deposit > (amount) or by the abbreviated guild deposit (amount).
+Guild leaders and vice leaders can withdraw money from the guild bank. The money will be transferred into the player's bank account. The keyword chain is similar to that of depositing: guild withdraw > (amount), or guild withdraw (amount).
+Guild leaders and vice leaders can also transfer money from one guild bank to another. They can do this with the keyword chain guild transfer > (amount) > (recipient guild), or guild transfer (amount) > (recipient guild), or guild transfer (amount) to (recipient guild).
+Receipts are sent to the player's inbox when they try to make a transaction. This can be used to prove that money was sent to/from a guild bank and gives some information about the status of the transaction, or why it failed, etc..
+Guildhall rent will now be debited to the guild bank. However, if there is insufficient funds in the guild bank account, the leader's bank account is debited instead.
+The fees involves in guild wars are also debited to the guild bank. If insufficient funds are in the guild bank, however, the guild leader's bank account will not be debited and instead the war will not proceed.
+== Example Transcripts ==
+=== Guild Deposit ===
+==== Long ====
+{
+Player: guild deposit
+Banker: Please tell me how much gold it is you would like to deposit.
+Player: 1000
+Banker: Would you really like to deposit 1000 gold to your {guild account}?
+Player: yes
+Banker: Alright, we have placed an order to deposit the amount of 1000 gold to your guild account. Please check your inbox for confirmation.
+}}
+==== Short ====
+{
+Player: guild deposit 1000
+Banker: Would you really like to deposit 1000 gold?
+Player: yes
+Banker: Alright, we have placed an order to deposit the amount of 1000 gold to your guild account. Please check your inbox for confirmation.
+}}
+=== Guild Withdraw ===
+==== Long ====
+{
+Player: guild withdraw
+Banker: Please tell me how much gold you would like to withdraw from your guild account.
+Player: 1000
+Banker: Are you sure you wish to withdraw 1000 gold from your guild bank account?
+Player: yes
+Banker: We placed an order to withdraw 1000 gold from your guild account. Please check your inbox for confirmation.
+}}
+==== Short ====
+{
+Player: guild withdraw 1000
+Banker: Are you sure you wish to withdraw 1000 gold from your guild account?
+Player: yes
+Banker: We placed an order to withdraw 1000 gold from your guild account. Please check your inbox for confirmation.
+}}
+=== Guild Transfer ===
+==== Long ====
+{
+Player: guild transfer
+Banker: Please tell me the amount of gold you would like to transfer.
+Player: 1000
+Banker: Which guild would you like to transfer 1000 gold to?
+Player: Elite Militia
+Banker: So you would like to transfer 1000 gold from your guild account to guild Elite Militia?
+Player: yes
+Banker: We have placed an order to transfer 1000 gold from your guild account to guild Elite Militia. Please check your inbox for confirmation.
+}}
+==== Shorter ====
+{
+Player: guild transfer 1000
+Banker: Which guild would you like to transfer 1000 gold to?
+Player: Elite Militia
+Banker: So you would like to transfer 1000 gold from your guild account to guild Elite Militia?
+Player: yes
+Banker: We have placed an order to transfer 1000 gold from your guild account to guild Elite Militia. Please check your inbox for confirmation.
+}}
+==== Shortest ====
+{
+Player: guild transfer 1000 to Elite Militia
+Banker: So you would like to transfer 1000 gold from your guild account to guild Elite Militia?
+Player: yes
+Banker: We have placed an order to transfer 1000 gold from your guild account to guild Elite Militia. Please check your inbox for confirmation.
+}}
+{{seealso|usage=article|Guild}}

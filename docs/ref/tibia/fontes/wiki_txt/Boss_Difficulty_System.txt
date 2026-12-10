@@ -1,0 +1,28 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.30.a30dad
+}}
+The Boss Difficulty System, also referred by CIP on forums as Scalable Difficulty Mode, was introduced with Summer Update 2026, as a way to create dynamic and scalable boss fights. The bosses from the Make Believe Quest, released in the same update, were the first to enable this system.
+For each boss with this system enabled, each party can choose how challenging a fight should be, from a safe learning mode (but where death is still a possibility) to the highest difficulties (with new mechanics, stronger bosses, and greater rewards). Higher difficulties must first be unlocked by defeating bosses in lower difficulties. Every character unlocks progress individually, so groups must work their way upwards together. Higher difficulties increase loot chances and are required for exclusive rewards, such as specific titles or specific item drops. The difficulty selection UI appears once the lever is pulled, the battle will actually be started through the new UI window.
+ fight.]]
+__TOC__
+{{clear}}
+== Affected Bosses ==
+=== Mimar Haffar ===
+For Mimar Haffar, the information is verified up to difficulty 25.
+{{Boss Difficulty System|boss_name=Mimar Haffar}}
+"Players may randomly switch positions" means characters can be teleported upstairs or downstairs at random times. Not to be misunderstood with characters swapping positions with each other. This effect is indicated by a message (e.g.: {{Server Message|You feel a magical force pushing you upward.}}, or {{Server Message|You feel a magical force pulling you downward.}}), a few seconds before being teleported (this delay seems to vary from 4~15 seconds).
+=== Maior Domus ===
+For Maior Domus, the information is verified up to difficulty 15.
+{{Boss Difficulty System|boss_name=Maior Domus}}
+=== Phosphorus ===
+For Phosphorus, the information is verified up to difficulty 28.
+{{Boss Difficulty System|boss_name=Phosphorus}}
+Stage 2: Moonsilver Sentinels create Storm boosting {{ilink|Energy Field (Neutral)}} fields on death. Stepping on them will inflict Lesser Hex that lasts for around 12 seconds.
+Stage 3: Area damage spells affect the boss room:
+{{ilink|Energy Shock (Yellow)}} Every 10 seconds, most glass like tiles are affected by a very powerful (20,000+) Holy Damage spell {{Ability |name=Room's Holy Spell |element=Holy |isCreaturePage=false|scene={{Scene|effect=Energy Shock (Yellow)|background=canvas|edge_size=0|input_array=0,0,1,0,0,0,1,1,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,1,1,0,0,1,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,0,0,1,1,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,1,1,0,0,0,1,0,0|input_col=22}}}}
+{{ilink|Death Effect}} Every 15 seconds, most black tiles are affected by a very powerful (25,000+) Death Damage spell {{Ability |name=Room's Death Spell |isCreaturePage=false |element=Death |scene={{Scene|effect=Death_Effect|background=canvas|edge_size=0|input_array=1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1|input_col=14}}}}
+This means that every 30 seconds both spells will trigger at the same time, covering a huge area of the room
+Stage 3: Draining fields appear in the boss room.
+{{ilink|Sanctified Draining Rift}} Sanctified Draining Rifts appear randomly around the room. When stepping on them, players take 40% of their maximum HP as Agony Damage (bypassing Barrier, Magic Shield, and Gift of Life).
+=== History ===
+* On {{OfficialNewsArchive|8933|August 18, 2026}}, a fix was applied where HP percentage-based Agony Damage was incorrectly affected by boss difficulty scaling. The damage from the affected mechanics no longer scales with the difficulty of these boss fights. However, these mechanics now bypass Barrier, Magic Shield, and Gift of Life, directly reducing the player's hit points.

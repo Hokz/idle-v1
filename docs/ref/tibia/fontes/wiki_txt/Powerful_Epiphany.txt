@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Epiphany
+| actualname    = Powerful Epiphany
+| prefix        = Powerful
+| type          = Epiphany
+| category      = Magic Level
+| effect        = {{Imbuement Effect/Epiphany|4}}
+| slots         = wands, rods, helmets (sorcerer), helmets (druid) 
+| astralsources = Elvish Talisman: 25, Broken Shamanic Staff: 15, Strand of Medusa Hair: 15
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by finishing the Heart of Destruction Quest or by finishing the Forgotten Knowledge Quest.
+{{Seealso|Powerful Epiphany Scroll}}{{Ilink|Powerful Epiphany Scroll}}
+}}

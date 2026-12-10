@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Intricate Scorch
+| actualname    = Intricate Scorch
+| prefix        = Intricate
+| type          = Scorch
+| category      = Fire Damage
+| effect        = {{Imbuement Effect/Scorch|25%}}
+| slots         = swords, clubs, axes, bows, crossbows
+| astralsources = Fiery Heart: 25, Green Dragon Scale: 5
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Intricate Scorch Scroll}}{{Ilink|Intricate Scorch Scroll}}
+}}

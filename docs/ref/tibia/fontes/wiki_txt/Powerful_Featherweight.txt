@@ -1,0 +1,14 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Featherweight
+| actualname    = Powerful Featherweight
+| prefix        = Powerful 
+| type          = Featherweight
+| category      = Capacity
+| effect        = {{Imbuement Effect/Featherweight|15%}}
+| slots         = containers
+| astralsources = Fairy Wings: 20, Little Bowl of Myrrh: 10, Goosebump Leather: 5
+| implemented   = 11.50.6055
+| notes         = The ability to apply this imbuement can be obtained by killing all three Warzone bosses from the Dangerous Depths Quest.
+{{Seealso|Powerful Featherweight Scroll}}{{Ilink|Powerful Featherweight Scroll}}
+| history       = During the first days of the test server, this imbuement required 5 Fig Leaves. It was later changed to require 5 Goosebump Leather, but this test server change did not make it to the live servers. The issue was eventually corrected on {{OfficialNewsArchive|4430|December 17, 2017}} as part of Update 11.52.
+}}

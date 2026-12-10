@@ -1,0 +1,14 @@
+Most fields are harmful to your character when walked over, but not all.
+== Fields ==
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Objects
+| category=Fields
+| namespace=
+| include={{DPLPARM Object.include}}
+| table={{DPLPARM Object.table}}
+| tablerow={{DPLPARM Object.tablerow}}
+| allowcachedresults=true
+}}
+See also other Objects.

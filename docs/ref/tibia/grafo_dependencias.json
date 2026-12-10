@@ -1,0 +1,996 @@
+{
+ "nos": [
+  {
+   "id": "SYS-01.01",
+   "nome": "Vocações (knight, paladin, sorcerer, druid, monk) e promoção",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.02",
+   "nome": "Level e fórmula de XP por level",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.03",
+   "nome": "Ganho de XP (bônus de level baixo, stamina, boosted, prey, eventos, VIP)",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.04",
+   "nome": "Skills (fist, club, sword, axe, distance, shielding, fishing, magic level) e treino",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.05",
+   "nome": "HP, mana, capacity, speed por level/vocação",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.06",
+   "nome": "Regeneração (HP/mana por tick, fome, regeneração em combate)",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.07",
+   "nome": "Stamina (42h, bônus/penalidade, recuperação offline)",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.08",
+   "nome": "Soul points",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.09",
+   "nome": "Offline training e exercise weapons",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-01.10",
+   "nome": "Morte, penalidade de XP/skill e perda de itens",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.11",
+   "nome": "Blessings (regulares, twist of fate, inquisition) e amulet of loss",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-01.12",
+   "nome": "Wheel of Destiny (pontos, slices, gems, revelações)",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-01.13",
+   "nome": "Vocation Adjustments 15.25 (base power, remoção dos modos)",
+   "milestone": "M28"
+  },
+  {
+   "id": "SYS-01.14",
+   "nome": "Weapon proficiency",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-01.15",
+   "nome": "Animus mastery",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-01.16",
+   "nome": "Premium, loyalty e VIP (efeitos de jogo)",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-02.01",
+   "nome": "Ataque melee (fórmula, attack factor, modos)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-02.02",
+   "nome": "Ataque à distância (hit chance, munição, alcance, LOS)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-02.03",
+   "nome": "Wands e rods",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-02.04",
+   "nome": "Defesa, armadura, bloqueio e mitigação",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-02.05",
+   "nome": "Tipos de dano, resistências e imunidades",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-02.06",
+   "nome": "Crítico, leech (life/mana), dano extra",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-02.07",
+   "nome": "Efeitos de tier (onslaught, ruse, momentum, transcendence, amplification)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-02.08",
+   "nome": "Exhaust e tempo de ataque (attack speed, grupos)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-02.09",
+   "nome": "PvP: skulls, PZ lock, frags, war, tipos de mundo",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-02.10",
+   "nome": "Ordem de resolução por tick (ataque, magia, condição, regen)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-03.01",
+   "nome": "Magias instantâneas de ataque (fórmulas, áreas, base power)",
+   "milestone": "M28"
+  },
+  {
+   "id": "SYS-03.02",
+   "nome": "Magias de cura e suporte (haste, utamo vita, buffs, invisibilidade)",
+   "milestone": "M28"
+  },
+  {
+   "id": "SYS-03.03",
+   "nome": "Cooldowns individuais, primários e secundários",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-03.04",
+   "nome": "Condições (burn, poison, energy, bleed, freeze, dazzle, curse, drunk, paralyze, haste, fear, root)",
+   "milestone": "M28"
+  },
+  {
+   "id": "SYS-03.05",
+   "nome": "Runas (uso, cargas, área, alvo)",
+   "milestone": "M28"
+  },
+  {
+   "id": "SYS-03.06",
+   "nome": "Conjuração (runas, munição, itens) e soul",
+   "milestone": "M28"
+  },
+  {
+   "id": "SYS-03.07",
+   "nome": "Summons e familiars",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-03.08",
+   "nome": "Campos (fire/energy/poison field, magic wall)",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-03.09",
+   "nome": "Magias de monk e vocação nova",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-04.01",
+   "nome": "Atributos de criatura (HP, XP, speed, armor, defense, mitigação, elementos)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-04.02",
+   "nome": "Ataques e magias de criaturas (melee, waves, beams, campos, chance/intervalo)",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-04.03",
+   "nome": "IA: alvo, distância, fuga (runAwayHealth), troca de alvo, static attack",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-04.04",
+   "nome": "Pathfinding e movimento de criaturas",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-04.05",
+   "nome": "Spawn e respawn (tempo, raio, bloqueio por jogador)",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-04.06",
+   "nome": "Influenced, fiendish e forja nas criaturas",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-04.07",
+   "nome": "Rare/elite spawns e mini bosses",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-04.08",
+   "nome": "Raids e invasões",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-04.09",
+   "nome": "Hazard (hazard_primal, níveis de perigo)",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-05.01",
+   "nome": "Slots de equipamento e regras de uso (level, vocação)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-05.02",
+   "nome": "Atributos de itens (attack, defense, armor, elementos, skill bonus, proteção %)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-05.03",
+   "nome": "Classificação e tier de itens",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-05.04",
+   "nome": "Containers (capacidade, aninhamento, peso)",
+   "milestone": "M30"
+  },
+  {
+   "id": "SYS-05.05",
+   "nome": "Peso e capacidade",
+   "milestone": "M30"
+  },
+  {
+   "id": "SYS-05.06",
+   "nome": "Imbuements (tipos, níveis, duração, custos, shrine)",
+   "milestone": "M30"
+  },
+  {
+   "id": "SYS-05.07",
+   "nome": "Exaltation Forge (fusion, transfer, dust, slivers, cores)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-05.08",
+   "nome": "Decay e duração de itens",
+   "milestone": "M30"
+  },
+  {
+   "id": "SYS-05.09",
+   "nome": "Cargas (charges) de anéis, amuletos e itens",
+   "milestone": "M30"
+  },
+  {
+   "id": "SYS-05.10",
+   "nome": "Potions e consumíveis (exhaust, fórmulas de cura)",
+   "milestone": "M28"
+  },
+  {
+   "id": "SYS-05.11",
+   "nome": "Munição (tipos, elemento, consumo)",
+   "milestone": "M27"
+  },
+  {
+   "id": "SYS-05.12",
+   "nome": "Comida e efeitos",
+   "milestone": "M26"
+  },
+  {
+   "id": "SYS-05.13",
+   "nome": "Concoctions e boosts consumíveis",
+   "milestone": "M30"
+  },
+  {
+   "id": "SYS-05.14",
+   "nome": "Proteções de equipamento (gems, sets, upgrades de classe)",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-06.01",
+   "nome": "Tabelas de loot e raridade",
+   "milestone": "M31"
+  },
+  {
+   "id": "SYS-06.02",
+   "nome": "Quick loot, loot containers e filtros",
+   "milestone": "M31"
+  },
+  {
+   "id": "SYS-06.03",
+   "nome": "NPC trade (compra/venda, preços)",
+   "milestone": "M31"
+  },
+  {
+   "id": "SYS-06.04",
+   "nome": "Market (ofertas, taxas, histórico)",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-06.05",
+   "nome": "Depot, inbox, stash, mailbox",
+   "milestone": "M31"
+  },
+  {
+   "id": "SYS-06.06",
+   "nome": "Banco (saldo, transferências) e moedas",
+   "milestone": "M31"
+  },
+  {
+   "id": "SYS-06.07",
+   "nome": "Tibia Coins e Store",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-06.08",
+   "nome": "Casas: aluguel, leilão, decoração",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-06.09",
+   "nome": "Hirelings",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-06.10",
+   "nome": "Fontes e sumidouros de gold (modelo econômico)",
+   "milestone": "M31"
+  },
+  {
+   "id": "SYS-06.11",
+   "nome": "Reward chest e loot de bosses",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-07.01",
+   "nome": "Bestiary (kills, estágios, dificuldade)",
+   "milestone": "M32"
+  },
+  {
+   "id": "SYS-07.02",
+   "nome": "Charms e charm points",
+   "milestone": "M32"
+  },
+  {
+   "id": "SYS-07.03",
+   "nome": "Bosstiary e boss points",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-07.04",
+   "nome": "Prey (slots, bônus, reroll, wildcards)",
+   "milestone": "M32"
+  },
+  {
+   "id": "SYS-07.05",
+   "nome": "Hunting tasks, weekly tasks e task board",
+   "milestone": "M32"
+  },
+  {
+   "id": "SYS-07.06",
+   "nome": "Bounty",
+   "milestone": "M32"
+  },
+  {
+   "id": "SYS-07.07",
+   "nome": "Boosted creature e boosted boss",
+   "milestone": "M32"
+  },
+  {
+   "id": "SYS-07.08",
+   "nome": "Soulpit e soul cores",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-07.09",
+   "nome": "Hunt Analyser, Loot/Supply/Impact Analysers",
+   "milestone": "M31"
+  },
+  {
+   "id": "SYS-08.01",
+   "nome": "Mapa (tiles, andares, LOS, áreas de proteção)",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-08.02",
+   "nome": "Movimento do jogador (velocidade, diagonal, walk delay)",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-08.03",
+   "nome": "Hunts/spawns como áreas reais",
+   "milestone": "M29"
+  },
+  {
+   "id": "SYS-08.04",
+   "nome": "Cidades, templos e residência",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-08.05",
+   "nome": "Viagens (barco, carpet, teleports, Adventurer's Stone)",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-08.06",
+   "nome": "Zonas (zones), áreas especiais e no-logout",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-08.07",
+   "nome": "Ciclo dia/noite e luz",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-08.08",
+   "nome": "Outfits, addons e mounts (bônus de stats quando há)",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-09.01",
+   "nome": "Quests e missões (storage, progressão)",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-09.02",
+   "nome": "Achievements, títulos e badges",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-09.03",
+   "nome": "Bosses (mecânicas, cooldown, lever/encounters)",
+   "milestone": "M33"
+  },
+  {
+   "id": "SYS-09.04",
+   "nome": "Daily reward e reward streak",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-09.05",
+   "nome": "Eventos mundiais e calendário (double XP, aniversário, rapid respawn)",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-09.06",
+   "nome": "World changes",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-09.07",
+   "nome": "Cyclopedia (personagem, itens, criaturas, mapa)",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-09.08",
+   "nome": "Tutorial e onboarding (Dawnport)",
+   "milestone": "M34"
+  },
+  {
+   "id": "SYS-10.01",
+   "nome": "Contas, personagens e mundos",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-10.02",
+   "nome": "Party e XP compartilhada",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-10.03",
+   "nome": "Guilds e guild war",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-10.04",
+   "nome": "Chat, canais, VIP list",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-10.05",
+   "nome": "Trade entre jogadores",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-10.06",
+   "nome": "Server save e rotinas diárias",
+   "milestone": "M32"
+  },
+  {
+   "id": "SYS-10.07",
+   "nome": "Persistência e saves (KV, storages, migrações)",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-10.08",
+   "nome": "Anti-bot, banimentos, regras e moderação",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-10.09",
+   "nome": "Highscores e estatísticas",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-11.01",
+   "nome": "Janelas, sidebars e layout do cliente",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-11.02",
+   "nome": "Battle list, alvo e seguir",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-11.03",
+   "nome": "Hotkeys / action bars",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-11.04",
+   "nome": "Textos flutuantes, efeitos e mensagens",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-11.05",
+   "nome": "Minimapa e marcadores",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-11.06",
+   "nome": "Tooltips, inspeção e Look",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-11.07",
+   "nome": "Opções do cliente e acessibilidade",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-11.08",
+   "nome": "Sons e música",
+   "milestone": "M35"
+  },
+  {
+   "id": "SYS-12.01",
+   "nome": "Pipeline de dados por patch (coleta, normalização, diff)",
+   "milestone": "M25"
+  },
+  {
+   "id": "SYS-12.02",
+   "nome": "Determinismo (tick, RNG, arredondamento)",
+   "milestone": "TR"
+  },
+  {
+   "id": "SYS-12.03",
+   "nome": "Arquitetura online (servidor autoritativo, validação)",
+   "milestone": "M36"
+  },
+  {
+   "id": "SYS-12.04",
+   "nome": "Propriedade intelectual e substituição de assets",
+   "milestone": "TR"
+  },
+  {
+   "id": "SYS-12.05",
+   "nome": "Suíte de testes oráculo e simulação Monte Carlo",
+   "milestone": "M25"
+  },
+  {
+   "id": "SYS-12.06",
+   "nome": "Localização PT/EN",
+   "milestone": "M25"
+  },
+  {
+   "id": "SYS-12.07",
+   "nome": "Telemetria e métricas de balanceamento",
+   "milestone": "M36"
+  }
+ ],
+ "arestas": [
+  {
+   "de": "SYS-01.02",
+   "para": "SYS-01.03"
+  },
+  {
+   "de": "SYS-01.01",
+   "para": "SYS-01.04"
+  },
+  {
+   "de": "SYS-01.01",
+   "para": "SYS-01.05"
+  },
+  {
+   "de": "SYS-01.05",
+   "para": "SYS-01.06"
+  },
+  {
+   "de": "SYS-05.12",
+   "para": "SYS-01.06"
+  },
+  {
+   "de": "SYS-01.03",
+   "para": "SYS-01.07"
+  },
+  {
+   "de": "SYS-01.01",
+   "para": "SYS-01.08"
+  },
+  {
+   "de": "SYS-01.04",
+   "para": "SYS-01.09"
+  },
+  {
+   "de": "SYS-01.11",
+   "para": "SYS-01.10"
+  },
+  {
+   "de": "SYS-01.02",
+   "para": "SYS-01.12"
+  },
+  {
+   "de": "SYS-03.01",
+   "para": "SYS-01.12"
+  },
+  {
+   "de": "SYS-02.01",
+   "para": "SYS-01.13"
+  },
+  {
+   "de": "SYS-03.01",
+   "para": "SYS-01.13"
+  },
+  {
+   "de": "SYS-01.04",
+   "para": "SYS-01.14"
+  },
+  {
+   "de": "SYS-05.01",
+   "para": "SYS-01.14"
+  },
+  {
+   "de": "SYS-04.06",
+   "para": "SYS-01.15"
+  },
+  {
+   "de": "SYS-01.04",
+   "para": "SYS-02.01"
+  },
+  {
+   "de": "SYS-05.02",
+   "para": "SYS-02.01"
+  },
+  {
+   "de": "SYS-01.04",
+   "para": "SYS-02.02"
+  },
+  {
+   "de": "SYS-05.02",
+   "para": "SYS-02.02"
+  },
+  {
+   "de": "SYS-05.02",
+   "para": "SYS-02.03"
+  },
+  {
+   "de": "SYS-05.02",
+   "para": "SYS-02.04"
+  },
+  {
+   "de": "SYS-04.01",
+   "para": "SYS-02.05"
+  },
+  {
+   "de": "SYS-05.07",
+   "para": "SYS-02.07"
+  },
+  {
+   "de": "SYS-03.03",
+   "para": "SYS-02.08"
+  },
+  {
+   "de": "SYS-10.05",
+   "para": "SYS-02.09"
+  },
+  {
+   "de": "SYS-12.02",
+   "para": "SYS-02.10"
+  },
+  {
+   "de": "SYS-02.05",
+   "para": "SYS-03.01"
+  },
+  {
+   "de": "SYS-03.04",
+   "para": "SYS-03.02"
+  },
+  {
+   "de": "SYS-03.01",
+   "para": "SYS-03.05"
+  },
+  {
+   "de": "SYS-05.10",
+   "para": "SYS-03.05"
+  },
+  {
+   "de": "SYS-01.08",
+   "para": "SYS-03.06"
+  },
+  {
+   "de": "SYS-03.05",
+   "para": "SYS-03.06"
+  },
+  {
+   "de": "SYS-04.03",
+   "para": "SYS-03.07"
+  },
+  {
+   "de": "SYS-03.04",
+   "para": "SYS-03.08"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-03.08"
+  },
+  {
+   "de": "SYS-01.01",
+   "para": "SYS-03.09"
+  },
+  {
+   "de": "SYS-03.01",
+   "para": "SYS-04.02"
+  },
+  {
+   "de": "SYS-03.04",
+   "para": "SYS-04.02"
+  },
+  {
+   "de": "SYS-08.02",
+   "para": "SYS-04.03"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-04.04"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-04.05"
+  },
+  {
+   "de": "SYS-05.07",
+   "para": "SYS-04.06"
+  },
+  {
+   "de": "SYS-04.05",
+   "para": "SYS-04.07"
+  },
+  {
+   "de": "SYS-08.03",
+   "para": "SYS-04.08"
+  },
+  {
+   "de": "SYS-04.01",
+   "para": "SYS-04.09"
+  },
+  {
+   "de": "SYS-01.05",
+   "para": "SYS-05.05"
+  },
+  {
+   "de": "SYS-02.06",
+   "para": "SYS-05.06"
+  },
+  {
+   "de": "SYS-05.02",
+   "para": "SYS-05.06"
+  },
+  {
+   "de": "SYS-05.03",
+   "para": "SYS-05.07"
+  },
+  {
+   "de": "SYS-05.08",
+   "para": "SYS-05.09"
+  },
+  {
+   "de": "SYS-03.03",
+   "para": "SYS-05.10"
+  },
+  {
+   "de": "SYS-02.02",
+   "para": "SYS-05.11"
+  },
+  {
+   "de": "SYS-05.02",
+   "para": "SYS-05.14"
+  },
+  {
+   "de": "SYS-04.01",
+   "para": "SYS-06.01"
+  },
+  {
+   "de": "SYS-06.01",
+   "para": "SYS-06.02"
+  },
+  {
+   "de": "SYS-05.04",
+   "para": "SYS-06.02"
+  },
+  {
+   "de": "SYS-06.01",
+   "para": "SYS-06.03"
+  },
+  {
+   "de": "SYS-10.01",
+   "para": "SYS-06.04"
+  },
+  {
+   "de": "SYS-05.04",
+   "para": "SYS-06.05"
+  },
+  {
+   "de": "SYS-10.04",
+   "para": "SYS-06.07"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-06.08"
+  },
+  {
+   "de": "SYS-06.08",
+   "para": "SYS-06.09"
+  },
+  {
+   "de": "SYS-06.01",
+   "para": "SYS-06.10"
+  },
+  {
+   "de": "SYS-06.03",
+   "para": "SYS-06.10"
+  },
+  {
+   "de": "SYS-09.03",
+   "para": "SYS-06.11"
+  },
+  {
+   "de": "SYS-04.01",
+   "para": "SYS-07.01"
+  },
+  {
+   "de": "SYS-07.01",
+   "para": "SYS-07.02"
+  },
+  {
+   "de": "SYS-09.03",
+   "para": "SYS-07.03"
+  },
+  {
+   "de": "SYS-07.01",
+   "para": "SYS-07.04"
+  },
+  {
+   "de": "SYS-07.01",
+   "para": "SYS-07.05"
+  },
+  {
+   "de": "SYS-07.05",
+   "para": "SYS-07.06"
+  },
+  {
+   "de": "SYS-04.01",
+   "para": "SYS-07.07"
+  },
+  {
+   "de": "SYS-07.01",
+   "para": "SYS-07.08"
+  },
+  {
+   "de": "SYS-01.15",
+   "para": "SYS-07.08"
+  },
+  {
+   "de": "SYS-06.01",
+   "para": "SYS-07.09"
+  },
+  {
+   "de": "SYS-01.05",
+   "para": "SYS-08.02"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-08.02"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-08.03"
+  },
+  {
+   "de": "SYS-04.05",
+   "para": "SYS-08.03"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-08.04"
+  },
+  {
+   "de": "SYS-08.04",
+   "para": "SYS-08.05"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-08.06"
+  },
+  {
+   "de": "SYS-04.02",
+   "para": "SYS-09.03"
+  },
+  {
+   "de": "SYS-09.05",
+   "para": "SYS-09.06"
+  },
+  {
+   "de": "SYS-07.01",
+   "para": "SYS-09.07"
+  },
+  {
+   "de": "SYS-10.01",
+   "para": "SYS-10.02"
+  },
+  {
+   "de": "SYS-10.01",
+   "para": "SYS-10.03"
+  },
+  {
+   "de": "SYS-10.01",
+   "para": "SYS-10.04"
+  },
+  {
+   "de": "SYS-10.01",
+   "para": "SYS-10.05"
+  },
+  {
+   "de": "SYS-10.01",
+   "para": "SYS-10.08"
+  },
+  {
+   "de": "SYS-10.01",
+   "para": "SYS-10.09"
+  },
+  {
+   "de": "SYS-04.03",
+   "para": "SYS-11.02"
+  },
+  {
+   "de": "SYS-03.01",
+   "para": "SYS-11.03"
+  },
+  {
+   "de": "SYS-05.10",
+   "para": "SYS-11.03"
+  },
+  {
+   "de": "SYS-02.05",
+   "para": "SYS-11.04"
+  },
+  {
+   "de": "SYS-08.01",
+   "para": "SYS-11.05"
+  },
+  {
+   "de": "SYS-05.02",
+   "para": "SYS-11.06"
+  },
+  {
+   "de": "SYS-10.01",
+   "para": "SYS-12.03"
+  },
+  {
+   "de": "SYS-12.03",
+   "para": "SYS-12.07"
+  }
+ ]
+}

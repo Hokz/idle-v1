@@ -1,0 +1,22 @@
+{{Seealso|Draining|Siphoning}}
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 14.10.4e0c16
+}}
+Rending is an attribute implemented in the Winter Update 2024 that works by permanently granting 10% Critical Hit chance and 58% extra critical damage to any base Inferniarch Set weapon through the Doomforge.
+None of the Rending Inferniarch weapons can be imbued with Basic, Intricate, or Powerful Strike.
+{{clear}}
+=== Rending Weapons ===
+{{#dpl:
+| tablesortcol = 1
+| noresultsheader =There are no results to display
+| mode=userformat
+| category=Sword Weapons¦Club Weapons¦Axe Weapons¦Distance Weapons¦Wands¦Rods¦Fist Fighting Weapons
+| notcategory=Creature Products
+| titlematch=%Rending Inferniarch%
+| nottitlematch=
+| namespace=
+| include={Infobox Object}:name:weight:imbueslots:armor:attack:defense:attrib:resist:vocrequired
+| table=width="100%" class="sortable wikitable",Name,,Weight,Slots,Arm,Atk,Def,Attributes,Resist,Vocations
+| tablerow=align="center" valign="middle"{{!}},align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%,align="center"{{!}}%%
+| allowcachedresults=true
+}}

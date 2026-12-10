@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Chop
+| actualname    = Powerful Chop
+| prefix        = Powerful
+| type          = Chop
+| category      = Axe Fighting
+| effect        = {{Imbuement Effect/Chop|4}}
+| slots         = helmets, axes
+| astralsources = Orc Tooth: 20, Battle Stone: 25, Moohtant Horn: 20
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating The Enraged Thorn Knight during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Chop Scroll}}{{Ilink|Powerful Chop Scroll}}
+}}

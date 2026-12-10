@@ -1,0 +1,44 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = Patch 15.31.69f220
+| image          = 
+| implemented    = 15.31.69f220
+| date           = July 28, 2026
+| newsid         = 8905
+| previous       = 15.30.358f69
+| next           = 15.32.fc9100
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = Adjustments to new bosses and hunting grounds introduced with the Summer Update 2026, including monster density and experience changes, boss difficulty tweaks, and various bug fixes.
+| changelist     = 
+* **Make Believe - Boss Fights:** Added area-of-effect attacks to Maior Domus and increased his retarget frequency. Fixed an issue where one of the platforms was not always charged correctly.
+* **Make Believe - Hunting Grounds:** Increased monster density at Radiant Skyhold. The spawn threshold for devoted monsters was reduced from 3,000 to 2,000 defeated regular creatures.
+* **Experience Changes (Radiant Skyhold):**
+  * Radiant warden: 27,500 -> 31,450
+  * Devoted radiant warden: 35,640 -> 43,460
+  * Radiant paragon: 27,000 -> 30,780
+  * Devoted radiant paragon: 35,130 -> 42,850
+  * Radiant acolyte: 25,500 -> 29,170
+  * Devoted radiant acolyte: 33,220 -> 40,530
+  * Radiant templar: 26,800 -> 30,550
+  * Devoted radiant templar: 34,720 -> 42,300
+  * Radiant inquisitor: 25,200 -> 28,730
+  * Devoted radiant inquisitor: 32,700 -> 39,860
+  * Radiant zealot: 27,200 -> 31,160
+  * Devoted radiant zealot: 35,250 -> 42,800
+* **Shards of a Broken Moon - Boss Fight:** Reduced the HP of Moonsnow Magnolia by approximately 15%. Fixed an issue where players could get stuck during quest progression.
+* **Shards of a Broken Moon - Hunting Grounds:** Significantly increased monster density in the Asura Citadel.
+* **Experience Changes (Asura Citadel):**
+  * Iceplume strider: 7,500 -> 8,150
+  * Silverfrost sentinel: 7,700 -> 8,450
+  * Winged jaracal: 7,200 -> 7,830
+* **General Fixes & Changes:**
+  * Echo raids can now be activated manually (right mouse click + use), allowing triggers on objects like a spit nettle.
+  * Fixed an issue where the weekly kill task "any creature" counted kills of minions.
+  * Fixed an issue where mana barrier could prevent death when incoming damage exceeded max health and mana.
+  * Adjusted the description of the homing missile perk.
+  * Fixed an issue in the Phosphorus boss fight where disruptive energy balls caused performance drops.
+  * Fixed an incorrect cooldown display for gift of life.
+  * Fixed an issue where the impact analyser miscalculated physical damage for all-time high values.
+  * Fixed minor map, NPC, display, typo, and graphical issues.
+}}

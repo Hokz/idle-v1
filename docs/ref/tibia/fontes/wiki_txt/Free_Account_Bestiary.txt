@@ -1,0 +1,543 @@
+This page lists all of the bestiary Creatures that can be completed as a Free Account player. Please note that some of the creatures in the list only spawn during certain raids and/or mini world changes. It can therefore be difficult to complete those specific creatures as a Free Account player. Currently a character can get up to 4,907 {{Icon|Charm|link=Cyclopedia#Charms}} as a Free Account (or 4,897 if the character already left New Haven without completing some of its creatures), plus 1,705 {{Icon|Charm|link=Cyclopedia#Charms}} from Echo Wardens (or 1,701 if the character already left New Haven without completing some of its creatures) for a total of 6,612 {{Icon|Charm|link=Cyclopedia#Charms}} (or 6,598 if the character already left New Haven without completing some of its creatures).
+== Free Account Bestiary List ==
+{| class="wikitable sortable" style="text-align:center;"
+! Creature !!  !! Class !! Difficulty !! Rarity !! Completion Points !! Echo Warden Points
+|-
+| Acid Blob || {{Ilink|Acid Blob}} || {{BestiaryClass|Slime}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Acolyte of the Cult || {{Ilink|Acolyte of the Cult}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Adept of the Cult || {{Ilink|Adept of the Cult}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Adventurer || {{Ilink|Adventurer}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Amazon || {{Ilink|Amazon}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Ancient Scarab || {{Ilink|Ancient Scarab}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Assassin || {{Ilink|Assassin}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Badger || {{Ilink|Badger}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Bandit || {{Ilink|Bandit}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Bane Bringer || {{Ilink|Bane Bringer}} || {{BestiaryClass|Plant}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Banshee || {{Ilink|Banshee}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Barbarian Bloodwalker || {{Ilink|Barbarian Bloodwalker}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Barbarian Headsplitter || {{Ilink|Barbarian Headsplitter}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Barbarian Skullhunter || {{Ilink|Barbarian Skullhunter}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Bat || {{Ilink|Bat}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Bear || {{Ilink|Bear}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Behemoth || {{Ilink|Behemoth}} || {{BestiaryClass|Giant}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Berrypest || {{Ilink|Berrypest}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Harmless}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Harmless|VR}} || {{CharmWard|Harmless}}
+|-
+| Black Sheep || {{Ilink|Black Sheep}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Uncommon}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Blue Djinn || {{Ilink|Blue Djinn}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Boar || {{Ilink|Boar}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Bog Raider || {{Ilink|Bog Raider}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Bonebeast || {{Ilink|Bonebeast}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Bonelord || {{Ilink|Bonelord}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Braindeath || {{Ilink|Braindeath}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Bride of Night || {{Ilink|Bride of Night}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Bug || {{Ilink|Bug}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Butterfly (Blue) || {{Ilink|Butterfly (Blue)}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Harmless}} || {{BestiaryOccur|Common}} || {{CharmBest|Harmless}} || {{CharmWard|Harmless}}
+|-
+| Butterfly (Purple) || {{Ilink|Butterfly (Purple)}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Harmless}} || {{BestiaryOccur|Common}} || {{CharmBest|Harmless}} || {{CharmWard|Harmless}}
+|-
+| Butterfly (Red) || {{Ilink|Butterfly (Red)}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Harmless}} || {{BestiaryOccur|Common}} || {{CharmBest|Harmless}} || {{CharmWard|Harmless}}
+|-
+| Cake Golem || {{Ilink|Cake Golem}} || {{BestiaryClass|Construct}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Easy|VR}} || {{CharmWard|Easy}}
+|-
+| Carniphila || {{Ilink|Carniphila}} || {{BestiaryClass|Plant}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Carrion Worm || {{Ilink|Carrion Worm}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Cat || {{Ilink|Cat}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Harmless}} || {{BestiaryOccur|Common}} || {{CharmBest|Harmless}} || {{CharmWard|Harmless}}
+|-
+| Cave Rat || {{Ilink|Cave Rat}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Centipede || {{Ilink|Centipede}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Chicken || {{Ilink|Chicken}} || {{BestiaryClass|Bird}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Cobra || {{Ilink|Cobra}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Corrupted Skeleton || {{Ilink|Corrupted Skeleton}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Corrupted Ghost || {{Ilink|Corrupted Ghost}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Corym Charlatan || {{Ilink|Corym Charlatan}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Corym Skirmisher || {{Ilink|Corym Skirmisher}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Corym Vanguard || {{Ilink|Corym Vanguard}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Crab || {{Ilink|Crab}} || {{BestiaryClass|Aquatic}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Crazed Beggar || {{Ilink|Crazed Beggar}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Crocodile || {{Ilink|Crocodile}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Crypt Shambler || {{Ilink|Crypt Shambler}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Crystal Wolf || {{Ilink|Crystal Wolf}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Crystalcrusher || {{Ilink|Crystalcrusher}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Cyclops || {{Ilink|Cyclops}} || {{BestiaryClass|Giant}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Cyclops Drone || {{Ilink|Cyclops Drone}} || {{BestiaryClass|Giant}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Cyclops Smith || {{Ilink|Cyclops Smith}} || {{BestiaryClass|Giant}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Damaged Worker Golem || {{Ilink|Damaged Worker Golem}} || {{BestiaryClass|Construct}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Dark Apprentice || {{Ilink|Dark Apprentice}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Dark Magician || {{Ilink|Dark Magician}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Dark Monk || {{Ilink|Dark Monk}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Death Blob || {{Ilink|Death Blob}} || {{BestiaryClass|Slime}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Deepling Scout || {{Ilink|Deepling Scout}} || {{BestiaryClass|Aquatic}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Deer || {{Ilink|Deer}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Demon || {{Ilink|Demon}} || {{BestiaryClass|Demon}} || {{BestiaryDiff|Hard}} || {{BestiaryOccur|Common}} || {{CharmBest|Hard}} || {{CharmWard|Hard}}
+|-
+| Demon Skeleton || {{Ilink|Demon Skeleton}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Destroyer || {{Ilink|Destroyer}} || {{BestiaryClass|Demon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Dog || {{Ilink|Dog}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Harmless}} || {{BestiaryOccur|Common}} || {{CharmBest|Harmless}} || {{CharmWard|Harmless}}
+|-
+| Dragon || {{Ilink|Dragon}} || {{BestiaryClass|Dragon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Dragon Hatchling || {{Ilink|Dragon Hatchling}} || {{BestiaryClass|Dragon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Dragon Lord || {{Ilink|Dragon Lord}} || {{BestiaryClass|Dragon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Dragon Lord Hatchling || {{Ilink|Dragon Lord Hatchling}} || {{BestiaryClass|Dragon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Drillworm || {{Ilink|Drillworm}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Dryad || {{Ilink|Dryad}} || {{BestiaryClass|Fey}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Dwarf || {{Ilink|Dwarf}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Dwarf Geomancer || {{Ilink|Dwarf Geomancer}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Dwarf Guard || {{Ilink|Dwarf Guard}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Dwarf Henchman || {{Ilink|Dwarf Henchman}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Dwarf Soldier || {{Ilink|Dwarf Soldier}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Dworc Fleshhunter || {{Ilink|Dworc Fleshhunter}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Dworc Venomsniper || {{Ilink|Dworc Venomsniper}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Dworc Voodoomaster || {{Ilink|Dworc Voodoomaster}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Earth Elemental || {{Ilink|Earth Elemental}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Elder Bonelord || {{Ilink|Elder Bonelord}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Elf || {{Ilink|Elf}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Elf Arcanist || {{Ilink|Elf Arcanist}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Elf Overseer || {{Ilink|Elf Overseer}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Elf Scout || {{Ilink|Elf Scout}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Emerald Damselfly || {{Ilink|Emerald Damselfly}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Energy Elemental || {{Ilink|Energy Elemental}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Enlightened of the Cult || {{Ilink|Enlightened of the Cult}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Enslaved Dwarf || {{Ilink|Enslaved Dwarf}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Feverish Citizen || {{Ilink|Feverish Citizen}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Rare}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Fire Devil || {{Ilink|Fire Devil}} || {{BestiaryClass|Demon}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Fire Elemental || {{Ilink|Fire Elemental}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Firestarter || {{Ilink|Firestarter}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Rare}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Flimsy Lost Soul || {{Ilink|Flimsy Lost Soul}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Hard}} || {{BestiaryOccur|Common}} || {{CharmBest|Hard}} || {{CharmWard|Hard}}
+|-
+| Forest Fury || {{Ilink|Forest Fury}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Frost Dragon || {{Ilink|Frost Dragon}} || {{BestiaryClass|Dragon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Frost Dragon Hatchling || {{Ilink|Frost Dragon Hatchling}} || {{BestiaryClass|Dragon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Frost Troll || {{Ilink|Frost Troll}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Furious Troll || {{Ilink|Furious Troll}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Furious Fire Elemental || {{Ilink|Furious Fire Elemental}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Gang Member || {{Ilink|Gang Member}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Gargoyle || {{Ilink|Gargoyle}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Gazer || {{Ilink|Gazer}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Ghost || {{Ilink|Ghost}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Ghost Wolf || {{Ilink|Ghost Wolf}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Rare}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Ghoul || {{Ilink|Ghoul}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Giant Spider || {{Ilink|Giant Spider}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Gladiator || {{Ilink|Gladiator}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Gloom Wolf || {{Ilink|Gloom Wolf}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Uncommon}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Goblin || {{Ilink|Goblin}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Goblin Assassin || {{Ilink|Goblin Assassin}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Goblin Leader || {{Ilink|Goblin Leader}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Easy|VR}} || {{CharmWard|Easy}}
+|-
+| Goblin Scavenger || {{Ilink|Goblin Scavenger}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Gozzler || {{Ilink|Gozzler}} || {{BestiaryClass|Demon}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Green Djinn || {{Ilink|Green Djinn}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Green Frog || {{Ilink|Green Frog}} || {{BestiaryClass|Amphibic}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Grim Reaper || {{Ilink|Grim Reaper}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Hard}} || {{BestiaryOccur|Common}} || {{CharmBest|Hard}} || {{CharmWard|Hard}}
+|-
+| Grynch Clan Goblin || {{Ilink|Grynch Clan Goblin}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Trivial|VR}} || {{CharmWard|Trivial}}
+|-
+| Hellspawn || {{Ilink|Hellspawn}} || {{BestiaryClass|Demon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Hero || {{Ilink|Hero}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Horse (Brown) || {{Ilink|Horse (Brown)}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Uncommon}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Horse (Taupe) || {{Ilink|Horse (Taupe)}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Rare}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Horse (Grey) || {{Ilink|Horse (Grey)}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Uncommon}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Hunter || {{Ilink|Hunter}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Hydra || {{Ilink|Hydra}} || {{BestiaryClass|Dragon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Ice Witch || {{Ilink|Ice Witch}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Infernalist || {{Ilink|Infernalist}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Hard}} || {{BestiaryOccur|Common}} || {{CharmBest|Hard}} || {{CharmWard|Hard}}
+|-
+| Infernoid Blob || {{Ilink|Infernoid Blob}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Infernoid Hound || {{Ilink|Infernoid Hound}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Infernoid Soul || {{Ilink|Infernoid Soul}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Infernoid Spiritual || {{Ilink|Infernoid Spiritual}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Insectoid Scout || {{Ilink|Insectoid Scout}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Rare}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Instable Breach Brood || {{Ilink|Instable Breach Brood}} || {{BestiaryClass|Extra Dimensional}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Instable Sparkion || {{Ilink|Instable Sparkion}} || {{BestiaryClass|Extra Dimensional}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Larva || {{Ilink|Larva}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Leaf Golem || {{Ilink|Leaf Golem}} || {{BestiaryClass|Plant}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lich || {{Ilink|Lich}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Lion || {{Ilink|Lion}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Little Corym Charlatan || {{Ilink|Little Corym Charlatan}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Uncommon}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lizard Commander || {{Ilink|Lizard Commander}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Rare}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lizard Executioner || {{Ilink|Lizard Executioner}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lizard Henchman || {{Ilink|Lizard Henchman}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lizard Magician || {{Ilink|Lizard Magician}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lizard Sentinel || {{Ilink|Lizard Sentinel}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lizard Snakecharmer || {{Ilink|Lizard Snakecharmer}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Lizard Swordmaster || {{Ilink|Lizard Swordmaster}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lizard Templar || {{Ilink|Lizard Templar}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Lost Basher || {{Ilink|Lost Basher}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Lost Husher || {{Ilink|Lost Husher}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Lost Thrower || {{Ilink|Lost Thrower}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Mad Scientist || {{Ilink|Mad Scientist}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Marsh Stalker || {{Ilink|Marsh Stalker}} || {{BestiaryClass|Bird}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Massive Earth Elemental || {{Ilink|Massive Earth Elemental}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Mercury Blob || {{Ilink|Mercury Blob}} || {{BestiaryClass|Slime}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Midnight Warrior || {{Ilink|Midnight Warrior}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Minotaur || {{Ilink|Minotaur}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Minotaur Archer || {{Ilink|Minotaur Archer}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Minotaur Guard || {{Ilink|Minotaur Guard}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Minotaur Mage || {{Ilink|Minotaur Mage}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Monk || {{Ilink|Monk (Creature)}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Mummy || {{Ilink|Mummy}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Mushroom Sniffer || {{Ilink|Mushroom Sniffer}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Harmless}} || {{BestiaryOccur|Common}} || {{CharmBest|Harmless}} || {{CharmWard|Harmless}}
+|-
+| Mutated Bat || {{Ilink|Mutated Bat}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Mutated Human || {{Ilink|Mutated Human}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Mutated Rat || {{Ilink|Mutated Rat}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Mutated Tiger || {{Ilink|Mutated Tiger}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Necromancer || {{Ilink|Necromancer}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Nightmare || {{Ilink|Nightmare}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Nightmare Scion || {{Ilink|Nightmare Scion}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Nightslayer || {{Ilink|Nightslayer}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Nightstalker || {{Ilink|Nightstalker}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Nomad (Basic) || {{Ilink|Nomad (Basic)}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Novice of the Cult || {{Ilink|Novice of the Cult}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Orc || {{Ilink|Orc}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Orc Berserker || {{Ilink|Orc Berserker}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Orc Leader || {{Ilink|Orc Leader}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Orc Rider || {{Ilink|Orc Rider}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Orc Shaman || {{Ilink|Orc Shaman}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Orc Spearman || {{Ilink|Orc Spearman}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Orc Warlord || {{Ilink|Orc Warlord}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Orc Warrior || {{Ilink|Orc Warrior}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Panda || {{Ilink|Panda}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Pig || {{Ilink|Pig}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Pigeon || {{Ilink|Pigeon}} || {{BestiaryClass|Bird}} || {{BestiaryDiff|Harmless}} || {{BestiaryOccur|Uncommon}} || {{CharmBest|Harmless}} || {{CharmWard|Harmless}}
+|-
+| Pirat Bombardier || {{Ilink|Pirat Bombardier}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Pirat Cutthroat || {{Ilink|Pirat Cutthroat}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Pirat Mate || {{Ilink|Pirat Mate}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Pirat Scoundrel || {{Ilink|Pirat Scoundrel}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Pirate Buccaneer || {{Ilink|Pirate Buccaneer}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Pirate Cook || {{Ilink|Pirate Cook}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Pirate Corsair || {{Ilink|Pirate Corsair}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Pirate Cutthroat || {{Ilink|Pirate Cutthroat}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Pirate Gunner || {{Ilink|Pirate Gunner}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Pirate Marauder || {{Ilink|Pirate Marauder}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Pirate Navigator || {{Ilink|Pirate Navigator}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Pirate Quartermaster || {{Ilink|Pirate Quartermaster}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Plaguesmith || {{Ilink|Plaguesmith}} || {{BestiaryClass|Demon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Poacher || {{Ilink|Poacher}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Poison Spider || {{Ilink|Poison Spider}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Polar Bear || {{Ilink|Polar Bear}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Priestess || {{Ilink|Priestess}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Quara Constrictor Scout || {{Ilink|Quara Constrictor Scout}} || {{BestiaryClass|Aquatic}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Rabbit || {{Ilink|Rabbit}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Rat || {{Ilink|Rat}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Redeemed Soul || {{Ilink|Redeemed Soul}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Rorc || {{Ilink|Rorc}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Rotworm || {{Ilink|Rotworm}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Salamander || {{Ilink|Salamander}} || {{BestiaryClass|Amphibic}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Scarab || {{Ilink|Scarab}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Scorpion || {{Ilink|Scorpion}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Sea Captain || {{Ilink|Sea Captain}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Rare}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Seagull || {{Ilink|Seagull}} || {{BestiaryClass|Bird}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Serpent Spawn || {{Ilink|Serpent Spawn}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Sheep || {{Ilink|Sheep}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Skeleton || {{Ilink|Skeleton}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Skeleton Warrior || {{Ilink|Skeleton Warrior}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Skunk || {{Ilink|Skunk}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Slime || {{Ilink|Slime}} || {{BestiaryClass|Slime}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Slug || {{Ilink|Slug}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Smuggler || {{Ilink|Smuggler}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Snake || {{Ilink|Snake}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Spider || {{Ilink|Spider}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Spit Nettle || {{Ilink|Spit Nettle}} || {{BestiaryClass|Plant}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Squirrel || {{Ilink|Squirrel}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Stalker || {{Ilink|Stalker}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Stone Golem || {{Ilink|Stone Golem}} || {{BestiaryClass|Construct}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Stonerefiner || {{Ilink|Stonerefiner}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Swamp Troll || {{Ilink|Swamp Troll}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Swampling || {{Ilink|Swampling}} || {{BestiaryClass|Plant}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Tainted Soul || {{Ilink|Tainted Soul}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Tarantula || {{Ilink|Tarantula}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Terramite || {{Ilink|Terramite}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Terror Bird || {{Ilink|Terror Bird}} || {{BestiaryClass|Bird}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Thornfire Wolf || {{Ilink|Thornfire Wolf}} || {{BestiaryClass|Magical}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Tiger || {{Ilink|Tiger}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Toad || {{Ilink|Toad}} || {{BestiaryClass|Amphibic}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Tortoise || {{Ilink|Tortoise}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Troll || {{Ilink|Troll}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Troll Champion || {{Ilink|Troll Champion}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Troll Guard || {{Ilink|Troll Guard}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Easy|VR}} || {{CharmWard|Easy}}
+|-
+| Troll Legionnaire || {{Ilink|Troll Legionnaire}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Undead Gladiator || {{Ilink|Undead Gladiator}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Undead Jester || {{Ilink|Undead Jester}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Trivial|VR}} || {{CharmWard|Trivial}}
+|-
+| Valkyrie || {{Ilink|Valkyrie}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Vampire || {{Ilink|Vampire}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| War Golem || {{Ilink|War Golem}} || {{BestiaryClass|Construct}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| War Wolf || {{Ilink|War Wolf}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Warlock || {{Ilink|Warlock}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Wasp || {{Ilink|Wasp}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Water Buffalo || {{Ilink|Water Buffalo}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Easy|VR}} || {{CharmWard|Easy}}
+|-
+| Water Elemental || {{Ilink|Water Elemental}} || {{BestiaryClass|Elemental}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| White Deer || {{Ilink|White Deer}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Rare}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Wiggler || {{Ilink|Wiggler}} || {{BestiaryClass|Vermin}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Wild Horse || {{Ilink|Wild Horse}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Trivial|VR}} || {{CharmWard|Trivial}}
+|-
+| Wild Warrior || {{Ilink|Wild Warrior}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Wilting Leaf Golem || {{Ilink|Wilting Leaf Golem}} || {{BestiaryClass|Plant}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Winter Wolf || {{Ilink|Winter Wolf}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Wisp || {{Ilink|Wisp}} || {{BestiaryClass|Fey}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Witch || {{Ilink|Witch}} || {{BestiaryClass|Human}} || {{BestiaryDiff|Easy}} || {{BestiaryOccur|Common}} || {{CharmBest|Easy}} || {{CharmWard|Easy}}
+|-
+| Wolf || {{Ilink|Wolf}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Worker Golem || {{Ilink|Worker Golem}} || {{BestiaryClass|Construct}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Wyrm || {{Ilink|Wyrm}} || {{BestiaryClass|Dragon}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Wyvern || {{Ilink|Wyvern}} || {{BestiaryClass|Reptile}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|-
+| Yeti || {{Ilink|Yeti}} || {{BestiaryClass|Mammal}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Very Rare}} || {{CharmBest|Medium|VR}} || {{CharmWard|Medium}}
+|-
+| Zombie || {{Ilink|Zombie}} || {{BestiaryClass|Undead}} || {{BestiaryDiff|Medium}} || {{BestiaryOccur|Common}} || {{CharmBest|Medium}} || {{CharmWard|Medium}}
+|}
+== Conditional Free Account Bestiary List ==
+These creatures are available on New Haven, and are unavailable in other free account areas. However, they can still be found in premium account.
+{| class="wikitable sortable" style="text-align:center;"
+! Creature !!  !! Class !! Difficulty !! Rarity !! Completion Points !! Echo Warden Points
+|-
+| Muglex Clan Footman || {{Ilink|Muglex Clan Footman}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|-
+| Muglex Clan Assassin || {{Ilink|Muglex Clan Assassin}} || {{BestiaryClass|Humanoid}} || {{BestiaryDiff|Trivial}} || {{BestiaryOccur|Common}} || {{CharmBest|Trivial}} || {{CharmWard|Trivial}}
+|}
+==See also==
+* Free Account
+* Free Account Bosstiary

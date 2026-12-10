@@ -1,0 +1,26 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.30.358f69
+| date           = July 21, 2026
+| newsid         = 8899
+| previous       = 15.30.004fb1
+| next           = 
+   15.31.69f220
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     =
+Dear Tibians!
+With today's server save, a number of fixes and changes have been implemented:
+* We have fixed an issue where mirror images in Dark Thais would remain in their apparition form after death instead of respawning as mirror images.
+* We have fixed an issue that caused several grass tiles in the Thalassara area to be inaccessible.
+* We have fixed an issue where new objects could not be added to custom hotkeys.
+* We have removed several potentially inaccessible echo raids.
+* We have fixed an issue where players could become stuck because purple nightshade blossoms did not work correctly in Grimvale.
+* We have fixed an issue that could cause Swiftfoot's cooldown to behave incorrectly when used in combination with Momentum.We have fixed an issue where the description from Cloud in a Bottle was wrong. It is available from difficulty 10 instead of 15.
+* We have fixed an issue where an invalid confirmation code could result in an empty recovery key being displayed during the account recovery process.
+* We have fixed an issue where players still needed a token to log in to the game client despite having activated trusted device.A number of smaller problems like map and NPC bugs, display errors, typos and minor graphical issues have been fixed.
+Happy hunting,Your Community Managers    
+}}

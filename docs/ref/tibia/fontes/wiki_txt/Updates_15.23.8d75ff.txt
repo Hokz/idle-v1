@@ -1,0 +1,20 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name             = 
+| implemented      = 15.23.8d75ff
+| date             = March 11, 2026
+| primarytype      = Patch
+| newsid           = 8727
+| secondarytype    = 
+| image            = 
+| previous         = 15.23.05daf3
+| next             = 15.24.95dcf3
+| previousmajor    = 15.20.7a5cc9
+| nextmajor        = 
+| itemsections     = 
+| summary          = 
+| teasers          = 
+| changelist       = * Addressed an FPS issue that occurred when using DirectX 11 or 12
+| artwork          = 
+| notes            = 
+| galleries        = 
+}}

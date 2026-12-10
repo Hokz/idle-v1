@@ -1,0 +1,6 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 11.40.5409
+| status       =
+| seealso      = Analytics Selector
+}}The Hunting Session Analyser is part of the Analytics functionality. It gives you a short, compact summary of the Loot Analyser, Supply Analyser, Impact Analyser and XP Analyser.
+{{Client Features}}

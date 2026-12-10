@@ -1,0 +1,11 @@
+
+Frost is an imbuement that can be applied to melee weapons. It converts a percentage of the physical damage into Ice Damage. 
+Three Frost imbuements are available:
+#Basic Frost 
+#Intricate Frost 
+#Powerful Frost 
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating Melting Frozen Horror during the same quest.
+Related Astral Sources:
+*Frosty Heart
+*Seacrest Hair
+*Polar Bear Paw

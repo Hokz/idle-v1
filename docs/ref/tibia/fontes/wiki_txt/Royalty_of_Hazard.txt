@@ -1,0 +1,15 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| grade         = 1
+| name          = Royalty of Hazard
+| actualname    = Royalty of Hazard
+| description   = For some it can't be hazardous enough.
+| spoiler       = Obtained by defeating The Primal Menace at hazard level 11.
+| premium       = yes
+| points        = 1
+| secret        = no
+| implemented   = 12.90.12182
+| achievementid = 538
+| relatedpages  = Primal Ordeal Quest, Gnomprona
+| history       = 
+| status        = 
+}}

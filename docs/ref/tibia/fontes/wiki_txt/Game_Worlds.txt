@@ -1,0 +1,34 @@
+The Game Worlds are the different servers on which Tibia is played. Characters can be transferred from the world they live on to another world (some restrictions apply). The main differences between the servers are their game types (Open PvP, Optional PvP, Hardcore PvP, Retro Open PvP or Retro Hardcore PvP), the country in which the servers are located in the real world (players are recommended to play on servers closer to where they live since it will likely have a better connection) and whether or not the World has been protected by BattlEye since its launch.
+Aside from the {{PAGESINCATEGORY:Active Game Worlds}} active regular game worlds, there are three additional game worlds - Testa for UK servers, Testera for USA servers and Testebra for Brazilian servers - which are Test Servers for Tibia Major Updates. There are also 6 Tournament Game Worlds, three Restricted Store Worlds (Endura, Endera, Endebra) and three Regular Worlds (Velocita, Velocera, Velocibra).
+== Active Game Worlds by Categories ==
+Game Worlds can be categorized according several characteristics, such as PvP type, Location and BattlEye. A summary of the number of active game worlds in each of those groups can be seen below:
+{{Game Worlds Summary}}
+== List of all active Game Worlds ==
+{{#dpl:
+| mode=userformat
+| category=Game Worlds
+| notcategory=Deprecated
+| notcategory=Locations
+| notcategory=Lists
+| namespace=
+| include={{DPLPARM World.include}}
+| table={{DPLPARM World.table}}
+| tablerow={{DPLPARM World.tablerow}}
+| sortcol = 4
+| allowcachedresults=true
+}}
+== List of Deprecated Game Worlds ==
+All the deprecated game worlds, which have been fully deactivated or merged into new worlds.
+{{#dpl:
+| mode=userformat
+| category=Game Worlds
+| category=Deprecated
+| notcategory=Locations
+| notcategory=Lists
+| namespace=
+| include={{DPLPARM World.include}}:offline
+| table={{DPLPARM World.table}},Offline since
+| tablerow={{DPLPARM World.tablerow}},align="center"{{!}}%%
+| allowcachedresults=true
+| tablesortcol = 5
+}}

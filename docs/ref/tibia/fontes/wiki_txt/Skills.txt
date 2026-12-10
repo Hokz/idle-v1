@@ -1,0 +1,12 @@
+Skills measure one's proficiency in a certain ability. Skills include:
+*Magic Level: Measures one's effectiveness in using Runes and Spells.
+*Axe Fighting: Measures one's ability to use Axe Weapons.
+*Sword Fighting: Measures one's ability to use Sword Weapons.
+*Club Fighting: Measures one's ability to use Club Weapons.
+*Distance Fighting: Measures one's ability to use Distance Weapons.
+*Fist Fighting: Measures one's ability to cause damage without a weapon or using Fist Fighting Weapons.
+*Shielding: Measures one's ability to block attacks with a Shield.
+*Fishing: Measures one's ability to catch Fish
+All skills, except Magic level, start at level 10. They can all be increased by training, with a rate of increase depending on the player's vocation. For example, a knight's melee skills increases faster than any other vocation. The same goes for paladins' distance skills, and for druids and sorcerer's magic level. The shielding skills of both Knights and Paladins increase at the same speed, and fishing advances at the same rate for all vocations.
+The higher the skill, the better a character is at a given ability. Higher weapon skills yield higher damage and accuracy. Higher shielding skills makes characters more likely to block an attack with their shield. Higher magic level allows characters to cause more damage with Attack Runes and Spells, or heal more hitpoints with Healing Runes and Healing Spells. Higher fishing skill gives a better chance of catching fish.
+The highest skills are organized in a rank. Each Game Server has its own statistics. 

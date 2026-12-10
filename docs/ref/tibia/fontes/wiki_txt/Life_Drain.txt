@@ -1,0 +1,205 @@
+{{Icon|Life Drain}} Life Drain is a type of Magical Damage that cannot be used by players, only creatures. It is displayed in the game screen as Red Text, and it is similar to other magical damage in that it cannot be blocked, and is not reduced by your armor even though it looks the same as if  you were taking Physical Damage due to the color text displayed. It is the same as Mana Drain, except it takes your hitpoints instead of mana.
+== Life Drain Protection ==
+The following equipment reduces damage taken from Life Drain:
+===Helmets===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Helmets protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Armors===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Armors
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Armors protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+===Legs===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Legs
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Legs protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Legs.include}}
+| table={{DPLPARM Legs.table}}
+| tablerow={{DPLPARM Legs.tablerow}}
+| allowcachedresults=true
+}}
+===Boots===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Boots protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Boots.include}}
+| table={{DPLPARM Boots.table}}
+| tablerow={{DPLPARM Boots.tablerow}}
+| allowcachedresults=true
+}}
+===Shields===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Shields
+| category=Life Drain Resistant
+| notcategory=Spellbooks
+| notcategory=Deprecated
+| noresultsheader=There are no Shields protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Defense.include}}
+| table={{DPLPARM Defense.table}}
+| tablerow={{DPLPARM Defense.tablerow}}
+| allowcachedresults=true
+}}
+===Spellbooks===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Spellbooks
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Spellbooks protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Spellbook.include}}
+| table={{DPLPARM Spellbook.table}}
+| tablerow={{DPLPARM Spellbook.tablerow}}
+| allowcachedresults=true
+}}
+===Melee Weapons===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Melee Weapons
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Melee Weapons protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+===Bows and Crossbows===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bows¦Crossbows
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Bows and Crossbows protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow={{DPLPARM Bow.tablerow}}
+| allowcachedresults=true
+}}
+===Rods and Wands===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rods¦Wands
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Rods and Wands protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+===Rings===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=There are no Rings protecting against Life Drain.
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Amulets and Necklaces===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+===Light Sources===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Light Sources
+| category=Life Drain Resistant
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM LightSource.include}}
+| table={{DPLPARM LightSource.table}}
+| tablerow={{DPLPARM LightSource.tablerow}}
+| allowcachedresults=true
+}}
+== Creatures Dealing Life Drain ==
+Creatures that can use Life Drain damage when attacking you include:
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Creatures that Deal Life Drain Damage
+| category=Creatures
+| notcategory=Deprecated
+| notcategory=Unavailable
+| notcategory=Bosses
+| noresultsheader=&nbsp;
+| namespace=
+| include={Infobox Creature}/Wikitable2
+| table={table}}
+| allowcachedresults=true
+}}
+== Bosses Dealing Life Drain ==
+Bosses that can use Life Drain damage when attacking you include:
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Creatures that Deal Life Drain Damage
+| category=Creatures
+| category=Bosses
+| notcategory=Deprecated
+| notcategory=Unavailable
+| noresultsheader=&nbsp;
+| namespace=
+| include={Infobox Creature}/Wikitable2
+| table={table}}
+| allowcachedresults=true
+}}
+{{Damage Types}}

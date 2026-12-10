@@ -1,0 +1,58 @@
+== Overview ==
+A depot is an area where players can store their items in a Locker. Every locker contains a Depot Chest, the player's Supply Stash, their Inbox, as well as access to the Market. Lockers are available for individual players to store their items securely.
+== Locations ==
+Depots are present in most towns and villages throughout the world. However, Rookgaard, Dawnport, and the Island of Destiny don't have a depot. While every hometown has a depot, smaller villages like Krailos, Feyrist, Moonfall, and Silvertides also offer access to your depot. Additionally, there are two depot slots on Travora's ship and one in every Guildhall.
+== Functionality ==
+Depots serve as the central hub within most towns, often found bustling with player activity. Historically each city's depot used to be unique and not accessible from any other settlements, however since the introduction of the global depot and Depot Boxes in the 2015 Winter Update all depot slots are now interconnected. Free Account players can store a total of 2,000 items across all depot boxes, whereas Premium players can store 15,000.
+== Depot Buildings and Features ==
+Each city's depot varies in design and features. Venore and Kazordoon (Kazordoon city and Gnomegate) are currently the only towns with 2 depot buildings, but in both cases there is only one Depot Box assigned to both depots. In Marapur there are two depot buildings, one at Silvertides and another at Moonfall, and two new Depot Boxes were added corresponding with them. 
+Below is a table detailing the depots' locations, the postal worker NPC (who sells Parcels and Letters) for that depot, the number of lockers available in that depot, the map location of the depots main floor, the total number of floors, and the corresponding Roman numeral for the 20 pre-"global depot" cities.
+{| class="wikitable sortable"
+! City !! Post Officer NPC !! Lockers !! Location !! Floors !! Numeral
+|-
+| Ab'Dendriel || Olrik || 24 || {{Mapper Coords|127.169|123.199|7|4|text=Floor 0}} || 7 || IV
+|-
+| Ankrahmun || Jakahr || 22 || {{Mapper Coords|129.102|128.75|7|4|text=Floor 0}} || 3 || VIII
+|-
+| Bounac || — || 2 || {{Mapper Coords|126.135|126.233|7|8|text=Floor 0}} || 1 || —
+|-
+| Carlin || Liane || 38 || {{Mapper Coords|126.79|124.38|7|4|text=Floor 0}} || 4 || II
+|-
+| Darashia || Chemar || 18 || {{Mapper Coords|129.190|126.204|8|4|text=Floor -1}} || 1 || VI
+|-
+| Edron || Chrystal || 36 || {{Mapper Coords|129.144|124.59|8|4|text=Floor -1}} || 3 || V
+|-
+| Farmine || Murim || 12 || {{Mapper Coords|129.2|122.222|11|4|text=Floor -4}} || 1 || XIV
+|-
+| Feyrist || — || 7 || {{Mapper Coords|130.211|125.221|6|4|text=Floor +1}},  || 2 || —
+|-
+| Gray Beach || Rock In A Hard Place || 12 || {{Mapper Coords|130.167|122.89|7|8|text=Floor -1}} || 1 || XV
+|-
+| Issavi || Ninos || 12 || {{Mapper Coords|132.129|122.248|7|4|text=Floor 0}} || 1 || XVIII
+|-
+| Kazordoon (with Gnomegate) || Lokur, Gnomailion || 18, 14 || {{Mapper Coords|127.144|124.167|8|4|text=Floor -1}}, {{Mapper Coords|128.58|124.19|10|8|text=Floor -3}} || 1, 1 || III
+|-
+| Krailos Village || Kaya || 8 || {{Mapper Coords|131.119|123.176|8|2|text=Floor -1}} || 1 || —
+|-
+| Liberty Bay || Herbert || 32 || {{Mapper Coords|126.79|128.69|7|4|text=Floor 0}} || 2 || X
+|-
+| Moonfall || Amra || 10 || {{Mapper Coords|132.5|127.242|4|2|text=Floor +3}} || 2 || XIX or XX
+|-
+| Port Hope || Ray || 24 || {{Mapper Coords|127.115|127.230|7|4|text=Floor 0}} || 1 || IX
+|-
+| Rathleton || Fyodor || 32 || {{Mapper Coords|131.98|124.151|7|2|text=Floor 0}} || 1 || XVII
+|-
+| Roshamuul || Auron || 12 || {{Mapper Coords|131.17|126.125|6|2|text=Floor +1}} || 1 || XVI
+|-
+| Silvertides || — || 7 || {{Mapper Coords|131.240|128.73|7|2|text=Floor 0}} || 1 || XIX or XX
+|-
+| Svargrond || Nelly || 40 || {{Mapper Coords|126.7|121.165|7|4|text=Floor 0}} || 2 || XI
+|-
+| Thais || Benjamin || 46 || {{Mapper Coords|126.90|125.227|7|4|text=Floor 0}} || 4 || I
+|-
+| Travora || — || 2 || {{Mapper Coords|125.61|126.112|6|4|text=Floor +1}} || 1 || XIII
+|-
+| Venore (two depot houses) || Dove || 20, 14 || {{Mapper Coords|128.152|125.76|7|4|text=Floor 0}}, {{Mapper Coords|128.249|125.54|7|4|text=Floor 0}} || 1, 1 || VII
+|-
+| Yalahar || Redward || 40 || {{Mapper Coords|128.18|122.16|7|4|text=Floor 0}} || 2 || XII
+|}

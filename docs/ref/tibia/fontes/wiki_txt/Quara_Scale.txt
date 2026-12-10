@@ -1,0 +1,12 @@
+
+Quara Scale is an imbuement that can be applied to armors, shields and spellbooks . It reduces a percentage of Ice Damage taken.
+Three Quara Scale imbuements are available:
+#Basic Quara Scale
+#Intricate Quara Scale
+#Powerful Quara Scale
+Note: Usually Pieces of equipment with native protection against Elemental Damage do not have imbuing slots and therefore cannot be imbued  with any of the elemental damage reduction Imbuements. There are some exceptions of course.
+The ability to apply the basic and intricate forms can be obtained by starting the Forgotten Knowledge Quest and the Powerful version by defeating Melting Frozen Horror during the same quest.
+Related Astral Sources:
+*Winter Wolf Fur
+*Thick Fur
+*Deepling Warts

@@ -1,0 +1,208 @@
+Speed refers to the rate at which a player or creature moves. A player's speed depends on many factors, such as the entity's base speed, any items or effects that entity is using, and the target tile's speed. The actual movement speed of characters, however, can only be one of a few discrete values depending on the Speed Breakpoints it reaches. 
+Every entity that moves autonomously has a base speed value. Creatures and NPCs have base speed values that are fixed. Player characters have a base speed value that is dependent upon the level of the player. A table with all known Creature Speeds is available here.
+Certain items, mounts, spells and effects will add or take speed from an entity, which works separate to the base speed value. The base speed value does not change, only the computed speed value.
+The current character's speed, as well as the base speed and speed gained or lost by items, mounts, spells and effects can be seen in the Skills Window. 
+Prior to Update 9.8, players had speed values that were double what they are now. At some point, speed values were stored for each player as well as maximum mana and health, which meant that changes to the system would not be reflected across older characters. This was only an issue for speed in one instance where characters older than the creation of Nova would be slower than other characters by 10 levels. On {{OfficialNewsArchive|366|February 14, 2006}}, CipSoft made the old characters equal to the new ones.
+=== Optimizing System Settings ===
+Walking with the arrow keys on the keyboard works a lot better after increasing the repeat rate and reducing the repeat delay of keystrokes. In MS Windows this can be changed in Control Panel → Keyboard.
+=== Formula ===
+{{Mainarticle|Formula}}
+Player Speed:
+:s = 109 + L\,
+Where:
+* L is the player's level.
+== Speed Bonuses ==
+Speed bonuses can be provided by equipment, spells, and mounts and are either permanent or temporary. All of the following provides some sort of speed bonus.
+===Equipment===
+====Melee Weapons====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Melee Weapons
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Melee Weapons that boost Speed.
+| namespace=
+| include={{DPLPARM Weapon.include}}
+| table={{DPLPARM Weapon.table}}
+| tablerow={{DPLPARM Weapon.tablerow}}
+| allowcachedresults=true
+}}
+====Bows and Crossbows====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Bows¦Crossbows
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Bows and Crossbows that boost Speed.
+| namespace=
+| include={{DPLPARM Bow.include}}
+| table={{DPLPARM Bow.table}}
+| tablerow={{DPLPARM Bow.tablerow}}
+| allowcachedresults=true
+}}
+====Rods and Wands====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rods¦Wands
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Rods and Wands that boost Speed.
+| namespace=
+| include={{DPLPARM Wand.include}}
+| table={{DPLPARM Wand.table}}
+| tablerow={{DPLPARM Wand.tablerow}}
+| allowcachedresults=true
+}}
+====Helmets====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Helmets
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+====Armors====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Armors
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Armor.include}}
+| table={{DPLPARM Armor.table}}
+| tablerow={{DPLPARM Armor.tablerow}}
+| allowcachedresults=true
+}}
+====Legs====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Legs
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Legs.include}}
+| table={{DPLPARM Legs.table}}
+| tablerow={{DPLPARM Legs.tablerow}}
+| allowcachedresults=true
+}}
+====Boots====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Boots
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Boots.include}}
+| table={{DPLPARM Boots.table}}
+| tablerow={{DPLPARM Boots.tablerow}}
+| allowcachedresults=true
+}}
+====Shields====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Shields
+| category=Speed Booster
+| notcategory=Spellbooks
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Defense.include}}
+| table={{DPLPARM Defense.table}}
+| tablerow={{DPLPARM Defense.tablerow}}
+| allowcachedresults=true
+}}
+====Spellbooks====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Spellbooks
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Spellbooks that boost Speed.
+| namespace=
+| include={{DPLPARM Spellbook.include}}
+| table={{DPLPARM Spellbook.table}}
+| tablerow={{DPLPARM Spellbook.tablerow}}
+| allowcachedresults=true
+}}
+====Rings====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Rings
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+====Amulets and Necklaces====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Amulets and Necklaces
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Amulet.include}}
+| table={{DPLPARM Amulet.table}}
+| tablerow={{DPLPARM Amulet.tablerow}}
+| allowcachedresults=true
+}}
+====Light Sources====
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Light Sources
+| category=Speed Booster
+| notcategory=Deprecated
+| noresultsheader=There are no Light Sources that boost Speed.
+| namespace=
+| include={{DPLPARM LightSource.include}}
+| table={{DPLPARM LightSource.table}}
+| tablerow={{DPLPARM LightSource.tablerow}}
+| allowcachedresults=true
+}}
+===Consumables===
+{{#dpl:
+| tablesortcol = 1
+| mode=userformat
+| category=Plants, Animal Products, Food and Drink
+| category=Category:Speed Booster
+| notcategory=Deprecated
+| noresultsheader=&nbsp;
+| namespace=
+| include={{DPLPARM Item.include}}
+| table={{DPLPARM Item.table}}
+| tablerow={{DPLPARM Item.tablerow}}
+| allowcachedresults=true
+}}
+=== Spells and Charms ===
+:Note: A character's modifiable speed value is equal to its base speed — which does not consider equipment and mount speed boosts — less 40.
+* Haste ({{Message|type=chat|Utani Hur}}) raises someone's speed by 30% for 30 seconds.
+* Strong Haste ({{Message|type=chat|Utani Gran Hur}}) raises druid's or sorcerer's speed by 70% for 20 seconds.
+* Charge ({{Message|type=chat|Utani Tempo Hur}}) raises a knight's speed by 90% for 5 seconds.
+* Swift Foot ({{Message|type=chat|Utamo Tempo San}}) raises a paladin's speed by 80% for 10 seconds, however, they will not be able to attack or cast any attack spells during that time.
+* Adrenaline Burst raises someone's speed by 150% (multiplies it by 2.5) for 10 seconds. As any other defensive charm, there is a 10% chance of it being activated when taking damage from the selected creature.
+===Mounts===
+Mounts provide a passive, 10-point boost to speed.

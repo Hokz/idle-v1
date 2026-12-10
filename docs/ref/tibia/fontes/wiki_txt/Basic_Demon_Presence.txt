@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Demon Presence
+| actualname    = Basic Demon Presence
+| prefix        = Basic
+| type          = Demon Presence
+| category      = Holy Damage
+| effect        = {{Imbuement Effect/Demon Presence|3%}}
+| slots         = armors, shields, spellbooks
+| astralsources = Cultish Robe: 25
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Demon Presence Scroll}}{{Ilink|Basic Demon Presence Scroll}}
+}}

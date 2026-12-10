@@ -1,0 +1,18 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name           = 
+| image          = 
+| implemented    = 15.25.4202a3
+| date           = June 23, 2026 11:00
+| newsid         = 
+| previous       = 15.25.a360ec
+| next           = 
+| previousmajor  = 15.00.249ccc
+| nextmajor      = 
+| primarytype    = Patch
+| secondarytype  = 
+| summary        = 
+| changelist     = Unspecified changes. However, the following fixes from the previous patch were removed from the original new sticker, and it is assumed this patch was deployed to remove them due to crashes in the client:
+* Fixed an issue where paladins could throw Divine Grenades into a Protection Zone from outside of it.
+* Fixed an issue where the cast mode selected for custom spell hotkeys (crosshair, cursor, or target) was not working correctly.
+* Fixed an issue where Death Echo would still be cast after being cancelled.
+}}

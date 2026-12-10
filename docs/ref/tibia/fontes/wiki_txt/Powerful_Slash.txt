@@ -1,0 +1,13 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Powerful Slash
+| actualname    = Powerful Slash
+| prefix        = Powerful
+| type          = Slash
+| category      = Sword Fighting
+| effect        = {{Imbuement Effect/Slash|4}}
+| slots         = helmets, swords
+| astralsources = Lion's Mane: 25, Mooh'tah Shell: 25, War Crystal: 5
+| implemented   = 11.02.4128
+| notes         = The ability to apply this imbuement can be obtained by defeating The Enraged Thorn Knight during the Forgotten Knowledge Quest.
+{{Seealso|Powerful Slash Scroll}}{{Ilink|Powerful Slash Scroll}}
+}}

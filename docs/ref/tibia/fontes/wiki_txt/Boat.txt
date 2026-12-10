@@ -1,0 +1,245 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 6.4
+}}
+Boats can be found in the following cities:
+*Ab'Dendriel
+*Ankrahmun
+*Carlin
+*Darashia
+*Edron
+*Issavi
+*Kazordoon
+*Krailos
+*Liberty Bay
+*Oramond
+*Port Hope
+*Roshamuul
+*Svargrond
+*Thais
+*Venore
+*Yalahar
+Boats were added in Update 6.4 to provide a way to travel to the newly introduced island of Edron. 
+Using a boat is the easiest way to travel across the Tibian lands. Just get on board and ask the captain either for a passage or to sail to where you can go to.
+Kazordoon doesn't have access to the sea, so it doesn't have a normal boat. Instead you can find a Magic Carpet (since Christmas Update 2012) and a Steamship deep down in the mines. With the steamship, you can travel to Cormaya and Farmine, from Thais to Kazordoon, and from the Sunken Mines to Thais and Robson's Isle.
+Since the Summer Update 2005, boats and magic carpets are Protection Zones.
+Note: If a boat or ferry is trapped, simply say kick to the NPC so that he helps you off the boat.
+On {{OfficialNewsArchive|8076|October 08, 2024}} boats were made available to Free Account players, covering Thais, Carlin, Venore, Ab'Dendriel, and Yalahar. The later travel option is only available once a player has access to the city.
+=== Table of boat fares ===
+Players who have completed mission 6 of the Postman Missions Quest will pay 10 gp less than the advertised price for each passage.
+{| class="wikitable" style="text-align:center;"
+! ↓ From !! To →
+! Ab'D.
+! Ank.
+! Car.
+! Dar.
+! Edr.
+! L.B.
+! P.H.
+! Ros.
+! Ora.
+! Sva.
+! Tha.
+! Ven.
+! Yal.
+! Kra.
+! Iss.
+|-
+! colspan="2" | Ab'Dendriel
+| —
+| —
+| 80
+| —
+| 70
+| —
+| —
+| —
+| —
+| —
+| 130
+| 90
+| 160
+| —
+| —
+|-
+! colspan="2" | Ankrahmun
+| —
+| —
+| —
+| 100
+| 160
+| 90
+| 80
+| —
+| —
+| —
+| —
+| 150
+| 230
+| —
+| —
+|-
+! colspan="2" | Carlin
+| 80
+| —
+| —
+| —
+| 110
+| —
+| —
+| —
+| —
+| 110
+| 110
+| 130
+| 185
+| —
+| —
+|-
+! colspan="2" | Darashia
+| —
+| 100
+| —
+| —
+| —
+| 200
+| 180
+| —
+| —
+| —
+| —
+| 60
+| 210
+| 110
+| 130
+|-
+! colspan="2" | Edron
+| 70
+| 160
+| 110
+| —
+| —
+| 170
+| 150
+| —
+| 110
+|-
+! colspan="2" | Svargrond
+| —
+| —
+| 110
+| —
+| —
+| —
+| —
+| —
+| —
+| —
+| 180
+| 150
+| —
+| —
+| —
+|-
+! colspan="2" | Thais
+| 130
+| —
+| 110
+| —
+| 160
+| 180
+| 160
+| 210
+| 150
+| 180
+| —
+| 170
+| 200
+| —
+| —
+|-
+! colspan="2" | Venore
+| 90
+| 150
+| 130
+| 60
+| 40
+| 180
+| 160
+| —
+| 130
+| 150
+| 170
+| —
+| 185
+| 110
+| 130
+|-
+! colspan="2" | Yalahar
+| 160
+| 230
+| 185
+| 210
+| —
+| 275
+| 260
+| —
+| —
+| —
+| 200
+| 185
+| —
+| —
+| —
+|-
+! colspan="2" | Krailos
+| —
+| —
+| —
+| 110
+| 100
+| —
+| —
+| —
+| 60
+| —
+| —
+| 110
+| —
+| —
+| 70
+|-
+! colspan="2" | Issavi
+| —
+| —
+| —
+| 80
+| —
+| —
+| —
+| —
+| 100
+| —
+| —
+| 80
+| —
+| 80
+| —
+|-
+| colspan="17" align="left" | 
+|}
+Additionally, you can buy daily tickets to Travora for 1000 gp from all Ship Captain NPCs, except Captain Chelop (Roshamuul) and Captain Pelagia (Krailos).
+You can gain the Achievement Ship's Kobold by taking around 1250 journeys by boat.
+The cheapest option is to travel between Edron and Cormaya which costs around 25,000 gp if you have completed mission 6 of the Postman Missions Quest. However, it takes around 2500 journeys by this route because only one way counts. On the other hand, the fastest option is to travel between Edron and Venore, but it costs around 37,500 gp (if you have Postman's discount).
+Warning: If you use other coins than gold to travel (e.g if you are only carrying a Crystal Coin), be sure to have enough space and capacity for the change that the Captain will give you - otherwise you'll be moved to your destination, but your money will be left on the boat you travelled from.
+== See also ==
+*Astral Bridge
+*Buddel
+*Dog Sled
+*GCTS (Gnomish Crystal Teleport System)
+*Magic Carpet
+*Nordic Tibia Ferries
+*Ore Wagon
+*Port Hope Ferries
+*Steamship
+*Traveling
+*Turtle

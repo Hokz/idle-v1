@@ -1,0 +1,4 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented  = 15.25.3a4a52
+}}
+{{Ilink|Critical Heal Effect}} Critical Heals, introduced with Vocation Adjustments 2026, is a way to heal more than usual. Critical Heals can only be done by Druids with the Blessing of the Grove Revelation Perk active. It will use the character's Critical Hit chance and critical extra damage to improve the healing value.

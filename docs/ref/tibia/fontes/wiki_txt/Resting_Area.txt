@@ -1,0 +1,3 @@
+{{Version Widget|List={{{1|}}}|GetValue={{{GetValue|}}}
+| implemented    = 11.40.5409
+}}Resting Areas can be found inside Depots (except in Krailos and Feyrist), Temples, all rentable buildings, and the Adventurers' Guild. If they are marked with a Within Resting Area icon () in your Status Bar, there are no regeneration bonuses from the Reward Wall active. If they are marked with a Within Active Resting Area icon () instead, however, such regeneration bonuses are active.

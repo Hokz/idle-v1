@@ -1,0 +1,12 @@
+{List={{{1|}}}|GetValue={{{GetValue|}}}
+| name          = Basic Bash
+| actualname    = Basic Bash
+| prefix        = Basic
+| type          = Bash
+| category      = Club Fighting
+| effect        = {{Imbuement Effect/Bash|1}}
+| slots         = helmets, clubs
+| astralsources = Cyclops Toe: 20
+| implemented   = 11.02.4128
+| notes         = {{Seealso|Basic Bash Scroll}}{{Ilink|Basic Bash Scroll}}
+}}
