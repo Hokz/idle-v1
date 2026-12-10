@@ -595,3 +595,19 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 @media (max-width: 600px) { .lobby-notice { font-size: 11px; bottom: 6px; max-width: 94%; } }
 .tag.boosted { background: #c9b35b; color: #1f1d27; }
 .boosted-xp { color: #e7c86a; }
+
+/* E5: map editor (?dev=1&editor=1), a development tool */
+.map-editor { display: flex; flex-direction: column; gap: 6px; padding: 6px; color: #ddd; font: 13px sans-serif; height: 100vh; box-sizing: border-box; }
+.map-editor-bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.map-editor-bar button.on, .map-editor-item.on { outline: 2px solid #ffd84a; }
+.map-editor-bar .sep { width: 10px; }
+.map-editor-bar .num { width: 4em; }
+.map-editor-open input { display: none; }
+.map-editor-open { cursor: pointer; padding: 2px 6px; border: 1px solid #666; }
+.map-editor-main { display: flex; gap: 6px; flex: 1; min-height: 0; }
+.map-editor-side { width: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.map-editor-side label { display: flex; flex-direction: column; gap: 2px; }
+.map-editor-item { display: flex; align-items: center; gap: 6px; text-align: left; }
+.map-editor-view { flex: 1; overflow: auto; background: #000; }
+.map-editor-canvas { image-rendering: pixelated; cursor: crosshair; display: block; }
+.map-editor-issues { max-height: 6em; overflow-y: auto; color: #ff8a8a; }

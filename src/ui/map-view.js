@@ -7,7 +7,8 @@ import { imageFor } from './asset-renderer.js';
 import { el } from './dom.js';
 import { createClientFont } from './client-font.js';
 import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, addLoot, stackPattern, addSay, sayTick, SAY_COLORS, effectFrame, effectFrameByPhases } from './fx.js';
-import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, objectAt, groundKey, terrainAt, TERRAIN_RANK } from '../data/map.js';
+import { SQM_PX, VIEW_COLS, VIEW_ROWS, TERRAIN_RANK } from '../data/map.js';
+import { geometryOf, DOOR_KEY } from '../map/hunt-map.mjs';
 import { bordersAt } from '../map/borders.mjs';
 import { stackOrder, phaseFrame, stripFrame } from './tile-stack.mjs';
 import { createLight } from './light.js';
@@ -124,7 +125,7 @@ export function createMapView(cat) {
   let drawNow = 0;
   const light = createLight(() => document.createElement('canvas')); // E3
   const fixed = new Map(); // "x,y" -> stack of a SQM with no door nor corpse (E2)
-  let fixedMeta = null;
+  let fixedMeta = null, fixedG = null;
   function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null, x = 0, y = 0, quiet = false, outfit = null } = {}) {
     const r = outfit ? resolveOutfit(cat, outfit) : resolve(cat, key); // E4: the outfit's colours when the local pack has them
     if (r.status !== 'ok') {
@@ -248,19 +249,23 @@ export function createMapView(cat) {
       corpsesAt.get(k).push({ key: c.assetKey });
     }
     // a door is open once its room is cleared (and every door behind the character)
-    const doorKey = (x) => (Math.floor(x / ROOM_W) + 1 <= m.openThrough ? 'object.door_open' : 'object.door_closed');
+    // E5: the hunt's map, drawn by code or hand-made (src/map/hunt-map.mjs)
+    const G = geometryOf(m.huntId);
+    const doorKey = (x) => (G.doorRoom(x) <= m.openThrough ? 'object.door_open' : 'object.door_closed');
     const tiles = new Map(); // "x,y" -> { x, y, order, lift }
-    if (fixedMeta !== meta || fixed.size > 50000) { fixed.clear(); fixedMeta = meta; }
+    if (fixedMeta !== meta || fixedG !== G || fixed.size > 50000) { fixed.clear(); fixedMeta = meta; fixedG = G; }
     for (let x = x0; x <= x1 + 1; x++) for (let y = y0; y <= y1; y++) {
       const k = `${x},${y}`;
-      const obj = objectAt(x, y);
+      const obj = G.objectAt(x, y);
+      const door = obj === 'object.door' || obj === DOOR_KEY;
       const corpses = corpsesAt.get(k);
       // the map never changes but for doors and corpses: the rest of each stack is kept
-      const still = !corpses && obj !== 'object.door';
+      const still = !corpses && !door;
       let st = still ? fixed.get(k) : null;
       if (!st) {
-        const stack = [{ key: groundKey(x, y) }, ...bordersAt(terrainAt, x, y, TERRAIN_RANK).map((key) => ({ key }))];
-        if (obj) stack.push({ key: obj === 'object.door' ? doorKey(x) : obj });
+        const ground = G.groundKey(x, y); // none where a hand-made map has no ground: black
+        const stack = ground ? [{ key: ground }, ...bordersAt(G.terrainAt, x, y, TERRAIN_RANK).map((key) => ({ key }))] : [];
+        if (obj) stack.push({ key: door ? doorKey(x) : obj });
         if (corpses) stack.push(...corpses);
         st = { x, y, ...stackOrder(stack, meta) };
         if (still) fixed.set(k, st);
