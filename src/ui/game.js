@@ -180,7 +180,7 @@ function showGame() {
 
   ui.status = el('div', { class: 'status' });
   ui.noticeEl = el('div', { class: 'notice hidden' });
-  ui.death = el('div', { class: 'death hidden' });
+  ui.death = el('div', { class: 'death-panel hidden' });
   ui.map = createMapView(cat);
   ui.lastTarget = null;
   ui.hotbar = el('div', { class: 'hotbar' });
