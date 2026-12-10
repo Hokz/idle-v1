@@ -102,17 +102,18 @@ export const COMMANDS = {
   resetHotbar: { cap: 'play', run: (s) => ({ state: E.resetHotbar(s) }) },
   addItemToHotbar: { cap: 'play', run: (s, a) => ({ state: E.addItemToHotbar(s, a.id) }) },
   removeItemFromHotbar: { cap: 'play', run: (s, a) => ({ state: E.removeItemFromHotbar(s, a.id) }) },
-  fuse: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.fuse(s, a.id, a.tier ?? 0, a.opts ?? {}) }) },
-  transfer: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.transfer(s, a.id, a.tier ?? 0, a.toId) }) },
-  convergenceFuse: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.convergenceFuse(s, a.id, a.otherId, a.tier ?? 0) }) },
-  convergenceTransfer: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.convergenceTransfer(s, a.id, a.tier ?? 0, a.toId) }) },
-  convertDustToSlivers: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.convertDustToSlivers(s) }) },
-  convertSliversToCore: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.convertSliversToCore(s) }) },
+  // the Conversão tab also works in the hunt (user, 2026-12-10); fusion/transfer only in the lobby
+  fuse: { cap: 'play', where: 'lobby', whereError: 'Fusão e transferência só no lobby.', run: (s, a) => ({ state: Forge.fuse(s, a.id, a.tier ?? 0, a.opts ?? {}) }) },
+  transfer: { cap: 'play', where: 'lobby', whereError: 'Fusão e transferência só no lobby.', run: (s, a) => ({ state: Forge.transfer(s, a.id, a.tier ?? 0, a.toId) }) },
+  convergenceFuse: { cap: 'play', where: 'lobby', whereError: 'Fusão e transferência só no lobby.', run: (s, a) => ({ state: Forge.convergenceFuse(s, a.id, a.otherId, a.tier ?? 0) }) },
+  convergenceTransfer: { cap: 'play', where: 'lobby', whereError: 'Fusão e transferência só no lobby.', run: (s, a) => ({ state: Forge.convergenceTransfer(s, a.id, a.tier ?? 0, a.toId) }) },
+  convertDustToSlivers: { cap: 'play', run: (s) => ({ state: Forge.convertDustToSlivers(s) }) },
+  convertSliversToCore: { cap: 'play', run: (s) => ({ state: Forge.convertSliversToCore(s) }) },
   // the walkable lobby (M20.5)
   lobbyMoveTo: { cap: 'play', where: 'lobby', run: (s, a) => { need(isInt(a.x) && isInt(a.y), 'posição inválida'); return lobbyCmd(s, (n) => Lobby.moveTo(n, a.x, a.y), 'blocked'); } },
   lobbyWalk: { cap: 'play', where: 'lobby', run: (s, a) => lobbyCmd(s, (n) => Lobby.walk(n, a.dir), 'invalid') },
   lobbyUse: { cap: 'play', where: 'lobby', run: (s, a) => lobbyCmd(s, (n) => Lobby.useEntity(n, String(a.id ?? '')), 'blocked') },
-  raiseDustLimit: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.raiseDustLimit(s) }) },
+  raiseDustLimit: { cap: 'play', run: (s) => ({ state: Forge.raiseDustLimit(s) }) },
   // read-only previews with parameters (cost and chance of a forge action)
   query: { cap: 'play', run: (s, a) => {
     const q = QUERIES[a.name];

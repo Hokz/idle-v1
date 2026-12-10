@@ -62,7 +62,7 @@ test('Loja and Forja: refused by the engine during a hunt, fine in the lobby', (
   const lobby = make();
   lobby.gold = 1000;
   const hunt = selectHunt(lobby, 'rats');
-  for (const [type, args] of [['buy', { id: 'health_potion', count: 1 }], ['sell', { id: 'dagger', count: 1 }], ['convertDustToSlivers', {}], ['raiseDustLimit', {}], ['fuse', { id: 'dagger', tier: 0 }]]) {
+  for (const [type, args] of [['buy', { id: 'health_potion', count: 1 }], ['sell', { id: 'dagger', count: 1 }], ['fuse', { id: 'dagger', tier: 0 }], ['transfer', { id: 'dagger', tier: 1, toId: 'axe' }], ['convergenceFuse', { id: 'dagger', otherId: 'axe', tier: 0 }], ['convergenceTransfer', { id: 'dagger', tier: 1, toId: 'axe' }]]) {
     const r = run(hunt, type, args);
     assert.deepEqual([r.result.ok, r.result.code], [false, 'inHunt'], type);
     assert.equal(r.state, hunt);
@@ -70,6 +70,22 @@ test('Loja and Forja: refused by the engine during a hunt, fine in the lobby', (
   const bought = run(lobby, 'buy', { id: 'health_potion', count: 1 });
   assert.equal(bought.result.ok, true);
   assert.equal(bought.state.gold, 950);
+});
+
+test('Forja Conversão works during a hunt: dust -> slivers -> core and raising the dust limit', () => {
+  let s = selectHunt(make(), 'rats');
+  s.forge.dust = 2000;
+  s.forge.dustLimit = 2000;
+  const count = (x, id) => x.inventory.filter((e) => e.id === id).reduce((n, e) => n + e.count, 0);
+  for (let i = 0; i < 17; i++) s = ok(run(s, 'convertDustToSlivers'));
+  assert.equal(count(s, 'forge_sliver'), 51);
+  s = ok(run(s, 'convertSliversToCore'));
+  assert.equal(count(s, 'exalted_core'), 1);
+  const limit = s.forge.dustLimit;
+  s = ok(run(s, 'raiseDustLimit'));
+  assert.ok(s.forge.dustLimit > limit);
+  assert.ok(s.huntId, 'still in the hunt');
+  function ok(r) { assert.equal(r.result.ok, true, r.result.error); return r.state; }
 });
 
 test('the automatic refill still buys potions in the hunt (src/data/policy.js)', () => {
@@ -82,10 +98,12 @@ test('the automatic refill still buys potions in the hunt (src/data/policy.js)',
 
 test('Loja, Forja and Magias windows are not available in the hunt; the Log is the console on desktop', () => {
   const any = () => true;
-  for (const id of ['shop', 'forge', 'spells']) {
+  for (const id of ['shop', 'spells']) {
     assert.equal(windowAllowed(id, 'hunt', any), false, id);
     assert.equal(windowAllowed(id, 'lobby', any), true, id);
   }
+  assert.equal(windowAllowed('forge', 'hunt', any), true, 'Forja opens in the hunt (only Conversão works)');
+  assert.equal(windowAllowed('forge', 'lobby', any), true);
   assert.equal(windowAllowed('log', 'hunt', any, true), false);
   assert.equal(windowAllowed('log', 'hunt', any, false), true, 'phone keeps the Log tab');
 });

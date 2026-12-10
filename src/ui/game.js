@@ -783,7 +783,7 @@ function drawOne(force, vw) {
   else if (tab === 'battle') key = `b${JSON.stringify([vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking, c.locked]), state.settings.targeting])}`;
   else if (tab === 'spells') key = `m${JSON.stringify([snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]), state.hotbar?.slots, ui.wins.spells?.root.className])}`;
   else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
-  else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
+  else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge, Boolean(state.huntId)])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
   else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
   else if (tab === 'bestiary') key = `y${JSON.stringify([state.bestiary, ui.bestiaryView])}`;
@@ -1307,13 +1307,16 @@ const pctTxt = (x) => `${Math.round(x * 1000) / 10}%`.replace('.', ',');
 function forgePanel() {
   const f = forgeUi();
   const fv = snap.forge;
+  const inHunt = Boolean(state.huntId); // in the hunt only Conversão; the engine refuses the rest too
+  if (inHunt && f.sub !== 'convert') { f.sub = 'convert'; f.a = f.b = null; }
   const head = el('div', { class: 'forge-head' },
     el('b', {}, FORGE_NAMES.forge),
     el('p', { class: `forge-line${fv.dustFull ? ' full' : ''}` },
       `${FORGE_NAMES.dust} ${fmt(fv.dust)}/${fmt(fv.dustLimit)} · ${FORGE_NAMES.sliver} ${fmt(fv.slivers)} · ${FORGE_NAMES.core} ${fmt(fv.cores)} · ${fmt(state.gold)} gold`),
     fv.dustFull ? el('small', { class: 'cmp' }, `${FORGE_NAMES.dust} no limite: o que cair agora se perde. Use ou aumente o limite na Conversão.`) : null);
   const subs = el('div', { class: 'subtabs' }, Object.entries(FORGE_SUBS).map(([k, n]) =>
-    el('button', { type: 'button', class: f.sub === k ? 'on' : '', onclick: () => { f.sub = k; f.a = f.b = null; f.msg = null; drawTab(true); } }, n)));
+    el('button', { type: 'button', class: f.sub === k ? 'on' : '', disabled: inHunt && k !== 'convert', title: inHunt && k !== 'convert' ? 'Só no lobby' : null, onclick: () => { f.sub = k; f.a = f.b = null; f.msg = null; drawTab(true); } }, n)));
+  const huntNote = inHunt ? el('small', { class: 'cmp' }, 'Na hunt só a Conversão. Fusão e Transferência ficam no lobby.') : null;
   const result = f.msg ? el('p', { class: `forge-result ${f.msg.kind}` }, f.msg.text) : null;
   let body;
   if (f.sub === 'convert') body = forgeConvert(fv);
@@ -1321,7 +1324,7 @@ function forgePanel() {
   else body = f.conv ? forgeConvFusion(f) : forgeFusion(f);
   const conv = f.sub !== 'convert'
     ? checkbox(`Convergence (só classe ${CONVERGENCE_CLASS})`, f.conv, (v) => { f.conv = v; f.a = f.b = null; f.msg = null; }) : null;
-  return el('section', { class: 'forge-panel' }, head, subs, conv, result, ...[body].flat());
+  return el('section', { class: 'forge-panel' }, head, subs, huntNote, conv, result, ...[body].flat());
 }
 
 function forgeFusion(f) {
