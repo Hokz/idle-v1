@@ -44,7 +44,7 @@ function slotNode(slot, { state, sprite, selected, onSlot, onBackpack }) {
   if (!id) return emptyCell(slot, SLOT_NAMES[slot]);
   const tier = state.equipmentTier?.[slot] ?? 0;
   // the quiver shows how much ammunition it holds (Q1)
-  const ammo = slot === 'ammo' ? (state.quiver ?? []).reduce((a, e) => a + e.count, 0) : 1;
+  const ammo = slot === 'ammo' ? (state.quiver ?? []).reduce((a, e) => a + e.count, 0) : slot === 'weapon' ? state.weaponCount ?? 1 : 1; // spears stack in the hand (Q3)
   const c = containerCell({ id, count: ammo, tier }, { sprite, selected: selected === slot, onclick: () => onSlot(slot), title: `${SLOT_NAMES[slot]}: ${ITEMS[id].name}${tier ? ` (tier ${tier})` : ''}${slot === 'ammo' ? ` · ${quiverText(state) || 'vazio'} (cabe ${ITEMS[id].quiverSlots * 100})` : ''}` });
   c.className += ' eslot';
   c.setAttribute('data-slot', slot);

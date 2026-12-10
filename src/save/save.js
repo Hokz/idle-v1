@@ -5,7 +5,7 @@
 import { STATE_VERSION } from '../engine/engine.js';
 import { newSpellState } from '../engine/spells.js';
 import { STARTER_WEAPON, WEAPONS } from '../data/weapons.js';
-import { emptyEquipment, emptyEquipmentTier, emptyEquipmentUid, newItemUid } from '../engine/items.js';
+import { emptyEquipment, emptyEquipmentTier, emptyEquipmentUid, newItemUid, stackHand } from '../engine/items.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
 import { newLobby } from '../engine/lobby.js';
@@ -293,6 +293,12 @@ const MIGRATIONS = {
   32: (s) => {
     const list = (s.settings.refillList ??= []);
     if (s.equipment?.weapon === 'spear' && !list.some((x) => x.id === 'spear')) list.unshift({ id: 'spear', qty: SPARE_SPEARS });
+  },
+  // Q2 -> Q3: spears stack in the hand; the spares in the bag go into it.
+  33: (s) => {
+    s.weaponCount = s.equipment?.weapon ? 1 : 0;
+    s.notice ??= null;
+    stackHand(s);
   },
 };
 

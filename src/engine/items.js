@@ -62,6 +62,22 @@ export function quiverRoom(s, id) {
   return Math.max(0, partial + (quiverSlots(s) - used) * AMMO_STACK);
 }
 
+// --- Stack in hand (Q3) -----------------------------------------------------------
+// Spears and stars stack in the hand as in Tibia, up to 100 [WIKI: stackable].
+// s.weaponCount = how many are in the hand (1 for any other weapon).
+export const HAND_STACK = 100;
+export const stacksInHand = (id) => Boolean(WEAPONS[id]?.breakChance);
+export const handCount = (s) => (s.equipment?.weapon ? s.weaponCount ?? 1 : 0);
+
+// Moves the bag's spares of the spear worn into the hand, up to HAND_STACK.
+export function stackHand(s) {
+  const id = s.equipment?.weapon;
+  if (!stacksInHand(id)) return;
+  const tier = s.equipmentTier?.weapon ?? 0;
+  const k = Math.min(countOf(s, id, tier), HAND_STACK - handCount(s));
+  if (k > 0 && removeItem(s, id, k, tier)) s.weaponCount = handCount(s) + k;
+}
+
 // The ammunition the worn weapon needs (arrow | bolt), or null (no bow/crossbow).
 export const ammoNeeded = (s) => WEAPONS[s.equipment?.weapon]?.ammo ?? null;
 
@@ -161,15 +177,15 @@ export function equipItem(s, id, tier = 0) {
   const out = [it.slot];
   if (it.twoHanded) out.push('shield');
   if (it.slot === 'shield' && s.equipment.weapon && ITEMS[s.equipment.weapon].twoHanded) out.push('weapon');
-  const leaving = out.filter((slot) => s.equipment[slot]).map((slot) => ({ id: s.equipment[slot], tier: s.equipmentTier[slot] ?? 0, uid: s.equipmentUid?.[slot] ?? null }));
+  const leaving = out.filter((slot) => s.equipment[slot]).map((slot) => ({ id: s.equipment[slot], tier: s.equipmentTier[slot] ?? 0, uid: s.equipmentUid?.[slot] ?? null, n: slot === 'weapon' ? handCount(s) : 1 }));
   // space check: the bag after the swap must fit
   const key = (i, t) => `${i}|${t}`;
   const after = new Map(s.inventory.map((e) => [key(e.id, tierOf(e)), { id: e.id, c: e.count }]));
   after.get(key(id, tier)).c--;
   for (const o of leaving) {
     const k = key(o.id, o.tier);
-    if (after.has(k)) after.get(k).c++;
-    else after.set(k, { id: o.id, c: 1 });
+    if (after.has(k)) after.get(k).c += o.n;
+    else after.set(k, { id: o.id, c: o.n });
   }
   const used = [...after.values()].filter((x) => x.c > 0 && takesSlot(x.id)).length;
   if (used > B.BAG_SLOTS) return 'mochila cheia';
@@ -185,7 +201,9 @@ export function equipItem(s, id, tier = 0) {
   s.equipment[it.slot] = id;
   s.equipmentTier[it.slot] = tier;
   s.equipmentUid[it.slot] = uid;
-  for (const o of leaving) addItem(s, o.id, 1, o.tier, o.uid);
+  if (out.includes('weapon')) s.weaponCount = it.slot === 'weapon' ? 1 : 0;
+  for (const o of leaving) addItem(s, o.id, o.n, o.tier, o.uid);
+  stackHand(s); // a spear takes the whole stack into the hand (Q3)
   clampVitals(s);
   return null;
 }
@@ -196,10 +214,12 @@ export function unequipItem(s, slot) {
   const tier = s.equipmentTier[slot] ?? 0;
   if (countOf(s, id, tier) === 0 && takesSlot(id) && bagUsed(s) >= B.BAG_SLOTS) return 'mochila cheia';
   const uid = s.equipmentUid?.[slot] ?? null;
+  const n = slot === 'weapon' ? handCount(s) : 1; // the whole stack of spears (Q3)
   s.equipment[slot] = null;
   s.equipmentTier[slot] = 0;
   if (s.equipmentUid) s.equipmentUid[slot] = null;
-  addItem(s, id, 1, tier, uid);
+  if (slot === 'weapon') s.weaponCount = 0;
+  addItem(s, id, n, tier, uid);
   clampVitals(s);
   return null;
 }

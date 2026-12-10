@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ITEMS } from '../src/data/items.js';
 import { createCharacter, selectHunt, step, buy, STATE_VERSION } from '../src/engine/engine.js';
-import { addItem, countOf, quiverRoom, canShoot, equipBest, bagUsed } from '../src/engine/items.js';
+import { addItem, countOf, quiverRoom, canShoot, equipBest, bagUsed, handCount, equipItem, unequipItem } from '../src/engine/items.js';
+import { view } from '../src/engine/engine.js';
 import { migrate } from '../src/save/save.js';
 
 const MIN = 60000;
@@ -56,7 +57,7 @@ test('out of arrows with no way to refill: stays in the lobby, says why', () => 
   s.gold = 0;
   s = step(selectHunt(s, 'rats'), MIN);
   assert.equal(s.huntId, null);
-  assert.ok(s.log.some((l) => /Sem Arrow no quiver/.test(l.text ?? l)));
+  assert.ok(s.log.some((l) => /não deu para comprar mais: tenha um quiver, Arrow/.test(l.text ?? l)));
 });
 
 test('buying ammunition: only what fits in the quiver is paid', () => {
@@ -113,45 +114,73 @@ test('save v31: a bow gets a full quiver and arrows on the refill list; looted b
 
 // --- Q2: spears break [CANARY items.xml breakChance 3] --------------------------
 
-const thrower = (spares, gold = 0) => {
+// hand = how many spears are stacked in the hand (Q3)
+const thrower = (hand, gold = 0) => {
   const s = createCharacter({ name: 'T', vocation: 'paladin', level: 20, seed: 4 });
   s.inventory = s.inventory.filter((e) => e.id !== 'spear');
-  if (spares) addItem(s, 'spear', spares);
+  s.weaponCount = hand;
   s.gold = gold;
   s.settings.autoEquip = false;
   return s;
 };
 
-test('a new paladin carries 10 spare spears and keeps them on the refill list', () => {
+test('a new paladin holds 10 spears in the hand and keeps them on the refill list', () => {
   const s = createCharacter({ name: 'T', vocation: 'paladin', seed: 1 });
-  assert.equal(countOf(s, 'spear'), 10);
+  assert.deepEqual([s.equipment.weapon, handCount(s), countOf(s, 'spear')], ['spear', 10, 0]);
   assert.deepEqual(s.settings.refillList[0], { id: 'spear', qty: 10 });
 });
 
-test('spears break about 3% of the throws; a spare from the bag takes their place', () => {
+test('spears stack in the hand up to 100: equipping takes the stack, unequipping gives it back', () => {
+  const s = thrower(1);
+  addItem(s, 'spear', 150);
+  equipItem(s, 'spear'); // the worn stack goes to the bag, the whole stack comes back
+  assert.equal(handCount(s), 100);
+  assert.equal(countOf(s, 'spear'), 51);
+  assert.equal(unequipItem(s, 'weapon'), null);
+  assert.deepEqual([s.equipment.weapon, handCount(s), countOf(s, 'spear')], [null, 0, 151]);
+});
+
+test('spears break about 3% of the throws, one by one from the stack in the hand', () => {
   const s = step(selectHunt(thrower(100), 'rats'), 10 * MIN);
-  const broke = 100 - countOf(s, 'spear');
+  const broke = 100 - handCount(s);
   assert.equal(s.equipment.weapon, 'spear');
   assert.ok(broke > 0, 'some broke');
   assert.ok(broke / s.session.attacks > 0.01 && broke / s.session.attacks < 0.06, `${broke} of ${s.session.attacks}`);
   assert.equal(s.session.spent, broke * 5, 'a broken spear counts as a supply');
 });
 
-test('the last spear breaks: lobby, buys spares by the list, back to the hunt; nothing to buy: stays', () => {
-  let s = thrower(0, 1000);
+test('the last spear breaks: warned on the map, lobby, buys by the list, back to the hunt', () => {
+  let s = thrower(1, 1000);
   s.settings.refillList = [{ id: 'spear', qty: 10 }];
-  s = step(selectHunt(s, 'rats'), 10 * MIN);
-  assert.equal(s.huntId, 'rats');
-  assert.equal(s.equipment.weapon, 'spear');
-  const none = thrower(0, 0);
-  none.settings.refillList = []; // no spears on the list: nothing to buy
+  s = selectHunt(s, 'rats'); // the lobby refill already fills the hand
+  assert.equal(handCount(s), 10);
+  s.weaponCount = 1;
+  let warned = false;
+  for (let i = 0; i < 600 && !warned; i++) { s = step(s, 1000); warned = /Acabaram as Spears \(a última quebrou\): reabastecido/.test(view(s).banner ?? ''); }
+  assert.ok(warned, 'banner on the map');
+  assert.deepEqual([s.huntId, s.equipment.weapon, handCount(s)], ['rats', 'spear', 10]);
+});
+
+test('the last spear breaks and nothing can be bought: stays in the lobby with a notice', () => {
+  const none = thrower(1, 0);
+  none.settings.refillList = [];
   const poor = step(selectHunt(none, 'rats'), 10 * MIN);
-  assert.equal(poor.huntId, null);
-  assert.equal(poor.equipment.weapon, null);
+  assert.deepEqual([poor.huntId, poor.equipment.weapon], [null, null]);
+  assert.match(view(poor).notice, /Acabaram as Spears .*coloque Spear na lista de reabastecimento/);
+  assert.equal(view(selectHunt(poor, 'rats')).notice, null, 'gone once it goes hunting');
+});
+
+test('save v33: the spares in the bag go into the hand', () => {
+  const s = thrower(1);
+  addItem(s, 'spear', 9);
+  delete s.weaponCount;
+  s.version = 33;
+  const m = migrate(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual([handCount(m), countOf(m, 'spear')], [10, 0]);
 });
 
 test('save v32: a spear in hand gets spares on the refill list', () => {
-  const s = thrower(0);
+  const s = thrower(1);
   s.settings.refillList = [{ id: 'health_potion', qty: 20 }];
   s.version = 32;
   const m = migrate(JSON.parse(JSON.stringify(s)));
