@@ -60,3 +60,4 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Ainda fraco: knight sobe mais devagar que as outras vocações, e sorcerer com wand de fogo não fere Dragons e Demons (imunes a fogo).
 - M16.3 (usuário, 2026-12-10): Rats e Rotworms com no máximo 4 criaturas por sala até a sala do boss. Editável em Ajustes > Hunts (0 = sem limite). Rotworms com armor/defesa 0,2, para o knight ainda ferir o mini boss (armor x10). Em 8 h: knight L21 (25 mortes), paladin L28 (8), sorcerer L30 (0), druid L29 (6).
 - M16.4 (usuário, 2026-12-10): mana 0 no level 1 e, a partir do level 2, o ganho da vocação (knight 5, paladin 15, mages 30 por level). O global tem 55 e +5 até o 8; a regra do usuário vale. HP segue o global (150, +5 até o 8).
+- M16.5 (usuário, 2026-12-10): HP também usa o ganho da vocação desde o level 2 (knight 15, paladin 10, mages 5), a partir de 150 no level 1. Level 8: knight 255, paladin 220, mages 185.

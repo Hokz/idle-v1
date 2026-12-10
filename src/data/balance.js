@@ -61,7 +61,7 @@ export let REST_UNTIL = 0.9; // resume at 90%
 export let START_LEVEL = 1;
 export let START_HP = 150;
 export let START_MANA = 0; // the user's rule (2026-12-10): 0 at level 1, then the vocation's gain from level 2 (the global has 55 and +5 up to 8)
-export let NO_VOCATION_HP = 5; // [CANARY vocations.xml id 0 gainhp]
+export let NO_VOCATION_HP = 5; // [CANARY vocations.xml id 0 gainhp]; not used since M16.5 (HP follows the vocation from level 2)
 export let NO_VOCATION_MANA = 5; // [CANARY vocations.xml id 0 gainmana]; not used since M16.4 (mana follows the vocation from level 1)
 export const VOCATION_LEVEL = 8; // vocation gains start here (Dawnport/Rookgaard)
 export const SKILL_REF_LEVEL = 8; // typicalSkill counts from here (tests/tools only)
@@ -87,8 +87,7 @@ export function levelForXp(xp) {
 }
 
 export function maxHp(voc, level) {
-  const early = Math.min(level, VOCATION_LEVEL) - 1;
-  return START_HP + early * NO_VOCATION_HP + Math.max(0, level - VOCATION_LEVEL) * voc.hpPerLevel;
+  return START_HP + (level - 1) * voc.hpPerLevel; // user's rule (2026-12-10): the vocation's gain from level 2 (knight 15, paladin 10, mages 5)
 }
 
 export function maxMana(voc, level) {
