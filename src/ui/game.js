@@ -121,7 +121,8 @@ function showCreate() {
     b.dataset.voc = v.id;
     return b;
   });
-  const mark = () => cards.forEach((c) => c.classList.toggle('on', c.dataset.voc === chosen));
+  const about = el('p', { class: 'voc-about' });
+  const mark = () => { cards.forEach((c) => c.classList.toggle('on', c.dataset.voc === chosen)); about.textContent = VOCATIONS[chosen].description; };
   mark();
   const msg = el('p', { class: 'note' }, ui.createMsg ?? '');
   const start = async () => {
@@ -136,6 +137,7 @@ function showCreate() {
     msg,
     el('label', { class: 'name' }, 'Nome', name),
     el('div', { class: 'vocs' }, cards),
+    about,
     el('button', { class: 'go', type: 'button', onclick: start }, 'Começar'), back));
   name.focus();
 }
