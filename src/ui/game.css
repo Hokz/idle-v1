@@ -318,7 +318,14 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
   #app.frame .shortcuts { grid-column: 2; grid-row: 2; padding: 4px 8px 2px; background: #1b1a22; border-top: 1px solid #fff1; }
   #app.frame .shortcuts .hotbar { margin-top: 0; max-width: 600px; }
   #app.frame .shortcuts .hotbar-edit { max-height: 40vh; overflow-y: auto; }
-  #app.frame .console { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 4px 8px 6px; background: #17161d; border-top: 1px solid #fff1; }
+  #app.frame .console { grid-column: 2; grid-row: 3; display: flex; flex-direction: column; gap: 2px; padding: 3px 8px 4px; background: #17161d; border-top: 1px solid #fff1; }
+  #app.frame .console-head { display: flex; align-items: center; gap: 10px; }
+  #app.frame .console-tabs { display: flex; gap: 2px; flex: none; }
+  #app.frame .console-tabs button { padding: 0 8px; font-size: 11px; line-height: 18px; border-radius: 3px; }
+  #app.frame .console-head .status { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #app.frame .console .notice { margin: 0; font-size: 12px; }
+  #app.frame .console-lines { height: 84px; max-height: none; font-size: 11.5px; }
+  #app.frame .console-lines li { padding: 0; border: 0; line-height: 16px; }
   #app.frame .viewport .lobby:not(.hidden) { display: flex; align-items: center; justify-content: center; }
   #app.frame .console .status { color: var(--muted); font-size: 12px; margin: 0; }
   #app.frame .console > .panel { padding: 0; background: none; display: flex; align-items: center; gap: 12px; }

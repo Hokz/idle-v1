@@ -71,8 +71,8 @@ export const COMMANDS = {
   unequip: { cap: 'play', run: (s, a) => { need(SLOTS.includes(a.slot), 'slot desconhecido'); return { state: E.unequip(s, a.slot) }; } },
   discard: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.discard(s, a.id, a.count ?? Infinity, a.tier ?? 0) }; } },
   useItem: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.useItem(s, a.id) }; } },
-  buy: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.buy(s, a.id, a.count ?? 1) }; } },
-  sell: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.sell(s, a.id, a.count ?? Infinity, a.tier ?? 0) }; } },
+  buy: { cap: 'play', where: 'lobby', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.buy(s, a.id, a.count ?? 1) }; } },
+  sell: { cap: 'play', where: 'lobby', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.sell(s, a.id, a.count ?? Infinity, a.tier ?? 0) }; } },
   useHotkey: { cap: 'play', run: (s, a) => { need(isInt(a.i), 'atalho inválido'); return { state: E.useHotkey(s, a.i) }; } },
   setHotkey: { cap: 'play', run: (s, a) => ({ state: E.setHotkey(s, a.i, a.entry ?? null) }) },
   moveHotkey: { cap: 'play', run: (s, a) => ({ state: E.moveHotkey(s, a.from, a.to) }) },
@@ -80,13 +80,13 @@ export const COMMANDS = {
   resetHotbar: { cap: 'play', run: (s) => ({ state: E.resetHotbar(s) }) },
   addItemToHotbar: { cap: 'play', run: (s, a) => ({ state: E.addItemToHotbar(s, a.id) }) },
   removeItemFromHotbar: { cap: 'play', run: (s, a) => ({ state: E.removeItemFromHotbar(s, a.id) }) },
-  fuse: { cap: 'play', run: (s, a) => ({ state: Forge.fuse(s, a.id, a.tier ?? 0, a.opts ?? {}) }) },
-  transfer: { cap: 'play', run: (s, a) => ({ state: Forge.transfer(s, a.id, a.tier ?? 0, a.toId) }) },
-  convergenceFuse: { cap: 'play', run: (s, a) => ({ state: Forge.convergenceFuse(s, a.id, a.otherId, a.tier ?? 0) }) },
-  convergenceTransfer: { cap: 'play', run: (s, a) => ({ state: Forge.convergenceTransfer(s, a.id, a.tier ?? 0, a.toId) }) },
-  convertDustToSlivers: { cap: 'play', run: (s) => ({ state: Forge.convertDustToSlivers(s) }) },
-  convertSliversToCore: { cap: 'play', run: (s) => ({ state: Forge.convertSliversToCore(s) }) },
-  raiseDustLimit: { cap: 'play', run: (s) => ({ state: Forge.raiseDustLimit(s) }) },
+  fuse: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.fuse(s, a.id, a.tier ?? 0, a.opts ?? {}) }) },
+  transfer: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.transfer(s, a.id, a.tier ?? 0, a.toId) }) },
+  convergenceFuse: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.convergenceFuse(s, a.id, a.otherId, a.tier ?? 0) }) },
+  convergenceTransfer: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: Forge.convergenceTransfer(s, a.id, a.tier ?? 0, a.toId) }) },
+  convertDustToSlivers: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.convertDustToSlivers(s) }) },
+  convertSliversToCore: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.convertSliversToCore(s) }) },
+  raiseDustLimit: { cap: 'play', where: 'lobby', run: (s) => ({ state: Forge.raiseDustLimit(s) }) },
   // read-only previews with parameters (cost and chance of a forge action)
   query: { cap: 'play', run: (s, a) => {
     const q = QUERIES[a.name];
@@ -218,6 +218,9 @@ export function execute(ctx, cmd) {
     if (staff) { s = structuredClone(state); audit(s, { t, account, command: cmd.type, capability: def.cap, args, ok: false, error: 'sem permissão' }); }
     return { state: s, result: { ok: false, code: 'forbidden', error: 'sem permissão' }, effects: [] };
   }
+  // Loja and Forja work only in the lobby (M20.4); the automatic refill and
+  // sale of src/data/policy.js are part of the hunt and do not pass here
+  if (def.where === 'lobby' && state.huntId) return { state, result: { ok: false, code: 'inHunt', error: 'só no lobby: volte da hunt para usar a loja ou a forja' }, effects: [] };
   let out;
   try {
     out = def.run(state, args, { account, env }) ?? {};

@@ -146,7 +146,7 @@ const ui = {};
 const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'spells', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
 const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', spells: 'Magias', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
 // A tab or window that edits game data needs its capability; without it, it is not shown (M20.2).
-const tabAllowed = (t) => windowAllowed(t, sceneNow(), can);
+const tabAllowed = (t) => windowAllowed(t, sceneNow(), can, desktop.matches);
 let mobileTab = 'hunts';
 // the scene on screen: the lobby, or a hunt (death included)
 const sceneNow = () => (state?.huntId ? 'hunt' : 'lobby');
@@ -249,7 +249,10 @@ function arrange() {
     const area = el('div', { class: 'viewport-area' }, box);
     const scene = el('section', { class: 'scene' }, topbar, area);
     const shortcuts = el('section', { class: 'shortcuts' }, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
-    const consoleRow = el('section', { class: 'console' }, ui.status, ui.noticeEl);
+    ui.consoleTabs ??= el('div', { class: 'console-tabs', role: 'tablist' });
+    ui.consoleLines ??= el('ul', { class: 'log console-lines' });
+    ui.consoleKey = '';
+    const consoleRow = el('section', { class: 'console' }, el('div', { class: 'console-head' }, ui.consoleTabs, ui.status), ui.noticeEl, ui.consoleLines);
     // fixed content of two windows: Personagem (bars, food) and Hunt Analyser (session)
     windowEl('character').body.replaceChildren(top);
     windowEl('analyser').body.replaceChildren(ui.session);
@@ -501,6 +504,7 @@ function draw() {
   setBar(ui.xp, vw.xpProgress, 1, `${pct(vw.xpProgress)} · faltam ${fmt(vw.xpNextLevel - p.xp)} XP`);
 
   ui.status.textContent = vw.status;
+  if (desktop.matches) drawConsole();
   const inLobby = !state.huntId;
   ui.world.classList.toggle('hidden', inLobby);
   ui.lobby.classList.toggle('hidden', !inLobby);
@@ -1384,6 +1388,37 @@ function drawGameTab() {
       el('a', { href: 'https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181', target: '_blank', rel: 'noopener' }, 'DawnLike'),
       ' por DragonDePlatino, paleta de DawnBringer (CC-BY-SA 3.0). ',
       el('a', { href: 'gallery.html' }, 'Galeria de sprites (M0)'), '.'));
+}
+
+// ---------------------------------------------------------------------------
+// The console under the scene (desktop, M20.4): the log of the game in tabs.
+
+const CONSOLE_TABS = {
+  geral: { name: 'Geral' },
+  loot: { name: 'Loot', kinds: ['loot', 'shop'] },
+  combate: { name: 'Combate', kinds: ['hit', 'hurt', 'heal', 'potion', 'death', 'boss', 'kill'] },
+};
+const CONSOLE_LINES = 80;
+ui.consoleTab = 'geral';
+
+function drawConsole() {
+  const last = state.log.at(-1);
+  const key = `${ui.consoleTab}|${state.log.length}|${last?.t}|${last?.text}`;
+  if (key === ui.consoleKey) return;
+  const tabsKey = ui.consoleTab;
+  if (ui.consoleTabs.dataset.on !== tabsKey) {
+    ui.consoleTabs.dataset.on = tabsKey;
+    ui.consoleTabs.replaceChildren(...Object.entries(CONSOLE_TABS).map(([id, t]) =>
+      el('button', { type: 'button', role: 'tab', 'aria-selected': String(id === ui.consoleTab), class: id === ui.consoleTab ? 'on' : '', onclick: () => { ui.consoleTab = id; drawConsole(); } }, t.name)));
+  }
+  ui.consoleKey = key;
+  const kinds = CONSOLE_TABS[ui.consoleTab].kinds;
+  const list = (kinds ? state.log.filter((l) => kinds.includes(l.kind)) : state.log).slice(-CONSOLE_LINES);
+  const box = ui.consoleLines;
+  const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
+  box.replaceChildren(...list.map((l) => el('li', { class: l.kind }, el('span', { class: 't' }, clock(l.t)), l.text)));
+  if (atBottom || box.dataset.tab !== ui.consoleTab) box.scrollTop = box.scrollHeight;
+  box.dataset.tab = ui.consoleTab;
 }
 
 // ---------------------------------------------------------------------------

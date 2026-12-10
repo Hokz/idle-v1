@@ -23,14 +23,14 @@ export const WINDOWS = {
   skills: { name: 'Skills' },
   equip: { name: 'Equipamento' },
   bag: { name: 'Mochila' },
-  shop: { name: 'Loja' },
-  forge: { name: 'Forja' },
-  spells: { name: 'Magias' },
+  shop: { name: 'Loja', scenes: ['lobby'] }, // not during a hunt (M20.4)
+  forge: { name: 'Forja', scenes: ['lobby'] }, // not during a hunt (M20.4)
+  spells: { name: 'Magias', scenes: ['lobby'] }, // not during a hunt (M20.4)
   hunts: { name: 'Hunts' },
   loot: { name: 'Loot da sessão', scenes: ['hunt'] },
   analyser: { name: 'Hunt Analyser', fit: true, scenes: ['hunt'] },
   battle: { name: 'Battle List', scenes: ['hunt'] },
-  log: { name: 'Log' },
+  log: { name: 'Log', phone: true }, // desktop: the console under the scene (M20.4)
   game: { name: 'Opções' },
   gm: { name: 'Ferramentas de GM', needsAny: ['character.inspect', 'gm.teleport', 'gm.broadcast', 'world.rates', 'staff.give', 'audit.view'] },
   tuning: { name: 'Ferramentas de Dev', needs: 'dev.balance' },
@@ -38,10 +38,11 @@ export const WINDOWS = {
 export const WINDOW_IDS = Object.keys(WINDOWS);
 
 // Can this account see this window in this scene? `can` = (capability) => bool.
-export function windowAllowed(id, scene, can) {
+export function windowAllowed(id, scene, can, desktop = false) {
   const w = WINDOWS[id];
   if (!w) return false;
   if (w.scenes && !w.scenes.includes(scene)) return false;
+  if (w.phone && desktop) return false;
   if (w.needs && !can(w.needs)) return false;
   if (w.needsAny && !w.needsAny.some(can)) return false;
   return true;
