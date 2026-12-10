@@ -3,6 +3,7 @@
 //
 //   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
 import { newCharms } from '../engine/charms.js';
+import { newPrey } from '../engine/prey.js';
 import { STATE_VERSION } from '../engine/engine.js';
 import { newSpellState } from '../engine/spells.js';
 import { STARTER_WEAPON, WEAPONS } from '../data/weapons.js';
@@ -310,6 +311,10 @@ const MIGRATIONS = {
   35: (s) => {
     s.charms.minor ??= {};
     s.charms.echoes ??= Object.values(s.charms.unlocked ?? {}).reduce((sum, stage) => sum + [0, 50, 150, 350][stage], 0);
+  },
+  // C5 -> C6: Prey, three slots with today's lists
+  36: (s) => {
+    s.prey ??= newPrey(s);
   },
 };
 

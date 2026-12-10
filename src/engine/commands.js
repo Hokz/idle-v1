@@ -28,6 +28,7 @@ import { normalizeLayout } from '../data/layout.js';
 import * as Lobby from './lobby.js';
 import * as Targeting from './targeting.js';
 import * as Charms from './charms.js';
+import * as Prey from './prey.js';
 
 export class CommandError extends Error {
   constructor(message, code = 'invalid') {
@@ -118,6 +119,9 @@ export const COMMANDS = {
   // Charms (C4/C5): unlock or raise a stage (charm points or echoes), put on / take off a creature
   charmUpgrade: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.upgrade(n, String(a.id ?? ''))); }) },
   charmAssign: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.assign(n, String(a.monsterId ?? ''), String(a.id ?? ''))); }) },
+  // Prey (C6): choose a creature of a slot's list, or a new list (free once a day, else gold)
+  preySelect: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Prey.select(n, a.slot, String(a.monsterId ?? ''))); }) },
+  preyReroll: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Prey.reroll(n, a.slot)); }) },
   charmRemove: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.remove(n, String(a.monsterId ?? ''), a.tier === 'minor' ? 'minor' : 'major')); }) },
   // read-only previews with parameters (cost and chance of a forge action)
   query: { cap: 'play', run: (s, a) => {

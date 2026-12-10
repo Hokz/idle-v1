@@ -37,6 +37,7 @@ import { hotkeyEditorView } from './hotkey-editor.js';
 import { bestiaryWindowView } from './bestiary-view.js';
 import { cyclopediaView, magicArchiveView } from './cyclopedia-view.js';
 import { charmsTabView } from './charms-view.js';
+import { preyWindowView, clockHM } from './prey-view.js';
 import { installHotkeyDrag } from './hotkey-drag.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen, middleBox } from '../data/layout.js';
@@ -751,6 +752,7 @@ function draw() {
       .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))),
     // what the loot list left in the corpses (M23.3)
     s.boostedXp ? el('small', { class: 'boosted-xp', name: 'analyser-boosted' }, `XP do boosted ×2: +${fmt(s.boostedXp)}`) : '', // C3
+    ...snap.prey.slots.filter((x) => x.monsterId).map((x) => el('small', { class: 'prey-active', name: 'analyser-prey' }, `Prey: ${MONSTERS[x.monsterId].name} · ${x.bonusName} +${x.percent}% · ${clockHM(x.msLeft)}`)), // C6
     s.ignored?.items ? el('small', { class: 'ignored', name: 'analyser-ignored' }, `ignorado: ${fmt(s.ignored.items)} ${s.ignored.items === 1 ? 'item' : 'itens'}, valor ${fmt(s.ignored.value)}`) : '',
     damageBlock('dealt', 'Dano causado', s.damage?.dealt), damageBlock('taken', 'Dano recebido', s.damage?.taken));
   drawTab(false, vw);
@@ -813,6 +815,7 @@ function drawOne(force, vw) {
   else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
   else if (tab === 'bestiary') key = `y${JSON.stringify([state.bestiary, ui.bestiaryView])}`;
   else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'charms' ? [ui.charmsView, snap.charms, state.gold] : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
+  else if (tab === 'prey') key = `p${JSON.stringify([snap.prey.slots.map((x) => [x.list, x.monsterId, x.bonus, x.value, Math.ceil(x.msLeft / 60000), x.freeReroll]), state.gold >= snap.prey.rerollPrice])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
@@ -859,6 +862,8 @@ function drawOne(force, vw) {
     drawShop(vw);
   } else if (tab === 'hotkeys') {
     drawHotkeys();
+  } else if (tab === 'prey') {
+    show(...preyWindowView({ data: snap.prey, sprite: spriteCanvas, act, gold: state.gold }));
   } else if (tab === 'bestiary') {
     ui.bestiaryView ??= {};
     show(...bestiaryWindowView({ data: snap.bestiary, sprite: spriteCanvas, itemName, view: ui.bestiaryView, redraw: () => drawTab(true) }));

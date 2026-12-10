@@ -66,7 +66,7 @@ test('one major and one minor on the same creature; never two of the same kind',
 });
 
 test('save: C4 saves get the echoes of the majors they bought', () => {
-  assert.equal(STATE_VERSION, 36);
+  assert.ok(STATE_VERSION >= 36);
   const s = char();
   s.version = 35;
   s.charms = { unlocked: { wound: 3, dodge: 1 }, assigned: {} };

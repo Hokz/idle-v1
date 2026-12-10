@@ -45,6 +45,7 @@ export const WINDOWS = {
   hotkeys: { name: 'Hotkeys', mode: 'center' }, // editor of the hotkey bar (M23.6), also during a hunt; Ctrl+K
   bestiary: { name: 'Bestiary', mode: 'center', menu: false }, // C2: read only, lobby and hunt; desktop: tab of the Cyclopedia (D3)
   cyclopedia: { name: 'Cyclopedia', mode: 'center' }, // D3: Bestiary, Personagem, Arquivo Mágico as tabs [OTCLIENT modules/game_cyclopedia]
+  prey: { name: 'Prey', mode: 'center' }, // C6: three slots, lobby and hunt
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu
   hunts: { name: 'Hunts', scenes: ['lobby'], mode: 'center' }, // another hunt only from the lobby (M22.1)
   loot: { name: 'Loot da sessão', icon: 'ui.icon_bag', scenes: ['hunt'] },

@@ -21,6 +21,7 @@ import { newForge } from './forge.js';
 import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
 import * as Charms from './charms.js';
+import * as Prey from './prey.js';
 import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS, FIENDISH_STACKS } from '../data/forge.js';
 import * as Spells from './spells.js';
 import * as W from '../data/weapons.js';
@@ -43,7 +44,7 @@ import * as Corpses from '../data/corpses.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 36;
+export const STATE_VERSION = 37;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -130,6 +131,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     fxSeq: 0,
   };
   for (const slot of Object.keys(s.equipment)) if (s.equipment[slot]) s.equipmentUid[slot] = Items.newItemUid(s);
+  s.prey = Prey.newPrey(s); // three prey slots with their lists (C6)
   Hotbar.refreshDefault(s, spendsMana(voc));
   s.settings.refillList = Supplies.defaultRefillList(); // M21.2
   if (s.equipment.weapon === 'spear') { // spares for when it breaks (Q2)
@@ -608,6 +610,7 @@ function tick(s) {
     Food.foodTick(s, B.TICK_MS);
   }
 
+  if (s.huntId && (s.phase === 'walking' || s.phase === 'fighting')) Prey.tick(s, B.TICK_MS); // C6: hunting any creature
   switch (s.phase) {
     case 'city': {
       regen(s, voc);
@@ -1091,7 +1094,7 @@ function castAttack(s, voc, sp, pick) {
     const crit = Charms.critical(s, f.id, first); // Low Blow / Savage Blow of this creature (C4)
     let dmg = 0, block = 'none';
     for (const part of sp.echo ? [1, sp.echo] : [1]) {
-      const r = Combat.blockHit(s, Math.round(roll * part * crit.mult * tfx.factor), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element, who: f });
+      const r = Combat.blockHit(s, Prey.damageUp(s, f.id, Math.round(roll * part * crit.mult * tfx.factor)), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element, who: f });
       dmg += r.dmg;
       if (!r.dmg) block = r.block;
     }
@@ -1278,7 +1281,7 @@ function creatureCast(s, voc, c, m, at, d) {
     return false;
   }
   const k = (m.dmgFactor ?? 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c);
-  const raw = Math.round(tfx.factor * Combat.normal(s, Math.round(at.min * k), Math.round(at.max * k)));
+  const raw = Prey.damageDown(s, c.id, Math.round(tfx.factor * Combat.normal(s, Math.round(at.min * k), Math.round(at.max * k)))); // C6: prey defense
   const { dmg, block } = Combat.blockHit(s, raw, playerBlock(s), { defense: melee, armor: melee || el === 'physical', element: el, who: p });
   if (el === 'manadrain') {
     const lost = Math.min(Math.floor(p.mana), dmg);
@@ -1394,7 +1397,7 @@ function basicAttack(s, voc, f) {
   let parts; // the numbers shown: one per element, physical first (M22.5)
   if (w.type === 'wand') {
     // elemental: no defense or armor; mitigation and the element resistance (M14.2)
-    ({ dmg, block } = Combat.blockHit(s, Math.max(0, Math.round(raw * tfx.factor)), creatureDefense(f, m), { element: w.element, who: f }));
+    ({ dmg, block } = Combat.blockHit(s, Prey.damageUp(s, f.id, Math.max(0, Math.round(raw * tfx.factor))), creatureDefense(f, m), { element: w.element, who: f }));
     // 15.25: a shot gives the item's mana back (user kept it, 2026-12-09)
     const before = p.mana;
     p.mana = Math.min(Items.maxManaOf(s), p.mana + (w.mana ?? 0) * B.WAND_MANA_GENERATION);
@@ -1402,7 +1405,7 @@ function basicAttack(s, voc, f) {
   } else {
     // physical part : element part, by the raw attack values; melee meets defense
     // and armor, distance only armor; the element part neither (M14.2)
-    const total = Math.round(raw * tfx.factor);
+    const total = Prey.damageUp(s, f.id, Math.round(raw * tfx.factor)); // C6: prey damage, before defense [CANARY combat.cpp]
     const phys = Math.trunc(total * physicalShare), elem = total - phys;
     const st = creatureDefense(f, m);
     const r = Combat.blockHit(s, phys, st, { defense: w.type === 'melee', armor: true, element: 'physical', who: f });
@@ -1625,7 +1628,8 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
     if (ev.kind === 'bestiaryStage') log(s, 'info', `Bestiary: você liberou novos detalhes de ${m.name} (estágio ${ev.stage}/3)${ev.charmPoints ? ` e recebeu ${ev.charmPoints} charm points` : ''}.`);
   }
   const boosted = !m.boss && Boosted.isBoosted(s, m.id); // C3: one more loot roll [CANARY ondroploot_boosted.lua]
-  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0), body);
+  const preyLoot = m.boss ? 0 : Prey.extraLootRolls(s, m.id); // C6: a whole second table [WIKI Prey_System]
+  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body);
   const forged = Influence.onKill(s, dead, m);
   if (forged.dust || forged.slivers) {
     log(s, 'loot', `Forja: ${[forged.dust ? `${forged.dust} ${FORGE_NAMES.dust}` : null, forged.slivers ? `${forged.slivers}x ${FORGE_NAMES.sliver}` : null].filter(Boolean).join(', ')}.`);
