@@ -37,7 +37,7 @@ import * as Lobby from './lobby.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 27;
+export const STATE_VERSION = 28;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -77,7 +77,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
       fightMode: B.DEFAULT_FIGHT_MODE, // offensive | balanced | defensive (M23.1)
     },
     huntId: null,
-    phase: 'city', // city | walking | fighting | resting | dead
+    phase: 'city', // city | walking | fighting | dead
     pos: { ...START }, // SQM of the character on the hunt map
     move: null, // step in progress: { dx, dy, ms, total } (pos is already the destination)
     facing: 'east', // north | east | south | west
@@ -581,13 +581,6 @@ function tick(s) {
       if (s.move) { s.move.ms -= B.TICK_MS; if (s.move.ms > 0) break; s.move = null; }
       if (!shootFromRange(s, voc)) walk(s);
       break;
-    case 'resting':
-      if (!canRegen(s)) { s.phase = 'walking'; break; } // only food regenerates and there is none
-      regen(s, voc);
-      if (s.move) { s.move.ms -= B.TICK_MS; if (s.move.ms <= 0) s.move = null; }
-      creaturesTick(s, false);
-      if (rested(s, voc)) s.phase = 'walking';
-      break;
     case 'fighting':
       creaturesTick(s, true);
       fight(s, voc);
@@ -790,8 +783,8 @@ function engage(s, c) {
   s.phase = 'fighting';
 }
 
-// The creatures' own movement. `aggro` is false while the character rests:
-// creatures keep wandering but do not come for it. One that hunts the character
+// The creatures' own movement. `aggro` is false when they must not come for the
+// character (nothing passes false since M24.4 removed resting); the others wander. One that hunts the character
 // follows the flags of its Canary script (M23.1) [CANARY monster.cpp]:
 // targetDistance (1 walks up to it; more keeps that distance and attacks from
 // there), runHealth (runs away at that HP or less), staticAttackChance (chance to
@@ -868,7 +861,8 @@ function awayStep(s, c) {
   return best;
 }
 
-// Rest regeneration (M1), out of combat; off when only food regenerates (food.js).
+// Natural regeneration (M1), out of combat (lobby and walking); off when only food regenerates (food.js).
+// M24.4: there is no stop to rest any more, the character goes straight to the next creature.
 function regen(s, voc) {
   if (!F.NATURAL_REGEN_ON) return;
   const p = s.player;
@@ -877,24 +871,6 @@ function regen(s, voc) {
   const r = B.regenPerSecond(voc, mh, mm);
   p.hp = Math.min(mh, p.hp + (r.hp * B.TICK_MS) / 1000);
   p.mana = Math.min(mm, p.mana + (r.mana * B.TICK_MS) / 1000);
-}
-
-// Resting is only worth it when something regenerates.
-function canRegen(s) {
-  return Boolean(F.NATURAL_REGEN_ON) || Food.fedMs(s) > 0;
-}
-
-function needsRest(s, voc) {
-  const p = s.player;
-  if (!canRegen(s)) return false;
-  if (p.hp < B.REST_BELOW * Items.maxHpOf(s)) return true;
-  return voc.usesMana && p.mana < B.REST_BELOW * Items.maxManaOf(s);
-}
-
-function rested(s, voc) {
-  const p = s.player;
-  if (p.hp < B.REST_UNTIL * Items.maxHpOf(s)) return false;
-  return !voc.usesMana || p.mana >= B.REST_UNTIL * Items.maxManaOf(s);
 }
 
 function bossOnMap(s, boss) {
@@ -1410,10 +1386,7 @@ function reward(s, voc, dead, m, isTarget) {
   if (isTarget) {
     const next = s.creatures.find((c) => c.contact);
     if (next) engage(s, next);
-    else if (needsRest(s, voc)) {
-      s.phase = 'resting';
-      log(s, 'info', 'Você para e descansa.');
-    } else s.phase = 'walking';
+    else s.phase = 'walking'; // straight to the next creature, no rest (M24.4)
   }
   const kind = m.boss || elite ? 'boss' : 'kill';
   log(s, kind, `Você ${m.boss ? 'derrotou o chefe' : elite ? 'derrotou o mini boss' : 'matou'} ${m.name}${forgeTag(dead)}.`);
@@ -1658,7 +1631,6 @@ function statusText(state) {
   switch (state.phase) {
     case 'city': return 'No lobby: vida e mana regeneram. Escolha uma hunt.';
     case 'dead': return `Você morreu. Voltando à hunt em ${Math.ceil(state.timerMs / 1000)} s.`;
-    case 'resting': return 'Descansando para recuperar HP e mana.';
     case 'walking': return (state.creatures ?? []).length ? `Indo atrás de ${creature(nearest(state).id).name}.` : 'Andando pela hunt...';
     default: return `Caçando em ${huntById(state.huntId)?.name ?? ''}.`;
   }

@@ -7,7 +7,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Sprites maiores (32x32) para bosses, ou um efeito de escala/brilho para diferenciá-los dos monstros comuns.
 - Mapa: o M8 trouxe a grade 2D em SQM. Ficam para depois: chão e cenário por hunt, andares (z), mapas
   desenhados com `src/map/` e `assets/maps/`.
-- Aviso de descanso automático configurável pelo jogador (limiar de HP/mana), hoje fixo em balance.js.
+- ~~Aviso de descanso automático configurável~~: o descanso entre criaturas foi removido no M24.4 (o personagem vai direto para a próxima criatura; a regeneração natural continua fora de combate, no lobby e andando). Sem o descanso, criaturas fora do alcance de aggro quase nunca vagam numa hunt (todas da sala vêm atrás do personagem).
 - Raridade e atributos aleatórios nos itens (M2 usa atributos fixos).
 - Efeito da comida (cheese, ham, meat): hoje é só loot para vender.
 - Perder itens ao morrer: fica para o M3, junto com o resto das regras de morte.

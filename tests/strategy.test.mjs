@@ -37,7 +37,15 @@ test('an area spell waits for the minimum of creatures in its area', () => {
     s = setHotkey(s, 0, { kind: 'spell', id: 'hells_core' });
     s = setHotkeyCond(s, 0, { minCreatures: min });
     s = selectHunt(s, 'cyclops');
-    return casts(step(s, 60000), "Hell's Core");
+    // the log keeps only its last lines: gather the casts second by second
+    const seen = [];
+    for (let t = 0; t < 60; t++) {
+      const before = s.log.at(-1);
+      s = step(s, 1000);
+      const from = s.log.lastIndexOf(before) + 1;
+      seen.push(...casts({ log: s.log.slice(from) }, "Hell's Core"));
+    }
+    return seen;
   };
   assert.ok(run(1).length > 0);
   assert.equal(run(10).length, 0);

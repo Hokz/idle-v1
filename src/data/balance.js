@@ -55,10 +55,6 @@ export const BANNER_MS = 3500; // big message on the map
 export let DEATH_RETURN_MS = 10000; // back to the same hunt after dying
 export let DEATH_XP_LOSS = 0.05; // of the XP span of the current level
 
-// Auto-rest between monsters (no potions in M1)
-export let REST_BELOW = 0.7; // start resting below 70% HP (or mana, for mana users)
-export let REST_UNTIL = 0.9; // resume at 90%
-
 // Character
 // Tibia global (M16): everyone starts at level 1 with 150 HP and 55 mana and,
 // up to level 8, gains 5 HP and 5 mana per level as a character without a
@@ -319,10 +315,8 @@ defineTuning({
 });
 defineTuning({
   id: 'personagem',
-  title: "Descanso, morte e mochila",
+  title: "Morte e mochila",
   fields: {
-    REST_BELOW: { label: "Descansa abaixo de", unit: '%', min: 0, max: 1, step: 0.05 },
-    REST_UNTIL: { label: "Volta a caçar com", unit: '%', min: 0, max: 1, step: 0.05 },
     POTION_COOLDOWN_MS: { label: "Espera entre poções", unit: 'ms', min: 0, max: 10000, step: 100 },
     DEATH_RETURN_MS: { label: "Volta à hunt depois de morrer", unit: 'ms', min: 0, max: 600000, step: 1000 },
     DEATH_XP_LOSS: { label: "XP perdida na morte (do level)", unit: '%', min: 0, max: 1, step: 0.01 },
@@ -330,6 +324,6 @@ defineTuning({
     BAG_SLOTS: { label: "Espaços na mochila", unit: '', min: 1, max: 500, step: 1 },
     OFFLINE_MAX_MS: { label: "Tempo offline máximo", unit: 'ms', min: 0, max: 604800000, step: 3600000 },
   },
-  get: () => ({ REST_BELOW, REST_UNTIL, POTION_COOLDOWN_MS, DEATH_RETURN_MS, DEATH_XP_LOSS, DEATH_GOLD_LOSS, BAG_SLOTS, OFFLINE_MAX_MS }),
-  set: (v) => { ({ REST_BELOW, REST_UNTIL, POTION_COOLDOWN_MS, DEATH_RETURN_MS, DEATH_XP_LOSS, DEATH_GOLD_LOSS, BAG_SLOTS, OFFLINE_MAX_MS } = v); },
+  get: () => ({ POTION_COOLDOWN_MS, DEATH_RETURN_MS, DEATH_XP_LOSS, DEATH_GOLD_LOSS, BAG_SLOTS, OFFLINE_MAX_MS }),
+  set: (v) => { ({ POTION_COOLDOWN_MS, DEATH_RETURN_MS, DEATH_XP_LOSS, DEATH_GOLD_LOSS, BAG_SLOTS, OFFLINE_MAX_MS } = v); },
 });

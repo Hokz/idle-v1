@@ -118,14 +118,12 @@ test('usable items go on and off the bar; the bar uses them; the bag uses them',
   assert.ok(s.player.hp > 50);
 });
 
-test('with only food regenerating, a hungry character does not stand resting forever', () => {
+test('with only food regenerating, a hungry character does not regenerate out of combat', () => {
   applyTuning({ alimentacao: { NATURAL_REGEN_ON: 0 } });
   try {
     let s = noAutoFood(char());
-    s.phase = 'resting';
     s.player.hp = 1;
-    s = step(s, 100);
-    assert.equal(s.phase, 'walking');
+    s = step(s, 1000);
     assert.equal(s.player.hp, 1);
   } finally {
     applyTuning({});
@@ -133,7 +131,7 @@ test('with only food regenerating, a hungry character does not stand resting for
   let s = char();
   s.player.hp = 1;
   s = step(s, 1000);
-  assert.ok(s.player.hp > 1, 'rest regeneration on by default');
+  assert.ok(s.player.hp > 1, 'natural regeneration on by default');
   assert.ok(s.player.hp <= maxHpOf(s));
 });
 
