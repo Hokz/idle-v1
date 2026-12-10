@@ -807,7 +807,8 @@ function creaturesTick(s, aggro) {
     if (aggro && d <= B.AGGRO_SQM) c.chase = true; // the room's creatures come for the character as soon as it enters
     const hunting = aggro && c.chase;
     c.contact = hunting && d <= 1 && !c.move && !s.move; // next to the character: it can pick this one
-    if (c.contact) c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y);
+    // standing: it looks at the character; walking: where it steps (startStep)
+    if (hunting && !c.move) c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y);
     if (c.move) continue;
     const stepMs = Combat.stepDuration(m.speed ?? B.DEFAULT_CREATURE_SPEED);
     if (hunting) {
@@ -1169,7 +1170,7 @@ function creatureThink(s, voc, c) {
     if (reach && d > reach) { if (melee) c.extraMelee = true; continue; }
     if (at.chance < Combat.uniform(s, 1, 100)) continue;
     if (melee) c.extraMelee = false; // lastMelee is set only while a melee is pending [CANARY canUseSpell]
-    c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y);
+    if (!c.move) c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y); // mid-step it keeps looking where it walks
     if (creatureCast(s, voc, c, m, at, d)) return true;
   }
   if (reset) c.attackTicks = 0;

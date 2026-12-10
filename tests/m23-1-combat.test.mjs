@@ -191,3 +191,21 @@ test('creature step time from its speed [CANARY getStepDuration]', () => {
   assert.equal(C.stepDuration(67), 900); // rat
   assert.ok(C.stepDuration(200) < C.stepDuration(67));
 });
+
+// A hunting creature looks where it steps while walking (dancing around the
+// character included) and turns to the character once it stands still.
+test('creatures face their step while walking, the character when standing', () => withMonster('rat', { staticAttackChance: 0 }, () => {
+  let s = arena(knight(), { id: 'cave_rat', x: 7, y: 5 }, [{ id: 'rat', x: 5, y: 5 }]);
+  const towards = (c) => (Math.abs(s.pos.x - c.x) >= Math.abs(s.pos.y - c.y) && s.pos.x !== c.x ? (s.pos.x > c.x ? 'east' : 'west') : s.pos.y > c.y ? 'south' : 'north');
+  let walked = 0, stood = 0;
+  for (let i = 0; i < 300; i++) {
+    s = step(s, 100);
+    const c = s.creatures[0];
+    if (c.move) {
+      walked++;
+      const { dx, dy } = c.move;
+      assert.equal(c.facing, Math.abs(dx) >= Math.abs(dy) && dx ? (dx > 0 ? 'east' : 'west') : dy > 0 ? 'south' : 'north', `walking ${dx},${dy}`);
+    } else if (!s.move) { stood++; assert.equal(c.facing, towards(c), 'standing'); }
+  }
+  assert.ok(walked > 10 && stood > 10, `walked ${walked}, stood ${stood}`);
+}));
