@@ -606,3 +606,10 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .prey-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 100%; }
 .prey-pick { display: grid; justify-items: center; padding: 2px; }
 .prey-stars { color: #ffd34d; font-size: 10px; letter-spacing: -1px; }
+/* Task Board (C7) */
+.task-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+.task-tabs .on { outline: 1px solid #c9a227; }
+.task-diffs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.task-take { display: grid; text-align: left; }
+.task-card { display: grid; gap: 2px; padding: 4px; border: 1px solid #ffffff22; margin-bottom: 4px; }
+.task-card.done { opacity: .6; }

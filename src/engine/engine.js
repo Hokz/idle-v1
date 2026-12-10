@@ -22,6 +22,7 @@ import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
 import * as Charms from './charms.js';
 import * as Prey from './prey.js';
+import * as Tasks from './tasks.js';
 import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS, FIENDISH_STACKS } from '../data/forge.js';
 import * as Spells from './spells.js';
 import * as W from '../data/weapons.js';
@@ -44,7 +45,7 @@ import * as Corpses from '../data/corpses.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 37;
+export const STATE_VERSION = 38;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -132,6 +133,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
   };
   for (const slot of Object.keys(s.equipment)) if (s.equipment[slot]) s.equipmentUid[slot] = Items.newItemUid(s);
   s.prey = Prey.newPrey(s); // three prey slots with their lists (C6)
+  s.tasks = Tasks.newTasks(s); // bounty, weekly tasks, talisman (C7)
   Hotbar.refreshDefault(s, spendsMana(voc));
   s.settings.refillList = Supplies.defaultRefillList(); // M21.2
   if (s.equipment.weapon === 'spear') { // spares for when it breaks (Q2)
@@ -1094,7 +1096,7 @@ function castAttack(s, voc, sp, pick) {
     const crit = Charms.critical(s, f.id, first); // Low Blow / Savage Blow of this creature (C4)
     let dmg = 0, block = 'none';
     for (const part of sp.echo ? [1, sp.echo] : [1]) {
-      const r = Combat.blockHit(s, Prey.damageUp(s, f.id, Math.round(roll * part * crit.mult * tfx.factor)), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element, who: f });
+      const r = Combat.blockHit(s, Tasks.damageUp(s, f.id, Prey.damageUp(s, f.id, Math.round(roll * part * crit.mult * tfx.factor))), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element, who: f });
       dmg += r.dmg;
       if (!r.dmg) block = r.block;
     }
@@ -1397,7 +1399,7 @@ function basicAttack(s, voc, f) {
   let parts; // the numbers shown: one per element, physical first (M22.5)
   if (w.type === 'wand') {
     // elemental: no defense or armor; mitigation and the element resistance (M14.2)
-    ({ dmg, block } = Combat.blockHit(s, Prey.damageUp(s, f.id, Math.max(0, Math.round(raw * tfx.factor))), creatureDefense(f, m), { element: w.element, who: f }));
+    ({ dmg, block } = Combat.blockHit(s, Tasks.damageUp(s, f.id, Prey.damageUp(s, f.id, Math.max(0, Math.round(raw * tfx.factor)))), creatureDefense(f, m), { element: w.element, who: f }));
     // 15.25: a shot gives the item's mana back (user kept it, 2026-12-09)
     const before = p.mana;
     p.mana = Math.min(Items.maxManaOf(s), p.mana + (w.mana ?? 0) * B.WAND_MANA_GENERATION);
@@ -1405,7 +1407,7 @@ function basicAttack(s, voc, f) {
   } else {
     // physical part : element part, by the raw attack values; melee meets defense
     // and armor, distance only armor; the element part neither (M14.2)
-    const total = Prey.damageUp(s, f.id, Math.round(raw * tfx.factor)); // C6: prey damage, before defense [CANARY combat.cpp]
+    const total = Tasks.damageUp(s, f.id, Prey.damageUp(s, f.id, Math.round(raw * tfx.factor))); // C7: talisman // C6: prey damage, before defense [CANARY combat.cpp]
     const phys = Math.trunc(total * physicalShare), elem = total - phys;
     const st = creatureDefense(f, m);
     const r = Combat.blockHit(s, phys, st, { defense: w.type === 'melee', armor: true, element: 'physical', who: f });
@@ -1615,6 +1617,28 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
   // the XP of this kill, white over the character and in the console, as Tibia (M22.2)
   fx(s, 'xp', gain);
   log(s, kind, `Você ganhou ${thousands(gain)} pontos de experiência.`);
+  for (const ev of events) if (ev.xp) { p.xp += ev.xp; s.session.xp += ev.xp; } // C7: task rewards
+  const leveled = levelUp(s);
+  for (const ev of events) {
+    if (ev.kind === 'bountyDone') log(s, 'level', `Bounty task de ${m.name} completa${ev.tier !== 'normal' ? ` (${ev.tier})` : ''}: ${ev.points} bounty points, 1 reroll token e ${thousands(ev.xp)} de experiência.`);
+    if (ev.kind === 'weeklyKillDone') log(s, 'level', `Task semanal de ${m.name} completa: ${thousands(ev.xp)} de experiência.`);
+    if (ev.kind === 'bestiaryStage') log(s, 'info', `Bestiary: você liberou novos detalhes de ${m.name} (estágio ${ev.stage}/3)${ev.charmPoints ? ` e recebeu ${ev.charmPoints} charm points` : ''}.`);
+  }
+  const boosted = !m.boss && Boosted.isBoosted(s, m.id); // C3: one more loot roll [CANARY ondroploot_boosted.lua]
+  const preyLoot = m.boss ? 0 : Prey.extraLootRolls(s, m.id) + Tasks.extraLootRolls(s, m.id); // C6: a whole second table [WIKI Prey_System]; C7: talisman
+  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body);
+  const forged = Influence.onKill(s, dead, m);
+  if (forged.dust || forged.slivers) {
+    log(s, 'loot', `Forja: ${[forged.dust ? `${forged.dust} ${FORGE_NAMES.dust}` : null, forged.slivers ? `${forged.slivers}x ${FORGE_NAMES.sliver}` : null].filter(Boolean).join(', ')}.`);
+  }
+  if (leveled && s.settings.autoEquip) autoEquip(s);
+  refill(s);
+  if (dead && !opts.carnage) carnage(s, voc, dead);
+}
+
+// The character's level after XP went up; true if it rose.
+function levelUp(s) {
+  const p = s.player;
   let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
     const before = [Items.maxHpOf(s), Items.maxManaOf(s)];
@@ -1624,19 +1648,18 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
     leveled = true;
     log(s, 'level', `Você subiu para o level ${p.level}!`);
   }
-  for (const ev of events) {
-    if (ev.kind === 'bestiaryStage') log(s, 'info', `Bestiary: você liberou novos detalhes de ${m.name} (estágio ${ev.stage}/3)${ev.charmPoints ? ` e recebeu ${ev.charmPoints} charm points` : ''}.`);
-  }
-  const boosted = !m.boss && Boosted.isBoosted(s, m.id); // C3: one more loot roll [CANARY ondroploot_boosted.lua]
-  const preyLoot = m.boss ? 0 : Prey.extraLootRolls(s, m.id); // C6: a whole second table [WIKI Prey_System]
-  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body);
-  const forged = Influence.onKill(s, dead, m);
-  if (forged.dust || forged.slivers) {
-    log(s, 'loot', `Forja: ${[forged.dust ? `${forged.dust} ${FORGE_NAMES.dust}` : null, forged.slivers ? `${forged.slivers}x ${FORGE_NAMES.sliver}` : null].filter(Boolean).join(', ')}.`);
-  }
-  if (leveled && s.settings.autoEquip) autoEquip(s);
-  refill(s);
-  if (dead && !opts.carnage) carnage(s, voc, dead);
+  return leveled;
+}
+
+// Delivery Task (C7) [PROPOSTA]: the items leave the bag in the lobby, the XP comes at once.
+export function deliverTask(state, i) {
+  const s = structuredClone(state);
+  const d = s.tasks.weekly.delivery[i];
+  const xp = Tasks.deliver(s, i);
+  s.player.xp += xp;
+  log(s, 'level', `Entrega de ${d.need}x ${ITEMS[d.itemId].name}: ${thousands(xp)} de experiência.`);
+  levelUp(s);
+  return s;
 }
 
 // Room progress after a kill: the door opens when the room is empty, the boss

@@ -11,12 +11,12 @@ import { ITEMS, SLOT_NAMES } from '../data/items.js';
 import { containerCell } from './container-view.js';
 import { silhouetteUrl } from './slot-silhouettes.js';
 
-// [column 1, column 2, column 3] per row; 'soul' and 'cap' are the boxes.
+// [column 1, column 2, column 3] per row; 'cap' is a box (C7: 'soul' gave its place to the extra slot).
 export const EQUIP_GRID = [
   ['amulet', 'head', 'backpack'],
   ['weapon', 'armor', 'shield'],
   ['ring', 'legs', 'ammo'],
-  ['soul', 'boots', 'cap'],
+  ['extra', 'boots', 'cap'], // C7: the extra slot (Bounty Talisman) where the Soul box was; the game has no soul
 ];
 
 const SOON = 'Em breve';
@@ -31,9 +31,9 @@ function emptyCell(slot, title) {
 }
 
 function slotNode(slot, { state, sprite, selected, onSlot, onBackpack }) {
-  if (slot === 'soul' || slot === 'cap') {
-    return el('div', { class: 'ebox', title: `${slot === 'soul' ? 'Soul' : 'Cap'}: o jogo ainda não tem esta mecânica`, 'data-slot': slot },
-      el('small', {}, slot === 'soul' ? 'Soul:' : 'Cap:'), el('b', {}, '—'));
+  if (slot === 'cap') {
+    return el('div', { class: 'ebox', title: 'Cap: o jogo ainda não tem esta mecânica', 'data-slot': slot },
+      el('small', {}, 'Cap:'), el('b', {}, '—'));
   }
   if (slot === 'backpack') {
     const b = el('button', { type: 'button', class: 'cslot eslot', title: 'Mochila: abrir', 'data-slot': slot, onclick: onBackpack });

@@ -35,7 +35,7 @@ test('1500 Dragon kills still give 25 charm points (once per creature)', () => {
 test('Rat (Trivial): 250 kills -> +5 charm points; stage events at 10 and 100', () => {
   const s = char();
   const stages = [];
-  for (let i = 0; i < 250; i++) stages.push(...onCreatureKilled(s, MONSTERS.rat, {}).map((e) => e.stage));
+  for (let i = 0; i < 250; i++) stages.push(...onCreatureKilled(s, MONSTERS.rat, {}).filter((e) => e.kind === 'bestiaryStage').map((e) => e.stage));
   assert.deepEqual(stages, [1, 2, 3]);
   assert.equal(s.bestiary.charmPoints, 5);
 });

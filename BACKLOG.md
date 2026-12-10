@@ -172,3 +172,14 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Lista grátis: a wiki diz 20 horas por slot; aqui é uma por dia de server save em cada slot (`PREY_FREE_REROLL_DAYS`), porque o motor não lê relógio. Paga: 150 gold por level (a wiki; o Canary usa 200).
 - Faixas de level baixo, médio e alto da lista: as criaturas elegíveis (as do boosted) por XP em 3 terços. A wiki não publica o critério; o Canary usa as estrelas do Bestiary e o level do personagem.
 - Prey Hunting Tasks antigas e os pontos de hunting task foram substituídos pelo Task Board (C7).
+
+## Task Board (C7)
+- Chance de Silver (10%) e Gold (3%) de uma bounty task: a wiki não publica; `BOUNTY_SILVER_CHANCE` e `BOUNTY_GOLD_CHANCE` em Ajustes > Task Board.
+- Reroll de bounty: primeiro o reroll token; sem token custa `BOUNTY_REROLL_POINTS` (5, [DESCONHECIDO]) bounty points.
+- Upgrades do Bounty Talisman: custo linear [DESCONHECIDO] (`TALISMAN_STEP_COST` x nível, `TALISMAN_STEPS` passos até o teto da wiki: +50% dano, +50% life leech, +50% loot, +100% progresso no Bestiary).
+- Life leech do talismã: o jogo ainda não tem life leech; o upgrade compra, aparece na janela e fica sem efeito até existir.
+- Preferir e evitar criaturas no sorteio da bounty: não implementado.
+- XP da bounty task [INFERIDO]: a fórmula da wiki da weekly (por level) com teto por dificuldade (200k, 800k, 3M, sem teto).
+- Weekly: 6 kill + 6 entrega; com Store seriam 9 de cada. Quantidade de kills das weekly kill tasks [DESCONHECIDO]: a faixa da bounty da dificuldade. Quantidade das entregas: `DELIVERY_COUNT` (10 a 20).
+- Entrega de weekly no lobby [PROPOSTA]: dá a XP na hora; sem Soulseals, Hunting Task Points nem loja de tasks.
+- O slot extra do talismã ocupa o lugar do Soul box na grade do equipamento; a arte do talismã é provisória (bone amulet).

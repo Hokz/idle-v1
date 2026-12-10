@@ -1,3 +1,3 @@
 // Shown at the bottom of the screen, so the player knows which build is open.
 // Bump it with every delivery.
-export const VERSION = 'C6';
+export const VERSION = 'C7';

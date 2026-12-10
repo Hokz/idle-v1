@@ -22,8 +22,8 @@
 // 'ammo' = the quiver (Q1): the cell of the equipment panel where the arrow was.
 // (In Tibia the quiver is worn in the shield hand or the extra slot [WIKI Ammunition];
 // bows are two-handed, so it never competes with a shield here.)
-export const SLOTS = ['head', 'amulet', 'armor', 'weapon', 'shield', 'legs', 'boots', 'ring', 'ammo'];
-export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadura', weapon: 'Arma', shield: 'Escudo', legs: 'Calça', boots: 'Bota', ring: 'Anel', ammo: 'Quiver' };
+export const SLOTS = ['head', 'amulet', 'armor', 'weapon', 'shield', 'legs', 'boots', 'ring', 'ammo', 'extra']; // 'extra': Bounty Talisman (C7)
+export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadura', weapon: 'Arma', shield: 'Escudo', legs: 'Calça', boots: 'Bota', ring: 'Anel', ammo: 'Quiver', extra: 'Slot extra' };
 
 const TIER_VALUE = [20, 80, 300, 1200, 4000, 12000];
 import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID, NAMES as FORGE_NAMES } from './forge.js';
@@ -165,6 +165,11 @@ const LIST = [
 // what weapon fires it [CANARY items.xml ammotype]; attack in weapons.js AMMO.
 // Listed after the loot so the looted Bolt is this item too.
 export const AMMO_STACK = 100; // one container slot holds 100 [WIKI Ammunition: stack]
+// [WIKI Bounty_Talisman] primarytype "Extra Slot", itemid 51978, npcprice 5000 (C7).
+// Provisional art: the bone amulet's.
+const EXTRA_ITEMS = [
+  { id: 'bounty_talisman', name: 'Bounty Talisman', assetKey: 'item.bone_amulet', kind: 'equipment', slot: 'extra', tier: null, tibiaId: 51978, level: 0, value: 0, forgeClass: null, vocations: null, noTier: true },
+];
 const AMMO_ITEMS = [
   { id: 'arrow', name: 'Arrow', assetKey: 'item.arrow', kind: 'ammo', ammoType: 'arrow', tibiaId: 3447, value: 0, vocations: P },
   { id: 'bolt', name: 'Bolt', assetKey: 'item.bolt', kind: 'ammo', ammoType: 'bolt', tibiaId: 3446, value: 0, vocations: P },
@@ -174,7 +179,7 @@ const AMMO_ITEMS = [
 // from the TibiaWiki (equipment with the same rules as above; prices: docs/ref/precos_loot.json).
 for (const it of LOOT_ITEMS) if (!AMMO_ITEMS.some((a) => a.id === it.id)) LIST.push({ ...it, generated: true, ...(it.kind === 'equipment' ? { forgeClass: CLASS_BY_ITEM_TIER[it.tier] } : {}), ...(FOODS[it.id] ? { kind: 'food' } : {}) });
 
-LIST.push(...AMMO_ITEMS);
+LIST.push(...AMMO_ITEMS, ...EXTRA_ITEMS);
 
 export const ITEMS = Object.fromEntries(LIST.map((i) => [i.id, i]));
 

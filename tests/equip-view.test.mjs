@@ -14,7 +14,7 @@ const cellOf = (nodes, slot) => findAll(nodes, (n) => n.attributes?.['data-slot'
 const draw = (state, extra = {}) => equipView({ state, sprite, selected: null, onSlot: () => {}, onBackpack: () => {}, act: () => {}, inHunt: false, ...extra });
 
 test('3 x 4 grid in the Tibia order', () => {
-  assert.deepEqual(EQUIP_GRID.map((r) => r[0]), ['amulet', 'weapon', 'ring', 'soul']);
+  assert.deepEqual(EQUIP_GRID.map((r) => r[0]), ['amulet', 'weapon', 'ring', 'extra']);
   assert.deepEqual(EQUIP_GRID.map((r) => r[1]), ['head', 'armor', 'legs', 'boots']);
   assert.deepEqual(EQUIP_GRID.map((r) => r[2]), ['backpack', 'shield', 'ammo', 'cap']);
 });
@@ -29,7 +29,7 @@ test('empty equipment: silhouettes, never text under a slot; Soul and Cap show a
     assert.equal(findAll(c, (n) => n.tagName === 'IMG' && n.className.includes('silhouette')).length, 1, `${slot} silhouette`);
     assert.equal(c.textContent, '', `${slot} has no text`);
   }
-  assert.match(cellOf(nodes, 'soul').textContent, /—/);
+  assert.match(cellOf(nodes, 'cap').textContent, /—/);
   assert.match(cellOf(nodes, 'cap').textContent, /—/);
 });
 
