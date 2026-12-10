@@ -104,3 +104,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Magias sem script na main 666a60f6 (Death Echo, Divine Barrage, Ethereal Barrage, Forked Glacier, Forked Thorns) mantêm a fórmula anterior.
 - Os fatores BALANCE (vida, dano, defesa) de src/data/monsters.js continuam os do usuário; com as magias das criaturas e as fórmulas novas o dano recebido mudou (tabela no PR do M23.1), rebalancear se ele quiser.
 - Velocidade do chão fixa em 150 (grama) para o passo das criaturas; o personagem continua com PLAYER_STEP_MS.
+
+## M23.2 (Vender tudo)
+- "Nunca vender" é por item (id), vale para qualquer tier. Lista por tier fica para quando pedir.
+- O botão antigo "Vender todo o loot de criatura" saiu: a janela faz o mesmo com Marcar tudo.
+- O refill agora acontece ao sair do lobby para a hunt (e na volta ao lobby). Durante a hunt não compra (AUTO_REFILL_IN_HUNT = 0 fixo no código).

@@ -276,8 +276,10 @@ test('policy switches: with auto-sell in hunt off, the loot is kept in the hunt 
   const lootValue = (st) => st.inventory.reduce((n, e) => n + (ITEMS[e.id]?.kind === 'loot' ? ITEMS[e.id].value * e.count : 0), 0);
   applyTuning({ politica: { AUTO_SELL_IN_HUNT: 0 } });
   try {
+    // M23.2: back in the lobby the refill list is bought too; empty here so the gold compares
     const strong = () => createCharacter({ name: 'Teste', vocation: 'knight', seed: 3, level: 20, characterId: 'c1', accountId: 'a1' });
-    let s = selectHunt(strong(), 'rotworms');
+    const noRefill = (st) => { st.settings.refillList = []; return st; };
+    let s = selectHunt(noRefill(strong()), 'rotworms');
     for (let i = 0; i < 20000 && lootValue(s) === 0; i++) s = step(s, 100);
     const value = lootValue(s);
     assert.ok(value > 0, 'loot kept in the bag during the hunt');

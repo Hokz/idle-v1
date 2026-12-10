@@ -35,7 +35,7 @@ import * as Lobby from './lobby.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 25;
+export const STATE_VERSION = 26;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -100,7 +100,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     hotbar: null, // hotkey bar (M15), built below
     food: Food.newFood(), // foods eaten and the regeneration while fed (M17)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
-    settings: { ...B.DEFAULT_SETTINGS },
+    settings: { ...B.DEFAULT_SETTINGS, neverSell: [] },
     prefs: defaultPrefs(),
     lobby: Lobby.newLobby(), // where the character stands in the lobby (M20.5) // personal preferences (M20.2): scale, layout...
     audit: [], // what GM/CM/Dev accounts did (M20.2)
@@ -184,6 +184,10 @@ export function setAutoEquip(state, on) {
 
 export function buy(state, itemId, count = 1) {
   const s = structuredClone(state);
+  if (s.huntId) { // supplies and items only in the lobby (M23.2)
+    log(s, 'info', 'Compre no lobby.');
+    return s;
+  }
   const price = shopPrice(itemId);
   const it = ITEMS[itemId];
   const n = Math.floor(count);
@@ -220,6 +224,48 @@ export function sell(state, itemId, count = Infinity, tier = 0) {
   log(s, 'shop', `Você vendeu ${n}x ${itemName(itemId, tier)} por ${it.value * n} gold.`);
   return s;
 }
+
+// "Vender tudo" (M23.2): sells a list of { id, tier, count } at once. Everything is
+// checked first (item known, the NPC buys it, the bag has that many); one bad
+// entry refuses the whole list. One log line with the total.
+export function sellBatch(state, items) {
+  if (!Array.isArray(items) || !items.length) throw new Error('Nada marcado para vender.');
+  const want = new Map();
+  for (const e of items) {
+    const it = ITEMS[e?.id];
+    const tier = e?.tier ?? 0;
+    const n = e?.count;
+    if (!it) throw new Error('item desconhecido');
+    if (!(it.value > 0) || it.sellable === false) throw new Error(`A loja não compra ${it.name}.`);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`Quantidade inválida de ${it.name}.`);
+    const k = `${e.id}:${tier}`;
+    want.set(k, { id: e.id, tier, count: (want.get(k)?.count ?? 0) + n });
+  }
+  for (const w of want.values()) if (Items.countOf(state, w.id, w.tier) < w.count) throw new Error(`Você não tem ${w.count}x ${itemName(w.id, w.tier)}.`);
+  const s = structuredClone(state);
+  let gold = 0, pieces = 0;
+  for (const w of want.values()) {
+    Items.removeItem(s, w.id, w.count, w.tier);
+    gold += ITEMS[w.id].value * w.count;
+    pieces += w.count;
+  }
+  s.gold += gold;
+  s.session.gold += gold;
+  log(s, 'shop', `Você vendeu ${pieces} ${pieces === 1 ? 'item' : 'itens'} (${want.size} ${want.size === 1 ? 'tipo' : 'tipos'}) por ${thousands(gold)} gold.`);
+  return s;
+}
+
+// "Nunca vender" (M23.2): the item never comes marked in Vender tudo and the
+// automatic sale skips it. settings.neverSell = [ids].
+export function setNeverSell(state, id, on) {
+  if (!ITEMS[id]) throw new Error('item desconhecido');
+  const s = structuredClone(state);
+  const list = new Set(s.settings.neverSell ?? []);
+  if (on) list.add(id); else list.delete(id);
+  s.settings.neverSell = [...list];
+  return s;
+}
+export const neverSells = (s, id) => (s.settings.neverSell ?? []).includes(id);
 
 // Uses a potion or a food straight from the bag (M17: any usable item).
 export function useItem(state, itemId) {
@@ -370,7 +416,7 @@ function sellLoot(s) {
   let gold = 0;
   for (const e of [...s.inventory]) {
     const it = ITEMS[e.id];
-    if (it?.kind !== 'loot') continue;
+    if (it?.kind !== 'loot' || neverSells(s, e.id)) continue;
     gold += it.value * e.count;
     Items.removeItem(s, e.id, e.count, e.tier ?? 0);
   }
@@ -421,10 +467,10 @@ export function selectHunt(state, huntId) {
 function goHunt(s, huntId) {
   const hunt = huntById(huntId);
   if (!hunt) throw new Error(`unknown hunt: ${huntId}`);
+  if (!s.huntId) refill(s); // still in the lobby: the last refill before leaving (M23.2)
   s.huntId = huntId;
   s.monster = null;
   enterMap(s);
-  refill(s);
   if (s.phase !== 'dead') s.phase = 'walking';
   log(s, 'info', `Indo para a hunt ${hunt.name}.`);
 }
@@ -1397,7 +1443,7 @@ function takeLoot(s, m, rolls = 1) {
       goldGain += it.coinValue * count;
       continue;
     }
-    if (it.kind === 'loot' && s.settings.autoSell && (P.AUTO_SELL_IN_HUNT || !s.huntId)) {
+    if (it.kind === 'loot' && s.settings.autoSell && !neverSells(s, id) && (P.AUTO_SELL_IN_HUNT || !s.huntId)) {
       goldGain += it.value * count;
       s.gold += it.value * count;
       kept.push({ id, count, sold: true });

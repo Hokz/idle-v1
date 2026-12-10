@@ -451,3 +451,17 @@ button.cslot { cursor: pointer; }
   .spells-table tr.locked { opacity: .55; }
   .spells-table .spell-icon { display: block; }
 }
+
+/* Vender tudo (M23.2): big panel on desktop, inside the Loja tab on the phone */
+.sell-all { width: 100%; border-collapse: collapse; font-size: 12px; }
+.sell-all th { text-align: left; font-weight: 600; color: var(--muted); padding: 2px 6px; border-bottom: 1px solid #ffffff22; }
+.sell-all td { padding: 2px 6px; border-bottom: 1px solid #ffffff0d; vertical-align: middle; }
+.sell-all td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.sell-all td.ico canvas { display: block; }
+.sell-all .num { width: 5.5em; }
+.sell-all tr.off td.name, .sell-all tr.off td.n { opacity: .55; }
+.sell-all tr.never td.name { text-decoration: line-through; }
+.sell-all label.never { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; color: var(--muted); }
+.sell-head, .sell-foot { gap: 8px; align-items: center; flex-wrap: wrap; }
+.sell-foot { justify-content: flex-end; margin-top: 8px; }
+.sell-foot b { font-size: 14px; }
