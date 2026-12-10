@@ -1204,7 +1204,8 @@ function creatureCast(s, voc, c, m, at, d) {
   if (el === 'manadrain') {
     const lost = Math.min(Math.floor(p.mana), dmg);
     p.mana -= lost;
-    fx(s, 'player', lost, undefined, { block: lost ? 'none' : block, element: el });
+    // without mana there is nothing to drain: no number and no puff (the hit was not blocked)
+    if (lost || block !== 'none') fx(s, 'player', lost, undefined, { block: lost ? 'none' : block, element: el });
     log(s, 'hurt', lost ? `${m.name} drena ${lost} de mana.` : `O ataque de ${m.name} não drena mana.`);
     return false;
   }
