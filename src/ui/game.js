@@ -3,7 +3,7 @@
 // Everything arrives through the transport given to startGame (src/main.js):
 // snapshots of the game (src/server/readmodel.js) and the result of each command.
 import { FOODS } from '../data/food.js';
-import { spellIconUrl, ELEMENT_COLORS } from './spell-icons.js';
+import { spellIconUrl, useSpellCatalog, ELEMENT_COLORS } from './spell-icons.js';
 import { HOTBAR_KEYS, TARGETS, MIN_CREATURES_MAX } from '../data/hotbar.js';
 import { SPELLS } from '../data/spells.js';
 import { GROUP_NAMES, ELEMENT_NAMES, SPELL_HEAL_BELOW, SPELL_MANA_RESERVE } from '../data/spells.js';
@@ -1737,6 +1737,7 @@ export async function startGame(t) {
   installTooltips(document.body, { stateOf: () => state, act }); // item balloon (M23.4)
   installHotkeyDrag(document.body, { act, isUsable: (id) => ['potion', 'food'].includes(ITEMS[id]?.kind) && (snap?.hotbar?.choices ? [...snap.hotbar.choices.potions, ...snap.hotbar.choices.foods].includes(id) : true), ghostOf: hotkeyGhost }); // M23.6
   cat = await loadCatalog();
+  useSpellCatalog(cat);
   transport.on('snapshot', (ev) => {
     snap = ev.snap;
     state = snap.state;

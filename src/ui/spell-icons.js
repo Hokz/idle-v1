@@ -7,6 +7,7 @@
 //   rays    = stronger spells of the same kind get more rays around the shape
 // Same spell, same icon: everything comes from the spell data.
 import { SPELLS } from '../data/spells.js';
+import { resolve, imageUrl, LOCAL_PACK } from '../assets/catalog.mjs';
 
 export const ELEMENT_COLORS = {
   fire: ['#ff9a3c', '#7a1d08'], energy: ['#d58cff', '#3b0f63'], earth: ['#7fd45a', '#1f4a12'],
@@ -92,6 +93,14 @@ export function spellIconSvg(id) {
   return svg;
 }
 
+let cat = null;
+// D1: the asset catalog (with the player's local pack, if any). Called once by the game.
+export function useSpellCatalog(c) { cat = c; }
+
+// The client icon from local-sprites/ when the player has it (key spell.<id>);
+// otherwise the SVG above, which is also the provisional art of that key.
 export function spellIconUrl(id) {
+  const r = cat ? resolve(cat, `spell.${id}`) : null;
+  if (r?.status === 'ok' && r.visual.pack === LOCAL_PACK) return imageUrl(cat, r).href;
   return `data:image/svg+xml;utf8,${encodeURIComponent(spellIconSvg(id))}`;
 }

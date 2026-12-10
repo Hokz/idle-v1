@@ -1,0 +1,375 @@
+{
+ "format": "gi.pack",
+ "version": "1.0",
+ "id": "gi-spells",
+ "tile": 32,
+ "fit": true,
+ "provenance": {
+  "origin": "Original Global Idle spell icons drawn from code (src/ui/spell-icons.js, tools/make-spell-icons.mjs)",
+  "author": "Global Idle project",
+  "license": "project-owned",
+  "permission": "free to use in the game and the editors"
+ },
+ "sprites": {
+  "bruise_bane": {
+   "file": "bruise_bane.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "wound_cleansing": {
+   "file": "wound_cleansing.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "intense_wound_cleansing": {
+   "file": "intense_wound_cleansing.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "magic_patch": {
+   "file": "magic_patch.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "light_healing": {
+   "file": "light_healing.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "intense_healing": {
+   "file": "intense_healing.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "divine_healing": {
+   "file": "divine_healing.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "salvation": {
+   "file": "salvation.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ultimate_healing": {
+   "file": "ultimate_healing.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "lesser_front_sweep": {
+   "file": "lesser_front_sweep.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "brutal_strike": {
+   "file": "brutal_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "whirlwind_throw": {
+   "file": "whirlwind_throw.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "groundshaker": {
+   "file": "groundshaker.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "berserk": {
+   "file": "berserk.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "front_sweep": {
+   "file": "front_sweep.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "fierce_berserk": {
+   "file": "fierce_berserk.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "annihilation": {
+   "file": "annihilation.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "lesser_ethereal_spear": {
+   "file": "lesser_ethereal_spear.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ethereal_spear": {
+   "file": "ethereal_spear.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "divine_missile": {
+   "file": "divine_missile.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "divine_caldera": {
+   "file": "divine_caldera.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ethereal_barrage": {
+   "file": "ethereal_barrage.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "divine_barrage": {
+   "file": "divine_barrage.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "strong_ethereal_spear": {
+   "file": "strong_ethereal_spear.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "buzz": {
+   "file": "buzz.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "scorch": {
+   "file": "scorch.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "chill_out": {
+   "file": "chill_out.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "mud_attack": {
+   "file": "mud_attack.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "apprentices_strike": {
+   "file": "apprentices_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "energy_strike": {
+   "file": "energy_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "terra_strike": {
+   "file": "terra_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "flame_strike": {
+   "file": "flame_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ice_strike": {
+   "file": "ice_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "death_strike": {
+   "file": "death_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "physical_strike": {
+   "file": "physical_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "fire_wave": {
+   "file": "fire_wave.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ice_wave": {
+   "file": "ice_wave.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "energy_beam": {
+   "file": "energy_beam.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "great_energy_beam": {
+   "file": "great_energy_beam.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "energy_wave": {
+   "file": "energy_wave.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "great_fire_wave": {
+   "file": "great_fire_wave.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "terra_wave": {
+   "file": "terra_wave.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "strong_ice_wave": {
+   "file": "strong_ice_wave.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "lightning": {
+   "file": "lightning.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "rage_of_the_skies": {
+   "file": "rage_of_the_skies.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "wrath_of_nature": {
+   "file": "wrath_of_nature.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "hells_core": {
+   "file": "hells_core.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "eternal_winter": {
+   "file": "eternal_winter.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "great_death_beam": {
+   "file": "great_death_beam.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "strong_flame_strike": {
+   "file": "strong_flame_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "strong_terra_strike": {
+   "file": "strong_terra_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "strong_energy_strike": {
+   "file": "strong_energy_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "strong_ice_strike": {
+   "file": "strong_ice_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "forked_thorns": {
+   "file": "forked_thorns.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "forked_glacier": {
+   "file": "forked_glacier.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ultimate_flame_strike": {
+   "file": "ultimate_flame_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ultimate_terra_strike": {
+   "file": "ultimate_terra_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ultimate_energy_strike": {
+   "file": "ultimate_energy_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "ultimate_ice_strike": {
+   "file": "ultimate_ice_strike.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  },
+  "death_echo": {
+   "file": "death_echo.svg",
+   "width": 32,
+   "height": 32,
+   "frames": 1
+  }
+ }
+}

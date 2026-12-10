@@ -22,6 +22,15 @@
     "license": "project-owned",
     "permission": "free to use in the game and editors"
    }
+  },
+  "gi-spells": {
+   "manifest": "../packs/gi-spells/pack.json",
+   "provenance": {
+    "origin": "Original Global Idle spell icons drawn from code (src/ui/spell-icons.js, tools/make-spell-icons.mjs)",
+    "author": "Global Idle project",
+    "license": "project-owned",
+    "permission": "free to use in the game and the editors"
+   }
   }
  },
  "assets": {
@@ -4094,6 +4103,546 @@
     "rulesSource": null
    },
    "note": "Arte provisória. Tibia CONST_ME_MAGIC_BLUE (efeito 13 do cliente): poção bebida e magias de cura."
+  },
+  "spell.bruise_bane": {
+   "kind": "spell",
+   "name": "Bruise Bane",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "bruise_bane"
+   },
+   "visualStatus": "available"
+  },
+  "spell.wound_cleansing": {
+   "kind": "spell",
+   "name": "Wound Cleansing",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "wound_cleansing"
+   },
+   "visualStatus": "available"
+  },
+  "spell.intense_wound_cleansing": {
+   "kind": "spell",
+   "name": "Intense Wound Cleansing",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "intense_wound_cleansing"
+   },
+   "visualStatus": "available"
+  },
+  "spell.magic_patch": {
+   "kind": "spell",
+   "name": "Magic Patch",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "magic_patch"
+   },
+   "visualStatus": "available"
+  },
+  "spell.light_healing": {
+   "kind": "spell",
+   "name": "Light Healing",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "light_healing"
+   },
+   "visualStatus": "available"
+  },
+  "spell.intense_healing": {
+   "kind": "spell",
+   "name": "Intense Healing",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "intense_healing"
+   },
+   "visualStatus": "available"
+  },
+  "spell.divine_healing": {
+   "kind": "spell",
+   "name": "Divine Healing",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "divine_healing"
+   },
+   "visualStatus": "available"
+  },
+  "spell.salvation": {
+   "kind": "spell",
+   "name": "Salvation",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "salvation"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ultimate_healing": {
+   "kind": "spell",
+   "name": "Ultimate Healing",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ultimate_healing"
+   },
+   "visualStatus": "available"
+  },
+  "spell.lesser_front_sweep": {
+   "kind": "spell",
+   "name": "Lesser Front Sweep",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "lesser_front_sweep"
+   },
+   "visualStatus": "available"
+  },
+  "spell.brutal_strike": {
+   "kind": "spell",
+   "name": "Brutal Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "brutal_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.whirlwind_throw": {
+   "kind": "spell",
+   "name": "Whirlwind Throw",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "whirlwind_throw"
+   },
+   "visualStatus": "available"
+  },
+  "spell.groundshaker": {
+   "kind": "spell",
+   "name": "Groundshaker",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "groundshaker"
+   },
+   "visualStatus": "available"
+  },
+  "spell.berserk": {
+   "kind": "spell",
+   "name": "Berserk",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "berserk"
+   },
+   "visualStatus": "available"
+  },
+  "spell.front_sweep": {
+   "kind": "spell",
+   "name": "Front Sweep",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "front_sweep"
+   },
+   "visualStatus": "available"
+  },
+  "spell.fierce_berserk": {
+   "kind": "spell",
+   "name": "Fierce Berserk",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "fierce_berserk"
+   },
+   "visualStatus": "available"
+  },
+  "spell.annihilation": {
+   "kind": "spell",
+   "name": "Annihilation",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "annihilation"
+   },
+   "visualStatus": "available"
+  },
+  "spell.lesser_ethereal_spear": {
+   "kind": "spell",
+   "name": "Lesser Ethereal Spear",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "lesser_ethereal_spear"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ethereal_spear": {
+   "kind": "spell",
+   "name": "Ethereal Spear",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ethereal_spear"
+   },
+   "visualStatus": "available"
+  },
+  "spell.divine_missile": {
+   "kind": "spell",
+   "name": "Divine Missile",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "divine_missile"
+   },
+   "visualStatus": "available"
+  },
+  "spell.divine_caldera": {
+   "kind": "spell",
+   "name": "Divine Caldera",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "divine_caldera"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ethereal_barrage": {
+   "kind": "spell",
+   "name": "Ethereal Barrage",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ethereal_barrage"
+   },
+   "visualStatus": "available"
+  },
+  "spell.divine_barrage": {
+   "kind": "spell",
+   "name": "Divine Barrage",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "divine_barrage"
+   },
+   "visualStatus": "available"
+  },
+  "spell.strong_ethereal_spear": {
+   "kind": "spell",
+   "name": "Strong Ethereal Spear",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "strong_ethereal_spear"
+   },
+   "visualStatus": "available"
+  },
+  "spell.buzz": {
+   "kind": "spell",
+   "name": "Buzz",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "buzz"
+   },
+   "visualStatus": "available"
+  },
+  "spell.scorch": {
+   "kind": "spell",
+   "name": "Scorch",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "scorch"
+   },
+   "visualStatus": "available"
+  },
+  "spell.chill_out": {
+   "kind": "spell",
+   "name": "Chill Out",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "chill_out"
+   },
+   "visualStatus": "available"
+  },
+  "spell.mud_attack": {
+   "kind": "spell",
+   "name": "Mud Attack",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "mud_attack"
+   },
+   "visualStatus": "available"
+  },
+  "spell.apprentices_strike": {
+   "kind": "spell",
+   "name": "Apprentice's Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "apprentices_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.energy_strike": {
+   "kind": "spell",
+   "name": "Energy Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "energy_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.terra_strike": {
+   "kind": "spell",
+   "name": "Terra Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "terra_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.flame_strike": {
+   "kind": "spell",
+   "name": "Flame Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "flame_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ice_strike": {
+   "kind": "spell",
+   "name": "Ice Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ice_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.death_strike": {
+   "kind": "spell",
+   "name": "Death Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "death_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.physical_strike": {
+   "kind": "spell",
+   "name": "Physical Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "physical_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.fire_wave": {
+   "kind": "spell",
+   "name": "Fire Wave",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "fire_wave"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ice_wave": {
+   "kind": "spell",
+   "name": "Ice Wave",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ice_wave"
+   },
+   "visualStatus": "available"
+  },
+  "spell.energy_beam": {
+   "kind": "spell",
+   "name": "Energy Beam",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "energy_beam"
+   },
+   "visualStatus": "available"
+  },
+  "spell.great_energy_beam": {
+   "kind": "spell",
+   "name": "Great Energy Beam",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "great_energy_beam"
+   },
+   "visualStatus": "available"
+  },
+  "spell.energy_wave": {
+   "kind": "spell",
+   "name": "Energy Wave",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "energy_wave"
+   },
+   "visualStatus": "available"
+  },
+  "spell.great_fire_wave": {
+   "kind": "spell",
+   "name": "Great Fire Wave",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "great_fire_wave"
+   },
+   "visualStatus": "available"
+  },
+  "spell.terra_wave": {
+   "kind": "spell",
+   "name": "Terra Wave",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "terra_wave"
+   },
+   "visualStatus": "available"
+  },
+  "spell.strong_ice_wave": {
+   "kind": "spell",
+   "name": "Strong Ice Wave",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "strong_ice_wave"
+   },
+   "visualStatus": "available"
+  },
+  "spell.lightning": {
+   "kind": "spell",
+   "name": "Lightning",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "lightning"
+   },
+   "visualStatus": "available"
+  },
+  "spell.rage_of_the_skies": {
+   "kind": "spell",
+   "name": "Rage of the Skies",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "rage_of_the_skies"
+   },
+   "visualStatus": "available"
+  },
+  "spell.wrath_of_nature": {
+   "kind": "spell",
+   "name": "Wrath of Nature",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "wrath_of_nature"
+   },
+   "visualStatus": "available"
+  },
+  "spell.hells_core": {
+   "kind": "spell",
+   "name": "Hell's Core",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "hells_core"
+   },
+   "visualStatus": "available"
+  },
+  "spell.eternal_winter": {
+   "kind": "spell",
+   "name": "Eternal Winter",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "eternal_winter"
+   },
+   "visualStatus": "available"
+  },
+  "spell.great_death_beam": {
+   "kind": "spell",
+   "name": "Great Death Beam",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "great_death_beam"
+   },
+   "visualStatus": "available"
+  },
+  "spell.strong_flame_strike": {
+   "kind": "spell",
+   "name": "Strong Flame Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "strong_flame_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.strong_terra_strike": {
+   "kind": "spell",
+   "name": "Strong Terra Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "strong_terra_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.strong_energy_strike": {
+   "kind": "spell",
+   "name": "Strong Energy Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "strong_energy_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.strong_ice_strike": {
+   "kind": "spell",
+   "name": "Strong Ice Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "strong_ice_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.forked_thorns": {
+   "kind": "spell",
+   "name": "Forked Thorns",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "forked_thorns"
+   },
+   "visualStatus": "available"
+  },
+  "spell.forked_glacier": {
+   "kind": "spell",
+   "name": "Forked Glacier",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "forked_glacier"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ultimate_flame_strike": {
+   "kind": "spell",
+   "name": "Ultimate Flame Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ultimate_flame_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ultimate_terra_strike": {
+   "kind": "spell",
+   "name": "Ultimate Terra Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ultimate_terra_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ultimate_energy_strike": {
+   "kind": "spell",
+   "name": "Ultimate Energy Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ultimate_energy_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.ultimate_ice_strike": {
+   "kind": "spell",
+   "name": "Ultimate Ice Strike",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "ultimate_ice_strike"
+   },
+   "visualStatus": "available"
+  },
+  "spell.death_echo": {
+   "kind": "spell",
+   "name": "Death Echo",
+   "visual": {
+    "pack": "gi-spells",
+    "sprite": "death_echo"
+   },
+   "visualStatus": "available"
   }
  }
 }

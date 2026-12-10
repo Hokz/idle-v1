@@ -34,13 +34,13 @@ test('the game bundle holds no client data: no source ids, no client files', () 
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
   for (const f of walk(root)) {
-    assert.ok(!/(\.bmp\.lzma|appearances-.*\.dat|staticdata-.*\.dat|catalog-content\.json)$/.test(f), `client file in repo: ${f}`);
+    assert.ok(!/(\.bmp\.lzma|appearances-.*\.dat|staticdata-.*\.dat|catalog-content\.json|spell-icons-\d+x\d+\.png|spellgroup-icons-.*\.png|modifications\.png)$/.test(f), `client file in repo: ${f}`);
   }
 });
 
 test('world rules are separate from visuals and stay unknown without an approved source', () => {
   for (const [k, e] of Object.entries(raw().assets)) {
-    if (e.kind === 'ui' || e.removed) continue;
+    if (e.kind === 'ui' || e.kind === 'spell' || e.removed) continue;
     assert.ok(e.world, `${k}: world block`);
     assert.equal(e.world.rulesSource, null, k);
     for (const f of ['collision', 'blocksProjectiles', 'speed', 'stackable', 'interaction']) assert.equal(e.world[f], 'unknown', `${k}.${f}`);
