@@ -1,7 +1,8 @@
 // Bag, equipment and loot rules. Works on a state that the caller already cloned.
 import * as B from '../data/balance.js';
 import { VOCATIONS } from '../data/vocations.js';
-import { ITEMS, SLOTS } from '../data/items.js';
+import { ITEMS, SLOTS, AMMO_STACK } from '../data/items.js';
+import { WEAPONS } from '../data/weapons.js';
 import { MAX_TIER } from '../data/forge.js';
 import { nextFloat } from './rng.js';
 
@@ -34,7 +35,7 @@ export function emptyEquipmentTier() {
 // Highest tier an item can reach (0 for anything that is not equipment).
 export function maxTier(id) {
   const it = ITEMS[id];
-  return it?.kind === 'equipment' ? MAX_TIER[it.forgeClass] : 0;
+  return it?.kind === 'equipment' ? MAX_TIER[it.forgeClass] ?? 0 : 0; // quivers: no class, tier 0 (Q1)
 }
 
 export function validTier(id, tier) {
@@ -42,7 +43,34 @@ export function validTier(id, tier) {
 }
 
 const tierOf = (e) => e.tier ?? 0;
-const findEntry = (s, id, tier = 0) => s.inventory.find((x) => x.id === id && tierOf(x) === tier);
+// Ammunition lives in the quiver (s.quiver, Q1), everything else in the bag.
+const isAmmo = (id) => ITEMS[id]?.kind === 'ammo';
+const listOf = (s, id) => (isAmmo(id) ? (s.quiver ??= []) : s.inventory);
+const findEntry = (s, id, tier = 0) => listOf(s, id).find((x) => x.id === id && tierOf(x) === tier);
+
+// --- Quiver (Q1) ----------------------------------------------------------------
+// The quiver worn holds quiverSlots stacks of AMMO_STACK [CANARY items.xml
+// containersize]. Its content stays when the quiver changes (moved to the new
+// one); with no quiver worn nothing more fits and the bow does not shoot.
+export const quiverSlots = (s) => ITEMS[s.equipment?.ammo]?.quiverSlots ?? 0;
+
+// How many more of `id` fit in the quiver worn.
+export function quiverRoom(s, id) {
+  const used = (s.quiver ?? []).reduce((a, e) => a + Math.ceil(e.count / AMMO_STACK), 0);
+  const mine = countOf(s, id);
+  const partial = mine % AMMO_STACK ? AMMO_STACK - (mine % AMMO_STACK) : 0;
+  return Math.max(0, partial + (quiverSlots(s) - used) * AMMO_STACK);
+}
+
+// The ammunition the worn weapon needs (arrow | bolt), or null (no bow/crossbow).
+export const ammoNeeded = (s) => WEAPONS[s.equipment?.weapon]?.ammo ?? null;
+
+// Can the worn weapon shoot? Bows and crossbows need a quiver with their own
+// ammunition [WIKI Ammunition]; every other weapon always can.
+export function canShoot(s) {
+  const a = ammoNeeded(s);
+  return !a || (Boolean(s.equipment?.ammo) && countOf(s, a) > 0);
+}
 
 // Sum of what the worn items give.
 export function gearStats(s) {
@@ -70,7 +98,7 @@ export function maxManaOf(s) {
   return B.maxMana(VOCATIONS[s.player.vocation], s.player.level);
 }
 
-const takesSlot = (id) => ITEMS[id].kind !== 'coin' && !ITEMS[id].free;
+const takesSlot = (id) => ITEMS[id].kind !== 'coin' && ITEMS[id].kind !== 'ammo' && !ITEMS[id].free;
 
 export function bagUsed(s) {
   return s.inventory.filter((e) => takesSlot(e.id)).length;
@@ -89,9 +117,15 @@ export function addItem(s, id, count = 1, tier = 0, uid = null) {
     s.gold += it.coinValue * count;
     return count;
   }
+  if (isAmmo(id)) count = Math.min(count, quiverRoom(s, id)); // only what the quiver takes
+  if (count < 1) return 0;
   const e = findEntry(s, id, tier);
   if (e) {
     e.count += count;
+    return count;
+  }
+  if (isAmmo(id)) {
+    s.quiver.push({ id, count });
     return count;
   }
   if (takesSlot(id) && bagUsed(s) >= B.BAG_SLOTS) return 0;
@@ -103,7 +137,8 @@ export function removeItem(s, id, count = 1, tier = 0) {
   const e = findEntry(s, id, tier);
   if (!e || e.count < count) return false;
   e.count -= count;
-  if (e.count === 0) s.inventory.splice(s.inventory.indexOf(e), 1);
+  const list = listOf(s, id);
+  if (e.count === 0) list.splice(list.indexOf(e), 1);
   return true;
 }
 
@@ -180,7 +215,8 @@ function clampVitals(s) {
 export function equipBest(s) {
   const voc = VOCATIONS[s.player.vocation];
   // candidates are { id, tier }
-  const score = (c) => (c ? B.itemScore(ITEMS[c.id], voc) : 0);
+  // quivers: the bigger the better (Q1)
+  const score = (c) => (c ? B.itemScore(ITEMS[c.id], voc) + (ITEMS[c.id].quiverSlots ?? 0) : 0);
   // same item, higher tier: better too (another item with the same score is not)
   const better = (a, b) => score(a) > score(b) || (score(a) === score(b) && a?.id === b?.id && (a?.tier ?? 0) > (b?.tier ?? 0));
   const worn = (slot) => (s.equipment[slot] ? { id: s.equipment[slot], tier: s.equipmentTier[slot] ?? 0 } : null);
@@ -190,11 +226,13 @@ export function equipBest(s) {
   const wear = (c) => {
     if (!equipItem(s, c.id, c.tier)) changed.push(c.id);
   };
-  for (const slot of ['head', 'amulet', 'armor', 'legs', 'boots', 'ring']) {
+  for (const slot of ['head', 'amulet', 'armor', 'legs', 'boots', 'ring', 'ammo']) {
     const best = usable(slot).sort((a, b) => score(b) - score(a) || b.tier - a.tier)[0];
     if (best && better(best, worn(slot))) wear(best);
   }
-  const weapons = [worn('weapon'), ...usable('weapon')];
+  // a bow or crossbow only with its ammunition in a worn quiver (Q1)
+  const shoots = (c) => !WEAPONS[c.id]?.ammo || (Boolean(s.equipment.ammo) && countOf(s, WEAPONS[c.id].ammo) > 0);
+  const weapons = [worn('weapon'), ...usable('weapon').filter(shoots)];
   const shields = [worn('shield'), ...usable('shield')];
   let pick = null;
   let bestScore = score(worn('weapon')) + score(worn('shield'));

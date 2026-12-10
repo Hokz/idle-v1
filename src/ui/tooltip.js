@@ -13,7 +13,7 @@
 // the same balloon with the buttons.
 import { el, fmt } from './dom.js';
 import { ITEMS, SLOT_NAMES } from '../data/items.js';
-import { WEAPONS, weaponOf } from '../data/weapons.js';
+import { WEAPONS, AMMO, weaponOf } from '../data/weapons.js';
 import { VOCATIONS } from '../data/vocations.js';
 import { ELEMENT_NAMES } from '../data/spells.js';
 import { FOODS } from '../data/food.js';
@@ -52,6 +52,8 @@ function combatLines(it) {
     const parts = [];
     if (it.defense) parts.push(`Def ${it.defense}`);
     if (it.armor) parts.push(`Arm ${it.armor}`);
+    if (it.quiverSlots) parts.push(`guarda ${it.quiverSlots * 100} flechas/bolts`); // Q1
+    if (it.kind === 'ammo') parts.push(`Atk ${AMMO[it.id]?.attack ?? 0} · para ${it.ammoType === 'arrow' ? 'bow' : 'crossbow'} (fica no quiver)`); // Q1
     if (parts.length) out.push(parts.join(' · '));
   }
   if (it.skills) out.push(Object.entries(it.skills).map(([k, n]) => `${SKILL_NAMES[k] ?? k} ${signed(n)}`).join(', '));

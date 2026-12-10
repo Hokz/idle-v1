@@ -3,14 +3,14 @@
 //
 // state.settings.refillList = [{ id, qty }]: order = priority when the gold
 // does not pay for everything. The engine (refill in engine.js) tops each item
-// up to qty. Runes and ammunition are accepted already, but the shop sells
-// none yet (BACKLOG): their tabs show that nothing is for sale.
+// up to qty. Ammunition (Q1) goes into the quiver worn, up to its room. Runes
+// are accepted already, but the shop sells none yet (BACKLOG).
 import { SHOP_SELLS } from './shop.js';
 import { ITEMS } from './items.js';
 
 export const REFILL_KINDS = ['potion', 'rune', 'ammo'];
 export const REFILL_KIND_NAMES = { potion: 'Poções', rune: 'Runas', ammo: 'Munição' };
-export const REFILL_MAX = 200; // most of one item the list can ask for
+export const REFILL_MAX = 1200; // most of one item the list can ask for (the biggest quiver holds 1200, Q1)
 export const REFILL_ADD_QTY = 50; // quantity of an item added from the list of options (UI)
 export const DEFAULT_REFILL_QTY = 20; // the old 'refill' default
 // A new character: the first potions of the shop up to 20 (no level needed

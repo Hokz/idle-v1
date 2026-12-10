@@ -11,6 +11,10 @@ export const SHOP_SELLS = [
   { id: 'mana_potion', price: 56 },
   { id: 'strong_mana_potion', price: 108 },
   { id: 'great_mana_potion', price: 144 },
+  // ammunition and the quiver (Q1) [CANARY data/scripts/lib/shops.lua]
+  { id: 'arrow', price: 3 },
+  { id: 'bolt', price: 4 },
+  { id: 'quiver', price: 400 },
   // basic equipment only (Rats and Rotworms tiers); the rest comes from loot
   ...[...tierGear(0), ...tierGear(1)].map((id) => ({ id, price: ITEMS[id].value * GEAR_PRICE_FACTOR })),
 ];

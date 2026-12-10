@@ -128,7 +128,7 @@ test('each weapon trains its own skill [WIKI]; fists train fist; wands do not tr
 });
 
 test('new characters start at level 1 with the Dawnport kit and a leather set (M16)', () => {
-  const want = { knight: ['dagger', 'wooden_shield'], paladin: ['bow', null], sorcerer: ['scorcher', 'spellbook_novice'], druid: ['chiller', 'spellbook_novice'] };
+  const want = { knight: ['dagger', 'wooden_shield'], paladin: ['spear', 'dwarven_shield'], sorcerer: ['scorcher', 'spellbook_novice'], druid: ['chiller', 'spellbook_novice'] };
   for (const [voc, [weapon, shield]] of Object.entries(want)) {
     const s = createCharacter({ name: 'T', vocation: voc, seed: 1 });
     assert.equal(s.player.level, 1);

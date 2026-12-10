@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom, findAll } from './fake-dom.mjs';
-import { equipView, EQUIP_GRID, ammoOf } from '../src/ui/equip-view.js';
+import { equipView, EQUIP_GRID } from '../src/ui/equip-view.js';
 import { createCharacter } from '../src/engine/engine.js';
 import { ITEMS, SLOTS } from '../src/data/items.js';
 
@@ -35,28 +35,25 @@ test('empty equipment: silhouettes, never text under a slot; Soul and Cap show a
 
 test('complete equipment: every slot draws its item', () => {
   const s = char();
-  const pick = (slot) => Object.values(ITEMS).find((it) => it.kind === 'equipment' && it.slot === slot && (!it.vocations || it.vocations.includes('knight')) && !it.twoHanded)?.id;
+  const pick = (slot) => Object.values(ITEMS).find((it) => it.kind === 'equipment' && it.slot === slot && (slot === 'ammo' || !it.vocations || it.vocations.includes('knight')) && !it.twoHanded)?.id;
   for (const k of SLOTS) s.equipment[k] = pick(k);
   sprites.length = 0;
   const nodes = draw(s);
   for (const slot of SLOTS) assert.ok(!cellOf(nodes, slot).className.includes('empty'), slot);
   for (const slot of SLOTS) assert.ok(sprites.includes(ITEMS[s.equipment[slot]].assetKey), slot);
-  assert.equal(ammoOf(s), null, 'a knight has no ammunition');
-  assert.ok(cellOf(nodes, 'ammo').className.includes('empty'));
 });
 
-test('with a bow the ammunition slot shows the arrow, faded and not clickable', () => {
+test('the quiver sits in the ammunition cell and shows how many arrows it holds (Q1)', () => {
   const s = char('paladin');
-  s.equipment.weapon = 'bow';
-  s.equipment.shield = null;
+  Object.assign(s.equipment, { weapon: 'bow', shield: null, ammo: 'quiver' });
+  s.quiver = [{ id: 'arrow', count: 250 }];
   sprites.length = 0;
-  const nodes = draw(s);
-  assert.equal(ammoOf(s), 'arrow');
-  const ammo = cellOf(nodes, 'ammo');
-  assert.equal(ammo.attributes.title, 'Munição fornecida pela arma (Arrow)');
-  assert.ok(ammo.className.includes('ammo'));
-  assert.equal(ammo.tagName, 'DIV', 'not a button');
-  assert.ok(sprites.includes('item.arrow'));
+  const ammo = cellOf(draw(s), 'ammo');
+  assert.ok(!ammo.className.includes('empty'));
+  assert.match(ammo.attributes.title, /Quiver: Quiver · 250 Arrow \(cabe 600\)/);
+  assert.match(ammo.textContent, /250/);
+  s.equipment.ammo = null;
+  assert.ok(cellOf(draw(s), 'ammo').className.includes('empty'), 'no quiver: empty cell');
 });
 
 test('clicking a slot with an item selects it and shows "Tirar"', () => {
