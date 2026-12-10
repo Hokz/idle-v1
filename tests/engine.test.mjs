@@ -12,7 +12,7 @@ import { loadCatalog } from './helpers.mjs';
 
 const MIN = 60000;
 const hunting = (vocation, huntId, seed = 7, level = 8) =>
-  selectHunt(createCharacter({ name: 'Teste', vocation, seed, level }), huntId, { ignoreLevel: true });
+  selectHunt(createCharacter({ name: 'Teste', vocation, seed, level }), huntId);
 
 test('XP curve matches (50/3)(L^3 - 6L^2 + 17L - 12) at levels 8, 20, 50, 100', () => {
   const f = (L) => (50 / 3) * (L ** 3 - 6 * L ** 2 + 17 * L - 12);
@@ -120,11 +120,15 @@ test('after dying: city for 10 s, then the same hunt with full HP', () => {
   assert.notEqual(s.phase, 'dead');
 });
 
-test('locked hunt cannot be chosen; the hunt list says why', () => {
+test('any hunt opens at any level; the hunt list shows the recommended level (M22.1)', () => {
   const s = createCharacter({ name: 'x', vocation: 'knight' });
-  assert.throws(() => selectHunt(s, 'rotworms'), /level 15/);
+  assert.equal(selectHunt(s, 'rotworms').huntId, 'rotworms');
   const list = view(s).hunts;
-  assert.deepEqual(list.map((h) => [h.id, h.minLevel, h.unlocked]), HUNTS.map((h) => [h.id, h.minLevel, h.minLevel <= s.player.level]));
+  assert.deepEqual(list.map((h) => [h.id, h.recommendedLevel]), HUNTS.map((h) => [h.id, h.recommendedLevel]));
+  assert.ok(list.every((h) => !('unlocked' in h)));
+  assert.equal(list.find((h) => h.recommended).id, 'rats', 'level 1: Rats is the recommended one');
+  const l20 = view(createCharacter({ name: 'x', vocation: 'knight', level: 20 })).hunts;
+  assert.equal(l20.find((h) => h.recommended).id, 'rotworms');
 });
 
 test('skills train with use: attack skill on attacking, shielding on taking damage', () => {

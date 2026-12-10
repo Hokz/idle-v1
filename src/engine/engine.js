@@ -387,14 +387,10 @@ export function itemName(id, tier = 0) {
   return tier > 0 ? `${ITEMS[id].name} (tier ${tier})` : ITEMS[id].name;
 }
 
-export function isUnlocked(state, hunt) {
-  return state.player.level >= hunt.minLevel;
-}
-
 // Changes hunt at any moment. The current monster is left behind.
-// huntId null goes back to the lobby (phase 'city', M19). `ignoreLevel` exists only for tests and
-// tools/simulate.mjs (to check what happens two hunts above your level).
-export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
+// huntId null goes back to the lobby (phase 'city', M19). Any hunt at any level (M22.1);
+// the player's command enterHunt only works from the lobby.
+export function selectHunt(state, huntId) {
   const s = structuredClone(state);
   if (huntId === null) {
     s.huntId = null;
@@ -407,15 +403,14 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
     Lobby.resetLobby(s);
     return s;
   }
-  goHunt(s, huntId, { ignoreLevel });
+  goHunt(s, huntId);
   return s;
 }
 
 // Enters a hunt, changing `s` (selectHunt, and the portals of the lobby).
-function goHunt(s, huntId, { ignoreLevel = false } = {}) {
+function goHunt(s, huntId) {
   const hunt = huntById(huntId);
   if (!hunt) throw new Error(`unknown hunt: ${huntId}`);
-  if (!ignoreLevel && !isUnlocked(s, hunt)) throw new Error(`hunt ${huntId} needs level ${hunt.minLevel}`);
   s.huntId = huntId;
   s.monster = null;
   enterMap(s);
@@ -425,17 +420,11 @@ function goHunt(s, huntId, { ignoreLevel = false } = {}) {
 }
 
 // A station or portal of the lobby reached (M20.5). A station only opens its
-// window (the interface sees lobby.used change); a portal enters its hunt, or
-// says what it needs.
+// window (the interface sees lobby.used change); a portal enters its hunt (any
+// level, M22.1).
 function useLobby(s, e) {
   if (e.kind !== 'portal') return;
-  const hunt = huntById(e.huntId);
-  if (!isUnlocked(s, hunt)) {
-    s.lobby.used.locked = true;
-    log(s, 'info', `Portal de ${hunt.name}: precisa de level ${hunt.minLevel}.`);
-    return;
-  }
-  goHunt(s, hunt.id);
+  goHunt(s, huntById(e.huntId).id);
 }
 
 export function resetSession(state) {
@@ -1396,16 +1385,17 @@ export function view(state) {
   };
 }
 
-// Hunts for the lobby and the Hunts tab (M19): level range up to the next
-// hunt, its creatures and boss; `recommended` is the highest hunt the level opens.
+// Hunts for the lobby and the Hunts window (M19): recommended level range up to
+// the next hunt, its creatures and boss; `recommended` is the highest hunt whose
+// recommended level the character has (all hunts are open, M22.1).
 export function huntList(state) {
-  const best = HUNTS.filter((h) => isUnlocked(state, h)).at(-1)?.id;
+  const best = (HUNTS.filter((h) => h.recommendedLevel <= state.player.level).at(-1) ?? HUNTS[0]).id;
   return HUNTS.map((h, i) => {
-    const next = HUNTS.slice(i + 1).find((x) => x.minLevel > h.minLevel);
+    const next = HUNTS.slice(i + 1).find((x) => x.recommendedLevel > h.recommendedLevel);
     const boss = bossOfHunt(h.id);
     return {
-      id: h.id, name: h.name, minLevel: h.minLevel, maxLevel: next ? next.minLevel - 1 : null,
-      unlocked: isUnlocked(state, h), current: h.id === state.huntId, recommended: h.id === best,
+      id: h.id, name: h.name, recommendedLevel: h.recommendedLevel, maxLevel: next ? next.recommendedLevel - 1 : null,
+      current: h.id === state.huntId, recommended: h.id === best,
       monsters: h.monsters.map((m) => ({ id: m.id, name: MONSTERS[m.id].name, assetKey: MONSTERS[m.id].assetKey })),
       boss: boss && { id: boss.id, name: boss.name, assetKey: boss.assetKey, kills: state.bossKills?.[boss.id] ?? 0 },
     };

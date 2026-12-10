@@ -30,7 +30,7 @@ function at(voc, level, huntId, seed, { potions = true } = {}) {
   if (potions && !NAKED) s.gold = 1e7; // money for potions (refilled when they run out)
   // the potions of the bar up to 20, as the refill did before M21.2
   s.settings.refillList = !potions || NAKED ? [] : listFromHotbar(s, 20).length ? listFromHotbar(s, 20) : defaultRefillList();
-  return selectHunt(s, huntId, { ignoreLevel: true });
+  return selectHunt(s, huntId);
 }
 
 // Runs until `ms` or the first death, in 1 s steps (or until the character
@@ -61,9 +61,9 @@ console.log(`XP_RATE ${XP_RATE}. Taxas por hora medidas nos primeiros ${MINUTES}
 const rows = [];
 for (const h of HUNTS) {
   for (const v of vocs) {
-    const s = step(at(v, h.minLevel, h.id, 1), HOURS * 3600000);
+    const s = step(at(v, h.recommendedLevel, h.id, 1), HOURS * 3600000);
     rows.push({
-      hunt: `${h.name} (${h.minLevel})`, voc: VOCATIONS[v].name,
+      hunt: `${h.name} (${h.recommendedLevel})`, voc: VOCATIONS[v].name,
       'XP/h': fmt(s.session.xp / HOURS), 'kills/h': fmt(s.session.kills / HOURS), 'mortes/h': (s.session.deaths / HOURS).toFixed(1),
       'ataques/kill': (s.session.attacks / Math.max(1, s.session.kills)).toFixed(1),
       'gold/h': fmt(s.session.gold / HOURS), 'poções/h': fmt(s.session.potions / HOURS),
@@ -82,10 +82,10 @@ for (const [i, h] of HUNTS.entries()) {
     // own hunt: 3-6 attacks per kill, no death in the first rooms (every seed)
     let attacks = 0, kills = 0, worst = null;
     for (const seed of seeds) {
-      let s = at(v, h.minLevel, h.id, seed);
+      let s = at(v, h.recommendedLevel, h.id, seed);
       const d = firstDeath(s, 10 * MIN, FIRST_ROOMS);
       if (d !== null) worst = worst === null ? d : Math.min(worst, d);
-      s = step(at(v, h.minLevel, h.id, seed), 2 * MIN);
+      s = step(at(v, h.recommendedLevel, h.id, seed), 2 * MIN);
       attacks += s.session.attacks; kills += s.session.kills;
     }
     const apk = attacks / Math.max(1, kills);
@@ -95,10 +95,10 @@ for (const [i, h] of HUNTS.entries()) {
     if (up) {
       let slowest = 0;
       for (const seed of seeds) {
-        const d = firstDeath(at(v, h.minLevel, up.id, seed, { potions: false }), 5 * MIN);
+        const d = firstDeath(at(v, h.recommendedLevel, up.id, seed, { potions: false }), 5 * MIN);
         slowest = Math.max(slowest, d ?? Infinity);
       }
-      goals.push({ meta: '2 hunts acima, sem poções: morrer < 1 min', hunt: `${up.name} no lvl ${h.minLevel}`, voc: VOCATIONS[v].name, valor: Number.isFinite(slowest) ? `${(slowest / 1000).toFixed(0)} s` : 'não morreu', ok: slowest < MIN });
+      goals.push({ meta: '2 hunts acima, sem poções: morrer < 1 min', hunt: `${up.name} no lvl ${h.recommendedLevel}`, voc: VOCATIONS[v].name, valor: Number.isFinite(slowest) ? `${(slowest / 1000).toFixed(0)} s` : 'não morreu', ok: slowest < MIN });
     }
   }
 }
@@ -110,7 +110,7 @@ for (const v of vocs) {
     let s = createCharacter({ name: 'sim', vocation: v, seed });
     let t = 0;
     while (s.player.level < 30 && t < 4 * 3600000) {
-      const best = [...HUNTS].reverse().find((h) => h.minLevel <= s.player.level);
+      const best = [...HUNTS].reverse().find((h) => h.recommendedLevel <= s.player.level);
       if (best.id !== s.huntId) s = selectHunt(s, best.id);
       s = step(s, 10000);
       t += 10000;
@@ -124,10 +124,10 @@ for (const v of vocs) {
 const roundRows = [];
 for (const h of HUNTS) {
   for (const v of vocs) {
-    const runs = seeds.slice(0, 3).map((seed) => fullRound(at(v, h.minLevel, h.id, seed), 3 * 3600000));
+    const runs = seeds.slice(0, 3).map((seed) => fullRound(at(v, h.recommendedLevel, h.id, seed), 3 * 3600000));
     const done = runs.filter(Boolean);
     const avg = (k) => done.reduce((a, r) => a + r[k], 0) / Math.max(1, done.length);
-    roundRows.push({ hunt: `${h.name} (${h.minLevel})`, voc: VOCATIONS[v].name, completas: `${done.length}/${runs.length}`,
+    roundRows.push({ hunt: `${h.name} (${h.recommendedLevel})`, voc: VOCATIONS[v].name, completas: `${done.length}/${runs.length}`,
       tempo: done.length ? `${Math.round(avg('ms') / MIN)} min` : '-', mortes: done.length ? avg('deaths').toFixed(1) : '-', 'level ao fim': done.length ? Math.round(avg('level')) : '-' });
     goals.push({ meta: 'rodada completa (10 salas + chefe) em até 2 h', hunt: h.name, voc: VOCATIONS[v].name,
       valor: done.length === runs.length ? `${Math.round(Math.max(...done.map((r) => r.ms)) / MIN)} min` : `${done.length}/${runs.length}`,
@@ -146,12 +146,12 @@ for (const h of HUNTS) {
   for (const v of vocs) {
     let wins = 0, time = 0;
     for (const seed of seeds) {
-      let s = challengeBoss(at(v, h.minLevel, h.id, seed));
+      let s = challengeBoss(at(v, h.recommendedLevel, h.id, seed));
       let t = 0;
       while (t < 5 * MIN && s.session.deaths === 0 && !(s.bossKills[b.id] > 0)) { s = step(s, 1000); t += 1000; }
       if (s.bossKills[b.id] > 0) { wins++; time += t; }
     }
-    bossRows.push({ chefe: `${b.name} (${h.name} ${h.minLevel})`, voc: VOCATIONS[v].name, vitórias: `${wins}/${seeds.length}`, 'tempo médio': wins ? `${Math.round(time / wins / 1000)} s` : '-' });
+    bossRows.push({ chefe: `${b.name} (${h.name} ${h.recommendedLevel})`, voc: VOCATIONS[v].name, vitórias: `${wins}/${seeds.length}`, 'tempo médio': wins ? `${Math.round(time / wins / 1000)} s` : '-' });
   }
 }
 console.log(`\nChefes no level mínimo da hunt, com equipamento e poções (${SEEDS} seeds)`);

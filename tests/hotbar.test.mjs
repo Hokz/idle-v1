@@ -62,7 +62,7 @@ test('a spell not on the bar is never cast on its own', () => {
   s = setHotkey(s, 0, null);
   for (let i = 0; i < HOTBAR_SIZE; i++) s = setHotkey(s, i, null);
   s = setHotkey(s, 0, { kind: 'spell', id: 'buzz' });
-  s = selectHunt(s, 'cyclops', { ignoreLevel: true });
+  s = selectHunt(s, 'cyclops');
   s = step(s, 120000);
   const used = new Set(s.log.filter((l) => /^Você usa /.test(l.text)).map((l) => l.text.match(/^Você usa ([^(]+) \(/)[1].trim()));
   assert.ok(used.size > 0, 'buzz was cast');
@@ -75,7 +75,7 @@ test('order is priority: of two ready attacks the first slot goes first', () => 
     for (let i = 0; i < HOTBAR_SIZE; i++) s = setHotkey(s, i, null);
     s = setHotkey(s, 0, { kind: 'spell', id: first });
     s = setHotkey(s, 1, { kind: 'spell', id: second });
-    s = selectHunt(s, 'cyclops', { ignoreLevel: true });
+    s = selectHunt(s, 'cyclops');
     s = step(s, 60000);
     return s.log.find((l) => /^Você usa /.test(l.text))?.text;
   };
@@ -87,7 +87,7 @@ test('a slot on manual only is not used on its own', () => {
   let s = char();
   for (let i = 0; i < HOTBAR_SIZE; i++) s = setHotkey(s, i, null);
   s = setHotkey(s, 0, { kind: 'spell', id: 'buzz', auto: false });
-  s = selectHunt(s, 'cyclops', { ignoreLevel: true });
+  s = selectHunt(s, 'cyclops');
   s = step(s, 60000);
   assert.ok(!s.log.some((l) => /Buzz/.test(l.text)));
 });
@@ -132,7 +132,7 @@ test('refill no longer follows the bar: it buys the refill list (M21.2)', () => 
   s.gold = 100000;
   s.settings.refillList = [{ id: 'mana_potion', qty: 15 }];
   s = setHotkey(s, 0, { kind: 'potion', id: 'health_potion' });
-  s = selectHunt(s, 'cyclops', { ignoreLevel: true });
+  s = selectHunt(s, 'cyclops');
   assert.equal(countOf(s, 'mana_potion'), 15);
   assert.equal(countOf(s, 'health_potion'), 0, 'on the bar but not on the list');
 });

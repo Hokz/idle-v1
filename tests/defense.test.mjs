@@ -70,7 +70,7 @@ test('creatures have the Tibia armor, defense, mitigation and elements', () => {
 });
 
 test('a real hunt shows blocked hits (defense) and hits on armor, and stays deterministic', () => {
-  const run = () => step(selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 4, level: 40 }), 'rotworms', { ignoreLevel: true }), 3 * 60000);
+  const run = () => step(selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 4, level: 40 }), 'rotworms'), 3 * 60000);
   const a = run(), b = run();
   assert.deepEqual(a, b);
   assert.ok(combatStats(a).defense > 0);
@@ -86,7 +86,7 @@ test('critical [WIKI]: 5% chance, +10% damage; roll 1..10000 <= chance [CANARY]'
 });
 
 test('critical hits show up in a real hunt and the log says so', () => {
-  let s = selectHunt(createCharacter({ name: 'T', vocation: 'paladin', seed: 2, level: 40 }), 'rats', { ignoreLevel: true });
+  let s = selectHunt(createCharacter({ name: 'T', vocation: 'paladin', seed: 2, level: 40 }), 'rats');
   const texts = [];
   for (let i = 0; i < 40; i++) { s = step(s, 15000); texts.push(...s.log.map((l) => l.text)); }
   assert.ok(texts.some((t) => t.includes('(crítico!)')));

@@ -13,7 +13,7 @@ const vocs = arg('--voc', null) ? [arg('--voc')] : Object.keys(VOCATIONS);
 const MARKS = [0.25, 0.5, 1, 2, 4, 8, 12, 24].filter((h) => h <= HOURS);
 const STEP = 250;
 
-const best = (lvl) => HUNTS.filter((h) => h.minLevel <= lvl).at(-1).id;
+const best = (lvl) => HUNTS.filter((h) => h.recommendedLevel <= lvl).at(-1).id;
 const rows = [];
 for (const v of vocs) {
   let s = createCharacter({ name: 'sim', vocation: v, seed: 1 });

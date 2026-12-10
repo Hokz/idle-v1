@@ -36,7 +36,7 @@ test('an area spell waits for the minimum of creatures in its area', () => {
     let s = bare();
     s = setHotkey(s, 0, { kind: 'spell', id: 'hells_core' });
     s = setHotkeyCond(s, 0, { minCreatures: min });
-    s = selectHunt(s, 'cyclops', { ignoreLevel: true });
+    s = selectHunt(s, 'cyclops');
     return casts(step(s, 60000), "Hell's Core");
   };
   assert.ok(run(1).length > 0);
@@ -49,7 +49,7 @@ test('mana condition: the spell waits for the mana; healing follows its own HP l
   let s = bare();
   s = setHotkey(s, 0, { kind: 'spell', id: 'energy_strike' });
   s = setHotkeyCond(s, 0, { manaAbove: 1 });
-  s = selectHunt(s, 'cyclops', { ignoreLevel: true });
+  s = selectHunt(s, 'cyclops');
   s.player.mana = 10;
   s = step(s, 5000);
   assert.equal(casts(s, 'Energy Strike').length, 0);
@@ -58,7 +58,7 @@ test('mana condition: the spell waits for the mana; healing follows its own HP l
     let h = bare();
     h = setHotkey(h, 0, { kind: 'spell', id: 'light_healing' });
     h = setHotkeyCond(h, 0, { hpBelow });
-    h = selectHunt(h, 'cyclops', { ignoreLevel: true });
+    h = selectHunt(h, 'cyclops');
     for (let k = 0; k < 600 && h.phase !== 'fighting'; k++) h = step(h, 100);
     h.player.hp = Math.floor(h.player.hp * 0.5);
     return casts(step(h, 100), 'Light Healing').length;
@@ -79,7 +79,7 @@ test('a strike aimed at the lowest HP hits that creature, manually too', () => {
   let s = bare();
   s = setHotkey(s, 0, { kind: 'spell', id: 'energy_strike', auto: false });
   s = setHotkeyCond(s, 0, { target: 'lowestHp' });
-  s = selectHunt(s, 'cyclops', { ignoreLevel: true });
+  s = selectHunt(s, 'cyclops');
   for (let k = 0; k < 600 && !(s.phase === 'fighting' && s.creatures.length); k++) s = step(s, 100);
   assert.equal(s.phase, 'fighting');
   const all = [s.monster, ...s.creatures];

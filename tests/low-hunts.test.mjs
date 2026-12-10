@@ -19,12 +19,12 @@ test('the 8 low level hunts sit between Rats and Rotworms, 4 creatures per room,
   let last = 1;
   for (const id of LOW) {
     const h = HUNTS.find((x) => x.id === id);
-    assert.ok(h.minLevel > last && h.minLevel < 15, `${id} level ${h.minLevel}`);
-    last = h.minLevel;
+    assert.ok(h.recommendedLevel > last && h.recommendedLevel < 15, `${id} level ${h.recommendedLevel}`);
+    last = h.recommendedLevel;
     assert.equal(h.maxPerRoom, 4);
     assert.equal(h.tier, 0);
   }
-  assert.equal(HUNTS.find((h) => h.id === 'spiders').minLevel, 90, 'the high Spiders hunt stays');
+  assert.equal(HUNTS.find((h) => h.id === 'spiders').recommendedLevel, 90, 'the high Spiders hunt stays');
   assert.equal(HUNTS.find((h) => h.id === 'spiders').name, 'Giant Spiders');
 });
 
@@ -76,7 +76,7 @@ test('lobby: a new character starts there, picks a hunt and comes back', () => {
 test('each low hunt is survivable at its own level: a knight levels there without dying in 15 minutes', () => {
   for (const id of LOW) {
     const h = HUNTS.find((x) => x.id === id);
-    let s = expectedGear(createCharacter({ name: 'T', vocation: 'knight', seed: 5, level: h.minLevel }));
+    let s = expectedGear(createCharacter({ name: 'T', vocation: 'knight', seed: 5, level: h.recommendedLevel }));
     s = step(selectHunt(s, id), 15 * 60000);
     // M21.5: Lesser Front Sweep now hits the 3 SQM in front (it hit left and right
     // before): with this seed the level-12 knight dies once in Minotaurs

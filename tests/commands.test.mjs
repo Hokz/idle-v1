@@ -252,9 +252,9 @@ test('with a fake transport of 200 ms each way the game keeps working', async ()
   const s = c.snap.state;
   assert.equal(s.huntId, 'rats');
   assert.ok(s.session.kills > 0, 'killed something over the slow transport');
-  const locked = c.send('enterHunt', { huntId: 'demons' });
+  const other = c.send('enterHunt', { huntId: 'demons' });
   await advance(500);
-  assert.deepEqual([(await locked).ok, (await locked).code], [false, 'locked'], 'the engine refuses a locked hunt');
+  assert.deepEqual([(await other).ok, (await other).code, (await other).error], [false, 'in_hunt', 'Volte ao lobby para escolher outra hunt.'], 'another hunt only from the lobby');
   const dev = c.send('setSpeed', { speed: 20 });
   await advance(500);
   assert.equal((await dev).code, 'forbidden');

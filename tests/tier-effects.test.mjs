@@ -145,7 +145,7 @@ test('in a hunt with tiered gear: Onslaught and Ruse show up in the log', () => 
   wear(s, 'weapon', 'dark_blade', 10);
   wear(s, 'armor', 'crystal_plate', 10);
   wear(s, 'boots', 'swift_boots', 10);
-  s = selectHunt(s, 'cyclops', { ignoreLevel: true });
+  s = selectHunt(s, 'cyclops');
   let onslaught = 0, ruse = 0;
   for (let i = 0; i < 20; i++) {
     s = step(s, 60000);

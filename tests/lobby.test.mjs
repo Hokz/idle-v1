@@ -113,7 +113,7 @@ test('stations: walking to one opens its window only once next to it (checked by
   assert.equal(run(char(), 'lobbyUse', { id: 'nope' }).result.ok, false);
 });
 
-test('portals: an open one enters its hunt; a locked one says the level it needs', () => {
+test('portals: every portal enters its hunt at any level (M22.1)', () => {
   let s = char(8);
   s = walkFor(run(s, 'lobbyUse', { id: 'portal.rats' }).state, LOBBY_STEP_MS * 60);
   assert.equal(s.huntId, 'rats');
@@ -123,11 +123,9 @@ test('portals: an open one enters its hunt; a locked one says the level it needs
   // back: at the start again
   s = run(s, 'leaveHunt').state;
   assert.deepEqual(at(s), LOBBY_START);
-  let l = walkFor(run(char(8), 'lobbyUse', { id: 'portal.demons' }).state, LOBBY_STEP_MS * 80);
-  assert.equal(l.huntId, null);
-  assert.equal(l.lobby.used.id, 'portal.demons');
-  assert.equal(l.lobby.used.locked, true);
-  assert.match(l.log.at(-1).text, /Demons: precisa de level 130/);
+  const l = walkFor(run(char(8), 'lobbyUse', { id: 'portal.demons' }).state, LOBBY_STEP_MS * 80);
+  assert.equal(l.huntId, 'demons');
+  assert.ok(!l.log.some((e) => /precisa de level/.test(e.text)));
 });
 
 test('an old save (v19) appears at the start of the lobby', () => {
