@@ -8,7 +8,7 @@
 
 export const FORMAT = 'gi.game-assets';
 export const SUPPORTED_MAJOR = 1;
-export const KEY_RE = /^(creature|boss|item|tile|object|outfit|effect|ui|spell)\.[a-z0-9_]+$/;
+export const KEY_RE = /^(creature|boss|item|tile|object|outfit|effect|missile|ui|spell)\.[a-z0-9_]+$/;
 
 export class IncompatibleVersionError extends Error {
   constructor(found, expected) {
@@ -205,4 +205,16 @@ export function fitPlacement(sprite, { tx = 0, ty = 0, tile = 16, scale = 1, fra
 // URL of the image file that holds a resolved sprite.
 export function imageUrl(cat, resolved) {
   return new URL(resolved.sprite.file, cat.packBase[resolved.visual.pack]);
+}
+
+// E4: a character's outfit { id, head, body, legs, feet, addons }. The local
+// pack may hold one picture per combination of colours (built on the PC,
+// colorized like the client); its sprite is named by outfitSpriteName. Without
+// it, the outfit's own assetKey (outfit.<id>) is drawn, as before.
+export const outfitSpriteName = (o) => `outfit_${o.id}_${o.head}_${o.body}_${o.legs}_${o.feet}_${o.addons ?? 0}`;
+export function resolveOutfit(cat, o) {
+  const r = resolve(cat, `outfit.${o.id}`);
+  const name = outfitSpriteName(o);
+  const s = r.status === 'ok' && cat.packManifests[r.visual.pack]?.sprites?.[name];
+  return s ? { ...r, visual: { ...r.visual, sprite: name }, sprite: s } : r;
 }

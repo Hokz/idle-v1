@@ -153,3 +153,13 @@ defineTuningLeaves({
     ...leaves('WEAPONS', WEAPONS, ([w, k]) => ({ ...FIELDS[k], label: `${ITEMS[w]?.name ?? w}: ${FIELDS[k].label}` })),
   ],
 });
+
+// E4: the missile a ranged attack shows (missile.<name>, CONST_ANI_*): Canary
+// items.xml shootType of the weapon, or of the ammunition for a bow or crossbow.
+// null = melee (nothing flies).
+export const WEAPON_MISSILES = {'spear':  'spear',  'royal_spear':  'royalspear',  'assassin_star':  'redstar',  'scorcher':  'fire',  'chiller':  'smallice',  'wand_vortex':  'energy',  'snakebite_rod':  'smallearth',  'wand_of_dragonbreath':  'fire',  'wand_of_everblazing':  'fire',  'wand_inferno':  'fire',  'moonlight_rod':  'smallice',  'glacial_rod':  'smallice',  'jungle_rod':  'smallice',  'necrotic_rod':  'death',  'arrow':  'arrow',  'bolt':  'bolt'};
+export function missileOf(weaponId) {
+  const w = WEAPONS[weaponId];
+  if (!w || w.type === 'melee') return null;
+  return WEAPON_MISSILES[w.ammo ?? weaponId] ?? null;
+}

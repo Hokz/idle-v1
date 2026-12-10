@@ -36,6 +36,77 @@ import { defineTuningLeaves, leaves } from './tuning.js';
 
 export const SPELL_SOURCE = 'TibiaWiki (Infobox Spell, coletado 2026-12-09); fórmulas de dano: Canary (Hokz/canary f6b81a8), data/scripts/spells/';
 
+// E4: what each spell shows on the map, by the client's names: `effect` on every
+// SQM hit (effect.<name>, CONST_ME_*) and `missile` flying from the character to
+// the target (missile.<name>, CONST_ANI_*), from the Canary scripts
+// (data/scripts/spells/, COMBAT_PARAM_EFFECT / COMBAT_PARAM_DISTANCEEFFECT).
+// Spells Canary does not have (Ethereal/Divine Barrage, Forked Thorns/Glacier,
+// Death Echo) use the closest one of their element. "weapontype" (knight
+// strikes) has no missile here. Without the picture (the public link) the map
+// draws its own canvas effect, as before.
+export const SPELL_FX = {
+  bruise_bane: { effect: 'magic_blue' },
+  wound_cleansing: { effect: 'magic_blue' },
+  intense_wound_cleansing: { effect: 'magic_blue' },
+  magic_patch: { effect: 'magic_blue' },
+  light_healing: { effect: 'magic_blue' },
+  intense_healing: { effect: 'magic_blue' },
+  divine_healing: { effect: 'magic_blue' },
+  salvation: { effect: 'magic_blue' },
+  ultimate_healing: { effect: 'magic_blue' },
+  lesser_front_sweep: { effect: 'hitarea' },
+  brutal_strike: { effect: 'hitarea' },
+  whirlwind_throw: { effect: 'hitarea' },
+  groundshaker: { effect: 'groundshaker' },
+  berserk: { effect: 'hitarea' },
+  front_sweep: { effect: 'hitarea' },
+  fierce_berserk: { effect: 'hitarea' },
+  annihilation: { effect: 'hitarea' },
+  lesser_ethereal_spear: { effect: 'hitarea', missile: 'etherealspear' },
+  ethereal_spear: { effect: 'hitarea', missile: 'etherealspear' },
+  divine_missile: { effect: 'holydamage', missile: 'smallholy' },
+  divine_caldera: { effect: 'holyarea' },
+  ethereal_barrage: { effect: 'hitarea', missile: 'etherealspear' },
+  divine_barrage: { effect: 'holyarea', missile: 'smallholy' },
+  strong_ethereal_spear: { effect: 'hitarea', missile: 'etherealspear' },
+  buzz: { effect: 'energyarea', missile: 'energy' },
+  scorch: { effect: 'hitbyfire' },
+  chill_out: { effect: 'icearea' },
+  mud_attack: { effect: 'carniphila', missile: 'smallearth' },
+  apprentices_strike: { effect: 'fireattack', missile: 'fire' },
+  energy_strike: { effect: 'energyarea', missile: 'energy' },
+  terra_strike: { effect: 'carniphila', missile: 'smallearth' },
+  flame_strike: { effect: 'fireattack', missile: 'fire' },
+  ice_strike: { effect: 'iceattack', missile: 'smallice' },
+  death_strike: { effect: 'mortarea', missile: 'death' },
+  physical_strike: { effect: 'explosionarea', missile: 'explosion' },
+  fire_wave: { effect: 'hitbyfire' },
+  ice_wave: { effect: 'icearea' },
+  energy_beam: { effect: 'energyhit' },
+  great_energy_beam: { effect: 'energyarea' },
+  energy_wave: { effect: 'energyarea', missile: 'energy' },
+  great_fire_wave: { effect: 'hitbyfire' },
+  terra_wave: { effect: 'smallplants' },
+  strong_ice_wave: { effect: 'icearea' },
+  lightning: { effect: 'energyarea', missile: 'energy' },
+  rage_of_the_skies: { effect: 'bigclouds' },
+  wrath_of_nature: { effect: 'smallplants' },
+  hells_core: { effect: 'firearea' },
+  eternal_winter: { effect: 'icetornado' },
+  great_death_beam: { effect: 'mortarea' },
+  strong_flame_strike: { effect: 'fireattack', missile: 'fire' },
+  strong_terra_strike: { effect: 'carniphila', missile: 'smallearth' },
+  strong_energy_strike: { effect: 'energyarea', missile: 'energy' },
+  strong_ice_strike: { effect: 'iceattack', missile: 'smallice' },
+  forked_thorns: { effect: 'smallplants', missile: 'smallearth' },
+  forked_glacier: { effect: 'icearea', missile: 'smallice' },
+  ultimate_flame_strike: { effect: 'fireattack', missile: 'fire' },
+  ultimate_terra_strike: { effect: 'carniphila', missile: 'smallearth' },
+  ultimate_energy_strike: { effect: 'energyarea', missile: 'energy' },
+  ultimate_ice_strike: { effect: 'iceattack', missile: 'smallice' },
+  death_echo: { effect: 'mortarea', missile: 'death' },
+};
+
 // Every spell is in exactly one primary group and at most one secondary group
 // (TibiaWiki: Cooldown). The time a group stays blocked is the spell's own
 // (groupMs / secondaryMs), never a default of the group.
