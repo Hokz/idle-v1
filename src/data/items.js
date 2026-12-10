@@ -25,6 +25,7 @@ export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadur
 const TIER_VALUE = [20, 80, 300, 1200, 4000, 12000];
 import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID, NAMES as FORGE_NAMES } from './forge.js';
 import { LOOT_ITEMS } from './loot-items.js';
+import { FOODS } from './food.js';
 const K = ['knight'], P = ['paladin'], S = ['sorcerer'], D = ['druid'];
 const KP = ['knight', 'paladin'], MAGES = ['sorcerer', 'druid'];
 
@@ -33,8 +34,8 @@ const KP = ['knight', 'paladin'], MAGES = ['sorcerer', 'druid'];
 function gear(id, name, slot, tier, tibiaId, stats = {}, vocations = null, art = id) {
   return { id, name, assetKey: `item.${art}`, kind: 'equipment', slot, tier, tibiaId, level: 0, value: TIER_VALUE[tier], forgeClass: CLASS_BY_ITEM_TIER[tier], vocations, ...stats };
 }
-function potion(id, name, restores, healPct, level, vocations) {
-  return { id, name, assetKey: `item.${id}`, kind: 'potion', restores, healPct, level, vocations, value: 0 };
+function potion(id, name, restores, min, max, level, vocations) {
+  return { id, name, assetKey: `item.${id}`, kind: 'potion', restores, min, max, level, vocations, value: 0 };
 }
 function loot(id, name, value, extra = {}) {
   return { id, name, assetKey: `item.${id}`, kind: 'loot', value, ...extra };
@@ -110,23 +111,26 @@ const LIST = [
   gear('protection_amulet', 'Protection Amulet', 'amulet', 1, 3084, { protection: { physical: 6 } }, null, 'bone_amulet'),
   gear('dragon_necklace', 'Dragon Necklace', 'amulet', 3, 3085, { protection: { fire: 8 } }, null, 'flame_amulet'),
   gear('platinum_amulet', 'Platinum Amulet', 'amulet', 5, 3055, { armor: 2 }, null, 'sky_amulet'),
-  // --- potions: restore healPct of the maximum HP or mana (M3). The shop sells
-  // them (shop.js) and does not buy them back (value 0).
-  potion('health_potion', 'Health Potion', 'hp', 0.1, 8, null),
-  potion('strong_health_potion', 'Strong Health Potion', 'hp', 0.14, 50, KP),
-  potion('great_health_potion', 'Great Health Potion', 'hp', 0.18, 80, K),
-  potion('mana_potion', 'Mana Potion', 'mana', 0.12, 8, null),
-  potion('strong_mana_potion', 'Strong Mana Potion', 'mana', 0.16, 50, ['paladin', 'sorcerer', 'druid']),
-  potion('great_mana_potion', 'Great Mana Potion', 'mana', 0.2, 80, MAGES),
-  // --- food (M17): regeneration while fed (food.js). Not auto-sold.
+  // --- potions: restore a random amount from min to max of HP or mana, as in
+  // Tibia global (was a % of the maximum until C3.1). Amounts, levels and
+  // vocations: [CANARY data/scripts/actions/items/potions.lua], same as
+  // [WIKI Potions] (15.40). The shop sells them (shop.js) and does not buy them back.
+  potion('health_potion', 'Health Potion', 'hp', 125, 175, 0, null),
+  potion('strong_health_potion', 'Strong Health Potion', 'hp', 250, 350, 50, KP),
+  potion('great_health_potion', 'Great Health Potion', 'hp', 425, 575, 80, K),
+  potion('mana_potion', 'Mana Potion', 'mana', 75, 125, 0, null),
+  potion('strong_mana_potion', 'Strong Mana Potion', 'mana', 115, 185, 50, null),
+  potion('great_mana_potion', 'Great Mana Potion', 'mana', 150, 250, 80, ['paladin', 'sorcerer', 'druid']),
+  // --- food (M17): regeneration while fed (food.js). Not auto-sold. Every id of
+  // FOODS is a food, also the ones the creature loot brings (C3.1, below).
   { id: 'cheese', name: 'Cheese', assetKey: 'item.cheese', kind: 'food', value: 2 },
   // --- coins (go straight into the gold count)
   loot('gold_coin', 'Gold Coin', 1, { kind: 'coin', coinValue: 1 }),
   loot('platinum_coin', 'Platinum Coin', 100, { kind: 'coin', coinValue: 100 }),
   // --- loot (sold in the M3 shop). Gems do not take bag space.
   { ...loot('worm', 'Worm', 5), assetKey: 'item.worm_bait' }, // M22.3: the real name (was Worm Bait)
-  loot('meat', 'Meat', 8),
-  loot('ham', 'Ham', 10),
+  { ...loot('meat', 'Meat', 8), kind: 'food' },
+  { ...loot('ham', 'Ham', 10), kind: 'food' },
   { ...loot('green_dragon_scale', 'Green Dragon Scale', 120), assetKey: 'item.dragon_scale' }, // M22.3 (was Dragon Scale)
   loot('spider_silk', 'Spider Silk', 200),
   loot('demon_horn', 'Demon Horn', 800),
@@ -140,7 +144,7 @@ const LIST = [
 
 // Items the real loot of the creatures brings (M22.4), made by tools/build-creatures.mjs
 // from the TibiaWiki (equipment with the same rules as above; prices: docs/ref/precos_loot.json).
-for (const it of LOOT_ITEMS) LIST.push({ ...it, generated: true, ...(it.kind === 'equipment' ? { forgeClass: CLASS_BY_ITEM_TIER[it.tier] } : {}) });
+for (const it of LOOT_ITEMS) LIST.push({ ...it, generated: true, ...(it.kind === 'equipment' ? { forgeClass: CLASS_BY_ITEM_TIER[it.tier] } : {}), ...(FOODS[it.id] ? { kind: 'food' } : {}) });
 
 export const ITEMS = Object.fromEntries(LIST.map((i) => [i.id, i]));
 

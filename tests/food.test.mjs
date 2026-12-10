@@ -157,3 +157,17 @@ test('save v16: potion slots become item slots and the character is not fed', ()
   const after = step(m, 100);
   assert.ok(after.hotbar.slots.some((e) => e?.id === 'cheese'), 'default bar rebuilt with the cheese');
 });
+
+test('C3.1: the foods the creatures drop, with the global time (Canary foods.lua x 12 s)', () => {
+  const S = 1000;
+  const want = { cherry: 12, cookie: 24, green_mushroom: 60, fish: 144, meat: 180, ham: 360, fire_mushroom: 432, dragon_ham: 720 };
+  for (const [id, sec] of Object.entries(want)) {
+    assert.deepEqual([F.FOODS[id].hp, F.FOODS[id].mana, F.FOODS[id].durationMs], [5, 5, sec * S], id);
+    assert.equal(ITEMS[id].kind, 'food', `${id} is eaten, not auto-sold`);
+    assert.ok(Object.values(MONSTERS).some((m) => m.loot.some((l) => l.id === id)), `${id} drops from a creature`);
+  }
+  let s = noAutoFood(char());
+  addItem(s, 'dragon_ham', 1);
+  s = useItem(s, 'dragon_ham');
+  assert.equal(fedMs(s), 720 * S);
+});

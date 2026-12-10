@@ -72,7 +72,7 @@ export function describeItem(id, tier = 0, state = null) {
   if (!it) return null;
   const lines = [typeLine(it)];
   if (it.kind === 'equipment') lines.push(...combatLines(it), ...needLines(it));
-  if (it.kind === 'potion') lines.push(`Recupera ${Math.round(it.healPct * 100)}% da ${it.restores === 'hp' ? 'vida' : 'mana'}`, ...needLines(it));
+  if (it.kind === 'potion') lines.push(`Recupera ${it.min} a ${it.max} de ${it.restores === 'hp' ? 'vida' : 'mana'}`, ...needLines(it));
   const f = FOODS[id];
   if (f) lines.push(`+${f.hp} vida, +${f.mana} mana a cada 2 s por ${mmss(f.durationMs)}`);
   if (it.kind === 'coin') lines.push(`Vale ${fmt(it.coinValue)} gold`);

@@ -13,8 +13,8 @@ export const REFILL_KIND_NAMES = { potion: 'Poções', rune: 'Runas', ammo: 'Mun
 export const REFILL_MAX = 200; // most of one item the list can ask for
 export const REFILL_ADD_QTY = 50; // quantity of an item added from the list of options (UI)
 export const DEFAULT_REFILL_QTY = 20; // the old 'refill' default
-// A new character: the first potions of the shop up to 20 (bought from level 8,
-// when it can drink them, as the hotkey bar did before M21.2).
+// A new character: the first potions of the shop up to 20 (no level needed
+// since C3.1, as in Tibia global).
 export const defaultRefillList = () => [{ id: 'health_potion', qty: DEFAULT_REFILL_QTY }, { id: 'mana_potion', qty: DEFAULT_REFILL_QTY }];
 
 // May this vocation use the item at all? (Items.potionProblem without the level.)

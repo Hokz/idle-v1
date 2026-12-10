@@ -1104,7 +1104,7 @@ const protText = (pr = {}) => Object.entries(pr).map(([k, n]) => `${ELEMENT_TEXT
 function statText(it) {
   const f = FOODS[it.id];
   if (f) return `comida · +${f.hp} vida, +${f.mana} mana a cada 2 s por ${mmss(f.durationMs)}`;
-  if (it.kind === 'potion') return `poção · ${it.restores === 'hp' ? 'vida' : 'mana'} +${Math.round(it.healPct * 100)}% · level ${it.level}`;
+  if (it.kind === 'potion') return `poção · ${it.restores === 'hp' ? 'vida' : 'mana'} +${it.min}-${it.max}${it.level ? ` · level ${it.level}` : ''}`;
   return [
     weaponText(it),
     it.armor ? `armadura ${it.armor}` : null,

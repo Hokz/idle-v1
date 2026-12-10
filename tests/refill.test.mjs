@@ -113,15 +113,12 @@ test('migration: settings.refill = n becomes the potions of the bar with qty n; 
   assert.deepEqual(listFromHotbar(old, 20).map((x) => x.id), bar);
 });
 
-test('a new character starts with health and mana potion up to 20, bought once it can drink them', () => {
+test('a new character starts with health and mana potion up to 20, bought from level 1 (no level in global)', () => {
   let s = createCharacter({ name: 'Novo', vocation: 'druid', level: 1, seed: 1 });
   assert.deepEqual(s.settings.refillList, [{ id: 'health_potion', qty: 20 }, { id: 'mana_potion', qty: 20 }]);
   assert.equal('refill' in s.settings, false);
   s.gold = 5000;
-  assert.equal(countOf(selectHunt(s, 'rats'), 'health_potion'), 0, 'level 1 cannot drink it yet');
-  const l8 = createCharacter({ name: 'Novo', vocation: 'druid', level: 8, seed: 1 });
-  l8.gold = 5000;
-  assert.equal(countOf(selectHunt(l8, 'rats'), 'health_potion'), 20);
+  assert.equal(countOf(selectHunt(s, 'rats'), 'health_potion'), 20);
 });
 
 test('UI: the Reabastecer section lists the items, the cost and the add tabs', () => {
