@@ -4662,6 +4662,24 @@
    },
    "visualStatus": "available"
   },
+  "ui.icon_echo_warden": {
+   "kind": "ui",
+   "name": "Icon Echo Warden",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "icon_echo_warden"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_empowered": {
+   "kind": "ui",
+   "name": "Icon Empowered",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "icon_empowered"
+   },
+   "visualStatus": "available"
+  },
   "tile.dirt_1": {
    "kind": "tile",
    "name": "Terra 1",

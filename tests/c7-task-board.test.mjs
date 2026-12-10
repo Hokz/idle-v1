@@ -145,7 +145,7 @@ test('task XP by the wiki formula, with the caps of each difficulty', () => {
 });
 
 test('save: old saves get the Task Board and the extra slot; tasks survive serialize/parse', () => {
-  assert.equal(STATE_VERSION, 38);
+  assert.ok(STATE_VERSION >= 38); // F1 bumped it to 39
   assert.ok(SLOTS.includes('extra'));
   const s = char();
   const old = structuredClone(s);

@@ -43,10 +43,11 @@ import { newWorld } from './world.js';
 import * as Boosted from './boosted.js';
 import * as Targeting from './targeting.js';
 import * as Corpses from '../data/corpses.js';
+import * as Echo from './echo.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 38;
+export const STATE_VERSION = 39;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -124,6 +125,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
     bossKills: {}, // bossId -> count
     world: newWorld(), // day of the world and its boosted creature, set by serverSave (C3)
+    echo: Echo.newEcho(), // Echo Raids (F1): area cooldowns, Wardens defeated, raid of the day
     bestiary: Hunting.newBestiary(), // kills per creature, stages, charm points (C1/C2)
     charms: Charms.newCharms(), // unlocked stages, the major and minor on each creature, echoes (C4/C5)
     session: newSession(),
@@ -163,7 +165,7 @@ function noteLoot(s, id, count) {
 function newSession() {
   // gold: earned (coins + sales); spent: potions drunk (at shop price) + equipment bought
   // loot: items looted this session, one entry per item, the newest first (Loot da sessão, M20.3)
-  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, rawXp: 0, lootValue: 0, dealt: {}, taken: {}, loot: [], ignored: { items: 0, value: 0 } };
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, rawXp: 0, lootValue: 0, echoRaids: 0, wardens: 0, dealt: {}, taken: {}, loot: [], ignored: { items: 0, value: 0 } };
   // ignored: what fell and was left in the corpse by the loot list (M23.3)
   // lootValue: gold + value of the items picked up; dealt/taken: { source: { element: damage } } (Hunt Analyser)
 }
@@ -626,6 +628,7 @@ function tick(s) {
       if (s.timerMs <= 0) endRun(s, s.settings.deathToLobby ? 'lobby' : 'restart');
       break;
     case 'walking':
+      echoTick(s);
       regen(s, voc);
       if (s.room.refill) { // an old save (M9) in the middle of a room: start it again, full
         enterMap(s, s.room.n);
@@ -643,11 +646,22 @@ function tick(s) {
       if (!shootFromRange(s, voc)) walk(s);
       break;
     case 'fighting':
+      if (echoTick(s)) break;
       creaturesTick(s, true);
       fight(s, voc);
       break;
   }
   if (s.ammoOut) ammoTrip(s);
+}
+
+// F1: raid creatures past their 10 minutes leave; the Warden's aura follows it.
+// Returns true when the creature being fought left (the fight ends).
+function echoTick(s) {
+  const r = Echo.tick(s);
+  if (r.vanished) log(s, 'info', r.vanished === 1 ? 'Um eco se desfaz no ar.' : `${r.vanished} ecos se desfazem no ar.`);
+  if (!r.lostTarget) return false;
+  s.phase = 'walking';
+  return true;
 }
 
 // --- Map (grid of SQM)
@@ -709,6 +723,28 @@ function populate(s) {
     banner(s, `Mini boss: ${name}!`);
   }
   Influence.onRoomPopulated(s); // influenced are born now; fiendish marks of this room take a creature
+  const raid = Echo.onRoomPopulated(s, (pos, n) => freeNear(s, pos, n)); // F1: the raid of the day
+  if (raid) echoWarn(s, raid);
+}
+
+// Up to n free SQM of the room, nearest to pos first (pos itself when free).
+function freeNear(s, pos, n) {
+  const G = geo(s); // E5: a hand-made map or the rooms by code
+  const spots = [];
+  for (let x = G.roomStart(s.room.n); x < G.doorX(s.room.n); x++) for (let y = 0; y < G.rows; y++) if (free(s, x, y)) spots.push([x, y]);
+  return spots.sort((a, b) => cheb(a[0], a[1], pos.x, pos.y) - cheb(b[0], b[1], pos.x, pos.y)).slice(0, n);
+}
+
+// An Echo Raid has just fired: console and banner (own text).
+function echoWarn(s, raid) {
+  const name = MONSTERS[raid.creatures[0]?.id ?? '']?.name ?? '';
+  if (raid.kind === 'warden') {
+    log(s, 'boss', `Um eco antigo de ${name} se ergue: um Echo Warden fortalece as criaturas ao redor!`);
+    banner(s, 'Echo Warden!');
+  } else {
+    log(s, 'info', `O ar treme com uma presença do passado: ecos de ${name} surgem por perto.`);
+    banner(s, 'Echo Raid!');
+  }
 }
 
 function newRoomCreature(s, m, n, x, y) {
@@ -1327,7 +1363,7 @@ function creatureCast(s, voc, c, m, at, d) {
     log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Dodge).`);
     return false;
   }
-  const k = (m.dmgFactor ?? 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c);
+  const k = (m.dmgFactor ?? 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c) * Echo.dmgFactor(c);
   const raw = Prey.damageDown(s, c.id, Math.round(tfx.factor * Combat.normal(s, Math.round(at.min * k), Math.round(at.max * k)))); // C6: prey defense
   const { dmg, block } = Combat.blockHit(s, raw, playerBlock(s), { defense: melee, armor: melee || el === 'physical', element: el, who: p });
   if (el === 'manadrain') {
@@ -1651,7 +1687,8 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
   (s.corpses ??= []).push(body); // its body stays on the floor
   if (isTarget) s.monster = null;
   else s.creatures = s.creatures.filter((c) => c !== dead);
-  roomKill(s, m);
+  if (!dead?.echoUntil) roomKill(s, m); // raid creatures are extra: the room's count stays
+  const ward = Echo.onWardenKilled(s, dead, m);
   if (isTarget) {
     const next = Targeting.pick(s, s.creatures); // by priority: a far one means walking to it
     if (next?.contact) engage(s, next);
@@ -1665,6 +1702,7 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
   for (const ev of events) if (ev.xp) { p.xp += ev.xp; s.session.xp += ev.xp; } // C7: task rewards
   const leveled = levelUp(s);
   for (const ev of events) {
+    if (ev.kind === 'echoTrigger') echoWarn(s, Echo.trigger(s, ev.id, body, (pos, n) => freeNear(s, pos, n)));
     if (ev.kind === 'bountyDone') log(s, 'level', `Bounty task de ${m.name} completa${ev.tier !== 'normal' ? ` (${ev.tier})` : ''}: ${ev.points} bounty points, 1 reroll token e ${thousands(ev.xp)} de experiência.`);
     if (ev.kind === 'weeklyKillDone') log(s, 'level', `Task semanal de ${m.name} completa: ${thousands(ev.xp)} de experiência.`);
     if (ev.kind === 'bestiaryStage') log(s, 'info', `Bestiary: você liberou novos detalhes de ${m.name} (estágio ${ev.stage}/3)${ev.charmPoints ? ` e recebeu ${ev.charmPoints} charm points` : ''}.`);
@@ -1672,6 +1710,7 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
   const boosted = !m.boss && Boosted.isBoosted(s, m.id); // C3: one more loot roll [CANARY ondroploot_boosted.lua]
   const preyLoot = m.boss ? 0 : Prey.extraLootRolls(s, m.id) + Tasks.extraLootRolls(s, m.id); // C6: a whole second table [WIKI Prey_System]; C7: talisman
   takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body);
+  if (ward) log(s, 'loot', `Echo Warden: ${ITEMS[ward.scroll].name} e ${ITEMS[ward.catalyst].name}${ward.charmPoints ? `; primeiro Warden de ${m.name}: ${ward.charmPoints} charm points` : ''}.`);
   const forged = Influence.onKill(s, dead, m);
   if (forged.dust || forged.slivers) {
     log(s, 'loot', `Forja: ${[forged.dust ? `${forged.dust} ${FORGE_NAMES.dust}` : null, forged.slivers ? `${forged.slivers}x ${FORGE_NAMES.sliver}` : null].filter(Boolean).join(', ')}.`);
@@ -1981,11 +2020,11 @@ export function mapView(state) {
   const me = at(pos.x, pos.y, state.move);
   const info = (c) => pick(creature(c.id), ['name', 'assetKey', 'boss']);
   const creatures = (state.creatures ?? []).map((c) => ({
-    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), stacks: c.stacks ?? 0, fiendish: Boolean(c.fiendish), fighting: c.uid === state.shotUid && state.phase === 'walking', attacking: Boolean(c.contact), locked: c.uid === state.targetUid,
+    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), stacks: c.stacks ?? 0, fiendish: Boolean(c.fiendish), warden: Boolean(c.warden), empowered: Boolean(c.empowered), fighting: c.uid === state.shotUid && state.phase === 'walking', attacking: Boolean(c.contact), locked: c.uid === state.targetUid,
     ...at(c.x, c.y, c.move), sqm: { x: c.x, y: c.y }, facing: c.facing ?? 'west', moving: Boolean(c.move),
   }));
   const m = state.monster;
-  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), elite: Boolean(m.elite), stacks: m.stacks ?? 0, fiendish: Boolean(m.fiendish), fighting: true, attacking: true, locked: m.uid === state.targetUid,
+  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), elite: Boolean(m.elite), stacks: m.stacks ?? 0, fiendish: Boolean(m.fiendish), warden: Boolean(m.warden), empowered: Boolean(m.empowered), fighting: true, attacking: true, locked: m.uid === state.targetUid,
     x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
   const corpses = (state.corpses ?? []).map((c) => ({ x: c.x, y: c.y, assetKey: Corpses.corpseKey(c.id, Corpses.corpseStage(state.timeMs - c.t)) }));
   return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, corpses, walking: state.phase === 'walking',

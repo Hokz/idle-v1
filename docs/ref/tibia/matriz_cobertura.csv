@@ -41,7 +41,7 @@ SYS-04.04,Pathfinding e movimento de criaturas,Criaturas e IA,parcial,src/map/pa
 SYS-04.05,"Spawn e respawn (tempo, raio, bloqueio por jogador)",Criaturas e IA,divergente,salas que recomeçam,F2,4,3,12,0.25,M,M29,SYS-08.01,
 SYS-04.06,"Influenced, fiendish e forja nas criaturas",Criaturas e IA,completo,src/engine/influence.js,F1,3,3,9,1,P,M29,SYS-05.07,
 SYS-04.07,Rare/elite spawns e mini bosses,Criaturas e IA,divergente,mini boss é regra própria [REGRA DO JOGO],F2,2,2,4,0.25,P,M29,SYS-04.05,
-SYS-04.08,Raids e invasões,Criaturas e IA,ausente,,F2,2,1,2,0,M,M34,SYS-08.03,
+SYS-04.08,Raids e invasões,Criaturas e IA,parcial,"src/engine/echo.js (Echo Raids e Echo Warden, F1; sem raids de mundo anunciadas)",F2,2,1,2,0.3,M,M34,SYS-08.03,
 SYS-04.09,"Hazard (hazard_primal, níveis de perigo)",Criaturas e IA,ausente,,F1,3,2,6,0,M,M33,SYS-04.01,
 SYS-05.01,"Slots de equipamento e regras de uso (level, vocação)",Itens e equipamento,parcial,items.js,F1,5,3,15,0.4,P,M27,,
 SYS-05.02,"Atributos de itens (attack, defense, armor, elementos, skill bonus, proteção %)",Itens e equipamento,divergente,"items.js (27 nomes falsos, M22.3)",F1,5,3,15,0.25,G,M27,,

@@ -39,6 +39,10 @@ function details(v, { sprite, itemName }) {
       el('small', {}, `${v.cls} · ${DIFF_NAMES[v.difficulty] ?? v.difficulty} · ${v.occurrence}`), stageMarks(v))),
     progress(v),
     el('small', {}, `Ao completar: ${v.charmPoints} charm points${v.completed ? ' (recebidos)' : ''}`),
+    // F1: one line per creature, like Animus Mastery
+    el('small', { class: `bst-warden${v.warden?.defeated ? ' on' : ''}`, name: 'bestiary-warden' }, v.warden?.defeated
+      ? `Echo Warden derrotado: ${v.warden.charmPoints} charm points recebidos`
+      : `Echo Warden ainda não derrotado (vale ${v.warden?.charmPoints ?? 0} charm points na primeira vez)`),
   ];
   if (v.stats) {
     rows.push(el('h4', {}, 'Características'), el('div', { class: 'bst-stats' },

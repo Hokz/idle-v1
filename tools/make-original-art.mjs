@@ -326,6 +326,8 @@ const CRYSTAL = {
   H: hex('#ADE6F3'), L: hex('#70D9EF'), M: hex('#40BACA'), D: hex('#1D8DA2'), // shine, light, mid, dark
   S: hex('#145460'), s: hex('#133B40'), // shadow
   R: hex('#E63226'), r: hex('#AC2F2C'), // exclamation light, dark
+  V: hex('#C98BFF'), v: hex('#7A35C2'), W: hex('#F4E9FF'), // Echo Warden (F1): violet echo
+  C: hex('#7FF2E6'), c: hex('#1E9C90'), // empowered creature (F1): cyan arrow
 };
 function rows11(rows) {
   const img = blank(11, 11);
@@ -359,6 +361,35 @@ const iconFiendish = () => rows11([
   '...oDo.oRro',
   '....oo.oooo',
   '...........',
+]);
+// Echo Warden (F1): an eye inside two echo rings, own art (no client icon exists
+// for it in the repository).
+const iconEchoWarden = () => rows11([
+  '...ooooo...',
+  '..ovvvvvo..',
+  '.ov.....vo.',
+  'ov.ooooo.vo',
+  'ov.oVWVo.vo',
+  'ov.oWvWo.vo',
+  'ov.oVWVo.vo',
+  'ov.ooooo.vo',
+  '.ov.....vo.',
+  '..ovvvvvo..',
+  '...ooooo...',
+]);
+// Empowered creature (F1): a cyan arrow pointing up.
+const iconEmpowered = () => rows11([
+  '.....o.....',
+  '....oCo....',
+  '...oCCco...',
+  '..oCCCcco..',
+  '.oCCCCccco.',
+  'oooCCcccooo',
+  '..oCCcco...',
+  '..oCCcco...',
+  '..oCCcco...',
+  '..oCCcco...',
+  '..ooooooo..',
 ]);
 
 // E2: ground with variation and borders. Three terrains, four 16x16 variants
@@ -431,7 +462,7 @@ for (const [name, img] of [
 writeFileSync(join(outDir, 'magic_blue.png'), encodePng(magicBlue()));
 sprites.magic_blue = { file: 'magic_blue.png', width: 16, height: 16, frames: 6, origin: { x: 0, y: 0 } };
 
-for (const [name, img] of [['icon_influenced', iconInfluenced()], ['icon_fiendish', iconFiendish()]]) {
+for (const [name, img] of [['icon_influenced', iconInfluenced()], ['icon_fiendish', iconFiendish()], ['icon_echo_warden', iconEchoWarden()], ['icon_empowered', iconEmpowered()]]) {
   writeFileSync(join(outDir, `${name}.png`), encodePng(img));
   sprites[name] = { file: `${name}.png`, width: 11, height: 11, frames: 1, origin: { x: 0, y: 0 } };
 }

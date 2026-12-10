@@ -754,6 +754,7 @@ function draw() {
     // what the loot list left in the corpses (M23.3)
     s.boostedXp ? el('small', { class: 'boosted-xp', name: 'analyser-boosted' }, `XP do boosted ×2: +${fmt(s.boostedXp)}`) : '', // C3
     ...snap.prey.slots.filter((x) => x.monsterId).map((x) => el('small', { class: 'prey-active', name: 'analyser-prey' }, `Prey: ${MONSTERS[x.monsterId].name} · ${x.bonusName} +${x.percent}% · ${clockHM(x.msLeft)}`)), // C6
+    s.echoRaids || s.wardens ? el('small', { class: 'echo', name: 'analyser-echo' }, `Echo Raids: ${fmt(s.echoRaids ?? 0)} · Wardens mortos: ${fmt(s.wardens ?? 0)}`) : '', // F1
     s.ignored?.items ? el('small', { class: 'ignored', name: 'analyser-ignored' }, `ignorado: ${fmt(s.ignored.items)} ${s.ignored.items === 1 ? 'item' : 'itens'}, valor ${fmt(s.ignored.value)}`) : '',
     damageBlock('dealt', 'Dano causado', s.damage?.dealt), damageBlock('taken', 'Dano recebido', s.damage?.taken));
   drawTab(false, vw);

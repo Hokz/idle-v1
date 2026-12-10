@@ -145,6 +145,13 @@ const LIST = [
   // --- forge resources (M10): no bag slot, not sold
   { id: SLIVER_ID, name: FORGE_NAMES.sliver, assetKey: 'item.small_diamond', kind: 'forge', value: 0, free: true },
   { id: CORE_ID, name: FORGE_NAMES.core, assetKey: 'item.small_ruby', kind: 'forge', value: 0, free: true },
+  // --- Echo Warden rewards (F1) [WIKI Echo_Warden]: no bag slot, no use yet (imbuements
+  // and weapon proficiency are not in the game). NPC price [DESCONHECIDO]: the wiki says
+  // "Negotiable" (player market only), so value 0. Art: stand-in sprites until own art.
+  { id: 'basic_imbuement_scroll', name: 'Basic Imbuement Scroll', assetKey: 'item.spider_silk', kind: 'echo', value: 0, free: true },
+  { id: 'lesser_proficiency_catalyst', name: 'Lesser Proficiency Catalyst', assetKey: 'item.small_emerald', kind: 'echo', tibiaId: 54266, value: 0, free: true }, // [WIKI]
+  { id: 'proficiency_catalyst', name: 'Proficiency Catalyst', assetKey: 'item.small_diamond', kind: 'echo', tibiaId: 51588, value: 0, free: true }, // [WIKI]
+  { id: 'greater_proficiency_catalyst', name: 'Greater Proficiency Catalyst', assetKey: 'item.small_ruby', kind: 'echo', tibiaId: 51589, value: 0, free: true }, // [WIKI]
   // --- quivers (Q1): worn in the 'ammo' slot, hold the arrows and bolts.
   // quiverSlots = containersize [CANARY items.xml]; each slot holds a stack of
   // AMMO_STACK, so the plain quiver holds 600. Level and vocation [CANARY items.xml],

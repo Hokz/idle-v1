@@ -24,6 +24,11 @@ export function creatureLabel(c) {
   return c.boss ? `Chefe ${c.name}` : c.name;
 }
 const FIENDISH_COLOR = '#ff8a1f'; // orange glow on the name of a fiendish creature (M10.2)
+// Echo Raids (F1): "Echo Warden" and "Empowered Creature" have names of their own
+// look [WIKI Echo_Warden]; the colours are ours, a glow like the fiendish one.
+export const WARDEN_COLOR = '#b05cff'; // violet glow on the name of an Echo Warden
+export const EMPOWERED_COLOR = '#3fe0d0'; // cyan glow on a creature the Warden empowers
+const glowOf = ({ fiendish, warden, empowered }) => (fiendish ? FIENDISH_COLOR : warden ? WARDEN_COLOR : empowered ? EMPOWERED_COLOR : null);
 // Forge markers (D2), as the client draws them [OTCLIENT src/client/creature.cpp]:
 // a static 11x11 icon at backgroundRect.x + 15.5 + 12, backgroundRect.y + 5,
 // where backgroundRect is the health bar (so: its right edge, 5 px down); the
@@ -34,10 +39,13 @@ export const FORGE_COUNT_GAP = 2; // [OTCLIENT src/client/creature.cpp] number 2
 export const FORGE_COUNT_COLOR = '#ffffff'; // [OTCLIENT src/client/creature.cpp] white
 
 // Which forge marker a creature shows, and where, for a health bar whose
-// top-right corner is (barRight, barTop). null when it has none.
+// top-right corner is (barRight, barTop). null when it has none. An Echo Warden
+// or an empowered creature (F1) gets its own icon in the same place (the forge
+// one wins on a creature that has both).
 export function forgeMarker(c, barRight, barTop) {
-  if (!c.fiendish && !c.stacks) return null;
+  if (!c.fiendish && !c.stacks && !c.warden && !c.empowered) return null;
   const x = barRight, y = barTop + FORGE_ICON_DY;
+  if (!c.fiendish && !c.stacks) return { key: c.warden ? 'ui.icon_echo_warden' : 'ui.icon_empowered', x, y, count: null, countX: x + FORGE_ICON_PX + FORGE_COUNT_GAP };
   return {
     key: c.fiendish ? 'ui.icon_fiendish' : 'ui.icon_influenced',
     x, y,
@@ -58,7 +66,8 @@ export function forgeBadgeEl(cat, c) {
   const m = forgeMarker(c, 0, 0);
   if (!m) return null;
   const r = resolve(cat, m.key);
-  return el('span', { class: 'forge-mark', title: c.fiendish ? 'Fiendish' : `Influenciada: ${c.stacks}` },
+  const title = c.fiendish ? 'Fiendish' : c.stacks ? `Influenciada: ${c.stacks}` : c.warden ? 'Echo Warden' : 'Fortalecida pelo Echo Warden';
+  return el('span', { class: 'forge-mark', title },
     r.status === 'ok' ? el('img', { src: imageUrl(cat, r).href, width: FORGE_ICON_PX, height: FORGE_ICON_PX, alt: '' }) : null,
     m.count ? el('b', {}, m.count) : null);
 }
@@ -184,14 +193,15 @@ export function createMapView(cat) {
     if (m.count) font.draw(ctx, m.count, m.countX, m.y, FORGE_COUNT_COLOR);
   }
 
-  function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false, stacks = 0, fiendish = false } = {}) {
+  function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false, stacks = 0, fiendish = false, warden = false, empowered = false } = {}) {
     const color = hpFrac > 0.6 ? '#3fd13f' : hpFrac > 0.3 ? '#e8d33a' : hpFrac > 0.1 ? '#e8742a' : '#d13030';
     const nameColor = boss ? '#ff6b6b' : elite ? MINIBOSS_COLOR : you ? '#3fd13f' : color;
     // the client's font for names too (M24.2), just above the health bar
     const tw = font.measure(ctx, text);
-    if (fiendish) {
+    const glow = glowOf({ fiendish, warden, empowered });
+    if (glow) {
       ctx.save();
-      ctx.shadowColor = FIENDISH_COLOR;
+      ctx.shadowColor = glow;
       ctx.shadowBlur = 6;
       font.draw(ctx, text, cx - tw / 2, top - 20, nameColor);
       ctx.restore();
@@ -202,7 +212,7 @@ export function createMapView(cat) {
     ctx.fillRect(cx - 14, top - 5, 28, 4);
     ctx.fillStyle = color;
     ctx.fillRect(cx - 13, top - 4, Math.max(0, Math.round(26 * hpFrac)), 2);
-    const m = forgeMarker({ stacks, fiendish }, cx + 14, top - 5);
+    const m = forgeMarker({ stacks, fiendish, warden, empowered }, cx + 14, top - 5);
     if (m) marker(m);
   }
 
@@ -311,7 +321,7 @@ export function createMapView(cat) {
         // mini boss (M24.3): normal size and anchor, only the pink outline and pink name
         sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim, outline: t.c.elite ? MINIBOSS_COLOR : null });
         const name = creatureLabel(t.c);
-        labels.push((f) => label(name, t.c.hp / t.c.maxHp, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish }));
+        labels.push((f) => label(name, t.c.hp / t.c.maxHp, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish, warden: t.c.warden, empowered: t.c.empowered }));
       } else {
         sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim, outfit: player.outfit });
         labels.push((f) => label(player.name, player.hpFrac, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { you: true }));

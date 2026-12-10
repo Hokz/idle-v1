@@ -171,6 +171,26 @@
     "y": 0
    }
   },
+  "icon_echo_warden": {
+   "file": "icon_echo_warden.png",
+   "width": 11,
+   "height": 11,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "icon_empowered": {
+   "file": "icon_empowered.png",
+   "width": 11,
+   "height": 11,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
   "dirt_1": {
    "file": "dirt_1.png",
    "width": 16,

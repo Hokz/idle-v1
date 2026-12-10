@@ -3,6 +3,7 @@
 //   stages and charm points  [WIKI Bestiary/Difficulties] (src/data/bestiary.js, generated)
 //   what each stage shows    [WIKI Cyclopedia#Bestiary]
 //   loot rarity by chance    [WIKI Loot]
+import { WARDEN_CHARM_POINTS } from '../data/echo.js';
 import { BESTIARY, BESTIARY_GLOBAL } from '../data/bestiary.js';
 import { MONSTERS } from '../data/monsters.js';
 import { HUNTS } from '../data/hunts.js';
@@ -55,6 +56,8 @@ export function bestiaryView(state, id) {
   const v = {
     id, known: true, name: e.name, cls: e.cls, difficulty: e.difficulty, occurrence: e.occurrence,
     kills, stage, stages: e.stages, next: e.stages[stage] ?? null, charmPoints: e.charmPoints, completed: Boolean(b.completed?.[id]),
+    // F1: has its Echo Warden fallen? like Animus Mastery [WIKI Echo_Warden]
+    warden: { defeated: Boolean(state.echo?.wardensKilled?.[id]), charmPoints: WARDEN_CHARM_POINTS[e.difficulty] ?? 0 },
   };
   if (stage < 1) return v;
   const m = MONSTERS[id];

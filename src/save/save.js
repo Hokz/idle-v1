@@ -14,6 +14,7 @@ import { normalizeLayout } from '../data/layout.js';
 import { newLobby } from '../engine/lobby.js';
 import { newBestiary } from '../engine/hunting.js';
 import { newWorld } from '../engine/world.js';
+import { newEcho } from '../engine/echo.js';
 import { ITEMS, AMMO_STACK } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar, refreshDefault } from '../engine/hotbar.js';
@@ -324,6 +325,8 @@ const MIGRATIONS = {
     if (s.equipmentTier) s.equipmentTier.extra ??= 0;
     if (s.equipmentUid) s.equipmentUid.extra ??= null;
   },
+  // F1: Echo Raids start empty (no raid of the day until the next server save).
+  38: (s) => { s.echo = newEcho(); },
 };
 
 export function migrate(state, ids = {}) {
