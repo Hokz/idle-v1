@@ -33,7 +33,8 @@ function progress(v) {
 }
 
 function details(v, { sprite, itemName }) {
-  if (!v.known) return el('div', { class: 'bst-detail' }, el('p', { class: 'note' }, 'Criatura desconhecida. Mate uma para abrir esta página.'));
+  if (!v.known) return el('div', { class: 'bst-detail' }, el('p', { class: 'note' }, 'Criatura desconhecida. Mate uma para abrir esta página.'),
+    v.animus ? el('small', { class: 'bst-animus on', name: 'bestiary-animus' }, 'Animus Mastery: dominada') : null);
   const rows = [
     el('div', { class: 'bst-head' }, creatureIcon(sprite, v, 3), el('div', {}, el('b', {}, v.name),
       el('small', {}, `${v.cls} · ${DIFF_NAMES[v.difficulty] ?? v.difficulty} · ${v.occurrence}`), stageMarks(v))),
@@ -43,6 +44,8 @@ function details(v, { sprite, itemName }) {
     el('small', { class: `bst-warden${v.warden?.defeated ? ' on' : ''}`, name: 'bestiary-warden' }, v.warden?.defeated
       ? `Echo Warden derrotado: ${v.warden.charmPoints} charm points recebidos`
       : `Echo Warden ainda não derrotado (vale ${v.warden?.charmPoints ?? 0} charm points na primeira vez)`),
+    // C9: Animus Mastery, beside the Warden line [WIKI Animus_Mastery#Display]
+    el('small', { class: `bst-animus${v.animus ? ' on' : ''}`, name: 'bestiary-animus' }, v.animus ? 'Animus Mastery: dominada (+XP contra ela)' : 'Animus Mastery: ainda não (vença o Soulpit desta criatura)'),
   ];
   if (v.stats) {
     rows.push(el('h4', {}, 'Características'), el('div', { class: 'bst-stats' },

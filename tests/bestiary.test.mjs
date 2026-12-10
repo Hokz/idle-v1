@@ -51,7 +51,7 @@ test('the console tells when a stage opens', () => {
 
 test('bestiaryView: stage 1 hides modifiers and uncommon loot; stage 3 shows rare, very rare only once looted', () => {
   const s = char();
-  assert.deepEqual(bestiaryView(s, 'dragon'), { id: 'dragon', known: false, kills: 0, stage: 0, cls: 'Dragon' });
+  assert.deepEqual(bestiaryView(s, 'dragon'), { id: 'dragon', known: false, kills: 0, stage: 0, cls: 'Dragon', animus: false });
   killN(s, 'dragon', 50);
   let v = bestiaryView(s, 'dragon');
   assert.equal(v.stage, 1);

@@ -127,6 +127,9 @@ export const COMMANDS = {
   bountyTake: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Tasks.takeBounty(n, String(a.difficulty ?? ''))); }) },
   bountyReroll: { cap: 'play', run: (s) => change(s, (n) => { engineCall(() => Tasks.rerollBounty(n)); }) },
   deliverTask: { cap: 'play', where: 'lobby', whereError: 'Entregue no lobby.', run: (s, a) => ({ state: engineCall(() => E.deliverTask(s, a.i)) }) },
+  // Soulpit (C9): start from the lobby with a core; Exalted Core on a core
+  soulpitStart: { cap: 'play', where: 'lobby', whereError: 'O Soulpit começa no lobby.', run: (s, a) => ({ state: engineCall(() => E.startSoulpit(s, String(a.coreId ?? ''))) }) },
+  soulCoreExalt: { cap: 'play', run: (s, a) => ({ state: engineCall(() => E.exaltSoulCore(s, String(a.coreId ?? ''))) }) },
   talismanUpgrade: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Tasks.upgradeTalisman(n, String(a.kind ?? ''))); }) },
   charmRemove: { cap: 'play', run: (s, a) => change(s, (n) => { engineCall(() => Charms.remove(n, String(a.monsterId ?? ''), a.tier === 'minor' ? 'minor' : 'major')); }) },
   // read-only previews with parameters (cost and chance of a forge action)

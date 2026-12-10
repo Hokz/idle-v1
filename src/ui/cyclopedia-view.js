@@ -28,6 +28,7 @@ export const CYCLOPEDIA_TABS = [
   { id: 'houses', name: 'Casas', backlog: true }, // out of scope
   { id: 'character', name: 'Personagem' },
   { id: 'bosstiary', name: 'Bosstiary' }, // C8
+  { id: 'soulpit', name: 'Soulpit' }, // C9: next to the Bosstiary (the client has it apart; here with the hunting tabs)
   { id: 'magic', name: 'Arquivo Mágico' },
 ];
 export const cyclopediaTabs = () => CYCLOPEDIA_TABS.filter((t) => !t.backlog);

@@ -1323,6 +1323,23 @@
     "rulesSource": null
    }
   },
+  "item.soul_core": {
+   "kind": "item",
+   "name": "Soul Core",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "soul_core"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
   "item.small_ruby": {
    "kind": "item",
    "name": "Small Ruby",

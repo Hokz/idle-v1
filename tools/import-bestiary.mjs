@@ -56,12 +56,22 @@ export async function buildBestiary() {
     }
     entries[m.id] = { id: m.id, name: m.name, raceId: c.race_id, cls: c.bestiaryclass, difficulty: c.bestiarylevel, occurrence: c.occurrence, stages, charmPoints, source };
   }
+  // C9: one Soul Core per species of the bestiary [WIKI Soul_Core]; its client id from
+  // Canary's items.xml (docs/ref/canary_soul_cores.json), null when Canary has none.
+  const coreIds = read('docs/ref/canary_soul_cores.json').soulCores;
+  const cores = Object.values(entries).map((e) => ({ id: `soul_core_${e.id}`, name: `${e.name} Soul Core`, species: e.id, tibiaId: coreIds[`${e.name.toLowerCase()} soul core`] ?? null }));
+  for (const c of cores) if (!c.tibiaId) warnings.push(`${c.name}: sem id no items.xml do Canary`);
   const global = { total: inGlobal.length, classes: Object.fromEntries(Object.entries(classes).sort(([a], [b]) => a.localeCompare(b))) };
   const text = `// GERADO por tools/import-bestiary.mjs — não editar
 // Fonte: [WIKI Bestiary/Difficulties] docs/ref/tibia/dados/bestiary_dificuldades.json e
 // docs/ref/tibia_creatures.json (bestiaryclass, bestiarylevel, occurrence, race_id).
 export const BESTIARY = {
 ${Object.values(entries).map((e) => ` ${e.id}: ${JSON.stringify(e)},`).join('\n')}
+};
+
+// Soul Cores (C9) [WIKI Soul_Core]: one per species; tibiaId [CANARY data/items/items.xml]
+export const SOUL_CORES = {
+${cores.map((c) => ` ${c.species}: ${JSON.stringify(c)},`).join('\n')}
 };
 
 // Tibia global (15.40): creatures in the bestiary and how many per class [WIKI]

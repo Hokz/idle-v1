@@ -13,7 +13,7 @@ SYS-01.11,"Blessings (regulares, twist of fate, inquisition) e amulet of loss",P
 SYS-01.12,"Wheel of Destiny (pontos, slices, gems, revelações)",Personagem e progressão,ausente,,F1,5,3,15,0,XG,M33,SYS-01.02 SYS-03.01,
 SYS-01.13,"Vocation Adjustments 15.25 (base power, remoção dos modos)",Personagem e progressão,divergente,modos ainda no Canary main,F2,5,3,15,0.25,G,M28,SYS-02.01 SYS-03.01,
 SYS-01.14,Weapon proficiency,Personagem e progressão,parcial,combat.js (gancho sem dados),F1,4,3,12,0.4,G,M33,SYS-01.04 SYS-05.01,
-SYS-01.15,Animus mastery,Personagem e progressão,ausente,,F1,3,2,6,0,M,M33,SYS-04.06,
+SYS-01.15,Animus mastery,Personagem e progressão,completo,"src/engine/soulpit.js animusFor + experience.js parts.animus (C9)",F1,3,2,6,1,M,M33,SYS-04.06,
 SYS-01.16,"Premium, loyalty e VIP (efeitos de jogo)",Personagem e progressão,ausente,flags *_TEST,F3,3,3,9,0,P,M36,,
 SYS-02.01,"Ataque melee (fórmula, attack factor, modos)",Combate,divergente,combat.js (reescrita no M23.1),F1,5,3,15,0.25,M,M27,SYS-01.04 SYS-05.02,OR-022 OR-023 OR-024 OR-025 OR-026 OR-027 OR-057
 SYS-02.02,"Ataque à distância (hit chance, munição, alcance, LOS)",Combate,divergente,combat.js (LOS ignorada),F1,5,3,15,0.25,M,M27,SYS-01.04 SYS-05.02,OR-048
@@ -75,7 +75,7 @@ SYS-07.04,"Prey (slots, bônus, reroll, wildcards)","Sistemas de caça (bestiary
 SYS-07.05,"Hunting tasks, weekly tasks e task board","Sistemas de caça (bestiary, prey, tasks)",parcial,"src/engine/tasks.js (C7): bounty 4 dificuldades e tiers, weekly 6+6 na segunda, entrega no lobby; sem Soulseals nem loja",F1,3,3,9,0.7,M,M32,SYS-07.01,
 SYS-07.06,Bounty,"Sistemas de caça (bestiary, prey, tasks)",parcial,"src/engine/tasks.js (C7): bounty points, reroll, Bounty Talisman no slot extra (dano, loot, bestiary; leech sem efeito)",F2,3,2,6,0.7,M,M32,SYS-07.05,
 SYS-07.07,Boosted creature e boosted boss,"Sistemas de caça (bestiary, prey, tasks)",parcial,"src/engine/boosted.js (C3) + boosted boss em src/engine/bosstiary.js (C8); respawn x2 vira peso x2 na sala; regra de eventos no BACKLOG",F1,3,3,9,0.9,P,M32,SYS-04.01,
-SYS-07.08,Soulpit e soul cores,"Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,2,2,4,0,M,M33,SYS-07.01 SYS-01.15,
+SYS-07.08,Soulpit e soul cores,"Sistemas de caça (bestiary, prey, tasks)",parcial,"src/engine/soulpit.js, src/data/soulpit.js (C9): 4 ondas, Enrage e Overpower, Exalted Core; sem Oppressor, Soul Prism nem fusão de cores",F1,2,2,4,0.8,M,M33,SYS-07.01 SYS-01.15,
 SYS-07.09,"Hunt Analyser, Loot/Supply/Impact Analysers","Sistemas de caça (bestiary, prey, tasks)",parcial,game.js,F1,4,3,12,0.4,P,M31,SYS-06.01,
 SYS-08.01,"Mapa (tiles, andares, LOS, áreas de proteção)",Mundo e navegação,divergente,salas 2D sem andares,F2,4,3,12,0.25,XG,M29,,
 SYS-08.02,"Movimento do jogador (velocidade, diagonal, walk delay)",Mundo e navegação,parcial,lobby andável,F1,3,3,9,0.4,M,M29,SYS-01.05 SYS-08.01,OR-028

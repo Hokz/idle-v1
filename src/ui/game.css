@@ -647,3 +647,11 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .bss-stage i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #c9b35b; }
 .bss-stage.on i { background: #c9b35b; }
 .bss-stage.on small { color: #e8d48a; }
+
+/* Soulpit (C9) */
+.soulpit-cores { display: grid; gap: 4px; overflow: auto; max-height: 380px; }
+.soulpit-core { grid-template-columns: 36px 1fr auto auto; align-items: center; gap: 8px; }
+.soulpit-core > div { display: grid; line-height: 1.15; }
+.soulpit-run { border-color: #c98bff; }
+.bst-animus { color: var(--muted); }
+.bst-animus.on { color: #c98bff; }

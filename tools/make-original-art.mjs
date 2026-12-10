@@ -462,6 +462,34 @@ for (const [name, img] of [
 writeFileSync(join(outDir, 'magic_blue.png'), encodePng(magicBlue()));
 sprites.magic_blue = { file: 'magic_blue.png', width: 16, height: 16, frames: 6, origin: { x: 0, y: 0 } };
 
+// Soul Core (C9): a violet orb with a pale soul curling inside, own art 16x16
+// (the client sprite comes only through local-sprites/, by its tibiaId).
+function soulCore() {
+  const img = blank(16, 16);
+  const P = { o: hex('#000000'), V: hex('#C98BFF'), v: hex('#7A35C2'), d: hex('#4A1F7A'), W: hex('#F4E9FF') };
+  [
+    '................',
+    '.....oooooo.....',
+    '....ovVVVVvo....',
+    '...ovVVWWVVvo...',
+    '..ovVVWvvWVVvo..',
+    '..oVVWvVVvWVvo..',
+    '..oVVWvVWvVVvo..',
+    '..oVVVWWvVVvdo..',
+    '..ovVVVVWVVvdo..',
+    '..ovvVVVVVvvdo..',
+    '...ovvvvvvvddo..',
+    '....oddddddoo...',
+    '.....oooooo.....',
+    '......o..o......',
+    '.....oo..oo.....',
+    '................',
+  ].forEach((row, y) => [...row].forEach((ch, x) => { if (P[ch]) set(img, x, y, P[ch]); }));
+  return img;
+}
+writeFileSync(join(outDir, 'soul_core.png'), encodePng(soulCore()));
+sprites.soul_core = { file: 'soul_core.png', width: 16, height: 16, frames: 1, origin: { x: 0, y: 0 } };
+
 for (const [name, img] of [['icon_influenced', iconInfluenced()], ['icon_fiendish', iconFiendish()], ['icon_echo_warden', iconEchoWarden()], ['icon_empowered', iconEmpowered()]]) {
   writeFileSync(join(outDir, `${name}.png`), encodePng(img));
   sprites[name] = { file: `${name}.png`, width: 11, height: 11, frames: 1, origin: { x: 0, y: 0 } };

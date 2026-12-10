@@ -9,6 +9,7 @@ import { ITEMS } from '../data/items.js';
 import { nextFloat, pickWeighted } from './rng.js';
 import * as Items from './items.js';
 import { addDust } from './forge.js';
+import { SOULPIT_BOSS_XP, SOULPIT_WAVE_XP } from '../data/soulpit.js';
 
 // The numbers in use: read live from src/data/forge.js on every access (so an
 // edit of those values at run time is seen at once). Tests lay test values over
@@ -45,14 +46,19 @@ const isNormal = (c) => !c.stacks && !c.fiendish;
 export function bonusOf(c) {
   if (!c) return null;
   if (c.fiendish) return C.STACKS.fiendish;
-  return c.stacks ? C.STACKS[c.stacks] : null;
+  if (!c.stacks) return null;
+  return C.STACKS[c.stacks] ?? stackFormula(c.stacks);
 }
+// Stacks beyond the table (Soulpit, C9: 15 and 40) [CANARY monster.cpp applyStacks hp +(15n+35)%,
+// getAttackMultiplier 1.35 + 0.1(n-1), getLostExperience (n+10)/10]; it gives the table's 1-5 and 15 (fiendish) too.
+const stackFormula = (n) => ({ hp: (15 * n + 35) / 100, dmg: 0.35 + 0.1 * (n - 1), xp: n / 10 });
 
 export const hpFactor = (c) => 1 + (bonusOf(c)?.hp ?? 0);
 export const dmgFactor = (c) => 1 + (bonusOf(c)?.dmg ?? 0);
 // XP: the stack table; during Exaltation Overload, OVERLOAD.xpPerStack per stack
 // (a fiendish counts as FIENDISH_STACKS).
 export function xpFactor(c) {
+  if (c?.soulpit) return c.soulpitBoss ? SOULPIT_BOSS_XP : SOULPIT_WAVE_XP; // C9 [WIKI Soulpit] [CANARY monster.cpp]
   if (!bonusOf(c)) return 1;
   if (!C.EXALTATION_OVERLOAD_ACTIVE) return 1 + bonusOf(c).xp;
   return 1 + C.OVERLOAD.xpPerStack * (c.fiendish ? C.FIENDISH_STACKS : c.stacks);

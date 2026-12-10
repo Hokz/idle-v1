@@ -37,6 +37,7 @@ import { hotkeyEditorView } from './hotkey-editor.js';
 import { bestiaryWindowView } from './bestiary-view.js';
 import { cyclopediaView, magicArchiveView } from './cyclopedia-view.js';
 import { bosstiaryTabView } from './bosstiary-view.js';
+import { soulpitView } from './soulpit-view.js';
 import { charmsTabView } from './charms-view.js';
 import { preyWindowView, clockHM } from './prey-view.js';
 import { taskBoardView } from './tasks-view.js';
@@ -820,8 +821,9 @@ function drawOne(force, vw) {
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
   else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
   else if (tab === 'bestiary') key = `y${JSON.stringify([state.bestiary, ui.bestiaryView])}`;
-  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'charms' ? [ui.charmsView, snap.charms, state.gold] : null, ui.cyclo.tab === 'bosstiary' ? snap.bosstiary : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
+  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'charms' ? [ui.charmsView, snap.charms, state.gold] : null, ui.cyclo.tab === 'bosstiary' ? snap.bosstiary : null, ui.cyclo.tab === 'soulpit' ? snap.soulpit : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
   else if (tab === 'tasks') key = `q${JSON.stringify([snap.tasks, ui.taskView])}`;
+  else if (tab === 'soulpit') key = `sp${JSON.stringify([snap.soulpit, Math.ceil((snap.soulpit.run?.timeLeftMs ?? 0) / 1000)])}`;
   else if (tab === 'prey') key = `p${JSON.stringify([snap.prey.slots.map((x) => [x.list, x.monsterId, x.bonus, x.value, Math.ceil(x.msLeft / 60000), x.freeReroll]), state.gold >= snap.prey.rerollPrice])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
@@ -855,6 +857,7 @@ function drawOne(force, vw) {
     show(...cyclopediaView({ view: ui.cyclo, icon: cyclopediaIcon, redraw: () => drawTab(true), pane: (id) => (
       id === 'bestiary' ? bestiaryWindowView({ data: snap.bestiary, sprite: spriteCanvas, itemName, view: (ui.bestiaryView ??= {}), redraw: () => drawTab(true) })
         : id === 'bosstiary' ? bosstiaryTabView({ data: snap.bosstiary, sprite: spriteCanvas })
+        : id === 'soulpit' ? soulpitView({ data: snap.soulpit, sprite: spriteCanvas, act })
         : id === 'charms' ? charmsTabView({ data: snap.charms, names: Object.fromEntries(Object.entries(MONSTERS).map(([k, m]) => [k, m.name])), act, view: (ui.charmsView ??= {}), redraw: () => drawTab(true) })
         : id === 'character' ? skillsNodes(vw)
           : magicArchiveView({ view: (ui.magicView ??= {}), me: { vocation: state.player.vocation, level: state.player.level }, mine: snap.spells, slots: state.hotbar?.slots ?? [], keys: HOTBAR_KEYS, icon: spellIconUrl, act, openHotkeys: () => changeLayout((l) => openWindow(l, 'hotkeys')), close: () => changeLayout((l) => closeWindow(l, 'cyclopedia')), redraw: () => drawTab(true) })) }));
@@ -872,6 +875,8 @@ function drawOne(force, vw) {
     drawHotkeys();
   } else if (tab === 'tasks') {
     show(...taskBoardView({ data: snap.tasks, act, view: (ui.taskView ??= {}), redraw: () => drawTab(true) }));
+  } else if (tab === 'soulpit') {
+    show(...soulpitView({ data: snap.soulpit, sprite: spriteCanvas, act }));
   } else if (tab === 'prey') {
     show(...preyWindowView({ data: snap.prey, sprite: spriteCanvas, act, gold: state.gold }));
   } else if (tab === 'bestiary') {
@@ -901,6 +906,7 @@ function skillsNodes(vw) {
 function cyclopediaIcon(id) {
   if (id === 'magic') return el('img', { src: spellIconUrl('fire_wave'), alt: '', width: 24, height: 24 });
   if (id === 'charms') return el('span', { class: 'cy-glyph', 'aria-hidden': 'true' }, '✦');
+  if (id === 'soulpit') return Object.assign(spriteCanvas('item.soul_core', 1.5), { className: 'sprite' });
   if (id === 'bosstiary') return Object.assign(spriteCanvas('boss.rat_king', 1.5), { className: 'sprite' });
   const key = id === 'bestiary' ? 'creature.rat' : VOCATIONS[state.player.vocation]?.assetKey;
   return Object.assign(spriteCanvas(key, 1.5), { className: 'sprite' });

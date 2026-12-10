@@ -465,3 +465,30 @@ defineTuning({
   get: () => ({ BOSSTIARY_ARCHFOE_TIER, BOSSTIARY_NEMESIS_TIER, BOOSTED_BOSS_COOLDOWN_DAYS }),
   set: (v) => { ({ BOSSTIARY_ARCHFOE_TIER, BOSSTIARY_NEMESIS_TIER, BOOSTED_BOSS_COOLDOWN_DAYS } = v); },
 });
+
+// --- Soulpit (C9) ------------------------------------------------------------------
+// Numbers the wiki does not publish (BACKLOG.md); the published ones are in src/data/soulpit.js.
+export let SOUL_CORE_CHANCE = 0.005; // [DESCONHECIDO] chance of a core per kill of a bestiary creature
+export let SOUL_CORE_FIENDISH_CHANCE = 0.15; // [WIKI Soul_Core] "approximately 15% to 20%" per fiendish kill
+export let SOULPIT_RESILIENCE_START = 3; // [DESCONHECIDO] damage taken divided by this when the creature appears...
+export let SOULPIT_RESILIENCE_MS = 30000; // [DESCONHECIDO] ...falling linearly to normal in this time
+export let SOULPIT_ENRAGE_DAMAGE = 0.5; // [DESCONHECIDO] Enrage: damage up to +50% as HP falls to 0 (Canary has only the resilience)
+export let SOULPIT_OVERPOWER_CRIT_CHANCE = 0.5; // [CANARY soulpit.lua overpowerSoulPit.criticalChance 50]
+export let SOULPIT_OVERPOWER_CRIT_DAMAGE = 0.25; // [CANARY soulpit.lua overpowerSoulPit.criticalDamage 25]
+export let SOULPIT_LARGE_OBELISK_RUNS = 758; // [WIKI Soulpit] wins for the Large Obelisk; the prize itself is BACKLOG
+defineTuning({
+  id: 'soulpit',
+  title: 'Soulpit (C9)',
+  fields: {
+    SOUL_CORE_CHANCE: { label: 'Chance de Soul Core por kill (criatura comum)', unit: '%', min: 0, max: 1, step: 0.001 },
+    SOUL_CORE_FIENDISH_CHANCE: { label: 'Chance de Soul Core por kill de fiendish', unit: '%', min: 0, max: 1, step: 0.01 },
+    SOULPIT_RESILIENCE_START: { label: 'Resiliência inicial (dano recebido dividido por)', unit: 'x', min: 1, max: 20, step: 0.5 },
+    SOULPIT_RESILIENCE_MS: { label: 'Tempo até a resiliência voltar ao normal', unit: 'ms', min: 0, max: 600000, step: 1000 },
+    SOULPIT_ENRAGE_DAMAGE: { label: 'Enrage: dano a mais com a vida em 0', unit: '%', min: 0, max: 5, step: 0.05 },
+    SOULPIT_OVERPOWER_CRIT_CHANCE: { label: 'Overpower: chance de crítico', unit: '%', min: 0, max: 1, step: 0.05 },
+    SOULPIT_OVERPOWER_CRIT_DAMAGE: { label: 'Overpower: dano a mais do crítico', unit: '%', min: 0, max: 5, step: 0.05 },
+    SOULPIT_LARGE_OBELISK_RUNS: { label: 'Vitórias para o Large Obelisk (prêmio ainda no BACKLOG)', unit: '', min: 1, max: 10000, step: 1 },
+  },
+  get: () => ({ SOUL_CORE_CHANCE, SOUL_CORE_FIENDISH_CHANCE, SOULPIT_RESILIENCE_START, SOULPIT_RESILIENCE_MS, SOULPIT_ENRAGE_DAMAGE, SOULPIT_OVERPOWER_CRIT_CHANCE, SOULPIT_OVERPOWER_CRIT_DAMAGE, SOULPIT_LARGE_OBELISK_RUNS }),
+  set: (v) => { ({ SOUL_CORE_CHANCE, SOUL_CORE_FIENDISH_CHANCE, SOULPIT_RESILIENCE_START, SOULPIT_RESILIENCE_MS, SOULPIT_ENRAGE_DAMAGE, SOULPIT_OVERPOWER_CRIT_CHANCE, SOULPIT_OVERPOWER_CRIT_DAMAGE, SOULPIT_LARGE_OBELISK_RUNS } = v); },
+});

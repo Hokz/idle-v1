@@ -34,5 +34,39 @@ export const BESTIARY = {
  demon: {"id":"demon","name":"Demon","raceId":35,"cls":"Demon","difficulty":"Hard","occurrence":"Common","stages":[100,1000,2500],"charmPoints":50,"source":"WIKI Bestiary/Difficulties"},
 };
 
+// Soul Cores (C9) [WIKI Soul_Core]: one per species; tibiaId [CANARY data/items/items.xml]
+export const SOUL_CORES = {
+ rat: {"id":"soul_core_rat","name":"Rat Soul Core","species":"rat","tibiaId":47398},
+ cave_rat: {"id":"soul_core_cave_rat","name":"Cave Rat Soul Core","species":"cave_rat","tibiaId":47432},
+ snake: {"id":"soul_core_snake","name":"Snake Soul Core","species":"snake","tibiaId":47405},
+ wolf: {"id":"soul_core_wolf","name":"Wolf Soul Core","species":"wolf","tibiaId":null},
+ winter_wolf: {"id":"soul_core_winter_wolf","name":"Winter Wolf Soul Core","species":"winter_wolf","tibiaId":null},
+ wasp: {"id":"soul_core_wasp","name":"Wasp Soul Core","species":"wasp","tibiaId":null},
+ bug: {"id":"soul_core_bug","name":"Bug Soul Core","species":"bug","tibiaId":47422},
+ troll: {"id":"soul_core_troll","name":"Troll Soul Core","species":"troll","tibiaId":null},
+ swamp_troll: {"id":"soul_core_swamp_troll","name":"Swamp Troll Soul Core","species":"swamp_troll","tibiaId":47451},
+ spider: {"id":"soul_core_spider","name":"Spider Soul Core","species":"spider","tibiaId":47407},
+ tarantula: {"id":"soul_core_tarantula","name":"Tarantula Soul Core","species":"tarantula","tibiaId":47496},
+ skeleton: {"id":"soul_core_skeleton","name":"Skeleton Soul Core","species":"skeleton","tibiaId":47410},
+ ghoul: {"id":"soul_core_ghoul","name":"Ghoul Soul Core","species":"ghoul","tibiaId":47396},
+ orc: {"id":"soul_core_orc","name":"Orc Soul Core","species":"orc","tibiaId":47384},
+ orc_spearman: {"id":"soul_core_orc_spearman","name":"Orc Spearman Soul Core","species":"orc_spearman","tibiaId":47426},
+ orc_warrior: {"id":"soul_core_orc_warrior","name":"Orc Warrior Soul Core","species":"orc_warrior","tibiaId":47386},
+ minotaur: {"id":"soul_core_minotaur","name":"Minotaur Soul Core","species":"minotaur","tibiaId":47402},
+ minotaur_archer: {"id":"soul_core_minotaur_archer","name":"Minotaur Archer Soul Core","species":"minotaur_archer","tibiaId":47401},
+ minotaur_guard: {"id":"soul_core_minotaur_guard","name":"Minotaur Guard Soul Core","species":"minotaur_guard","tibiaId":47406},
+ rotworm: {"id":"soul_core_rotworm","name":"Rotworm Soul Core","species":"rotworm","tibiaId":47403},
+ carrion_worm: {"id":"soul_core_carrion_worm","name":"Carrion Worm Soul Core","species":"carrion_worm","tibiaId":47520},
+ cyclops: {"id":"soul_core_cyclops","name":"Cyclops Soul Core","species":"cyclops","tibiaId":47399},
+ cyclops_drone: {"id":"soul_core_cyclops_drone","name":"Cyclops Drone Soul Core","species":"cyclops_drone","tibiaId":47590},
+ dragon_hatchling: {"id":"soul_core_dragon_hatchling","name":"Dragon Hatchling Soul Core","species":"dragon_hatchling","tibiaId":47585},
+ dragon: {"id":"soul_core_dragon","name":"Dragon Soul Core","species":"dragon","tibiaId":47411},
+ dragon_lord: {"id":"soul_core_dragon_lord","name":"Dragon Lord Soul Core","species":"dragon_lord","tibiaId":47416},
+ poison_spider: {"id":"soul_core_poison_spider","name":"Poison Spider Soul Core","species":"poison_spider","tibiaId":47413},
+ giant_spider: {"id":"soul_core_giant_spider","name":"Giant Spider Soul Core","species":"giant_spider","tibiaId":47415},
+ diabolic_imp: {"id":"soul_core_diabolic_imp","name":"Diabolic Imp Soul Core","species":"diabolic_imp","tibiaId":47548},
+ demon: {"id":"soul_core_demon","name":"Demon Soul Core","species":"demon","tibiaId":47412},
+};
+
 // Tibia global (15.40): creatures in the bestiary and how many per class [WIKI]
 export const BESTIARY_GLOBAL = {"total":845,"classes":{"Amphibic":11,"Aquatic":40,"Bird":18,"Construct":36,"Demon":43,"Dragon":20,"Elemental":29,"Extra Dimensional":12,"Fey":20,"Giant":18,"Human":102,"Humanoid":96,"Inkborn":22,"Lycanthrope":15,"Magical":58,"Mammal":79,"Plant":20,"Reptile":38,"Slime":13,"Undead":94,"Vermin":61}};

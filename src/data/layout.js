@@ -47,6 +47,7 @@ export const WINDOWS = {
   cyclopedia: { name: 'Cyclopedia', mode: 'center' }, // D3: Bestiary, Personagem, Arquivo Mágico as tabs [OTCLIENT modules/game_cyclopedia]
   prey: { name: 'Prey', mode: 'center' }, // C6: three slots, lobby and hunt
   tasks: { name: 'Task Board', mode: 'center' }, // C7: Bounty, Semanais, Talismã
+  soulpit: { name: 'Soulpit', mode: 'center' }, // C9: cores, start (lobby), the waves during the challenge
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu
   hunts: { name: 'Hunts', scenes: ['lobby'], mode: 'center' }, // another hunt only from the lobby (M22.1)
   loot: { name: 'Loot da sessão', icon: 'ui.icon_bag', scenes: ['hunt'] },

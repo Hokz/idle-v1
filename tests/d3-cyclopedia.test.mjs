@@ -22,20 +22,20 @@ test('D3: opens with the existing tabs in the client order; switching resizes th
   const draw = () => cyclopediaView({ view, icon: () => null, redraw: () => redraws++, pane: (id) => [`pane ${id}`] });
   let nodes = draw();
   const tabs = tabsOf(nodes);
-  assert.deepEqual(tabs.map((b) => b.dataset.cy ?? b.attributes['data-cy']), ['bestiary', 'charms', 'character', 'bosstiary', 'magic']); // Charms: C4, Bosstiary: C8
+  assert.deepEqual(tabs.map((b) => b.dataset.cy ?? b.attributes['data-cy']), ['bestiary', 'charms', 'character', 'bosstiary', 'soulpit', 'magic']); // Charms: C4, Bosstiary: C8, Soulpit: C9
   const size = (b) => b.attributes.style;
   assert.equal(size(tabs[0]), `width:${TAB_ON.w}px;height:${TAB_ON.h}px`);
-  assert.equal(size(tabs[4]), `width:${TAB_OFF.w}px;height:${TAB_OFF.h}px`);
+  assert.equal(size(tabs[5]), `width:${TAB_OFF.w}px;height:${TAB_OFF.h}px`);
   assert.equal(nodes[1].textContent, 'pane bestiary');
-  tabs[4].listeners.click[0]();
+  tabs[5].listeners.click[0]();
   assert.equal(view.tab, 'magic');
   assert.equal(redraws, 1);
   nodes = draw();
   const t2 = tabsOf(nodes);
-  assert.equal(size(t2[4]), 'width:150px;height:34px');
+  assert.equal(size(t2[5]), 'width:150px;height:34px');
   assert.equal(size(t2[0]), 'width:34px;height:34px');
   assert.equal(nodes[1].textContent, 'pane magic');
-  assert.equal(TAB_ON.w + 4 * (TAB_OFF.w + 2) <= 668, true, 'fits in the 668 px bar');
+  assert.equal(TAB_ON.w + 5 * (TAB_OFF.w + 2) <= 668, true, 'fits in the 668 px bar');
 });
 
 test('D3: Arquivo Mágico filters by group, vocation and text', () => {
