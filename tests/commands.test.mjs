@@ -12,6 +12,7 @@ import { buildSnapshot } from '../src/server/readmodel.js';
 import { createLocalTransport, createDelayedTransport } from '../src/net/transport.js';
 import { serialize, deserialize, SAVE_KEY } from '../src/save/save.js';
 import { applyTuning } from '../src/data/tuning.js';
+import { windowAllowed } from '../src/data/layout.js';
 
 const char = () => {
   const s = createCharacter({ name: 'Teste', vocation: 'knight', seed: 3, level: 8, characterId: 'c1', accountId: 'a1' });
@@ -113,8 +114,13 @@ test('type 0 does not get Ferramentas de Dev, GM tools or the audit in its snaps
   assert.ok(d.caps.includes('dev.balance') && d.tuning && d.worldRates && d.audit);
   // and the interface hides the tabs by capability, not by type
   const ui = readFileSync(new URL('../src/ui/game.js', import.meta.url), 'utf8');
-  assert.match(ui, /tuning: \(\) => can\('dev\.balance'\)/);
   assert.doesNotMatch(ui, /accountType\s*===?\s*3/);
+  const canOf = (snapshot) => (c) => snapshot.caps.includes(c);
+  for (const scene of ['lobby', 'hunt']) {
+    assert.equal(windowAllowed('tuning', scene, canOf(p)), false);
+    assert.equal(windowAllowed('gm', scene, canOf(p)), false);
+    assert.equal(windowAllowed('tuning', scene, canOf(d)), true);
+  }
 });
 
 test('nothing in src/ui imports the engine, the server or the save', () => {

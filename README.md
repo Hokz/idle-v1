@@ -238,6 +238,16 @@ progresso offline. Toda validação fica no motor (`src/engine/commands.js`).
   desligam a reposição e a venda automáticas durante a hunt.
 - `?latency=200` simula um transporte com 200 ms de atraso, para testar o jogo como se fosse online.
 
+## Janelas (M20.3)
+
+No desktop as barras laterais (0 a 2 por lado, 176 px cada) guardam janelas: Personagem, Skills,
+Equipamento, Mochila, Loja, Forja, Magias, Hunts, Loot da sessão, Hunt Analyser, Battle List, Log,
+Opções e as ferramentas de GM e Dev (só para quem tem a permissão). O menu "Janelas" da barra do topo
+abre e fecha cada uma. Arraste pelo título para mudar a ordem ou a barra, puxe a borda de baixo para
+mudar a altura, e use – para minimizar e × para fechar. Cada cena (lobby e hunt) guarda a sua
+arrumação no save (`state.prefs.layout`, formato em `src/data/layout.js`, conferido pelo motor).
+Opções > Janelas tem o número de barras e "Restaurar padrão". No celular continuam as abas.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

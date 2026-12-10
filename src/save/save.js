@@ -7,6 +7,7 @@ import { newSpellState } from '../engine/spells.js';
 import { STARTER_WEAPON } from '../data/weapons.js';
 import { emptyEquipment, emptyEquipmentTier, emptyEquipmentUid, newItemUid } from '../engine/items.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
+import { normalizeLayout } from '../data/layout.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar } from '../engine/hotbar.js';
@@ -157,8 +158,14 @@ const MIGRATIONS = {
     for (const e of s.inventory) e.uid = newItemUid(s);
     s.equipmentUid = emptyEquipmentUid();
     for (const slot of Object.keys(s.equipment)) if (s.equipment[slot]) s.equipmentUid[slot] = newItemUid(s);
-    s.prefs = { ...DEFAULT_PREFS };
+    s.prefs = { ...structuredClone(DEFAULT_PREFS), layout: null };
     s.audit = [];
+  },
+  // M20.2 -> M20.3: windows in the side bars, one layout per scene; a save
+  // without one gets the default layout of each scene.
+  18: (s) => {
+    s.prefs = { ...structuredClone(DEFAULT_PREFS), ...s.prefs };
+    s.prefs.layout = normalizeLayout(s.prefs.layout);
   },
 };
 
