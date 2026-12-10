@@ -87,3 +87,22 @@ test('client font: otfont settings, glyph widths from the texture, defaults of t
   assert.equal(widths[33], 5);
   assert.equal(widths[32], 4, 'space');
 });
+
+test('numbers of different types on one SQM rise in order, one after the other; the same type sums', async () => {
+  const { FLOAT_STAGGER } = await import('../src/ui/fx.js');
+  const list = [];
+  const at = { x: 7, y: 5 };
+  const add = (f, t) => addFloat(list, floatFor(f), at, t);
+  add({ on: 'player', amount: 10, element: 'physical' }, 0);
+  add({ on: 'player', amount: 6, element: 'fire' }, 0);
+  add({ on: 'heal', amount: 30 }, 0);
+  add({ on: 'player', amount: 4, element: 'fire' }, 50); // fire again before its turn: joins it
+  add({ on: 'player', amount: 5, element: 'physical' }, 80); // physical within 400 ms: joins
+  assert.deepEqual(list.map((f) => [f.text, f.t0]), [['15', 0], ['10', FLOAT_STAGGER], ['30', 2 * FLOAT_STAGGER]]);
+  // apart on screen: at any moment two numbers of the SQM are at least 12 px apart while both show
+  for (let t = 0; t < 1500; t += 10) {
+    const ys = list.filter((f) => t - f.t0 >= 0 && t - f.t0 < FLOAT_MS).map((f) => floatPos(t - f.t0, 0, 0, 32, 10).y).sort((a, b) => a - b);
+    for (let i = 1; i < ys.length; i++) assert.ok(ys[i] - ys[i - 1] >= 11, `t=${t}: ${ys}`);
+  }
+  assert.equal(FLOAT_STAGGER, 250);
+});

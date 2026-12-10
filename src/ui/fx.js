@@ -43,17 +43,22 @@ export function floatPos(t, sqmX, sqmY, sqmPx, textW) {
 }
 
 // Adds a number to the list, or joins it to one of the same colour on the same
-// SQM younger than MERGE_MS [OTCLIENT AnimatedText::merge]. Different colours
-// never join (physical + elemental of one weapon = two numbers). Returns the float.
+// SQM younger than MERGE_MS, or still waiting its turn [OTCLIENT AnimatedText::merge].
+// Different colours never join (physical + elemental of one weapon = two
+// numbers) and never overlap: on one SQM each new number starts FLOAT_STAGGER
+// after the one before it, so they rise in order, one line apart. Returns the float.
+export const FLOAT_STAGGER = 250; // ms: 12 px of rise, one line of the client font
 export function addFloat(list, fl, at, now) {
-  const same = list.find((f) => f.x === at.x && f.y === at.y && f.color === fl.color && f.kind === fl.kind && now - f.t0 < MERGE_MS);
+  const here = list.filter((f) => f.x === at.x && f.y === at.y);
+  const same = here.find((f) => f.color === fl.color && f.kind === fl.kind && (f.t0 > now || now - f.t0 < MERGE_MS));
   if (same) {
     same.amount += fl.amount;
     same.text = floatText(same.kind, same.amount);
     same.crit ||= fl.crit;
     return same;
   }
-  const f = { ...fl, x: at.x, y: at.y, t0: now };
+  const after = here.reduce((t, f) => Math.max(t, f.t0 + FLOAT_STAGGER), -Infinity);
+  const f = { ...fl, x: at.x, y: at.y, t0: Math.max(now, after) };
   list.push(f);
   return f;
 }

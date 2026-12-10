@@ -359,6 +359,7 @@ export function createMapView(cat) {
       const f = floats[i];
       const t = now - f.t0;
       if (t >= FLOAT_MS) { floats.splice(i, 1); continue; }
+      if (t < 0) continue; // waits its turn behind the number before it on this SQM
       const w = font.measure(ctx, f.text);
       const at = floatPos(t, px(f.x), py(f.y), SQM_PX, w);
       if (f.crit && t < 300) critBurst(px(f.x) + SQM_PX / 2, py(f.y) + SQM_PX / 2, t / 300);
