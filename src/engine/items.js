@@ -281,10 +281,12 @@ export function equipBest(s) {
   return changed;
 }
 
-// Rolls a monster's loot table: [{ id, count }].
-export function rollLoot(s, monster) {
+// Rolls a monster's loot table: [{ id, count }]. equipmentOnly: only the
+// equipment entries are rolled (extra boss rolls of the Bosstiary, C8).
+export function rollLoot(s, monster, { equipmentOnly = false } = {}) {
   const got = [];
   for (const l of monster.loot ?? []) {
+    if (equipmentOnly && ITEMS[l.oneOf?.[0] ?? l.id]?.kind !== 'equipment') continue;
     if (nextFloat(s) >= (B.LOOT_RATE === 1 ? l.chance : Math.min(1, l.chance * B.LOOT_RATE))) continue;
     const min = l.min ?? 1, max = l.max ?? 1;
     const count = min + Math.floor(nextFloat(s) * (max - min + 1));

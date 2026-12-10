@@ -8,6 +8,7 @@
 import * as Bestiary from './bestiary.js';
 import * as Tasks from './tasks.js';
 import * as Echo from './echo.js';
+import * as Bosstiary from './bosstiary.js';
 
 export function newBestiary() {
   return { kills: {}, charmPoints: 0, charmPointsEarned: 0, completed: {}, seenLoot: {} };
@@ -17,8 +18,11 @@ export function newBestiary() {
 // ctx: { dead, elite }. Returns the events of this kill (bestiaryStage, echoTrigger...).
 export function onCreatureKilled(s, monster, ctx = {}) { // eslint-disable-line no-unused-vars
   const events = [];
-  // bosses stay out of the bestiary: they count in s.bossKills (Bosstiary, C9) [WIKI Cyclopedia#Bosstiary]
-  if (monster.boss) return events;
+  // bosses stay out of the bestiary: they go to the Bosstiary (C8) [WIKI Cyclopedia#Bosstiary]
+  if (monster.boss) {
+    Bosstiary.onKill(s, monster, events); // s.bossKills, stages and boss points
+    return events;
+  }
   const raid = Echo.rollOnKill(s, monster); // F1: small chance of an Echo Raid on the corpse
   if (raid) events.push(raid);
   const b = (s.bestiary ??= newBestiary());

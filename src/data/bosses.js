@@ -6,6 +6,7 @@ import { MONSTERS } from './monsters.js';
 import { HUNTS } from './hunts.js';
 import { tierGear } from './items.js';
 import { defineTuning } from './tuning.js';
+import * as B from './balance.js';
 
 export let CHALLENGE_COOLDOWN_MS = 20 * 60 * 1000;
 const F = { hp: 8, maxHit: 1.1, xp: 15, armor: 1.2 }; // times the hunt's average monster
@@ -18,7 +19,7 @@ function boss(id, name, huntId, extra = {}) {
   const FACTOR = { hp: 'hpFactor', maxHit: 'dmgFactor', armor: 'defFactor', defense: 'defFactor' };
   const avg = (k) => h.monsters.reduce((a, m) => a + MONSTERS[m.id][k] * (MONSTERS[m.id][FACTOR[k]] ?? 1) * m.weight, 0) / tot;
   return {
-    id, name, assetKey: `boss.${id}`, boss: true, hunt: huntId,
+    id, name, assetKey: `boss.${id}`, boss: true, hunt: huntId, tier,
     hp: Math.round(avg('hp') * F.hp), maxHit: Math.round(avg('maxHit') * F.maxHit),
     xp: Math.round(avg('xp') * F.xp), armor: Math.round(avg('armor') * F.armor),
     defense: Math.round(avg('defense') * F.armor), mitigation: Math.round(avg('mitigation') * 100) / 100, elements: {},
@@ -73,4 +74,11 @@ defineTuning({
 
 export function bossOfHunt(huntId) {
   return LIST.find((b) => b.hunt === huntId) ?? null;
+}
+
+// Bosstiary category (C8) [PROPOSTA]: by the tier of the boss's hunt (balance.js,
+// editable in Ajustes); the global uses the boss cooldown [WIKI Bosstiary_Categories].
+export function bossCategory(id) {
+  const tier = BOSSES[id]?.tier ?? 0;
+  return tier >= B.BOSSTIARY_NEMESIS_TIER ? 'nemesis' : tier >= B.BOSSTIARY_ARCHFOE_TIER ? 'archfoe' : 'bane';
 }

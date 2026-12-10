@@ -586,8 +586,9 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 
 /* Boosted Creature (C3) */
 .lobby { position: relative; }
-.boosted-card { position: absolute; top: 8px; left: 8px; z-index: 2; display: flex; gap: 6px; align-items: center; padding: 4px 8px; background: #1f1d27e6; border: 1px solid #c9b35b; border-radius: 4px; pointer-events: none; }
-.boosted-card > div { display: grid; line-height: 1.15; }
+.boosted-card { position: absolute; top: 8px; left: 8px; z-index: 2; display: flex; flex-direction: column; gap: 4px; padding: 4px 8px; background: #1f1d27e6; border: 1px solid #c9b35b; border-radius: 4px; pointer-events: none; }
+.boosted-row { display: flex; gap: 6px; align-items: center; }
+.boosted-row > div { display: grid; line-height: 1.15; }
 .boosted-card small { font-size: 11px; color: var(--muted); }
 .boosted-card.hidden { display: none; }
 .lobby-notice { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2; max-width: min(90%, 520px); padding: 6px 10px; background: #2a1a1ae6; border: 1px solid #d0653f; border-radius: 4px; color: #f3d9c9; font-size: 13px; text-align: center; pointer-events: none; }
@@ -630,3 +631,19 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .task-take { display: grid; text-align: left; }
 .task-card { display: grid; gap: 2px; padding: 4px; border: 1px solid #ffffff22; margin-bottom: 4px; }
 .task-card.done { opacity: .6; }
+
+/* Bosstiary tab (C8) */
+.bss-list { display: grid; gap: 4px; overflow: auto; max-height: 430px; }
+.bss-row { display: grid; grid-template-columns: 40px 170px 1fr auto; gap: 8px; align-items: center; padding: 3px 6px; border: 1px solid #3a3644; border-radius: 3px; }
+.bss-row.boosted { border-color: #c9b35b; }
+.bss-name { display: grid; line-height: 1.15; }
+.bss-cat { font-size: 11px; }
+.bss-name .tag { margin-left: 6px; font-size: 10px; }
+.bss-cat.bane { color: #9fc38a; }
+.bss-cat.archfoe { color: #d9a45b; }
+.bss-cat.nemesis { color: #e06060; }
+.bss-stages { display: flex; gap: 6px; }
+.bss-stage { display: grid; justify-items: center; font-size: 10px; color: var(--muted); }
+.bss-stage i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #c9b35b; }
+.bss-stage.on i { background: #c9b35b; }
+.bss-stage.on small { color: #e8d48a; }

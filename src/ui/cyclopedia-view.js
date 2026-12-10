@@ -27,7 +27,7 @@ export const CYCLOPEDIA_TABS = [
   { id: 'map', name: 'Mapa', backlog: true },
   { id: 'houses', name: 'Casas', backlog: true }, // out of scope
   { id: 'character', name: 'Personagem' },
-  { id: 'bosstiary', name: 'Bosstiary', backlog: true }, // C9
+  { id: 'bosstiary', name: 'Bosstiary' }, // C8
   { id: 'magic', name: 'Arquivo Mágico' },
 ];
 export const cyclopediaTabs = () => CYCLOPEDIA_TABS.filter((t) => !t.backlog);

@@ -15,6 +15,7 @@ import { newLobby } from '../engine/lobby.js';
 import { newBestiary } from '../engine/hunting.js';
 import { newWorld } from '../engine/world.js';
 import { newEcho } from '../engine/echo.js';
+import { newBosstiary, boostedBossFor } from '../engine/bosstiary.js';
 import { ITEMS, AMMO_STACK } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar, refreshDefault } from '../engine/hotbar.js';
@@ -327,6 +328,13 @@ const MIGRATIONS = {
   },
   // F1: Echo Raids start empty (no raid of the day until the next server save).
   38: (s) => { s.echo = newEcho(); },
+  // C8: Bosstiary starts empty (the kills already in s.bossKills pay their stages at the next kill);
+  // the boss of the day of the current day, the same one serverSave would draw.
+  39: (s) => {
+    s.bosstiary = newBosstiary();
+    s.world = { ...(s.world ?? newWorld()) };
+    s.world.boostedBoss = s.world.day == null ? null : boostedBossFor(s.world.day);
+  },
 };
 
 export function migrate(state, ids = {}) {

@@ -41,13 +41,15 @@ import * as Lobby from './lobby.js';
 import * as Hunting from './hunting.js';
 import { newWorld } from './world.js';
 import * as Boosted from './boosted.js';
+import * as Bosstiary from './bosstiary.js';
+import { BOOSTED_BOSS_LOOT_BONUS, BOOSTED_BOSS_KILL_BONUS } from '../data/bosstiary.js';
 import * as Targeting from './targeting.js';
 import * as Corpses from '../data/corpses.js';
 import * as Echo from './echo.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 39;
+export const STATE_VERSION = 40;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -123,7 +125,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     potionMs: 0,
     lastDeath: null, // { t, by, xpLost, goldLost }
     bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
-    bossKills: {}, // bossId -> count
+    bossKills: {}, // bossId -> count (the boosted boss counts 3, C8)
+    bosstiary: Bosstiary.newBosstiary(), // boss points and the stage paid per boss (C8)
     world: newWorld(), // day of the world and its boosted creature, set by serverSave (C3)
     echo: Echo.newEcho(), // Echo Raids (F1): area cooldowns, Wardens defeated, raid of the day
     bestiary: Hunting.newBestiary(), // kills per creature, stages, charm points (C1/C2)
@@ -1679,10 +1682,7 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
   s.session.rawXp = (s.session.rawXp ?? 0) + raw;
   s.session.kills++;
   const events = Hunting.onCreatureKilled(s, m, { dead, elite }); // C1: bestiary, tasks, prey... hang there
-  if (m.boss) {
-    s.session.bosses++;
-    s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
-  }
+  if (m.boss) s.session.bosses++; // s.bossKills is counted by the Bosstiary (C8)
   const body = { id: m.id, x: dead?.x ?? s.pos.x + 1, y: dead?.y ?? s.pos.y, t: s.timeMs };
   (s.corpses ??= []).push(body); // its body stays on the floor
   if (isTarget) s.monster = null;
@@ -1705,11 +1705,13 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
     if (ev.kind === 'echoTrigger') echoWarn(s, Echo.trigger(s, ev.id, body, (pos, n) => freeNear(s, pos, n)));
     if (ev.kind === 'bountyDone') log(s, 'level', `Bounty task de ${m.name} completa${ev.tier !== 'normal' ? ` (${ev.tier})` : ''}: ${ev.points} bounty points, 1 reroll token e ${thousands(ev.xp)} de experiência.`);
     if (ev.kind === 'weeklyKillDone') log(s, 'level', `Task semanal de ${m.name} completa: ${thousands(ev.xp)} de experiência.`);
+    if (ev.kind === 'bosstiaryStage') log(s, 'info', `Bosstiary: ${m.name} chegou ao estágio ${ev.stage}/3 e deu ${ev.points} boss points.`);
     if (ev.kind === 'bestiaryStage') log(s, 'info', `Bestiary: você liberou novos detalhes de ${m.name} (estágio ${ev.stage}/3)${ev.charmPoints ? ` e recebeu ${ev.charmPoints} charm points` : ''}.`);
   }
   const boosted = !m.boss && Boosted.isBoosted(s, m.id); // C3: one more loot roll [CANARY ondroploot_boosted.lua]
   const preyLoot = m.boss ? 0 : Prey.extraLootRolls(s, m.id) + Tasks.extraLootRolls(s, m.id); // C6: a whole second table [WIKI Prey_System]; C7: talisman
-  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body);
+  const bossEquip = m.boss ? Bosstiary.extraEquipmentRolls(s, m) : 0; // C8: boss points / boosted boss [CANARY reward_chest.lua]
+  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body, bossEquip);
   if (ward) log(s, 'loot', `Echo Warden: ${ITEMS[ward.scroll].name} e ${ITEMS[ward.catalyst].name}${ward.charmPoints ? `; primeiro Warden de ${m.name}: ${ward.charmPoints} charm points` : ''}.`);
   const forged = Influence.onKill(s, dead, m);
   if (forged.dust || forged.slivers) {
@@ -1776,10 +1778,11 @@ function roomKill(s, m) {
 }
 
 // at: the corpse, where the loot rises from (not the current target)
-function takeLoot(s, m, rolls = 1, at = null) {
+// equipRolls: extra rolls of the table that keep only equipment (Bosstiary, C8)
+function takeLoot(s, m, rolls = 1, at = null, equipRolls = 0) {
   const got = [];
-  for (let i = 0; i < rolls; i++) {
-    for (const g of Items.rollLoot(s, m)) {
+  for (let i = 0; i < rolls + equipRolls; i++) {
+    for (const g of Items.rollLoot(s, m, { equipmentOnly: i >= rolls })) {
       const same = got.find((x) => x.id === g.id);
       if (same) same.count += g.count;
       else got.push(g);
@@ -1928,6 +1931,7 @@ export function view(state) {
     hunt: state.huntId ? huntById(state.huntId) : null,
     hunts: huntList(state),
     boosted: boostedView(state), // C3: Criatura do dia
+    boostedBoss: boostedBossView(state), // C8: Boss do dia
     lowLevelBonus: lowLevelBonus(p.level), // Bônus de level baixo (M24.1)
     skills: SKILL_ORDER.filter((id) => p.skills[id]).map((id) => [id, p.skills[id]]).map(([id, sk]) => {
       const need = B.skillTriesFor(voc, id, sk.value);
@@ -1970,6 +1974,11 @@ export function boostedView(state) {
   return m ? { id: m.id, name: m.name, assetKey: m.assetKey, day: state.world.day } : null;
 }
 
+export function boostedBossView(state) {
+  const b = BOSSES[state.world?.boostedBoss];
+  return b ? { id: b.id, name: b.name, assetKey: b.assetKey, day: state.world.day, lootBonus: BOOSTED_BOSS_LOOT_BONUS, killBonus: BOOSTED_BOSS_KILL_BONUS } : null;
+}
+
 export function huntList(state) {
   const best = (HUNTS.filter((h) => h.recommendedLevel <= state.player.level).at(-1) ?? HUNTS[0]).id;
   return HUNTS.map((h, i) => {
@@ -1980,7 +1989,7 @@ export function huntList(state) {
       current: h.id === state.huntId, recommended: h.id === best,
       boosted: h.monsters.some((m) => Boosted.isBoosted(state, m.id)), // C3
       monsters: h.monsters.map((m) => ({ id: m.id, name: MONSTERS[m.id].name, assetKey: MONSTERS[m.id].assetKey })),
-      boss: boss && { id: boss.id, name: boss.name, assetKey: boss.assetKey, kills: state.bossKills?.[boss.id] ?? 0 },
+      boss: boss && { id: boss.id, name: boss.name, assetKey: boss.assetKey, kills: state.bossKills?.[boss.id] ?? 0, boosted: Bosstiary.isBoostedBoss(state, boss.id) }, // C8
     };
   });
 }
