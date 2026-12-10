@@ -10,7 +10,7 @@ import { shopView } from '../src/ui/shop-view.js';
 installFakeDom();
 const make = () => createCharacter({ name: 'Teste', vocation: 'sorcerer', seed: 3, level: 20, characterId: 'c1', accountId: 'a1' });
 const sprite = () => document.createElement('canvas');
-const SETTING_INPUTS = ['potionHp', 'potionMana', 'autoSell'];
+const SETTING_INPUTS = ['potionHp', 'potionMana', 'autoSell', 'autoEquip'];
 
 test('layout: the settings window exists, starts closed and opens/closes from the menu', () => {
   assert.deepEqual(WINDOWS.settings, { name: 'Ajustes', fit: true, needs: 'play.automation' });

@@ -30,6 +30,8 @@ import * as B from './balance.js';
 export const WEAPON_SOURCE = 'Canary (Hokz/canary f6b81a8): weapons.cpp, items.xml';
 
 // Ammunition the game gives bows and crossbows (the game has no ammo slot).
+// sprite of each ammunition, shown (faded) in the equipment panel (M21.4)
+export const AMMO_ASSETS = { arrow: 'item.arrow', bolt: 'item.bolt' };
 export const AMMO = {
   arrow: { name: 'Arrow', attack: 25 },
   bolt: { name: 'Bolt', attack: 30 },

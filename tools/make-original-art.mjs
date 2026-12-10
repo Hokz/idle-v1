@@ -144,6 +144,48 @@ function chest() {
     '................',
   ], { o: PAL.outline, L: WOOD.light, M: WOOD.mid, D: WOOD.dark, I: WOOD.iron, y: GOLD.mid, Y: GOLD.light });
 }
+// Ammunition (M21.4): the equipment panel shows what the bow or crossbow shoots.
+const FEATHER = { light: hex('#e8e4d4'), dark: hex('#a8a290') };
+function arrow() {
+  return fromRows([
+    '................',
+    '............oo..',
+    '...........oSSo.',
+    '..........oSLSo.',
+    '.........oMSSo..',
+    '........oMMoo...',
+    '.......oMMo.....',
+    '......oMMo......',
+    '.....oMMo.......',
+    '..o.oMMo........',
+    '.oFooMo.........',
+    '.oFFMo..........',
+    '..oFFFo.........',
+    '..oFoFFo........',
+    '...o..oo........',
+    '................',
+  ], { o: PAL.outline, M: WOOD.mid, S: PAL.light, L: PAL.shine, F: FEATHER.light });
+}
+function bolt() {
+  return fromRows([
+    '................',
+    '................',
+    '...........ooo..',
+    '..........oSSSo.',
+    '.........oSLSo..',
+    '........oDMSo...',
+    '.......oDMoo....',
+    '......oDMo......',
+    '.....oDMo.......',
+    '..o.oDMo........',
+    '.oIoDMo.........',
+    '..oIMo..........',
+    '..oIIIo.........',
+    '...oo.o.........',
+    '................',
+    '................',
+  ], { o: PAL.outline, M: WOOD.mid, D: WOOD.dark, S: PAL.light, L: PAL.shine, I: WOOD.iron });
+}
 function anvil() {
   return fromRows([
     '................',
@@ -221,7 +263,7 @@ for (const [name, img] of [['wall', wallBlock()], ['door_closed', door(false)], 
 }
 
 for (const [name, img] of [
-  ['chest', chest()], ['anvil', anvil()], ['portal', portal()],
+  ['chest', chest()], ['anvil', anvil()], ['portal', portal()], ['arrow', arrow()], ['bolt', bolt()],
   ['merchant', person(hex('#3f7a3a'), hex('#2a5527'), hex('#7a4b2a'), hex('#4a2f1c'), { apron: hex('#d8c8a0') })],
   ['spell_teacher', person(hex('#2f4fa8'), hex('#1f3373'), hex('#2f4fa8'), hex('#1f3373'), { pointy: true })],
 ]) {

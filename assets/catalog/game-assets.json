@@ -2456,6 +2456,42 @@
     "interaction": "unknown",
     "rulesSource": null
    }
+  },
+  "item.arrow": {
+   "kind": "item",
+   "name": "Arrow",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "arrow"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Munição mostrada no painel de equipamento (M21.4); arte original."
+  },
+  "item.bolt": {
+   "kind": "item",
+   "name": "Bolt",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "bolt"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Munição mostrada no painel de equipamento (M21.4); arte original."
   }
  }
 }
