@@ -55,11 +55,11 @@ export const WEAPONS = {
   // paladin (distance). Throwing weapons: their own attack and hit chance.
   // Bows: attack of the bow (0 for the old ones) + the ammunition, hit chance of
   // the ammunition + the bow's bonus.
-  spear: { type: 'distance', level: 0, attack: 25, range: 3 },
+  spear: { type: 'distance', level: 0, attack: 25, range: 3, breakChance: 3 },
   bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 0 },
   crossbow: { type: 'distance', level: 0, attack: 0, ammo: 'bolt', range: 5, hitBonus: 0 },
   elvish_bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 3 },
-  assassin_star: { type: 'distance', level: 80, attack: 65, range: 4 },
+  assassin_star: { type: 'distance', level: 80, attack: 65, range: 4, breakChance: 33 },
   // mages (wand / rod)
   scorcher: { type: 'wand', level: 0, min: 6, max: 10, mana: 1, range: 3, element: 'fire' },
   chiller: { type: 'wand', level: 0, min: 6, max: 10, mana: 1, range: 3, element: 'ice' },
@@ -117,6 +117,9 @@ export function weaponOf(itemId) {
 
 // weapons that only come from the creatures' loot (M22.4, generated)
 Object.assign(WEAPONS, LOOT_WEAPONS);
+// Throwing weapons break: % per throw, hit or miss [CANARY items.xml breakChance,
+// weapons.cpp onUsedWeapon]. A spare one from the bag takes its place (Q2).
+WEAPONS.royal_spear.breakChance = 3;
 
 // How strong a weapon is, for auto-equip and comparisons: attack (bows: with
 // their ammunition) or the average damage of a wand.
@@ -140,7 +143,7 @@ const NUM = (label, min, max, step) => ({ label, unit: '', min, max, step });
 const FIELDS = {
   defense: NUM('defesa', 0, 1000, 1), extraDefense: NUM('modificador de defesa (com escudo)', 0, 100, 1),
   level: NUM('level mínimo', 0, 2000, 1),
-  attack: NUM('ataque', 0, 1000, 1), range: NUM('alcance (SQM)', 1, 10, 1), hitBonus: NUM('acerto a mais (%)', 0, 100, 1), min: NUM('dano mínimo', 0, 10000, 1), max: NUM('dano máximo', 0, 10000, 1), mana: NUM('mana devolvida por tiro', 0, 1000, 1), elementAttack: NUM('ataque elemental', 0, 1000, 1),
+  attack: NUM('ataque', 0, 1000, 1), range: NUM('alcance (SQM)', 1, 10, 1), hitBonus: NUM('acerto a mais (%)', 0, 100, 1), min: NUM('dano mínimo', 0, 10000, 1), max: NUM('dano máximo', 0, 10000, 1), mana: NUM('mana devolvida por tiro', 0, 1000, 1), elementAttack: NUM('ataque elemental', 0, 1000, 1), breakChance: NUM('chance de quebrar por arremesso (%)', 0, 100, 1),
 };
 defineTuningLeaves({
   id: 'armas',

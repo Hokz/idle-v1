@@ -106,7 +106,7 @@ test('distance and wands shoot creatures in range before walking up to them', ()
 });
 
 test('distance misses follow the hit chance', () => {
-  let s = selectHunt(wear(char('paladin', 80), 'spear'), 'cyclops'); // rats rooms hold only 4 (M16.3)
+  let s = selectHunt(wear(char('paladin', 80), 'spear'), 'cyclops'); // rats rooms hold only 4 (M16.3); the new paladin carries spare spears (Q2)
   const seen = new Map();
   for (let i = 0; i < 6000; i++) { s = step(s, 100); for (const f of s.fx) if (f.on === 'shot') seen.set(f.id, f); }
   const all = [...seen.values()];
