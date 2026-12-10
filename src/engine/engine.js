@@ -38,6 +38,7 @@ import * as Hunting from './hunting.js';
 import { newWorld } from './world.js';
 import * as Boosted from './boosted.js';
 import * as Targeting from './targeting.js';
+import * as Corpses from '../data/corpses.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
@@ -119,6 +120,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     session: newSession(),
     log: [],
     fx: [],
+    corpses: [], // { id, x, y, t }: bodies on the floor until CORPSE_GONE_MS
     fxSeq: 0,
   };
   for (const slot of Object.keys(s.equipment)) if (s.equipment[slot]) s.equipmentUid[slot] = Items.newItemUid(s);
@@ -500,6 +502,7 @@ function goLobby(s) {
   s.huntId = null;
   s.monster = null;
   s.creatures = [];
+  s.corpses = [];
   if (s.phase !== 'dead') s.phase = 'city';
   log(s, 'info', 'Você volta para o lobby.');
   if (!P.AUTO_SELL_IN_HUNT && s.settings.autoSell) sellLoot(s);
@@ -579,6 +582,7 @@ function tick(s) {
   s.session.timeMs += B.TICK_MS;
   s.playerAttackMs = Math.max(0, s.playerAttackMs - B.TICK_MS);
   s.potionMs = Math.max(0, s.potionMs - B.TICK_MS);
+  if (s.corpses?.length) s.corpses = s.corpses.filter((c) => s.timeMs - c.t < Corpses.CORPSE_GONE_MS);
   Hotbar.refreshDefault(s, spendsMana(voc)); // new spells and potions on the default bar (M15)
   if (s.phase !== 'dead') { // food (M17): regenerates in any phase, combat included
     autoEat(s);
@@ -632,6 +636,7 @@ function enterMap(s, n = 1) {
   s.move = null;
   s.facing = 'east';
   s.creatures = [];
+  s.corpses = [];
   s.spawnMs = 0;
   populate(s);
 }
@@ -1420,6 +1425,7 @@ function reward(s, voc, dead, m, isTarget) {
     s.session.bosses++;
     s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
   }
+  (s.corpses ??= []).push({ id: m.id, x: dead?.x ?? s.pos.x + 1, y: dead?.y ?? s.pos.y, t: s.timeMs }); // its body stays on the floor
   if (isTarget) s.monster = null;
   else s.creatures = s.creatures.filter((c) => c !== dead);
   roomKill(s, m);
@@ -1727,7 +1733,8 @@ export function mapView(state) {
   const m = state.monster;
   if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), elite: Boolean(m.elite), stacks: m.stacks ?? 0, fiendish: Boolean(m.fiendish), fighting: true, attacking: true, locked: m.uid === state.targetUid,
     x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
-  return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, walking: state.phase === 'walking',
+  const corpses = (state.corpses ?? []).map((c) => ({ x: c.x, y: c.y, assetKey: Corpses.corpseKey(c.id, Corpses.corpseStage(state.timeMs - c.t)) }));
+  return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, corpses, walking: state.phase === 'walking',
     openThrough: state.room ? openThrough(state.room) : 0 };
 }
 

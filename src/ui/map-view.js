@@ -167,6 +167,8 @@ export function createMapView(cat) {
     const y0 = Math.floor(m.player.y - offY / SQM_PX) - 1, y1 = Math.ceil(m.player.y + (viewH - offY) / SQM_PX) + 2;
 
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) sprite('tile.floor', px(x) + SQM_PX, py(y) + SQM_PX);
+    // corpses lie on the floor, under everything standing (oldest first)
+    for (const c of m.corpses ?? []) if (c.x >= x0 && c.x <= x1 + 1 && c.y >= y0 && c.y <= y1) sprite(c.assetKey, px(c.x) + SQM_PX, py(c.y) + SQM_PX);
 
     // everything standing on the map, in drawing order: by row, then column;
     // outside the strip, the scenery of borderAt (never walkable)

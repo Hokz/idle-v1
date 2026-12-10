@@ -250,6 +250,52 @@ function person(coat, coatDark, hat, hatDark, { pointy = false, apron = null } =
   return fromRows(rows, { o: PAL.outline, H: hat, h: hatDark, S: SKIN, s: SKIN_D, C: coat, c: coatDark, a: apron ?? coat });
 }
 
+// Corpses (corpos): what a dead creature leaves on the floor. Provisional art,
+// one for every creature: stage 1 fresh (body over a pool of blood), stage 2
+// decayed (bones). The local sprites map each object.corpse_<id>_<stage> to the real one.
+const BLOOD = { dark: hex('#5a0f12'), mid: hex('#8e1b1f') };
+const FLESH = { dark: hex('#5e4632'), mid: hex('#86664a'), light: hex('#a98763') };
+const BONE = { dark: hex('#9c9278'), light: hex('#ddd4b8') };
+function corpseFresh() {
+  return fromRows([
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '.......oooo.....',
+    '....oooLLMMoo...',
+    '...oLLMMMMMMDo..',
+    '..oLMMoMMMMMDDo.',
+    '.bboMMMMMMMDDob.',
+    'bBBboooDDDDoobBb',
+    '.bBBBBbooooBBBb.',
+    '..bbBBBBBBBBbb..',
+    '....bbbbbbbb....',
+    '................',
+  ], { o: PAL.outline, L: FLESH.light, M: FLESH.mid, D: FLESH.dark, b: BLOOD.dark, B: BLOOD.mid });
+}
+function corpseDecayed() {
+  return fromRows([
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '..........oo....',
+    '.....oo..oLLo...',
+    '....oLLooLDDo...',
+    '..ooLLLLLLLo..o.',
+    '.oLDooLooLo..oLo',
+    '..oo..o..oLLLLDo',
+    '...........oooo.',
+    '................',
+  ], { o: PAL.outline, L: BONE.light, D: BONE.dark });
+}
 const sprites = {};
 const b = boulder();
 writeFileSync(join(outDir, 'boulder.png'), encodePng(b));
@@ -263,7 +309,7 @@ for (const [name, img] of [['wall', wallBlock()], ['door_closed', door(false)], 
 }
 
 for (const [name, img] of [
-  ['chest', chest()], ['anvil', anvil()], ['portal', portal()], ['arrow', arrow()], ['bolt', bolt()],
+  ['chest', chest()], ['corpse_fresh', corpseFresh()], ['corpse_decayed', corpseDecayed()], ['anvil', anvil()], ['portal', portal()], ['arrow', arrow()], ['bolt', bolt()],
   ['merchant', person(hex('#3f7a3a'), hex('#2a5527'), hex('#7a4b2a'), hex('#4a2f1c'), { apron: hex('#d8c8a0') })],
   ['spell_teacher', person(hex('#2f4fa8'), hex('#1f3373'), hex('#2f4fa8'), hex('#1f3373'), { pointy: true })],
 ]) {
