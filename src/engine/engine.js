@@ -24,12 +24,14 @@ import * as W from '../data/weapons.js';
 import * as Combat from './combat.js';
 import { ELEMENT_NAMES, SPELLS } from '../data/spells.js';
 import * as Hotbar from './hotbar.js';
+import * as Food from './food.js';
+import * as F from '../data/food.js';
 import { HOTBAR_SIZE, HOTBAR_KEYS } from '../data/hotbar.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 16;
+export const STATE_VERSION = 17;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -84,6 +86,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     avatarUntil: 0, // Transcendence avatar ends at this timeMs (M10.4)
     spells: Spells.newSpellState(), // cooldowns of spells and groups (M12)
     hotbar: null, // hotkey bar (M15), built below
+    food: Food.newFood(), // foods eaten and the regeneration while fed (M17)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
     potionMs: 0,
@@ -181,13 +184,54 @@ export function sell(state, itemId, count = Infinity, tier = 0) {
   return s;
 }
 
-export function usePotion(state, itemId) {
+// Uses a potion or a food straight from the bag (M17: any usable item).
+export function useItem(state, itemId) {
   const s = structuredClone(state);
   if (s.phase === 'dead') return s;
-  const r = Items.drink(s, itemId);
-  if (typeof r === 'string') log(s, 'info', `Não deu para usar ${ITEMS[itemId]?.name ?? itemId}: ${r}.`);
-  else potionUsed(s, itemId, r);
+  const err = applyItem(s, itemId);
+  if (err) {
+    const text = err === 'You are full.' ? err : `Não deu para usar ${ITEMS[itemId]?.name ?? itemId}: ${err}.`;
+    log(s, 'info', text);
+    if (s.hotbar) s.hotbar.msg = { t: s.timeMs, text };
+  }
   return s;
+}
+export const usePotion = useItem;
+
+// Uses one item from the bag: drinks a potion or eats a food. Returns null or
+// the reason it was not used.
+function applyItem(s, id) {
+  const it = ITEMS[id];
+  if (it?.kind === 'food') {
+    const err = Food.eat(s, id);
+    if (!err) log(s, 'food', `Você comeu ${it.name}. Alimentado por ${clockText(Food.fedMs(s))}.`);
+    return err;
+  }
+  if (it?.kind !== 'potion') return 'não dá para usar';
+  const r = Items.drink(s, id);
+  if (typeof r === 'string') return r;
+  potionUsed(s, id, r);
+  return null;
+}
+
+// "12:05" (min:s) or "1:02:05"
+function clockText(ms) {
+  const t = Math.ceil(ms / 1000);
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+  const p2 = (n) => String(n).padStart(2, '0');
+  return h ? `${h}:${p2(m)}:${p2(sec)}` : `${m}:${p2(sec)}`;
+}
+
+// Food on the bar with automatic use: eats the first one there is when the
+// character is no longer fed (M17), anywhere but dead.
+function autoEat(s) {
+  if (Food.fedMs(s) > 0 || !s.hotbar) return;
+  for (const e of s.hotbar.slots) {
+    if (!e?.auto || e.kind !== 'item' || ITEMS[e.id]?.kind !== 'food') continue;
+    if (Hotbar.itemProblem(s, e.id)) continue;
+    applyItem(s, e.id);
+    return;
+  }
 }
 
 // Changes one setting; numbers are kept inside SETTING_LIMITS.
@@ -226,7 +270,7 @@ function refill(s) {
   if (!n) return;
   const voc = VOCATIONS[s.player.vocation];
   Hotbar.refreshDefault(s, spendsMana(voc));
-  const ids = [...new Set(s.hotbar.slots.filter((e) => e?.kind === 'potion').map((e) => e.id))];
+  const ids = [...new Set(s.hotbar.slots.filter((e) => e?.kind === 'item' && ITEMS[e.id]?.kind === 'potion').map((e) => e.id))];
   for (const id of ids) {
     const price = shopPrice(id);
     if (!price || Items.potionProblem(s, id)) continue;
@@ -314,6 +358,10 @@ function tick(s) {
   s.playerAttackMs = Math.max(0, s.playerAttackMs - B.TICK_MS);
   s.potionMs = Math.max(0, s.potionMs - B.TICK_MS);
   Hotbar.refreshDefault(s, spendsMana(voc)); // new spells and potions on the default bar (M15)
+  if (s.phase !== 'dead') { // food (M17): regenerates in any phase, combat included
+    autoEat(s);
+    Food.foodTick(s, B.TICK_MS);
+  }
 
   switch (s.phase) {
     case 'city':
@@ -354,6 +402,7 @@ function tick(s) {
       if (!shootFromRange(s, voc)) walk(s);
       break;
     case 'resting':
+      if (!canRegen(s)) { s.phase = 'walking'; break; } // only food regenerates and there is none
       regen(s, voc);
       if (s.move) { s.move.ms -= B.TICK_MS; if (s.move.ms <= 0) s.move = null; }
       creaturesTick(s, false);
@@ -592,7 +641,9 @@ function creaturesTick(s, aggro) {
   }
 }
 
+// Rest regeneration (M1), out of combat; off when only food regenerates (food.js).
 function regen(s, voc) {
+  if (!F.NATURAL_REGEN_ON) return;
   const p = s.player;
   const mh = Items.maxHpOf(s);
   const mm = Items.maxManaOf(s);
@@ -601,8 +652,14 @@ function regen(s, voc) {
   p.mana = Math.min(mm, p.mana + (r.mana * B.TICK_MS) / 1000);
 }
 
+// Resting is only worth it when something regenerates.
+function canRegen(s) {
+  return Boolean(F.NATURAL_REGEN_ON) || Food.fedMs(s) > 0;
+}
+
 function needsRest(s, voc) {
   const p = s.player;
+  if (!canRegen(s)) return false;
   if (p.hp < B.REST_BELOW * Items.maxHpOf(s)) return true;
   return voc.usesMana && p.mana < B.REST_BELOW * Items.maxManaOf(s);
 }
@@ -706,7 +763,8 @@ function autoHotbar(s, voc) {
   let healed = false, attacked = false;
   for (const e of s.hotbar.slots) {
     if (!e || !e.auto) continue;
-    if (e.kind === 'potion') {
+    if (e.kind === 'item') {
+      if (ITEMS[e.id]?.kind !== 'potion') continue; // food: autoEat, every tick
       if (s.potionMs > 0 || Hotbar.slotProblem(s, e)) continue;
       const it = ITEMS[e.id];
       const low = it.restores === 'hp' ? p.hp < s.settings.potionHp * Items.maxHpOf(s)
@@ -795,15 +853,15 @@ export function useHotkey(state, i) {
   const e = s.hotbar?.slots[i];
   if (!e || s.phase === 'dead') return s;
   const say = (text) => { log(s, 'info', text); s.hotbar.msg = { t: s.timeMs, text }; return s; };
-  const name = e.kind === 'potion' ? ITEMS[e.id].name : SPELLS[e.id].name;
+  const name = e.kind === 'item' ? ITEMS[e.id].name : SPELLS[e.id].name;
   const problem = Hotbar.slotProblem(s, e);
+  if (problem === 'You are full.') return say(problem);
   if (problem) return say(`${name}: ${problem}.`);
   const left = Hotbar.slotCooldown(s, e, B.POTION_COOLDOWN_MS).leftMs;
   if (left > 0) return say(`${name}: espere ${Math.ceil(left / 1000)} s.`);
-  if (e.kind === 'potion') {
-    const r = Items.drink(s, e.id);
-    if (typeof r === 'string') return say(`${name}: ${r}.`);
-    potionUsed(s, e.id, r);
+  if (e.kind === 'item') {
+    const err = applyItem(s, e.id);
+    if (err) return say(err === 'You are full.' ? err : `${name}: ${err}.`);
     return s;
   }
   const sp = SPELLS[e.id];
@@ -828,6 +886,8 @@ function editHotbar(state, fn) {
 export const setHotkey = (state, i, entry) => editHotbar(state, (s) => Hotbar.setSlot(s, i, entry));
 export const moveHotkey = (state, from, to) => editHotbar(state, (s) => Hotbar.moveSlot(s, from, to));
 export const setHotkeyAuto = (state, i, on) => editHotbar(state, (s) => Hotbar.setAuto(s, i, on));
+export const addItemToHotbar = (state, id) => editHotbar(state, (s) => Hotbar.addToBar(s, id));
+export const removeItemFromHotbar = (state, id) => editHotbar(state, (s) => Hotbar.removeFromBar(s, id));
 export const resetHotbar = (state) => editHotbar(state, (s) => { Hotbar.resetDefault(s, spendsMana(VOCATIONS[s.player.vocation])); });
 
 // For the screen: each slot with its cooldown and what blocks it.
@@ -837,7 +897,7 @@ export function hotbarView(state) {
     if (!e) return { i, key: HOTBAR_KEYS[i], empty: true };
     const cd = Hotbar.slotCooldown(s, e, B.POTION_COOLDOWN_MS);
     const base = { i, key: HOTBAR_KEYS[i], kind: e.kind, id: e.id, auto: e.auto, ...cd, problem: Hotbar.slotProblem(s, e) };
-    if (e.kind === 'potion') return { ...base, name: ITEMS[e.id].name, assetKey: ITEMS[e.id].assetKey, restores: ITEMS[e.id].restores, count: Items.countOf(s, e.id) };
+    if (e.kind === 'item') return { ...base, name: ITEMS[e.id].name, assetKey: ITEMS[e.id].assetKey, itemKind: ITEMS[e.id].kind, restores: ITEMS[e.id].restores ?? null, count: Items.countOf(s, e.id) };
     const sp = SPELLS[e.id];
     return { ...base, name: sp.name, words: sp.words, mana: sp.mana, group: sp.group, element: sp.element, target: sp.target, area: sp.area ?? null, level: sp.level };
   });
@@ -1190,6 +1250,7 @@ export function view(state) {
       return { kind, id, count: id ? Items.countOf(state, id) : 0 };
     }),
     potionReady: state.potionMs <= 0,
+    food: foodView(state),
     xpLevelStart: from,
     xpNextLevel: to,
     xpProgress: (p.xp - from) / (to - from),
@@ -1217,6 +1278,16 @@ export function view(state) {
     banner: state.banner && state.timeMs - state.banner.t < B.BANNER_MS ? state.banner.text : null,
     map: mapView(state),
     status: statusText(state),
+  };
+}
+
+// Food (M17): time fed, the ceiling and what the current food gives.
+export function foodView(state) {
+  const cur = Food.currentFood(state);
+  return {
+    fedMs: Food.fedMs(state), maxMs: F.FOOD_MAX_MS, tickMs: F.FOOD_TICK_MS,
+    current: cur && { id: cur.id, name: ITEMS[cur.id]?.name ?? cur.id, hp: cur.hp, mana: cur.mana, buffs: cur.buffs },
+    naturalRegen: Boolean(F.NATURAL_REGEN_ON),
   };
 }
 
