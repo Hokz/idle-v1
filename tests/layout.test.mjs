@@ -72,11 +72,11 @@ const setLayout = (s, value) => execute({ state: s, account: { id: 'a1', account
 
 test('layouts are independent per scene', () => {
   const s = char();
-  const hunt = moveWindow(openWindow(s.prefs.layout.hunt, 'shop'), 'shop', 'left', 1);
+  const hunt = moveWindow(openWindow(s.prefs.layout.hunt, 'equip'), 'equip', 'left', 1);
   const r = setLayout(s, { ...s.prefs.layout, hunt });
   assert.equal(r.result.ok, true);
   assert.deepEqual(r.state.prefs.layout.lobby, DEFAULT_LAYOUT.lobby);
-  assert.deepEqual(ids(r.state.prefs.layout.hunt)[0], [['character', 'skills'], ['shop']]);
+  assert.deepEqual(ids(r.state.prefs.layout.hunt)[0], [['character', 'skills'], ['equip']]);
 });
 
 test('the engine checks the layout a client sends', () => {
