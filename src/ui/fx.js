@@ -134,3 +134,16 @@ export function sayTick(list, now) {
 // A magic effect over a SQM (CONST_ME_*), frame by frame [OTCLIENT effect-ticks-per-frame 75].
 export const EFFECT_FRAME_MS = 75;
 export const effectFrame = (t, frames) => (t < 0 || t >= frames * EFFECT_FRAME_MS ? null : Math.floor(t / EFFECT_FRAME_MS));
+// E2: with the client's phases (local-sprites/meta.json) each frame lasts its
+// own time instead of 75 ms (the client's blue sparks: 22 frames of 40 ms).
+// durations: [ms] or [[min, max]] (the min: an effect plays once). null = ended.
+export function effectFrameByPhases(t, durations) {
+  if (t < 0) return null;
+  let end = 0;
+  for (let i = 0; i < durations.length; i++) {
+    const d = durations[i];
+    end += Array.isArray(d) ? d[0] : d;
+    if (t < end) return i;
+  }
+  return null;
+}

@@ -20,9 +20,28 @@ export async function loadCatalog(url = CATALOG_URL, { local = true } = {}) {
     if (!r.ok) return cat;
     const out = applyLocalPack(cat, await r.json(), LOCAL_PACK_URL);
     if (out.localApplied?.length) console.info(`sprites locais: ${out.localApplied.length} assetKeys de local-sprites/`);
+    out.meta = await loadMeta(out.localApplied ?? []);
     return out;
   } catch {
     return cat;
+  }
+}
+
+// E1/E2: the client flags of the local sprites (layer, elevation, light,
+// phases...), from local-sprites/meta.json. Only for keys the local pack
+// draws: the flags describe the client's picture, not the repository's art.
+// No file = null, and the map draws as before.
+const LOCAL_META_URL = new URL('../../local-sprites/meta.json', import.meta.url);
+async function loadMeta(keys) {
+  try {
+    const r = await fetch(LOCAL_META_URL, { cache: 'no-cache' });
+    if (!r.ok) return null;
+    const all = (await r.json()).assets ?? {};
+    const meta = Object.fromEntries(keys.filter((k) => all[k]).map((k) => [k, all[k]]));
+    console.info(`meta local: ${Object.keys(meta).length} assetKeys com flags do cliente`);
+    return meta;
+  } catch {
+    return null;
   }
 }
 
