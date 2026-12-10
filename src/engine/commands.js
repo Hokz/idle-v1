@@ -113,6 +113,7 @@ export const COMMANDS = {
   } },
 
   // --- play.automation (type 0): how the character plays by itself ---
+  chooseAfterRun: { cap: 'play', run: (s, a) => ({ state: engineCall(() => E.chooseAfterRun(s, a.choice)) }) },
   setFightMode: { cap: 'play', run: (s, a) => ({ state: engineCall(() => E.setFightMode(s, a.mode)) }) },
   setNeverSell: { cap: 'play.automation', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.setNeverSell(s, a.id, Boolean(a.on)) }; } },
   resetSession: { cap: 'play', run: (s, a) => ({ state: engineCall(() => E.resetSession(s, a.scope)) }) }, // M23.5

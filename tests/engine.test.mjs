@@ -106,7 +106,7 @@ test('death takes 5% of the level XP and never drops the level', () => {
   assert.equal(s.player.level, L);
 });
 
-test('after dying: city for 10 s, then the same hunt with full HP', () => {
+test('after dying: 10 s to choose, then the same hunt again with full HP', () => {
   let s = untilDeath(hunting('knight', 'dragons', 4, 15));
   assert.equal(s.phase, 'dead');
   // untilDeath advances in 1 s steps, so part of the 10 s may already be gone
