@@ -74,7 +74,7 @@ SYS-07.03,Bosstiary e boss points,"Sistemas de caça (bestiary, prey, tasks)",au
 SYS-07.04,"Prey (slots, bônus, reroll, wildcards)","Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,4,3,12,0,M,M32,SYS-07.01,OR-036 OR-037 OR-038 OR-039 OR-040
 SYS-07.05,"Hunting tasks, weekly tasks e task board","Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,3,3,9,0,M,M32,SYS-07.01,
 SYS-07.06,Bounty,"Sistemas de caça (bestiary, prey, tasks)",ausente,,F2,3,2,6,0,M,M32,SYS-07.05,
-SYS-07.07,Boosted creature e boosted boss,"Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,3,3,9,0,P,M32,SYS-04.01,
+SYS-07.07,Boosted creature e boosted boss,"Sistemas de caça (bestiary, prey, tasks)",parcial,"src/engine/boosted.js (C3); sem boosted boss (Bosstiary C9); respawn x2 vira peso x2 na sala; regra de eventos no BACKLOG",F1,3,3,9,0.8,P,M32,SYS-04.01,
 SYS-07.08,Soulpit e soul cores,"Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,2,2,4,0,M,M33,SYS-07.01 SYS-01.15,
 SYS-07.09,"Hunt Analyser, Loot/Supply/Impact Analysers","Sistemas de caça (bestiary, prey, tasks)",parcial,game.js,F1,4,3,12,0.4,P,M31,SYS-06.01,
 SYS-08.01,"Mapa (tiles, andares, LOS, áreas de proteção)",Mundo e navegação,divergente,salas 2D sem andares,F2,4,3,12,0.25,XG,M29,,
@@ -98,7 +98,7 @@ SYS-10.02,Party e XP compartilhada,Social e servidor,ausente,,F3,3,2,6,0,M,M36,S
 SYS-10.03,Guilds e guild war,Social e servidor,ausente,,F3,2,2,4,0,G,M36,SYS-10.01,
 SYS-10.04,"Chat, canais, VIP list",Social e servidor,ausente,,F3,2,3,6,0,M,M36,SYS-10.01,
 SYS-10.05,Trade entre jogadores,Social e servidor,ausente,,F3,2,2,4,0,M,M36,SYS-10.01,
-SYS-10.06,Server save e rotinas diárias,Social e servidor,ausente,,F2,3,3,9,0,P,M32,,
+SYS-10.06,Server save e rotinas diárias,Social e servidor,parcial,"src/server/clock.js worldDay (10:00 Europe/Berlin) + src/engine/world.js serverSave (C3); só boosted por enquanto",F2,3,3,9,0.3,P,M32,,
 SYS-10.07,"Persistência e saves (KV, storages, migrações)",Social e servidor,parcial,src/save/save.js,F1,4,3,12,0.4,M,M36,,
 SYS-10.08,"Anti-bot, banimentos, regras e moderação",Social e servidor,ausente,,F3,2,2,4,0,G,M36,SYS-10.01,
 SYS-10.09,Highscores e estatísticas,Social e servidor,ausente,,F3,2,2,4,0,P,M36,SYS-10.01,

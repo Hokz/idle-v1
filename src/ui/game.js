@@ -188,7 +188,8 @@ function showGame() {
   ui.world = el('div', { class: 'world' }, ui.map.canvas);
   ui.lobbyView = createLobbyView(cat);
   ui.lobbyView.canvas.addEventListener('click', (e) => lobbyClick(e.clientX, e.clientY));
-  ui.lobby = el('div', { class: 'lobby hidden' }, ui.lobbyView.canvas);
+  ui.boostedCard = el('div', { class: 'boosted-card hidden', name: 'boosted-card' }); // C3: Criatura do dia
+  ui.lobby = el('div', { class: 'lobby hidden' }, ui.lobbyView.canvas, ui.boostedCard);
   if (new URLSearchParams(location.search).has('layoutcheck') || location.hostname === 'localhost') window.__lobbyCam = () => ui.lobbyView.camera; // for tools/ tests
   ui.lobbyAnim = { key: '', t0: 0, ms: 0 };
   ui.lobbyUsed = state.lobby?.used?.n ?? 0;
@@ -569,7 +570,7 @@ function huntCard(h) {
     type: 'button', class: `hunt${h.current ? ' on' : ''}${h.recommended ? ' best' : ''}`,
     onclick: () => act('enterHunt', { huntId: h.id }),
   }, el('div', {},
-    el('b', {}, h.name, h.recommended ? el('span', { class: 'tag' }, 'recomendada') : null),
+    el('b', {}, h.name, h.recommended ? el('span', { class: 'tag' }, 'recomendada') : null, h.boosted ? el('span', { class: 'tag boosted', title: 'Tem a criatura do dia: XP ×2 · Loot ×2 · Respawn ×2' }, '★ boosted') : null),
     el('small', {}, recommendedRange(h)),
     el('small', {}, h.monsters.map((m) => m.name).join(', '), h.boss ? ` · chefe ${h.boss.name}` : '')),
   el('div', { class: 'icons' }, h.monsters.map((m) => spriteCanvas(m.assetKey, 2)), h.boss ? spriteCanvas(h.boss.assetKey, 2) : null));
@@ -578,6 +579,15 @@ function huntCard(h) {
 // The walkable lobby (M20.5): the character walks on the map of the lobby; a
 // click on a station or portal walks there and uses it (the game checks the
 // distance and tells when it was used: state.lobby.used).
+// C3: the boosted creature of the day (the client shows it on the login screen; here in the lobby)
+function drawBoostedCard(b) {
+  const key = b ? `${b.id}|${b.day}` : '';
+  if (key === ui.boostedKey) return;
+  ui.boostedKey = key;
+  ui.boostedCard.classList.toggle('hidden', !b);
+  if (b) ui.boostedCard.replaceChildren(spriteCanvas(b.assetKey, 2), el('div', {}, el('small', {}, 'Criatura do dia'), el('b', {}, b.name), el('small', {}, 'XP ×2 · Loot ×2 · Respawn ×2')));
+}
+
 function drawLobby(vw) {
   const l = state.lobby;
   if (!l) return;
@@ -587,6 +597,7 @@ function drawLobby(vw) {
   if (key !== ui.lobbyAnim.key) ui.lobbyAnim = { key, t0: now, ms: l.move?.ms ?? 0 };
   const left = ui.lobbyAnim.ms - (now - ui.lobbyAnim.t0) * (snap.speed ?? 1);
   ui.lobbyView.draw(l, { name: state.player.name, assetKey: vw.vocation.assetKey }, vw.hunts, left, Math.floor(now / 160));
+  drawBoostedCard(vw.boosted);
   if (l.used && l.used.n !== ui.lobbyUsed) {
     ui.lobbyUsed = l.used.n;
     const e = LOBBY_MAP.entities.find((x) => x.id === l.used.id);
@@ -717,6 +728,7 @@ function draw() {
     ...[[fmt(s.xp), 'XP'], [fmt(s.xpPerHour), 'XP/h'], [fmt(s.rawXp ?? 0), 'XP bruta'], [fmt(s.rawXpPerHour ?? 0), 'XP bruta/h'], [fmt(s.profitPerHour), 'lucro/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
       .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))),
     // what the loot list left in the corpses (M23.3)
+    s.boostedXp ? el('small', { class: 'boosted-xp', name: 'analyser-boosted' }, `XP do boosted ×2: +${fmt(s.boostedXp)}`) : '', // C3
     s.ignored?.items ? el('small', { class: 'ignored', name: 'analyser-ignored' }, `ignorado: ${fmt(s.ignored.items)} ${s.ignored.items === 1 ? 'item' : 'itens'}, valor ${fmt(s.ignored.value)}`) : '');
   drawTab(false, vw);
 }

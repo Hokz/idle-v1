@@ -10,6 +10,7 @@ import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
 import { newLobby } from '../engine/lobby.js';
 import { newBestiary } from '../engine/hunting.js';
+import { newWorld } from '../engine/world.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar, refreshDefault } from '../engine/hotbar.js';
@@ -247,6 +248,10 @@ const MIGRATIONS = {
   // before this version were never recorded (BACKLOG).
   28: (s) => {
     s.bestiary ??= newBestiary();
+  },
+  // C2 -> C3: the world's day and boosted creature (set by the host's server save)
+  29: (s) => {
+    s.world ??= newWorld();
   },
 };
 
