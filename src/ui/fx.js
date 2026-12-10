@@ -58,26 +58,33 @@ export function addFloat(list, fl, at, now) {
   return f;
 }
 
-// Loot over the corpse: the gold coin with the gold gained, then the icon of
-// each item picked up (sold by auto-sell too), with its count when more than
-// one. What the loot list left in the corpse (M23.3) is not in f.items.
-// Rows of LOOT_PER_ROW so a big drop stays readable. null = nothing picked.
-export const LOOT_PER_ROW = 4;
+// Loot over the corpse, as a little reel: the gold coin with the gold gained,
+// then the icon of each item picked up (sold by auto-sell too), with its count
+// when more than one, one under the other. A new one comes up from the corpse
+// every LOOT_STAGGER ms and pushes the column up. What the loot list left in
+// the corpse (M23.3) is not in f.items. An item worth more than RARE_VALUE at
+// the NPC is `rare` (bluish glow behind it). null = nothing picked.
 export const LOOT_MS = 1600; // longer than a number: icons take longer to read
+export const LOOT_STAGGER = 160;
+export const RARE_VALUE = 5000;
 export function lootFloat(f) {
   const entries = [];
   if (f.amount) entries.push({ key: ITEMS.gold_coin.assetKey, count: f.amount, gold: true });
-  for (const { id, count } of f.items ?? []) if (ITEMS[id]) entries.push({ key: ITEMS[id].assetKey, count });
+  for (const { id, count } of f.items ?? []) if (ITEMS[id]) entries.push({ key: ITEMS[id].assetKey, count, ...((ITEMS[id].value ?? 0) > RARE_VALUE ? { rare: true } : {}) });
   return entries.length ? { kind: 'loot', entries } : null;
 }
 export const lootText = (e) => (e.gold || e.count > 1 ? String(e.count) : '');
-export function lootRows(entries, perRow = LOOT_PER_ROW) {
-  const rows = [];
-  for (let i = 0; i < entries.length; i += perRow) rows.push(entries.slice(i, i + perRow));
-  return rows;
+// Each extra entry adds its stagger, so the last one is seen as long as the first.
+export const lootMs = (n) => LOOT_MS + Math.max(0, n - 1) * LOOT_STAGGER;
+// Entry i of n at time t: how far above the column's base (in rows, eased while
+// it is pushed) and its alpha (fades in over its first stagger). null = not up yet.
+export function lootReel(t, i, n) {
+  const shown = Math.min(n - 1, t / LOOT_STAGGER); // continuous: the column scrolls
+  if (shown < i) return null;
+  return { rows: shown - i, alpha: Math.min(1, (t - i * LOOT_STAGGER) / LOOT_STAGGER) };
 }
-// Same rise and fade as a number, stretched over LOOT_MS.
-export const lootPos = (t, sqmX, sqmY, sqmPx, w) => floatPos(t * (FLOAT_MS / LOOT_MS), sqmX, sqmY, sqmPx, w);
+// Same rise and fade as a number, stretched over the pile's whole time.
+export const lootPos = (t, sqmX, sqmY, sqmPx, w, total = LOOT_MS) => floatPos(t * (FLOAT_MS / total), sqmX, sqmY, sqmPx, w);
 // Two corpses on one SQM within MERGE_MS (an area spell) show as one pile.
 export function addLoot(list, fl, at, now) {
   const same = list.find((f) => f.kind === 'loot' && f.x === at.x && f.y === at.y && now - f.t0 < MERGE_MS);

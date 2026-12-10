@@ -2,7 +2,7 @@
 // icons of the items picked up; the loot list's leftovers never show.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lootFloat, lootRows, lootText, addLoot, stackPattern, LOOT_PER_ROW } from '../src/ui/fx.js';
+import { lootFloat, lootReel, lootMs, lootText, addLoot, stackPattern, LOOT_STAGGER, LOOT_MS, RARE_VALUE } from '../src/ui/fx.js';
 import { ITEMS } from '../src/data/items.js';
 import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
 import { loadCatalog } from './helpers.mjs';
@@ -13,11 +13,16 @@ test('gold first with its coin, then each item with its count when more than one
   assert.deepEqual(fl.entries.map((e) => [e.key, lootText(e)]), [[ITEMS.gold_coin.assetKey, '4'], [ITEMS[ids[0]].assetKey, ''], [ITEMS[ids[1]].assetKey, '3']]);
   assert.equal(lootFloat({ on: 'loot', amount: 0, items: [] }), null);
   assert.deepEqual(lootFloat({ on: 'loot', amount: 0, items: [{ id: ids[0], count: 2 }] }).entries.length, 1, 'no coin without gold');
+  const rare = Object.keys(ITEMS).find((id) => ITEMS[id].value > RARE_VALUE), cheap = Object.keys(ITEMS).find((id) => ITEMS[id].value === RARE_VALUE || (ITEMS[id].value > 0 && ITEMS[id].value < RARE_VALUE));
+  assert.deepEqual(lootFloat({ on: 'loot', amount: 0, items: [{ id: rare, count: 1 }, { id: cheap, count: 1 }] }).entries.map((x) => Boolean(x.rare)), [true, false]);
 });
 
-test('a big drop wraps into rows; two corpses on one SQM at once join', () => {
-  const e = Array.from({ length: 9 }, (_, i) => ({ key: `k${i}`, count: 1 }));
-  assert.deepEqual(lootRows(e).map((r) => r.length), [LOOT_PER_ROW, LOOT_PER_ROW, 1]);
+test('reel: one entry comes up every stagger and pushes the column up; two corpses on one SQM at once join', () => {
+  assert.equal(lootReel(0, 1, 3), null, 'the second is not up yet');
+  assert.deepEqual(lootReel(0, 0, 3), { rows: 0, alpha: 0 });
+  assert.deepEqual(lootReel(LOOT_STAGGER, 0, 3), { rows: 1, alpha: 1 });
+  assert.deepEqual(lootReel(LOOT_STAGGER * 10, 0, 3), { rows: 2, alpha: 1 }, 'stops once all are up');
+  assert.equal(lootMs(3), LOOT_MS + 2 * LOOT_STAGGER);
   const list = [];
   const gold = (n) => ({ key: 'g', count: n, gold: true });
   addLoot(list, { kind: 'loot', entries: [gold(4), { key: 'a', count: 1 }] }, { x: 3, y: 3 }, 0);
@@ -70,17 +75,17 @@ test('map: the pile draws the coin and item icons, no "gold" text; stacked coin 
   const loot = Object.keys(ITEMS).find((id) => ITEMS[id].kind === 'loot');
   const fl = lootFloat({ on: 'loot', amount: 30, items: [{ id: loot, count: 2 }] });
   view.loot(fl, { x: 8, y: 5 }, 0);
-  view.draw(m, player, 0, 0);
+  view.draw(m, player, 0, 400); // both entries up, so both images load
   await new Promise((r) => setTimeout(r, 20));
   texts.length = 0; images.length = 0;
-  view.draw(m, player, 0, 100);
+  view.draw(m, player, 0, 410);
   assert.ok(texts.includes('30') && texts.includes('2'), texts.join('|'));
   assert.ok(!texts.some((t) => /gold/.test(t)), texts.join('|'));
   const icons = images.filter((a) => a.length === 9 && a[7] === 16 && a[8] === 16);
   assert.equal(icons.length, 2, 'coin + item, 16 px each');
   assert.equal(icons[0][1], 6 * 32, '30 coins = pile picture 6');
-  view.draw(m, player, 0, 2000);
+  view.draw(m, player, 0, 2200);
   images.length = 0;
-  view.draw(m, player, 0, 2100);
+  view.draw(m, player, 0, 2300);
   assert.equal(images.filter((a) => a.length === 9 && a[7] === 16).length, 0, 'gone after LOOT_MS');
 });

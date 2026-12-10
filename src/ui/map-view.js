@@ -6,7 +6,7 @@ import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { createClientFont } from './client-font.js';
 import { DAMAGE_COLORS } from '../data/colors.js';
-import { floatPos, addFloat, FLOAT_MS, LOOT_MS, lootPos, lootRows, lootText, addLoot, stackPattern } from './fx.js';
+import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, lootText, addLoot, stackPattern } from './fx.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
@@ -24,6 +24,7 @@ const FIENDISH_COLOR = '#ff8a1f'; // "!" badge and orange glow on the name (M10.
 const FLASH_MS = 450; // how long a spell area stays lit (M12)
 const BLOCK_MS = 500; // puff (defense) and spark (armor), M14
 const SHOT_MS = 220;
+const RARE_GLOW = '#5ab4ff'; // shine behind a rare item in the loot reel
 const LOOT_ICON = 16; // px of an item icon in the loot rising from a corpse (half a SQM) // flight time of an arrow, spear or wand bolt (M13)
 const ELEMENT_COLORS = { physical: '#d9d9d9', fire: '#ff7a1a', energy: '#b06bff', earth: '#4fc94f', ice: '#7fd6ff', holy: '#ffe36b', death: '#8a1f2e', heal: '#62e862' };
 
@@ -292,29 +293,38 @@ export function createMapView(cat) {
     for (let i = loots.length - 1; i >= 0; i--) {
       const f = loots[i];
       const t = now - f.t0;
-      if (t >= LOOT_MS) { loots.splice(i, 1); continue; }
+      if (t >= lootMs(f.entries.length)) { loots.splice(i, 1); continue; }
       lootPile(f, t, px(f.x), py(f.y));
     }
     hudLayer(hud, now);
   }
 
-  // One loot pile: rows of [icon][count], each row centred on the SQM, the
-  // first row where a number would be, the next ones under it.
+  // One loot pile, a little reel: entries one under the other, each centred on
+  // the SQM; a new one comes up from the corpse and pushes the column up.
   function lootPile(f, t, sx, sy) {
-    const GAP = 3;
-    lootRows(f.entries).forEach((row, ri) => {
-      const parts = row.map((e) => { const text = lootText(e); return { e, text, w: LOOT_ICON + (text ? font.measure(ctx, text) : 0) }; });
-      const w = parts.reduce((a, p) => a + p.w, 0) + GAP * (parts.length - 1);
-      const at = lootPos(t, sx, sy + ri * (LOOT_ICON + 1) - 4, SQM_PX, w);
-      ctx.globalAlpha = at.alpha;
-      let x = at.x;
-      for (const p of parts) {
-        icon(p.e.key, x, at.y, LOOT_ICON, p.e.gold ? p.e.count : 0);
-        if (p.text) font.draw(ctx, p.text, x + LOOT_ICON, at.y + 3, p.e.gold ? DAMAGE_COLORS.gold : '#FFFFFF');
-        x += p.w + GAP;
-      }
+    const n = f.entries.length, total = lootMs(n);
+    f.entries.forEach((e, i) => {
+      const reel = lootReel(t, i, n);
+      if (!reel) return;
+      const text = lootText(e);
+      const w = LOOT_ICON + (text ? font.measure(ctx, text) : 0);
+      const at = lootPos(t, sx, sy - 4 - reel.rows * (LOOT_ICON + 1), SQM_PX, w, total);
+      ctx.globalAlpha = at.alpha * reel.alpha;
+      if (e.rare) rareGlow(at.x, at.y, t);
+      icon(e.key, at.x, at.y, LOOT_ICON, e.gold ? e.count : 0);
+      if (text) font.draw(ctx, text, at.x + LOOT_ICON, at.y + 3, e.gold ? DAMAGE_COLORS.gold : '#FFFFFF');
       ctx.globalAlpha = 1;
     });
+  }
+
+  // Bluish shine behind a rare item (worth more than RARE_VALUE), gently pulsing.
+  function rareGlow(x, y, t) {
+    ctx.save();
+    ctx.shadowColor = RARE_GLOW;
+    ctx.shadowBlur = 6 + 3 * Math.sin(t / 90);
+    ctx.fillStyle = 'rgba(90, 170, 255, 0.55)';
+    ctx.fillRect(x - 1, y - 1, LOOT_ICON + 2, LOOT_ICON + 2);
+    ctx.restore();
   }
 
   // An item's sprite fitted in a size x size box at (x, y). A coin pile with
