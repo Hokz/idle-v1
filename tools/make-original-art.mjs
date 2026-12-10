@@ -296,6 +296,28 @@ function corpseDecayed() {
     '................',
   ], { o: PAL.outline, L: BONE.light, D: BONE.dark });
 }
+// Blue sparkles (a potion drunk, a healing spell), 16x16 x 6 frames side by
+// side: little four-point stars that appear, grow and fade while rising a bit.
+const SPARK = [hex('#1d3f9e'), hex('#3d7bff'), hex('#8fc0ff'), hex('#e8f4ff')];
+function magicBlue() {
+  const F = 6, W = 16, H = 16;
+  const img = blank(W * F, H);
+  const stars = [[4, 11, 0], [11, 12, 1], [8, 7, 0], [3, 5, 2], [12, 5, 1], [7, 13, 2]]; // x, y, delay in frames
+  const put = (f, x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) set(img, f * W + x, y, c); };
+  for (let f = 0; f < F; f++) {
+    for (const [x, y0, d] of stars) {
+      const a = f - d; // age of this star
+      if (a < 0 || a > 3) continue;
+      const y = y0 - a; // rises one pixel a frame
+      const r = [1, 2, 2, 1][a];
+      const tone = [2, 3, 2, 1][a];
+      for (let k = 1; k <= r; k++) for (const [dx, dy] of [[k, 0], [-k, 0], [0, k], [0, -k]]) put(f, x + dx, y + dy, SPARK[k === r ? Math.max(0, tone - 1) : tone]);
+      put(f, x, y, SPARK[Math.min(3, tone + 1)]);
+    }
+  }
+  return img;
+}
+
 const sprites = {};
 const b = boulder();
 writeFileSync(join(outDir, 'boulder.png'), encodePng(b));
@@ -316,6 +338,9 @@ for (const [name, img] of [
   writeFileSync(join(outDir, `${name}.png`), encodePng(img));
   sprites[name] = { file: `${name}.png`, width: 16, height: 16, frames: 1, origin: { x: 0, y: 0 } };
 }
+
+writeFileSync(join(outDir, 'magic_blue.png'), encodePng(magicBlue()));
+sprites.magic_blue = { file: 'magic_blue.png', width: 16, height: 16, frames: 6, origin: { x: 0, y: 0 } };
 
 const pack = {
   format: 'gi.pack',
