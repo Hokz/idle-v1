@@ -24,6 +24,7 @@ import { HUNTS } from '../data/hunts.js';
 import { walkable } from '../data/map.js';
 import { SCALE_MODES } from '../data/prefs.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
+import { normalizeLayout } from '../data/layout.js';
 
 export class CommandError extends Error {
   constructor(message, code = 'invalid') {
@@ -108,9 +109,9 @@ export const COMMANDS = {
     if (a.key === 'scale') need(v in SCALE_MODES, 'escala inválida');
     if (a.key === 'sound') v = Boolean(v);
     if (a.key === 'language') need(v === 'pt-BR', 'idioma indisponível');
-    if (a.key === 'layout') need(v === null || typeof v === 'object', 'layout inválido');
+    if (a.key === 'layout') { need(v === null || typeof v === 'object', 'layout inválido'); v = normalizeLayout(v); } // null: Restaurar padrão
     const n = structuredClone(s);
-    n.prefs = { ...DEFAULT_PREFS, ...n.prefs, [a.key]: v };
+    n.prefs = { ...structuredClone(DEFAULT_PREFS), ...n.prefs, [a.key]: v };
     return { state: n };
   } },
   exportSave: { cap: 'save.export', run: () => ({ effects: [{ kind: 'exportSave' }] }) },

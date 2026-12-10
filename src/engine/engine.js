@@ -29,11 +29,11 @@ import * as F from '../data/food.js';
 import { HOTBAR_SIZE, HOTBAR_KEYS } from '../data/hotbar.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 import * as P from '../data/policy.js';
-import { DEFAULT_PREFS } from '../data/prefs.js';
+import { defaultPrefs } from '../data/prefs.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 18;
+export const STATE_VERSION = 19;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -97,7 +97,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     food: Food.newFood(), // foods eaten and the regeneration while fed (M17)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
-    prefs: { ...DEFAULT_PREFS }, // personal preferences (M20.2): scale, layout...
+    prefs: defaultPrefs(), // personal preferences (M20.2): scale, layout...
     audit: [], // what GM/CM/Dev accounts did (M20.2)
     potionMs: 0,
     lastDeath: null, // { t, by, xpLost, goldLost }
@@ -117,9 +117,21 @@ function newRoom(n) {
   return { n, spawned: 0, killed: 0, cleared: false, boss: false, restartMs: 0 };
 }
 
+// Loot da sessão: count and value of each item looted, the newest on top.
+function noteLoot(s, id, count) {
+  const list = (s.session.loot ??= []);
+  const i = list.findIndex((e) => e.id === id);
+  const e = i >= 0 ? list.splice(i, 1)[0] : { id, count: 0, value: 0 };
+  e.count += count;
+  e.value += (ITEMS[id].value ?? 0) * count;
+  e.t = s.timeMs;
+  list.unshift(e);
+}
+
 function newSession() {
   // gold: earned (coins + sales); spent: potions drunk (at shop price) + equipment bought
-  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0 };
+  // loot: items looted this session, one entry per item, the newest first (Loot da sessão, M20.3)
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, loot: [] };
 }
 
 // --- Bag and equipment actions (each returns a new state; problems go to the log)
@@ -1193,6 +1205,7 @@ function takeLoot(s, m, rolls = 1) {
     } else log(s, 'info', `Mochila cheia: ${it.name} ficou no chão.`);
   }
   s.session.gold += goldGain;
+  for (const { id, count } of kept) noteLoot(s, id, count);
   if (!goldGain && !kept.length) return;
   const parts = [...(goldGain ? [`${goldGain} gold`] : []), ...kept.map(({ id, count, sold }) => (count > 1 ? `${count}x ${ITEMS[id].name}` : ITEMS[id].name) + (sold ? ' (vendido)' : ''))];
   log(s, 'loot', `Loot de ${m.name}: ${parts.join(', ')}.`);

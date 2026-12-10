@@ -255,20 +255,57 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
   #app.frame .sidebar { grid-row: 1 / 4; display: flex; background: #16151c; min-height: 0; }
   #app.frame .sidebar[data-side="left"] { grid-column: 1; box-shadow: inset -1px 0 #fff1; }
   #app.frame .sidebar[data-side="right"] { grid-column: 3; box-shadow: inset 1px 0 #fff1; }
-  #app.frame .sidebar .sbar { width: 176px; display: flex; flex-direction: column; gap: 4px; padding: 4px; overflow-y: auto; overflow-x: hidden; min-height: 0; }
-  #app.frame .sidebar .sbar.wide { width: 352px; }
-  #app.frame .sidebar .panel { border-radius: 4px; padding: .45rem .5rem; }
-  #app.frame .sidebar .top { grid-template-columns: 1fr; }
-  #app.frame .sidebar .top .fed { font-size: 11px; }
-  #app.frame .sidebar .side { flex: 1 0 auto; }
-  #app.frame .credits { padding: .4rem .25rem 0; font-size: 10px; margin-top: auto; }
+  #app.frame .sidebar.empty { box-shadow: none; }
+  #app.frame .sidebar .sbar { width: 176px; display: flex; flex-direction: column; gap: 3px; padding: 3px; overflow-y: auto; overflow-x: hidden; min-height: 0; font-size: 12px; }
+  #app.frame .sidebar .sbar + .sbar { box-shadow: inset 1px 0 #fff1; }
+  #app.frame .sidebar .new-bar { display: none; }
+  #app.frame.dragging-win .sidebar .new-bar { display: flex; width: 24px; align-items: center; justify-content: center; color: var(--muted); border: 1px dashed #ffffff33; margin: 3px; border-radius: 4px; }
+  #app.frame .sidebar .drop-end { box-shadow: inset 0 -3px #ffcf6b; }
+  #app.frame .sidebar .new-bar.drop-end { border-color: #ffcf6b; color: #ffcf6b; }
+
+  /* M20.3: windows in the side bars */
+  #app.frame .win { display: flex; flex-direction: column; background: var(--panel); border: 1px solid #ffffff1c; border-radius: 4px; min-height: 0; flex: 1 1 0; min-height: 72px; }
+  #app.frame .win.fit, #app.frame .win.sized, #app.frame .win.min { flex: none; min-height: 0; }
+  #app.frame .win.dragging { opacity: .4; }
+  #app.frame .win.drop-before { box-shadow: 0 -3px #ffcf6b; }
+  #app.frame .win.alert .win-head { color: #ffcf6b; }
+  #app.frame .win-head { display: flex; align-items: center; gap: 2px; padding: 1px 2px 1px 6px; background: #2a2834; border-radius: 4px 4px 0 0; cursor: grab; user-select: none; font-size: 11px; font-weight: 600; }
+  #app.frame .win-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #app.frame .win-btn { flex: none; width: 18px; height: 18px; padding: 0; font-size: 12px; line-height: 16px; border-radius: 3px; }
+  #app.frame .win-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 5px; }
+  #app.frame .win.fit .win-body { flex: none; }
+  #app.frame .win.sized .win-body { flex: none; }
+  #app.frame .win.min .win-body, #app.frame .win.min .win-grip { display: none; }
+  #app.frame .win-grip { flex: none; height: 5px; cursor: ns-resize; border-radius: 0 0 4px 4px; }
+  #app.frame .win-grip:hover { background: #ffffff22; }
+  /* narrow windows (176 px): content in one column */
+  #app.frame .win .panel { padding: 0; background: none; border: 0; }
+  #app.frame .win .top { grid-template-columns: 1fr; }
+  #app.frame .win .top .fed { font-size: 11px; }
+  #app.frame .win h3 { font-size: 12px; margin: .5rem 0 .25rem; }
+  #app.frame .win .note, #app.frame .win small { font-size: 11px; }
+  #app.frame .win button { font-size: 12px; }
+  #app.frame .win .row { flex-wrap: wrap; }
+  #app.frame .win .hunts, #app.frame .win .grid, #app.frame .win .shop, #app.frame .win .spells, #app.frame .win .skills { grid-template-columns: 1fr; }
+  #app.frame .win .slots { grid-template-columns: repeat(3, 1fr); }
+  #app.frame .win .subtabs { display: flex; flex-wrap: wrap; gap: 3px; }
+  #app.frame .win .hunt { grid-template-columns: 1fr; gap: .25rem; padding: .35rem .45rem; }
+  #app.frame .win .hunt .icons { justify-content: flex-start; }
+  #app.frame .win .session { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  #app.frame .win .session > div { text-align: left; }
 
   #app.frame .scene { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; }
   #app.frame .topbar { flex: none; height: 28px; display: flex; align-items: center; gap: 3px; padding: 0 4px; background: #201f28; border-bottom: 1px solid #fff1; overflow: hidden; white-space: nowrap; }
   #app.frame .topbar button { padding: 1px 7px; font-size: 12px; line-height: 20px; border-radius: 4px; flex: none; }
   #app.frame .topbar .icon { font-size: 14px; padding: 1px 6px; }
   #app.frame .topbar .scene-name { font-weight: 600; font-size: 13px; margin: 0 6px 0 2px; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
-  #app.frame .topbar .menu { display: flex; gap: 3px; flex: none; }
+  #app.frame .topbar .menu { display: flex; gap: 3px; flex: none; position: relative; }
+  #app.frame .topbar { overflow: visible; position: relative; z-index: 5; }
+  #app.frame .menu-list { position: absolute; top: 26px; left: 0; z-index: 10; display: grid; min-width: 190px; padding: 4px; gap: 2px; background: #24222d; border: 1px solid #ffffff2a; border-radius: 6px; box-shadow: 0 6px 20px #0008; }
+  #app.frame .menu-list.hidden { display: none; }
+  #app.frame .menu-list button { text-align: left; display: flex; gap: 6px; }
+  #app.frame .menu-list .check { width: 1em; color: #ffcf6b; }
+  #app.frame .menu-list .alert { color: #ffcf6b; }
   #app.frame .topbar .grow { flex: 1 1 0; min-width: 0; }
   #app.frame .topbar .to-lobby { margin: 0; }
   #app.frame .viewport-area { flex: 1 1 0; min-height: 0; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -282,8 +319,24 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
   #app.frame .shortcuts .hotbar { margin-top: 0; max-width: 600px; }
   #app.frame .shortcuts .hotbar-edit { max-height: 40vh; overflow-y: auto; }
   #app.frame .console { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 4px 8px 6px; background: #17161d; border-top: 1px solid #fff1; }
+  #app.frame .viewport .lobby:not(.hidden) { display: flex; align-items: center; justify-content: center; }
   #app.frame .console .status { color: var(--muted); font-size: 12px; margin: 0; }
   #app.frame .console > .panel { padding: 0; background: none; display: flex; align-items: center; gap: 12px; }
   #app.frame .console .session { gap: 2px 12px; }
   #app.frame .console .session b { font-size: 13px; }
 }
+
+/* M20.3: lobby scene until M20.5, Loot da sessão, Battle List */
+.lobby-idle { display: grid; justify-items: center; gap: .5rem; padding: 2rem 1rem; color: var(--muted); }
+.loot-total { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.loot-total canvas { width: 16px; height: 16px; }
+.loot-list, .battle { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.loot-list li { display: grid; grid-template-columns: 32px auto 1fr auto; align-items: center; gap: 4px; font-size: 12px; }
+.loot-list .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loot-list .n { font-weight: 700; }
+.battle li { display: grid; grid-template-columns: 18px 1fr; align-items: center; gap: 4px; padding: 1px 2px; border: 1px solid transparent; border-radius: 3px; font-size: 12px; }
+.battle li canvas { width: 16px; height: 16px; }
+.battle li.target { border-color: #ff4d4d; }
+.battle li.attacking:not(.target) { border-color: #ff4d4d55; }
+.battle .track { height: 4px; background: #000; border-radius: 2px; overflow: hidden; }
+.battle .fill { height: 100%; background: #4caf50; }
