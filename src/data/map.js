@@ -62,9 +62,8 @@ export function terrainAt(x, y) {
   if (!inside(x, y)) return 'stone';
   return y >= 4 && y <= 6 ? 'dirt' : 'grass';
 }
-export function groundKey(x, y) {
-  return `tile.${terrainAt(x, y)}_${(hash(x, y) >>> 3) % GROUND_VARIANTS + 1}`;
-}
+export const variantKey = (terrain, x, y) => `tile.${terrain}_${(hash(x, y) >>> 3) % GROUND_VARIANTS + 1}`;
+export const groundKey = (x, y) => variantKey(terrainAt(x, y), x, y);
 
 // What stands on a SQM (one object at most): a tree, a wall, a door or the
 // scenery outside the strip. Doors are 'object.door'; the engine and the map

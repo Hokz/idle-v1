@@ -494,7 +494,7 @@ export function createMapView(cat) {
     const top0 = Math.max(0, bottom - b.lines.length * SAY_LINE);
     b.lines.forEach((l, i) => {
       const w = font.measure(ctx, l.text);
-      const x = Math.min(Math.max(0, cx - w / 2), viewW - w);
+      const x = Math.min(Math.max(0, cx - w / 2), (viewW * scale) / textScale - w); // the view's width in text px
       font.draw(ctx, l.text, x, top0 + i * SAY_LINE, l.color);
     });
   }
