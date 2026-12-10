@@ -922,7 +922,7 @@ function castAttack(s, voc, sp, pick) {
     }
     f.hp -= dmg;
     hits.push(`${m.name} ${dmg}`);
-    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0 });
+    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0, element: sp.element });
   }
   fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element });
   const extra = (crit.crit ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '');
@@ -1008,7 +1008,7 @@ function monsterTurn(s, voc, mon, m) {
   mon.attackMs += B.ATTACK_INTERVAL_MS;
   const tfx = TierFx.onMonsterAttack(s); // Ruse dodges, the avatar takes 15% off (M10.4)
   if (tfx.dodged) {
-    fx(s, 'player', 0, undefined, { block: 'miss' });
+    fx(s, 'player', 0, undefined, { block: 'miss', element: 'physical' });
     log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Ruse).`);
     return false;
   }
@@ -1018,7 +1018,7 @@ function monsterTurn(s, voc, mon, m) {
   // its melee: protections, defense (2 creatures per round), armor, mitigation (M14.2)
   const { dmg, block } = raw > 0 ? Combat.blockHit(s, raw, playerBlock(s), { defense: true, armor: true, element: 'physical', blocks: Combat.canBlock(s, p, mon.uid ?? 0) }) : { dmg: 0, block: 'miss' };
   p.hp -= dmg;
-  fx(s, 'player', dmg, undefined, { block });
+  fx(s, 'player', dmg, undefined, { block, element: 'physical' }); // creature melee: physical (M22.5)
   log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você.`
     : block === 'defense' ? `Você bloqueia o ataque de ${m.name}.` : block === 'armor' ? `O ataque de ${m.name} bate na sua armadura.` : block === 'immune' ? `O ataque de ${m.name} não causa dano.` : `${m.name} erra o ataque.`);
   train(s, voc, 'shielding', 1);
@@ -1060,7 +1060,7 @@ function basicAttack(s, voc, f) {
   const chance = w.type === 'distance' ? Combat.hitChance(w.hitKind, cheb(f.x, f.y, s.pos.x, s.pos.y), p.skills.distance.value + (Items.gearStats(s).skills.distance ?? 0), w.hitBonus) : 100;
   if (chance < Combat.uniform(s, 1, 100)) {
     fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
-    fx(s, f === s.monster ? 'monster' : 'spellhit', 0, undefined, { x: f.x, y: f.y, block: 'miss' }); // grey puff (M22.2)
+    fx(s, f === s.monster ? 'monster' : 'spellhit', 0, undefined, { x: f.x, y: f.y, block: 'miss', element: 'physical' }); // grey puff (M22.2)
     log(s, 'hit', `Você erra ${m.name}.`);
     train(s, voc, W.weaponSkill(w), 1);
     return false;
@@ -1070,6 +1070,7 @@ function basicAttack(s, voc, f) {
   const tfx = TierFx.onPlayerAttack(s); // Onslaught, Transcendence (M10.4)
   let dmg;
   let block = 'none';
+  let parts; // the numbers shown: one per element, physical first (M22.5)
   if (w.type === 'wand') {
     // elemental: no defense or armor; mitigation and the element resistance (M14.2)
     ({ dmg, block } = Combat.blockHit(s, Math.max(0, Math.round(raw * tfx.factor)), creatureDefense(f, m), { element: w.element }));
@@ -1084,12 +1085,15 @@ function basicAttack(s, voc, f) {
     const phys = Math.trunc(total * physicalShare), elem = total - phys;
     const st = creatureDefense(f, m);
     const r = Combat.blockHit(s, phys, st, { defense: w.type === 'melee', armor: true, element: 'physical', blocks: true });
-    dmg = r.dmg + (elem ? Combat.blockHit(s, elem, st, { element: w.element }).dmg : 0);
+    const ed = elem ? Combat.blockHit(s, elem, st, { element: w.element }).dmg : 0;
+    dmg = r.dmg + ed;
     block = dmg ? 'none' : r.block;
+    parts = [[r.dmg, 'physical'], [ed, w.element]].filter(([d]) => d > 0);
   }
+  if (!parts?.length) parts = [[dmg, w.type === 'wand' ? w.element ?? 'physical' : 'physical']];
   f.hp -= dmg;
   if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical' });
-  fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block, crit: crit.crit && dmg > 0 });
+  for (const [d, element] of parts) fx(s, f === s.monster ? 'monster' : 'spellhit', d, undefined, { x: f.x, y: f.y, block, crit: crit.crit && dmg > 0, element });
   const extra = (crit.crit && dmg > 0 ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '');
   log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
     : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : block === 'armor' ? `Seu ataque bate na armadura de ${m.name}.`
