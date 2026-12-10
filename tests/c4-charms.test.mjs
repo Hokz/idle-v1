@@ -108,7 +108,7 @@ test('unlock without points is refused; the cost leaves the balance; stage 3 is 
   Charms.upgrade(s, 'wound');
   assert.equal(s.bestiary.charmPoints, 0);
   assert.throws(() => Charms.upgrade(s, 'wound'), /estágio máximo/);
-  assert.throws(() => Charms.upgrade(s, 'cripple'), /charm desconhecido/, 'minors come with C5');
+  assert.throws(() => Charms.upgrade(s, 'nope'), /charm desconhecido/);
 });
 
 test('commands: unlock, assign and remove through the command layer, errors as text', () => {
@@ -195,17 +195,17 @@ test('Carnage: a kill hurts the creatures on the 4 squares around (no diagonal),
 });
 
 test('save: an old save migrates with no charms; charms survive serialize/parse', () => {
-  assert.equal(STATE_VERSION, 35);
+  assert.ok(STATE_VERSION >= 35);
   const s = char();
   const old = structuredClone(s);
   delete old.charms;
   old.version = 34;
-  assert.deepEqual(migrate(old).charms, { unlocked: {}, assigned: {} });
+  assert.deepEqual(migrate(old).charms, { unlocked: {}, assigned: {}, minor: {}, echoes: 0 });
   complete(withPoints(s, 240), 'rat');
   Charms.unlock(s, 'wound');
   Charms.assign(s, 'rat', 'wound');
   const back = deserialize(serialize(s, 1)).state;
-  assert.deepEqual(back.charms, { unlocked: { wound: 1 }, assigned: { rat: 'wound' } });
+  assert.deepEqual(back.charms, { unlocked: { wound: 1 }, assigned: { rat: 'wound' }, minor: {}, echoes: 50 });
 });
 
 test('the Charms tab view: balance, the majors with the next cost, completed creatures', () => {

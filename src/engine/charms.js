@@ -1,20 +1,33 @@
-// Major Charms (C4) [WIKI Cyclopedia#Charms] [CANARY src/io/iobestiary.cpp]:
-// bought with the Bestiary's charm points, three stages, one per creature whose
-// Bestiary is complete. Pure: the engine calls the hooks below; every roll uses
-// the state's seed (Combat.uniform), never a global random.
+// Charms [WIKI Cyclopedia#Charms] [CANARY src/io/iobestiary.cpp]. Pure: the
+// engine calls the hooks below; every roll uses the state's seed (Combat.uniform),
+// never a global random.
+//   Major (C4): bought with the Bestiary's charm points, three stages, one per
+//     creature whose Bestiary is complete.
+//   Minor (C5) [WIKI Minor_Charms]: bought with Minor Charm Echoes (earned by
+//     buying major stages), one per creature from stage 2 of its Bestiary. A
+//     creature holds one major and one minor [CANARY getCharmFromTarget -> { major, minor }].
 //
-//   s.charms = { unlocked: { [charmId]: stage 1..3 }, assigned: { [monsterId]: charmId } }
+//   s.charms = { unlocked: { [charmId]: stage 1..3 }, assigned: { [monsterId]: majorId },
+//                minor: { [monsterId]: minorId }, echoes }
 //
 // Numbers: src/data/charms.js (generated from the Canary by tools/import-charms.mjs).
 import { CHARMS } from '../data/charms.js';
 import { MONSTERS } from '../data/monsters.js';
+import { BESTIARY } from '../data/bestiary.js';
+import { stageOf as bestiaryStage } from './bestiary.js';
 import * as B from '../data/balance.js';
 import * as Combat from './combat.js';
 
-export const newCharms = () => ({ unlocked: {}, assigned: {} });
+export const newCharms = () => ({ unlocked: {}, assigned: {}, minor: {}, echoes: 0 });
 
-// Every major has its effect in the game (the minors come with C5).
+// Every major has its effect in the game; the minors are bought and assigned,
+// their effects wait for the systems they need (BACKLOG).
 export const MAJORS = Object.values(CHARMS).filter((c) => c.tier === 'major').map((c) => c.id);
+export const MINORS = Object.values(CHARMS).filter((c) => c.tier === 'minor').map((c) => c.id);
+// Echoes for buying major stage t+1 [CANARY iobestiary.cpp addMinorCharmEchoes(25t² + 25t + 50)]
+// [WIKI Minor_Charms] stage 1: 50, stage 2: 100, stage 3: 200 (350 per major)
+export const echoesFor = (t) => 25 * t * t + 25 * t + 50;
+export const MINOR_STAGE = 2; // [WIKI Minor_Charms] assignable from stage 2 of the creature's Bestiary
 
 const fail = (msg) => { throw new Error(msg); };
 const st = (s) => (s.charms ??= newCharms());
@@ -23,17 +36,25 @@ export const stageOf = (s, id) => s.charms?.unlocked?.[id] ?? 0;
 export const chanceOf = (s, id) => (stageOf(s, id) ? CHARMS[id].chance[stageOf(s, id) - 1] : 0);
 export const nextCost = (s, id) => CHARMS[id]?.cost[stageOf(s, id)] ?? null;
 
-// Unlocks stage 1, or the next stage, paying the charm points of that stage.
+// Unlocks stage 1, or the next stage, paying that stage: a major with charm
+// points (and it gives echoes), a minor with echoes.
 export function upgrade(s, id) {
   const c = CHARMS[id];
-  if (!c || c.tier !== 'major') fail('charm desconhecido');
+  if (!c) fail('charm desconhecido');
   const stage = stageOf(s, id);
   if (stage >= 3) fail(`${c.name} já está no estágio máximo.`);
   const cost = c.cost[stage];
-  const b = s.bestiary;
-  if ((b?.charmPoints ?? 0) < cost) fail(`Faltam charm points: ${c.name} custa ${cost} e você tem ${b?.charmPoints ?? 0}.`);
-  b.charmPoints -= cost;
-  st(s).unlocked[id] = stage + 1;
+  const ch = st(s);
+  if (c.tier === 'minor') {
+    if ((ch.echoes ?? 0) < cost) fail(`Faltam Minor Charm Echoes: ${c.name} custa ${cost} e você tem ${ch.echoes ?? 0}.`);
+    ch.echoes -= cost;
+  } else {
+    const b = s.bestiary;
+    if ((b?.charmPoints ?? 0) < cost) fail(`Faltam charm points: ${c.name} custa ${cost} e você tem ${b?.charmPoints ?? 0}.`);
+    b.charmPoints -= cost;
+    ch.echoes = (ch.echoes ?? 0) + echoesFor(stage);
+  }
+  ch.unlocked[id] = stage + 1;
   return stage + 1;
 }
 export function unlock(s, id) {
@@ -44,24 +65,31 @@ export function unlock(s, id) {
 // One major charm per creature, only with its Bestiary complete [CANARY
 // iobestiary.cpp sendBuyCharmRune: bestiaryToUnlock]; a charm sits on one
 // creature at a time [WIKI Charm_Expansion]. Slots: Charm Expansion (CHARM_EXPANSION_TEST).
+const slotOf = (ch, tier) => (tier === 'minor' ? (ch.minor ??= {}) : ch.assigned);
 export function assign(s, monsterId, id) {
   const c = CHARMS[id];
-  if (!c || c.tier !== 'major') fail('charm desconhecido');
+  if (!c) fail('charm desconhecido');
   if (!MONSTERS[monsterId]) fail('criatura desconhecida');
-  if (s.bestiary?.completed?.[monsterId] !== true) fail(`Complete o Bestiary de ${MONSTERS[monsterId].name} antes de atribuir um charm.`);
+  const name = MONSTERS[monsterId].name;
+  if (c.tier === 'minor') {
+    const e = BESTIARY[monsterId];
+    if (!e || bestiaryStage(e, s.bestiary?.kills?.[monsterId] ?? 0) < MINOR_STAGE) fail(`Chegue ao estágio ${MINOR_STAGE} do Bestiary de ${name} antes de atribuir um minor charm.`);
+  } else if (s.bestiary?.completed?.[monsterId] !== true) fail(`Complete o Bestiary de ${name} antes de atribuir um charm.`);
   if (!stageOf(s, id)) fail(`Desbloqueie ${c.name} antes.`);
-  const a = st(s).assigned;
-  if (a[monsterId]) fail(`${MONSTERS[monsterId].name} já tem o charm ${CHARMS[a[monsterId]].name}.`);
+  const ch = st(s);
+  const a = slotOf(ch, c.tier);
+  if (a[monsterId]) fail(`${name} já tem o ${c.tier === 'minor' ? 'minor ' : ''}charm ${CHARMS[a[monsterId]].name}.`);
   const other = Object.keys(a).find((m) => a[m] === id);
   if (other) fail(`${c.name} já está em ${MONSTERS[other].name}. Remova antes.`);
-  if (Object.keys(a).length >= (B.CHARM_EXPANSION_TEST ? Infinity : B.CHARM_SLOTS_FREE)) fail('Sem espaço para mais charms.');
+  // [CANARY iobestiary.cpp] the limit counts majors and minors together
+  if (Object.keys(ch.assigned).length + Object.keys(ch.minor ?? {}).length >= (B.CHARM_EXPANSION_TEST ? Infinity : B.CHARM_SLOTS_FREE)) fail('Sem espaço para mais charms.');
   a[monsterId] = id;
 }
 
 // [CANARY iobestiary.cpp action 2] fee = level x 100 gold, x 0.75 with Charm Expansion
 export const removeFee = (s) => Math.floor((s.player.level * B.CHARM_REMOVE_FEE_PER_LEVEL * (B.CHARM_EXPANSION_TEST ? 75 : 100)) / 100);
-export function remove(s, monsterId) {
-  const a = st(s).assigned;
+export function remove(s, monsterId, tier = 'major') {
+  const a = slotOf(st(s), tier);
   if (!a[monsterId]) fail('Essa criatura não tem charm.');
   const fee = removeFee(s);
   if (s.gold < fee) fail(`Remover custa ${fee} gold.`);
@@ -147,17 +175,22 @@ export function onKill(s, dead) {
 // What the Charms tab shows.
 export function charmsView(s) {
   const b = s.bestiary ?? {};
-  const assigned = s.charms?.assigned ?? {};
-  const on = Object.fromEntries(Object.entries(assigned).map(([m, c]) => [c, m]));
+  const assigned = s.charms?.assigned ?? {}, minor = s.charms?.minor ?? {};
+  const on = Object.fromEntries([...Object.entries(assigned), ...Object.entries(minor)].map(([m, c]) => [c, m]));
+  const row = (id) => {
+    const c = CHARMS[id], stage = stageOf(s, id);
+    return { id, name: c.name, tier: c.tier, kind: c.kind, element: c.element, description: c.description, stage, chance: c.chance, cost: c.cost,
+      next: stage < 3 ? c.cost[stage] : null, monsterId: on[id] ?? null };
+  };
   return {
     charmPoints: b.charmPoints ?? 0,
+    echoes: s.charms?.echoes ?? 0,
     removeFee: removeFee(s),
-    majors: MAJORS.map((id) => {
-      const c = CHARMS[id], stage = stageOf(s, id);
-      return { id, name: c.name, kind: c.kind, element: c.element, description: c.description, stage, chance: c.chance, cost: c.cost,
-        next: stage < 3 ? c.cost[stage] : null, monsterId: on[id] ?? null };
-    }),
+    majors: MAJORS.map(row),
+    minors: MINORS.map(row),
     completed: Object.keys(b.completed ?? {}).filter((m) => b.completed[m]).sort(),
+    stage2: Object.keys(BESTIARY).filter((m) => bestiaryStage(BESTIARY[m], b.kills?.[m] ?? 0) >= MINOR_STAGE).sort(),
     assigned: { ...assigned },
+    minor: { ...minor },
   };
 }
