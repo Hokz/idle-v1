@@ -4643,6 +4643,24 @@
     "sprite": "death_echo"
    },
    "visualStatus": "available"
+  },
+  "ui.icon_influenced": {
+   "kind": "ui",
+   "name": "Icon Influenced",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "icon_influenced"
+   },
+   "visualStatus": "available"
+  },
+  "ui.icon_fiendish": {
+   "kind": "ui",
+   "name": "Icon Fiendish",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "icon_fiendish"
+   },
+   "visualStatus": "available"
   }
  }
 }

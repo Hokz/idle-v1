@@ -345,6 +345,9 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
 .battle li.locked { background: #ff4d4d22; }
 .battle-prio { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-bottom: 4px; font-size: 12px; }
 .battle-prio select { font-size: 12px; max-width: 100%; }
+.battle .forge-mark { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; vertical-align: middle; }
+.battle .forge-mark img { image-rendering: pixelated; }
+.battle .forge-mark b { color: #fff; font-weight: normal; } /* [OTCLIENT src/client/creature.cpp] count in white */
 .battle .track { height: 4px; background: #000; border-radius: 2px; overflow: hidden; }
 .battle .fill { height: 100%; background: #4caf50; }
 
