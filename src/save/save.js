@@ -232,6 +232,12 @@ const MIGRATIONS = {
     s.settings ??= {};
     s.settings.neverSell ??= [];
   },
+  // M23.2 -> M23.3: the loot list (left in the corpse) and its Analyser counter
+  26: (s) => {
+    s.settings ??= {};
+    s.settings.lootBlacklist ??= [];
+    if (s.session) s.session.ignored ??= { items: 0, value: 0 };
+  },
 };
 
 export function migrate(state, ids = {}) {

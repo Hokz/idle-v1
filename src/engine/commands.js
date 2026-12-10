@@ -113,6 +113,7 @@ export const COMMANDS = {
   // --- play.automation (type 0): how the character plays by itself ---
   setFightMode: { cap: 'play', run: (s, a) => ({ state: engineCall(() => E.setFightMode(s, a.mode)) }) },
   setNeverSell: { cap: 'play.automation', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.setNeverSell(s, a.id, Boolean(a.on)) }; } },
+  setLootBlacklist: { cap: 'play.automation', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: engineCall(() => E.setLootBlacklist(s, a.id, Boolean(a.on))) }; } }, // M23.3
   setAutoEquip: { cap: 'play.automation', run: (s, a) => ({ state: E.setAutoEquip(s, Boolean(a.on)) }) },
   setSetting: { cap: 'play.automation', run: (s, a) => {
     if (a.key === 'minibossChance') fail('a chance de mini boss é uma taxa do mundo', 'forbidden');
