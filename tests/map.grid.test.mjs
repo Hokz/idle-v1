@@ -57,18 +57,6 @@ test('over 10 minutes: rooms full on entry, one body per SQM, nobody on a tree, 
   assert.ok(seen.size > 50, `${seen.size} creatures`);
 });
 
-test('while the character rests, creatures wander in every direction on their own', () => {
-  let s = hunting(11, 8);
-  const dirs = new Set();
-  for (let t = 0; t < 2 * 60000; t += B.TICK_MS) {
-    s.phase = 'resting';
-    s.player.hp = 1; // keeps resting
-    s = step(s, B.TICK_MS);
-    for (const c of s.creatures) if (c.move) dirs.add(`${c.move.dx},${c.move.dy}`);
-  }
-  assert.ok(dirs.size >= 6, [...dirs].join(' '));
-});
-
 test('the character walks to the nearest creature, fights it from an adjacent SQM and stands still', () => {
   let s = until(hunting(), (t) => t.phase === 'fighting');
   assert.ok(s.pos.x > START.x, 'walked');

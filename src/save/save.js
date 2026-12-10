@@ -238,6 +238,10 @@ const MIGRATIONS = {
     s.settings.lootBlacklist ??= [];
     if (s.session) s.session.ignored ??= { items: 0, value: 0 };
   },
+  // M24.3 -> M24.4: no more resting between creatures (old REST_* tuning keys are dropped by cleanTuning)
+  27: (s) => {
+    if (s.phase === 'resting') s.phase = 'walking';
+  },
 };
 
 export function migrate(state, ids = {}) {
