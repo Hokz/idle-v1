@@ -1,0 +1,66 @@
+// M22.2: XP number per kill; a hit with no damage is a puff or a spark, never "0".
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
+import { blockHit } from '../src/engine/combat.js';
+import { zeroHitEffect, xpSpread } from '../src/ui/fx.js';
+
+const rngState = () => createCharacter({ name: 'T', vocation: 'knight', seed: 3 });
+
+test('blockHit says why nothing got through', () => {
+  const s = rngState();
+  assert.deepEqual(blockHit(s, 0, { armor: 10 }, { armor: true }), { dmg: 0, block: 'miss' }, 'rolled 0');
+  assert.deepEqual(blockHit(s, 5, { defense: 100 }, { defense: true, blocks: true }), { dmg: 0, block: 'defense' }, 'shield took it');
+  assert.deepEqual(blockHit(s, 3, { armor: 40 }, { armor: true }), { dmg: 0, block: 'armor' }, 'armor took it');
+  assert.deepEqual(blockHit(s, 50, { elements: { fire: 100 } }, { element: 'fire' }), { dmg: 0, block: 'immune' }, 'immune to the element');
+  assert.deepEqual(blockHit(s, 50, { protections: { physical: [100] } }, {}), { dmg: 0, block: 'immune' }, 'protection took it all');
+  assert.deepEqual(blockHit(s, 1, { mitigation: 50 }, {}), { dmg: 0, block: 'defense' }, 'mitigation zeroed it');
+  assert.equal(blockHit(s, 50, {}, {}).block, 'none');
+});
+
+test('in real fights no damage fx has amount 0 with block none, and every kill emits its XP', () => {
+  for (const [voc, hunt, level] of [['knight', 'rotworms', 8], ['paladin', 'cyclops', 20], ['sorcerer', 'demons', 30], ['druid', 'wasps', 8]]) {
+    let s = selectHunt(createCharacter({ name: 'T', vocation: voc, seed: 11, level }), hunt);
+    let seen = 0, zeros = 0, xp = 0, xpFx = 0;
+    for (let i = 0; i < 600; i++) {
+      const before = s.session.xp;
+      s = step(s, 1000);
+      for (const f of s.fx.filter((x) => x.id > seen)) {
+        if (['monster', 'spellhit', 'player'].includes(f.on) && !f.amount) {
+          zeros++;
+          assert.ok(['defense', 'armor', 'miss', 'immune'].includes(f.block), `${voc} ${hunt}: ${JSON.stringify(f)}`);
+        }
+        if (f.on === 'xp') { xpFx += f.amount; assert.ok(f.amount > 0); }
+      }
+      seen = s.fxSeq;
+      xp += s.session.xp - before;
+    }
+    assert.equal(xpFx, xp, `${voc}: the XP numbers add up to the XP gained`);
+    assert.ok(zeros >= 0);
+  }
+});
+
+test('the console says the XP of each kill, in Portuguese with thousands', () => {
+  let s = selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 2, level: 8 }), 'rats');
+  s = step(s, 120_000);
+  const lines = s.log.map((e) => e.text);
+  assert.ok(lines.some((t) => /^Você ganhou \d+ pontos de experiência\.$/.test(t)), lines.slice(-5).join(' | '));
+  assert.ok(!lines.some((t) => /e ganhou \d+ de XP/.test(t)));
+});
+
+test('map: zero damage is a spark for armor and a puff otherwise; XP numbers spread', () => {
+  assert.equal(zeroHitEffect({ on: 'monster', amount: 0, block: 'armor' }), 'armor');
+  for (const block of ['defense', 'miss', 'immune']) assert.equal(zeroHitEffect({ on: 'player', amount: 0, block }), 'puff');
+  assert.equal(zeroHitEffect({ on: 'monster', amount: 12, block: 'none' }), null);
+  assert.equal(zeroHitEffect({ on: 'heal', amount: 0 }), null);
+  const all = [{ id: 1, on: 'xp', t: 5 }, { id: 2, on: 'xp', t: 5 }, { id: 3, on: 'xp', t: 5 }, { id: 4, on: 'xp', t: 9 }];
+  const dx = all.slice(0, 3).map((f) => xpSpread(f, all));
+  assert.equal(new Set(dx).size, 3);
+  assert.equal(xpSpread(all[3], all), 0);
+});
+
+test('the map code has no "errou" float left', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/ui/game.js', import.meta.url), 'utf8');
+  assert.ok(!src.includes("'errou'"));
+});

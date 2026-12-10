@@ -224,14 +224,14 @@ export function createMapView(cat) {
       ctx.lineCap = 'butt';
     }
 
-    // blocked hits: a grey puff (defense) or a yellow spark (armor), drawn here
+    // hits with no damage: a yellow spark (armor) or a grey puff (anything else), M22.2
     for (let i = blocks.length - 1; i >= 0; i--) {
       const b = blocks[i];
       const k = (now - b.t0) / BLOCK_MS;
       if (k >= 1) { blocks.splice(i, 1); continue; }
       const cx = px(b.x) + SQM_PX / 2, cy = py(b.y) + SQM_PX / 2;
       ctx.globalAlpha = 1 - k;
-      if (b.kind === 'defense') {
+      if (b.kind !== 'armor') {
         ctx.fillStyle = '#c8d0dc';
         for (let j = 0; j < 5; j++) {
           const ang = (j / 5) * Math.PI * 2 + 0.4;
@@ -263,7 +263,8 @@ export function createMapView(cat) {
       ctx.globalAlpha = 1 - k * k;
       ctx.font = 'bold 10px Verdana, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2; // 1px black outline around the glyphs
+      ctx.lineJoin = 'round';
       ctx.strokeStyle = '#000';
       const x = px(f.x) + SQM_PX / 2 + f.dx, y = py(f.y) - 4 - k * 22;
       ctx.strokeText(f.text, x, y);
