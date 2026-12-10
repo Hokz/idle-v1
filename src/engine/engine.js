@@ -777,15 +777,17 @@ function autoHotbar(s, voc) {
     if (!Spells.spellsOn()) continue;
     const sp = SPELLS[e.id];
     if (Spells.spellOff(sp) || Spells.spellProblem(s, sp) || Spells.readyAt(s, sp) > s.timeMs) continue;
+    const c = e.cond ?? {};
+    if (c.manaAbove != null && p.mana < c.manaAbove * Items.maxManaOf(s)) continue;
     if (sp.group === 'healing') {
-      if (healed || p.hp >= Spells.healBelow() * Items.maxHpOf(s)) continue;
+      if (healed || p.hp >= (c.hpBelow ?? Spells.healBelow()) * Items.maxHpOf(s)) continue;
       castHeal(s, voc, sp);
       healed = true;
     } else {
       if (attacked || !foes.length) continue;
-      if (p.mana - sp.mana < Spells.manaReserve(s)) continue;
-      const pick = Spells.spellTargets(s, sp, foes);
-      if (!pick.hits.length) continue;
+      if (c.manaAbove == null && p.mana - sp.mana < Spells.manaReserve(s)) continue;
+      const pick = Spells.spellTargets(s, sp, Hotbar.aimed(sp) ? Hotbar.orderFoes(foes, c.target, s.pos) : foes);
+      if (pick.hits.length < (c.minCreatures ?? 1)) continue;
       attacked = true;
       if (castAttack(s, voc, sp, pick)) return true;
     }
@@ -870,7 +872,7 @@ export function useHotkey(state, i) {
     return s;
   }
   const foes = s.phase === 'fighting' ? [s.monster, ...s.creatures].filter(Boolean) : [];
-  const pick = foes.length ? Spells.spellTargets(s, sp, foes) : { hits: [] };
+  const pick = foes.length ? Spells.spellTargets(s, sp, Hotbar.aimed(sp) ? Hotbar.orderFoes(foes, e.cond?.target, s.pos) : foes) : { hits: [] };
   if (!pick.hits.length) return say(`${name}: nenhuma criatura ${foes.length ? 'na área' : 'para atacar'}.`);
   castAttack(s, voc, sp, pick);
   return s;
@@ -885,6 +887,7 @@ function editHotbar(state, fn) {
 }
 export const setHotkey = (state, i, entry) => editHotbar(state, (s) => Hotbar.setSlot(s, i, entry));
 export const moveHotkey = (state, from, to) => editHotbar(state, (s) => Hotbar.moveSlot(s, from, to));
+export const setHotkeyCond = (state, i, cond) => editHotbar(state, (s) => Hotbar.setCond(s, i, cond));
 export const setHotkeyAuto = (state, i, on) => editHotbar(state, (s) => Hotbar.setAuto(s, i, on));
 export const addItemToHotbar = (state, id) => editHotbar(state, (s) => Hotbar.addToBar(s, id));
 export const removeItemFromHotbar = (state, id) => editHotbar(state, (s) => Hotbar.removeFromBar(s, id));
@@ -899,7 +902,7 @@ export function hotbarView(state) {
     const base = { i, key: HOTBAR_KEYS[i], kind: e.kind, id: e.id, auto: e.auto, ...cd, problem: Hotbar.slotProblem(s, e) };
     if (e.kind === 'item') return { ...base, name: ITEMS[e.id].name, assetKey: ITEMS[e.id].assetKey, itemKind: ITEMS[e.id].kind, restores: ITEMS[e.id].restores ?? null, count: Items.countOf(s, e.id) };
     const sp = SPELLS[e.id];
-    return { ...base, name: sp.name, words: sp.words, mana: sp.mana, group: sp.group, element: sp.element, target: sp.target, area: sp.area ?? null, level: sp.level };
+    return { ...base, name: sp.name, words: sp.words, mana: sp.mana, group: sp.group, element: sp.element, target: sp.target, area: sp.area ?? null, level: sp.level, cond: { ...(e.cond ?? {}) }, aimed: Hotbar.aimed(sp) };
   });
   return { custom: Boolean(s.hotbar?.custom), slots, msg: s.hotbar?.msg && s.timeMs - s.hotbar.msg.t < 4000 ? s.hotbar.msg.text : null, choices: Hotbar.choices(s) };
 }

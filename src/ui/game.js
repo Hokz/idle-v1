@@ -1,10 +1,10 @@
 // M1 game screen. Only draws the state and forwards clicks to the engine:
 // every game rule lives in src/engine/ and src/data/.
-import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, setSetting, potionProblem, itemName, useHotkey, setHotkey, moveHotkey, setHotkeyAuto, resetHotbar, hotbarView, useItem, addItemToHotbar, removeItemFromHotbar } from '../engine/engine.js';
+import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, setSetting, potionProblem, itemName, useHotkey, setHotkey, moveHotkey, setHotkeyAuto, setHotkeyCond, resetHotbar, hotbarView, useItem, addItemToHotbar, removeItemFromHotbar } from '../engine/engine.js';
 import { isUsable, itemProblem } from '../engine/hotbar.js';
 import { FOODS } from '../data/food.js';
 import { spellIconUrl } from './spell-icons.js';
-import { HOTBAR_KEYS } from '../data/hotbar.js';
+import { HOTBAR_KEYS, TARGETS, MIN_CREATURES_MAX } from '../data/hotbar.js';
 import { SPELLS } from '../data/spells.js';
 import {
   forgeView, fusionQuote, fuse, transferQuote, transfer, convergenceFusionQuote, convergenceFuse,
@@ -349,13 +349,55 @@ function slotTitle(x) {
   if (x.empty) return `${x.key}: vazio`;
   const what = x.kind === 'item' ? `${x.name} (${x.count} na mochila)` : `${x.name} (${x.words}) · ${x.mana} mana`;
   const auto = x.auto ? 'uso automático ligado' : 'só manual';
-  return `${x.key}: ${what} · ${auto}${x.problem ? ` · ${x.problem}` : ''}`;
+  return `${x.key}: ${what} · ${auto}${x.kind === 'spell' ? ` · ${condText(x)}` : ''}${x.problem ? ` · ${x.problem}` : ''}`;
 }
+
+// The conditions of a spell slot in words (M18).
+function condText(x) {
+  const c = x.cond ?? {};
+  const out = [];
+  if (x.group === 'healing') out.push(`cura abaixo de ${Math.round((c.hpBelow ?? SPELL_HEAL_BELOW) * 100)}% de vida`);
+  else {
+    out.push(`${c.minCreatures ?? 1}+ criatura${(c.minCreatures ?? 1) > 1 ? 's' : ''} na área`);
+    if (x.aimed) out.push(`alvo: ${TARGETS[c.target ?? 'current']}`);
+  }
+  out.push(c.manaAbove != null ? `mana acima de ${Math.round(c.manaAbove * 100)}%` : x.group === 'healing' ? 'qualquer mana' : `guarda ${Math.round(SPELL_MANA_RESERVE * 100)}% de mana`);
+  return out.join(' · ');
+}
+
+// Editor of the conditions of a spell slot (M18).
+function strategyBox(x) {
+  const c = x.cond ?? {};
+  const set = (cond) => act(setHotkeyCond(state, x.i, cond));
+  const pctInput = (value, key, placeholder) => {
+    const inp = el('input', { type: 'number', min: 0, max: 100, step: 1, class: 'num', placeholder, onchange: (e) => set({ [key]: e.target.value === '' ? null : Number(e.target.value) / 100 }) });
+    if (value != null) inp.value = String(Math.round(value * 100));
+    return inp;
+  };
+  const rows = [];
+  if (x.group === 'attack') {
+    const n = el('input', { type: 'number', min: 1, max: MIN_CREATURES_MAX, step: 1, class: 'num', onchange: (e) => set({ minCreatures: e.target.value }) });
+    n.value = String(c.minCreatures ?? 1);
+    rows.push(el('label', {}, 'Mínimo de criaturas na área', n));
+    if (x.aimed) {
+      const sel = el('select', { class: 'num wide', onchange: (e) => set({ target: e.target.value }) },
+        Object.entries(TARGETS).map(([k, label]) => el('option', { value: k }, label)));
+      sel.value = c.target ?? 'current';
+      rows.push(el('label', {}, 'Alvo', sel));
+    }
+  } else {
+    rows.push(el('label', {}, 'Curar com vida abaixo de (%)', pctInput(c.hpBelow, 'hpBelow', String(Math.round(SPELL_HEAL_BELOW * 100)))));
+  }
+  rows.push(el('label', {}, 'Usar só com mana acima de (%)', pctInput(c.manaAbove, 'manaAbove', x.group === 'attack' ? 'padrão' : '0')));
+  return el('div', { class: 'strategy' }, el('h4', {}, 'Estratégia deste atalho'), el('div', { class: 'settings' }, rows),
+    el('small', { class: 'note' }, `Agora: ${condText(x)}. Campo de mana vazio = regra de Ajustes${x.group === 'attack' ? ` (depois de soltar, sobra ${Math.round(SPELL_MANA_RESERVE * 100)}% da mana para cura)` : ''}.`));
+}
+
 
 function drawHotbar() {
   const hv = hotbarView(state);
   const editing = ui.hotbarSel !== undefined && ui.hotbarSel !== null;
-  const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto]), ui.hotbarSel, hv.custom]);
+  const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), ui.hotbarSel, hv.custom]);
   if (key !== ui.hotbarKey) {
     ui.hotbarKey = key;
     ui.hotbarSlots = hv.slots.map((x) => {
@@ -366,6 +408,7 @@ function drawHotbar() {
       b.ondragover = (e) => e.preventDefault();
       b.ondrop = (e) => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isInteger(from) && from !== x.i) { ui.hotbarSel = x.i; act(moveHotkey(state, from, x.i)); } };
       if (!x.empty) b.append(hotbarEntryIcon(x));
+      if (x.cond?.minCreatures > 1) b.append(el('span', { class: 'min' }, `${x.cond.minCreatures}+`));
       const cd = el('span', { class: 'cd' });
       const secs = el('span', { class: 'secs' });
       const count = el('span', { class: 'count' });
@@ -430,6 +473,7 @@ function drawHotbarEditor(hv) {
       x.empty ? null : checkbox('automático', x.auto, (on) => act(setHotkeyAuto(state, i, on))),
       x.empty ? null : el('button', { type: 'button', class: 'mini', onclick: () => pick(null) }, 'limpar'),
       el('button', { type: 'button', class: 'mini', title: 'Volta para a barra que o jogo monta sozinho', onclick: () => act(resetHotbar(state)) }, 'restaurar padrão')),
+    x.kind === 'spell' ? strategyBox(x) : null,
     el('small', { class: 'note' }, 'Toque num atalho para escolher o que vai nele (magias, poções, comida). No computador dá para arrastar os atalhos. A ordem da barra é a prioridade do uso automático.'),
     el('h4', {}, 'Magias'), el('div', { class: 'hk-picks' }, spells),
     el('h4', {}, 'Poções'), el('div', { class: 'hk-picks' }, potions),

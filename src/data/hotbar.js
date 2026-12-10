@@ -23,3 +23,24 @@ export const HOTBAR_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9'
 // "restaurar padrão"): the healing spells (strongest first, at most this many),
 // the best health and mana potions, then the attack spells (most damage first).
 export const DEFAULT_HEALS = 3;
+
+// --- Strategy per slot (M18) ---------------------------------------------------
+// Each spell slot can carry its own conditions, edited on the bar:
+//   minCreatures  attack spells: cast only if the area reaches at least this many
+//                 creatures (1 = any creature)
+//   target        attack spells aimed at a creature (strikes, areas on the
+//                 target, chains): which creature to aim at. The choices are the
+//                 sort orders of the Tibia battle list (distance, hit points
+//                 lowest and highest), plus the creature being fought.
+//   manaAbove     cast only with mana at or above this fraction of max mana
+//                 (empty = the rule of Ajustes: after casting, mana stays above
+//                 SPELL_MANA_RESERVE)
+//   hpBelow       healing spells: heal below this fraction of max HP
+//                 (empty = SPELL_HEAL_BELOW of Ajustes)
+export const TARGETS = {
+  current: 'alvo atual',
+  nearest: 'mais próximo',
+  lowestHp: 'menor vida (%)',
+  highestHp: 'maior vida (%)',
+};
+export const MIN_CREATURES_MAX = 10;
