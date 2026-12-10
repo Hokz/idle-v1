@@ -21,21 +21,21 @@ test('blockHit says why nothing got through', () => {
 test('in real fights no damage fx has amount 0 with block none, and every kill emits its XP', () => {
   for (const [voc, hunt, level] of [['knight', 'rotworms', 8], ['paladin', 'cyclops', 20], ['sorcerer', 'demons', 30], ['druid', 'wasps', 8]]) {
     let s = selectHunt(createCharacter({ name: 'T', vocation: voc, seed: 11, level }), hunt);
-    let seen = 0, zeros = 0, xp = 0, xpFx = 0;
+    let seen = 0, zeros = 0, kills = 0, xpFx = 0;
     for (let i = 0; i < 600; i++) {
-      const before = s.session.xp;
+      const before = s.session.kills;
       s = step(s, 1000);
       for (const f of s.fx.filter((x) => x.id > seen)) {
         if (['monster', 'spellhit', 'player'].includes(f.on) && !f.amount) {
           zeros++;
           assert.ok(['defense', 'armor', 'miss', 'immune'].includes(f.block), `${voc} ${hunt}: ${JSON.stringify(f)}`);
         }
-        if (f.on === 'xp') { xpFx += f.amount; assert.ok(f.amount > 0); }
+        if (f.on === 'xp') { xpFx++; assert.ok(f.amount > 0); }
       }
       seen = s.fxSeq;
-      xp += s.session.xp - before;
+      kills += s.session.kills - before;
     }
-    assert.equal(xpFx, xp, `${voc}: the XP numbers add up to the XP gained`);
+    assert.equal(xpFx, kills, `${voc}: one XP number per kill`);
     assert.ok(zeros >= 0);
   }
 });

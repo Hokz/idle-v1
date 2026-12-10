@@ -24,6 +24,7 @@ export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadur
 
 const TIER_VALUE = [20, 80, 300, 1200, 4000, 12000];
 import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID, NAMES as FORGE_NAMES } from './forge.js';
+import { LOOT_ITEMS } from './loot-items.js';
 const K = ['knight'], P = ['paladin'], S = ['sorcerer'], D = ['druid'];
 const KP = ['knight', 'paladin'], MAGES = ['sorcerer', 'druid'];
 
@@ -137,9 +138,15 @@ const LIST = [
   { id: CORE_ID, name: FORGE_NAMES.core, assetKey: 'item.small_ruby', kind: 'forge', value: 0, free: true },
 ];
 
+// Items the real loot of the creatures brings (M22.4), made by tools/build-creatures.mjs
+// from the TibiaWiki (equipment with the same rules as above; prices: docs/ref/precos_loot.json).
+for (const it of LOOT_ITEMS) LIST.push({ ...it, generated: true, ...(it.kind === 'equipment' ? { forgeClass: CLASS_BY_ITEM_TIER[it.tier] } : {}) });
+
 export const ITEMS = Object.fromEntries(LIST.map((i) => [i.id, i]));
 
 // Equipment that a hunt of this tier drops (used by monsters.js).
+// Only the items listed above (not the loot-only ones), so the shop and the
+// bosses keep their lists (M22.4).
 export function tierGear(tier) {
-  return LIST.filter((i) => i.kind === 'equipment' && i.tier === tier).map((i) => i.id);
+  return LIST.filter((i) => i.kind === 'equipment' && i.tier === tier && !i.generated).map((i) => i.id);
 }
