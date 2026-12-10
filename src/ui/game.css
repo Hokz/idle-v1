@@ -595,3 +595,7 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 @media (max-width: 600px) { .lobby-notice { font-size: 11px; bottom: 6px; max-width: 94%; } }
 .tag.boosted { background: #c9b35b; color: #1f1d27; }
 .boosted-xp { color: #e7c86a; }
+/* Charms tab (C4) */
+.charm-row.locked b { opacity: .6; }
+.charm-row.on { outline: 1px solid #c9a227; }
+.cy-glyph { font-size: 18px; line-height: 24px; }

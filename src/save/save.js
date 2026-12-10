@@ -2,6 +2,7 @@
 // (localStorage) and passes the real time; nothing here reads a clock.
 //
 //   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
+import { newCharms } from '../engine/charms.js';
 import { STATE_VERSION } from '../engine/engine.js';
 import { newSpellState } from '../engine/spells.js';
 import { STARTER_WEAPON, WEAPONS } from '../data/weapons.js';
@@ -299,6 +300,10 @@ const MIGRATIONS = {
     s.weaponCount = s.equipment?.weapon ? 1 : 0;
     s.notice ??= null;
     stackHand(s);
+  },
+  // Q3 -> C4: Major Charms, nothing unlocked nor assigned yet
+  34: (s) => {
+    s.charms ??= newCharms();
   },
 };
 
