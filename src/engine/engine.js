@@ -1049,7 +1049,7 @@ function castAttack(s, voc, sp, pick) {
     }
     f.hp -= dmg;
     hits.push(`${m.name} ${dmg}`);
-    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0, element: sp.element });
+    fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0, element: sp.element, race: m.race ?? 'blood' });
   }
   fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element });
   const extra = (crit.crit ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '');
@@ -1271,7 +1271,7 @@ function basicAttack(s, voc, f) {
   const chance = w.type === 'distance' ? Combat.hitChance(w.hitKind, cheb(f.x, f.y, s.pos.x, s.pos.y), p.skills.distance.value + (Items.gearStats(s).skills.distance ?? 0), w.hitBonus) : 100;
   if (chance < Combat.uniform(s, 1, 100)) {
     fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
-    fx(s, f === s.monster ? 'monster' : 'spellhit', 0, undefined, { x: f.x, y: f.y, block: 'miss', element: 'physical' }); // grey puff (M22.2)
+    fx(s, f === s.monster ? 'monster' : 'spellhit', 0, undefined, { x: f.x, y: f.y, block: 'miss', element: 'physical', race: m.race ?? 'blood' }); // grey puff (M22.2)
     log(s, 'hit', `Você erra ${m.name}.`);
     train(s, voc, W.weaponSkill(w), 1);
     return false;
@@ -1304,7 +1304,7 @@ function basicAttack(s, voc, f) {
   if (!parts?.length) parts = [[dmg, w.type === 'wand' ? w.element ?? 'physical' : 'physical']];
   f.hp -= dmg;
   if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical' });
-  for (const [d, element] of parts) fx(s, f === s.monster ? 'monster' : 'spellhit', d, undefined, { x: f.x, y: f.y, block, crit: crit.crit && dmg > 0, element });
+  for (const [d, element] of parts) fx(s, f === s.monster ? 'monster' : 'spellhit', d, undefined, { x: f.x, y: f.y, block, crit: crit.crit && dmg > 0, element, race: m.race ?? 'blood' }); // physical colour = target's blood (M24.2)
   const extra = (crit.crit && dmg > 0 ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '');
   log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
     : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : block === 'armor' ? `Seu ataque bate na armadura de ${m.name}.`

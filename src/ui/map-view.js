@@ -4,6 +4,8 @@
 // health bars on top. Only draws: positions come from the engine (mapView).
 import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
+import { createClientFont } from './client-font.js';
+import { floatPos, addFloat, FLOAT_MS } from './fx.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
@@ -31,7 +33,9 @@ export function createMapView(cat) {
   canvas.height = VIEW_ROWS * SQM_PX * RES;
   const ctx = canvas.getContext('2d');
   const images = new Map(); // url -> HTMLImageElement | null (loading)
-  const floats = []; // { text, color, x, y, t0 }
+  const floats = []; // { amount, kind, text, color, crit, x, y, t0 } (M24.2)
+  const font = createClientFont(); // the client's font when the player has it locally, else Verdana 11 (M24.2)
+  if (typeof fetch === 'function' && typeof Image === 'function') font.load();
   const flashes = []; // spell areas (M12): { cells, color, t0 }
   const shots = []; // projectiles (M13): { from, to, color, t0, miss }
   const blocks = []; // blocked hits (M14): { x, y, kind, t0 }
@@ -127,25 +131,20 @@ export function createMapView(cat) {
 
   function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false, stacks = 0, fiendish = false } = {}) {
     const color = hpFrac > 0.6 ? '#3fd13f' : hpFrac > 0.3 ? '#e8d33a' : hpFrac > 0.1 ? '#e8742a' : '#d13030';
-    ctx.font = 'bold 9px Verdana, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#000';
     const nameColor = boss ? '#ff6b6b' : elite ? MINIBOSS_COLOR : you ? '#3fd13f' : color;
-    ctx.strokeText(text, cx, top - 6);
-    ctx.fillStyle = nameColor;
+    // the client's font for names too (M24.2), just above the health bar
+    const tw = font.measure(ctx, text);
     if (fiendish) {
       ctx.save();
       ctx.shadowColor = FIENDISH_COLOR;
       ctx.shadowBlur = 6;
-      ctx.fillText(text, cx, top - 6);
-      ctx.fillText(text, cx, top - 6);
+      font.draw(ctx, text, cx - tw / 2, top - 20, nameColor);
       ctx.restore();
-    } else ctx.fillText(text, cx, top - 6);
+    } else font.draw(ctx, text, cx - tw / 2, top - 20, nameColor);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
     if (fiendish || stacks) {
-      const w = ctx.measureText(text).width;
-      badge(fiendish ? '!' : String(stacks), fiendish ? FIENDISH_COLOR : INFLUENCED_COLOR, cx - w / 2 - 8, top - 11);
+      badge(fiendish ? '!' : String(stacks), fiendish ? FIENDISH_COLOR : INFLUENCED_COLOR, cx - tw / 2 - 8, top - 12);
     }
     ctx.fillStyle = '#000';
     ctx.fillRect(cx - 14, top - 5, 28, 4);
@@ -272,21 +271,17 @@ export function createMapView(cat) {
       ctx.globalAlpha = 1;
     }
 
-    // floating numbers and loot
+    // floating numbers [OTCLIENT animatedtext.cpp] (M24.2): 1 s, up 48 px in a
+    // straight line, fading after 833 ms; a critical hit gets a short burst
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
-      const k = (now - f.t0) / f.ms;
-      if (k >= 1) { floats.splice(i, 1); continue; }
-      ctx.globalAlpha = 1 - k * k;
-      ctx.font = f.big ? 'bold 13px Verdana, system-ui, sans-serif' : 'bold 10px Verdana, system-ui, sans-serif'; // critical: bigger (M22.5)
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 2; // 1px black outline around the glyphs
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#000';
-      const x = px(f.x) + SQM_PX / 2 + f.dx, y = py(f.y) - 4 - k * 22;
-      ctx.strokeText(f.text, x, y);
-      ctx.fillStyle = f.color;
-      ctx.fillText(f.text, x, y);
+      const t = now - f.t0;
+      if (t >= FLOAT_MS) { floats.splice(i, 1); continue; }
+      const w = font.measure(ctx, f.text);
+      const at = floatPos(t, px(f.x), py(f.y), SQM_PX, w);
+      if (f.crit && t < 300) critBurst(px(f.x) + SQM_PX / 2, py(f.y) + SQM_PX / 2, t / 300);
+      ctx.globalAlpha = at.alpha;
+      font.draw(ctx, f.text, at.x, at.y, f.color);
       ctx.globalAlpha = 1;
     }
     hudLayer(hud, now);
@@ -316,8 +311,27 @@ export function createMapView(cat) {
     ctx.textBaseline = 'alphabetic';
   }
 
-  function float(text, color, at, now, ms = 1000, dx = 0, big = false) {
-    floats.push({ text, color, x: at.x, y: at.y, t0: now, ms, dx, big });
+  // fl: floatFor(effect); joins a number of the same colour on the same SQM (M24.2)
+  function float(fl, at, now) {
+    addFloat(floats, fl, at, now);
+  }
+
+  // Critical hit (M24.2): the catalog has no client effect for it, so a short
+  // burst of golden rays around the SQM (original art).
+  function critBurst(cx, cy, k) {
+    ctx.save();
+    ctx.globalAlpha = 1 - k;
+    ctx.strokeStyle = '#ffd34d';
+    ctx.lineWidth = 1.5;
+    for (let j = 0; j < 8; j++) {
+      const a = (j / 8) * Math.PI * 2;
+      const r0 = 6 + k * 6, r1 = 11 + k * 8;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(cx + Math.cos(a) * r0), Math.round(cy + Math.sin(a) * r0));
+      ctx.lineTo(Math.round(cx + Math.cos(a) * r1), Math.round(cy + Math.sin(a) * r1));
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function flash(cells, element, now) {

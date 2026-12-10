@@ -1,35 +1,36 @@
-// M22.5: floating numbers without signs, coloured by the type of the value; the
-// mini boss is drawn 2x with only its name.
+// M22.5 / M24.2: floating numbers without signs, in the colours the Canary
+// server sends (physical by the target's blood); the mini boss shows only its name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
-import { floatFor, FLOAT_MS, CRIT_MS } from '../src/ui/fx.js';
-import { DAMAGE_COLORS } from '../src/data/colors.js';
+import { floatFor } from '../src/ui/fx.js';
+import { DAMAGE_COLORS, RACE_COLORS } from '../src/data/colors.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { loadCatalog } from './helpers.mjs';
 
 const ELEMENTS = ['physical', 'fire', 'earth', 'energy', 'ice', 'holy', 'death', 'lifedrain', 'manadrain', 'drown'];
 
-test('every element of a damage fx gets its colour, for the character and the creatures', () => {
+test('every element of a damage fx gets its colour; physical by the blood of the target', () => {
   for (const on of ['monster', 'spellhit', 'player']) for (const element of ELEMENTS) {
-    const fl = floatFor({ on, amount: 12, element });
-    assert.equal(fl.color, DAMAGE_COLORS[element], `${on} ${element}`);
+    const fl = floatFor({ on, amount: 12, element, race: 'venom' });
+    const want = element === 'physical' ? (on === 'player' ? RACE_COLORS.blood : RACE_COLORS.venom) : DAMAGE_COLORS[element];
+    assert.equal(fl.color, want, `${on} ${element}`);
     assert.equal(fl.text, '12');
   }
   assert.equal(floatFor({ on: 'heal', amount: 30 }).color, DAMAGE_COLORS.heal);
   assert.equal(floatFor({ on: 'mana', amount: 30 }).color, DAMAGE_COLORS.mana);
   assert.equal(floatFor({ on: 'xp', amount: 30 }).color, DAMAGE_COLORS.xp);
   assert.deepEqual([floatFor({ on: 'loot', amount: 7 }).text, floatFor({ on: 'loot', amount: 7 }).color], ['7 gold', DAMAGE_COLORS.gold]);
-  assert.equal(floatFor({ on: 'monster', amount: 5 }).color, DAMAGE_COLORS.physical, 'no element: physical');
+  assert.equal(floatFor({ on: 'monster', amount: 5 }).color, RACE_COLORS.blood, 'no element, no race: physical on blood');
 });
 
-test('a critical hit has no "!", is bigger and stays longer; never a "0"', () => {
+test('a critical hit keeps colour and size (marked by an effect), no "!"; never a "0"', () => {
   const crit = floatFor({ on: 'monster', amount: 40, element: 'fire', crit: true });
-  assert.deepEqual([crit.text, crit.color, crit.big, crit.ms], ['40', DAMAGE_COLORS.fire, true, CRIT_MS]);
   const hit = floatFor({ on: 'monster', amount: 40, element: 'fire' });
-  assert.deepEqual([hit.big, hit.ms], [false, FLOAT_MS]);
-  assert.ok(CRIT_MS > FLOAT_MS);
+  assert.deepEqual([crit.text, crit.color, crit.crit], ['40', DAMAGE_COLORS.fire, true]);
+  assert.equal(hit.crit, false);
+  assert.equal(crit.big, undefined);
   for (const on of ['monster', 'player', 'heal', 'mana', 'xp', 'loot']) assert.equal(floatFor({ on, amount: 0, element: 'physical' }), null);
 });
 
@@ -87,7 +88,7 @@ test('smoke: a map with a mini boss draws, 2x, and its label has no "mini boss"'
   view.draw(m, player, 0, 0);
   await new Promise((r) => setTimeout(r, 20)); // images "load"
   texts.length = 0; images.length = 0;
-  view.float('12', DAMAGE_COLORS.fire, { x: 9, y: 5 }, 0, CRIT_MS, 0, true);
+  view.float(floatFor({ on: 'monster', amount: 12, element: 'fire', crit: true }), { x: 9, y: 5 }, 0);
   view.draw(m, player, 0, 100);
   assert.ok(texts.includes(rot.name), texts.join('|'));
   assert.ok(!texts.some((t) => /mini boss/i.test(t)), texts.join('|'));

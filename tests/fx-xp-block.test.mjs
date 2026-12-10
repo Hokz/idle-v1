@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
 import { blockHit } from '../src/engine/combat.js';
-import { zeroHitEffect, xpSpread } from '../src/ui/fx.js';
+import { zeroHitEffect, floatFor, addFloat } from '../src/ui/fx.js';
 
 const rngState = () => createCharacter({ name: 'T', vocation: 'knight', seed: 3 });
 
@@ -50,15 +50,14 @@ test('the console says the XP of each kill, in Portuguese with thousands', () =>
   assert.ok(!lines.some((t) => /e ganhou \d+ de XP/.test(t)));
 });
 
-test('map: zero damage is a spark for armor and a puff otherwise; XP numbers spread', () => {
+test('map: zero damage is a spark for armor and a puff otherwise; XP numbers close together join (M24.2)', () => {
   assert.equal(zeroHitEffect({ on: 'monster', amount: 0, block: 'armor' }), 'armor');
   for (const block of ['defense', 'miss', 'immune']) assert.equal(zeroHitEffect({ on: 'player', amount: 0, block }), 'puff');
   assert.equal(zeroHitEffect({ on: 'monster', amount: 12, block: 'none' }), null);
   assert.equal(zeroHitEffect({ on: 'heal', amount: 0 }), null);
-  const all = [{ id: 1, on: 'xp', t: 5 }, { id: 2, on: 'xp', t: 5 }, { id: 3, on: 'xp', t: 5 }, { id: 4, on: 'xp', t: 9 }];
-  const dx = all.slice(0, 3).map((f) => xpSpread(f, all));
-  assert.equal(new Set(dx).size, 3);
-  assert.equal(xpSpread(all[3], all), 0);
+  const list = [];
+  for (const n of [10, 20, 30]) addFloat(list, floatFor({ on: 'xp', amount: n }), { x: 7, y: 5 }, 100);
+  assert.deepEqual(list.map((f) => f.text), ['60'], 'three kills in one tick: one number');
 });
 
 test('the map code has no "errou" float left', async () => {
