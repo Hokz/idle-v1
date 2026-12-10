@@ -34,7 +34,7 @@ test('every item points to an existing assetKey that resolves; equipment has a v
 
 test('loot tables point to existing items with chances in (0, 1]', () => {
   for (const m of Object.values(MONSTERS)) {
-    assert.ok(m.loot?.length, `${m.id} has no loot`);
+    if (m.id !== 'snake') assert.ok(m.loot?.length, `${m.id} has no loot`); // the wiki's Snake drops nothing
     for (const l of m.loot) {
       assert.ok(ITEMS[l.id], `${m.id}: ${l.id}`);
       assert.ok(l.chance > 0 && l.chance <= 1, `${m.id}: ${l.id} chance`);
@@ -57,8 +57,10 @@ test('loot is deterministic with the seed and drop rates follow the chances', ()
       if (id === 'gold_coin') gold += count;
     }
   }
-  assert.ok(Math.abs(cheese / n - 0.3) < 0.02, `cheese rate ${cheese / n}`);
-  assert.ok(Math.abs(gold / n - 2) < 0.1, `gold per rat ${gold / n}`);
+  const want = MONSTERS.rat.loot.find((l) => l.id === 'cheese').chance; // the wiki's loot statistics (M22.4)
+  assert.ok(Math.abs(cheese / n - want) < 0.02, `cheese rate ${cheese / n} vs ${want}`);
+  const g = MONSTERS.rat.loot.find((l) => l.id === 'gold_coin');
+  assert.ok(Math.abs(gold / n - g.chance * (g.min + g.max) / 2) < 0.1, `gold per rat ${gold / n}`);
 });
 
 test('kills give gold and loot; the session counts them', () => {

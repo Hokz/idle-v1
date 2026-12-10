@@ -28,16 +28,9 @@ test('the 8 low level hunts sit between Rats and Rotworms, 4 creatures per room,
   assert.equal(HUNTS.find((h) => h.id === 'spiders').name, 'Giant Spiders');
 });
 
-test('creatures keep the Tibia global values (Canary) and have a sprite', () => {
-  const want = { // hp, xp, maxHit, armor, defense
-    snake: [15, 10, 8, 0, 5], wolf: [25, 18, 20, 1, 5], winter_wolf: [30, 20, 20, 2, 5], wasp: [35, 24, 20, 4, 10], bug: [29, 18, 23, 2, 5],
-    troll: [50, 20, 15, 6, 10], swamp_troll: [55, 25, 13, 6, 15], spider: [20, 12, 9, 2, 2], tarantula: [225, 120, 90, 20, 10],
-    skeleton: [50, 35, 20, 2, 10], ghoul: [100, 85, 70, 8, 15], orc: [70, 25, 35, 4, 10], orc_spearman: [105, 38, 25, 6, 10],
-    orc_warrior: [125, 50, 60, 8, 15], minotaur: [100, 50, 45, 11, 15], minotaur_archer: [100, 65, 25, 6, 10], minotaur_guard: [185, 160, 100, 15, 20],
-  };
-  for (const [id, [hp, xp, maxHit, armor, defense]] of Object.entries(want)) {
+test('creatures have their balance factors and a sprite (values: tests/monsters-audit.test.js, M22.4)', () => {
+  for (const id of ['snake', 'wolf', 'winter_wolf', 'wasp', 'bug', 'troll', 'swamp_troll', 'spider', 'tarantula', 'skeleton', 'ghoul', 'orc', 'orc_spearman', 'orc_warrior', 'minotaur', 'minotaur_archer', 'minotaur_guard']) {
     const m = MONSTERS[id];
-    assert.deepEqual([m.hp, m.xp, m.maxHit, m.armor, m.defense], [hp, xp, maxHit, armor, defense], id);
     assert.ok(m.hpFactor > 0 && m.dmgFactor > 0 && m.defFactor > 0, `${id} factors`);
     assert.ok(sprites[id] && assets[m.assetKey]?.visual?.sprite === id, `${id} sprite`);
   }

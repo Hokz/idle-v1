@@ -20,7 +20,7 @@ export const HUNTS = [
   { id: 'dragons', name: 'Dragons', recommendedLevel: 60, tier: 3, monsters: [{ id: 'dragon_hatchling', weight: 40 }, { id: 'dragon', weight: 45 }, { id: 'dragon_lord', weight: 15 }] },
   // shown as "Giant Spiders" (user, 2026-12-10); the id stays 'spiders' so saves keep working
   { id: 'spiders', name: 'Giant Spiders', recommendedLevel: 90, tier: 4, monsters: [{ id: 'poison_spider', weight: 50 }, { id: 'giant_spider', weight: 50 }] },
-  { id: 'demons', name: 'Demons', recommendedLevel: 130, tier: 5, monsters: [{ id: 'fire_imp', weight: 60 }, { id: 'demon', weight: 40 }] },
+  { id: 'demons', name: 'Demons', recommendedLevel: 130, tier: 5, monsters: [{ id: 'diabolic_imp', weight: 60 }, { id: 'demon', weight: 40 }] },
 ];
 
 export function huntById(id) {

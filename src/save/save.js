@@ -198,6 +198,12 @@ const MIGRATIONS = {
     if (s.hotbar?.slots) s.hotbar.slots = s.hotbar.slots.map(r);
     if (s.settings?.refillList) s.settings.refillList = s.settings.refillList.map(r);
   },
+  // M22.3 -> M22.4: the Fire Imp is the Diabolic Imp of Tibia (creatures in the hunt).
+  22: (s) => {
+    const fix = (c) => { if (c?.id === 'fire_imp') c.id = 'diabolic_imp'; };
+    for (const c of s.creatures ?? []) fix(c);
+    fix(s.monster);
+  },
 };
 
 export function migrate(state, ids = {}) {

@@ -82,3 +82,10 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - M22.3: defesa de escudos e spellbooks veio do TibiaWiki, que já traz os valores depois das Vocation Adjustments (+30% escudo, +60% spellbook). Quando o marco das Vocation Adjustments for feito, NÃO aplicar esse aumento de novo.
 - M22.3: preço de venda dos equipamentos continua o do tier (TIER_VALUE); o preço real de NPC vem com os preços de loot (M22.4).
 - M22.3: a sprite real de cada equipamento (tibiaId no item) só existe no modo local; na versão pública fica a arte provisória da chave antiga (item.dark_blade etc.).
+- M22.4: magias e habilidades das criaturas (ondas, bolas de fogo, beams, cura, invocação, campos, paralisia) já estão em `abilities` de cada criatura (TibiaWiki), mas o motor só usa o melee. Criaturas sem melee no wiki (nenhuma das atuais) ficariam sem ataque até isso existir. Minotaur Archer e Orc Spearman, por exemplo, hoje só batem com o melee do wiki (0-25), sem os tiros.
+- M22.4: `speed` das criaturas está nos dados, mas o motor ainda não usa velocidade de criatura.
+- M22.4: comidas que agora caem do loot (Cherry, Cookie, Dragon Ham, Fish, Fire Mushroom, Green Mushroom) entram como loot comum; só o Cheese é comida no sistema de alimentação.
+- M22.4: itens só de Monk (Light Bandana, Monk Robe) caem como loot comum, porque o jogo ainda não tem Monk.
+- M22.4: Ice Rapier tem 1 carga no Tibia; aqui não quebra.
+- M22.4: drops de evento ("Anniversary Calendar Bonus") do wiki ficaram de fora do loot normal.
+- M22.4: equipamentos que só vêm do loot usam a arte provisória do tipo (espada, escudo, capacete...) até ter sprite; a loja e os chefes continuam com a lista antiga de equipamentos por tier (tierGear sem os itens do loot).

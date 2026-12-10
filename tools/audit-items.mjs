@@ -38,13 +38,29 @@ function infobox(text) {
 
 const VOC = { knights: ['knight'], paladins: ['paladin'], sorcerers: ['sorcerer'], druids: ['druid'], 'sorcerers and druids': ['druid', 'sorcerer'], 'knights and paladins': ['knight', 'paladin'] };
 const vocsWiki = (v) => (!v || /^none$/i.test(v) ? null : (VOC[v.toLowerCase()] ?? v.toLowerCase().split(/,| and /).map((x) => x.trim().replace(/s$/, '')).filter(Boolean)).sort().join(','));
-const vocsXml = (v) => (v ? [...new Set(v.split(',').filter((x) => x.includes(';true')).map((x) => x.split(';')[0].trim().toLowerCase()))].filter((x) => x !== 'monk').sort().join(',') || null : null);
+// The game has no Monk yet: left out, unless the item is only for monks
+const vocsXml = (v) => {
+  if (!v) return null;
+  const all = [...new Set(v.split(',').filter((x) => x.includes(';true')).map((x) => x.split(';')[0].trim().toLowerCase()))];
+  const game = all.filter((x) => x !== 'monk');
+  return (game.length ? game : all).sort().join(',') || null;
+};
 const vocsGame = (v) => (v ? [...v].sort().join(',') : null);
 const SKILL_KEYS = { skillsword: 'sword', skillaxe: 'axe', skillclub: 'club', skillfist: 'fist', skilldist: 'distance', skillshield: 'shielding', magiclevelpoints: 'magic' };
 const PROT_KEYS = { absorbpercentphysical: 'physical', absorbpercentfire: 'fire', absorbpercentpoison: 'earth', absorbpercentearth: 'earth', absorbpercentenergy: 'energy', absorbpercentice: 'ice', absorbpercentholy: 'holy', absorbpercentdeath: 'death' };
 const pick = (a, keys) => { const o = {}; for (const [k, n] of Object.entries(keys)) if (a?.[k]) o[n] = (o[n] ?? 0) + Number(a[k]); return o; };
 const objText = (o) => { const e = Object.entries(o ?? {}).filter(([, n]) => n).sort(); return e.length ? e.map(([k, n]) => `${k} ${n}`).join(', ') : null; };
 const wikiML = (w) => num(String(w.attrib ?? '').match(/magic level \+?(\d+)/i)?.[1]);
+
+// Elemental part of a weapon: wiki "fire_attack = 11" or items.xml elementfire="11"
+const ELEMENTS = ['fire', 'ice', 'earth', 'energy', 'death', 'holy'];
+function elementOf(w, a) {
+  for (const e of ELEMENTS) {
+    const v = num(w?.[`${e}_attack`]) ?? num(a?.[`element${e}`]);
+    if (v) return [e, v];
+  }
+  return null;
+}
 
 export function loadRefs() {
   const wiki = JSON.parse(readFileSync(WIKI_FILE, 'utf8')).pages;
@@ -64,6 +80,7 @@ export function tibiaOf(name, refs) {
   const range = w?.damagerange?.match(/(\d+)\s*-\s*(\d+)/);
   return {
     source: w ? 'wiki' : 'canary',
+    tibiaId: num(w?.itemid) ?? c?.id ?? null,
     level: num(w?.levelrequired) ?? num(a['script.level']) ?? 0,
     vocations: w ? vocsWiki(w.vocrequired) : vocsXml(a['script.vocation']),
     armor: num(w?.armor) ?? num(both.armor) ?? 0,
@@ -76,7 +93,8 @@ export function tibiaOf(name, refs) {
     min: range ? Number(range[1]) : num(a['script.fromDamage']),
     max: range ? Number(range[2]) : num(a['script.toDamage']),
     mana: num(w?.manacost) ?? num(a['script.mana']),
-    element: (w?.damagetype ?? a['script.wandType'] ?? '').toLowerCase() || null,
+    element: (w?.damagetype ?? a['script.wandType'] ?? elementOf(w, a)?.[0] ?? '').toLowerCase() || null,
+    elementAttack: elementOf(w, a)?.[1] ?? 0,
     skills, protection: pick(both, PROT_KEYS),
   };
 }
@@ -92,7 +110,8 @@ export function fieldsOf(it, t) {
   ];
   if (it.slot === 'shield') f.push(['defesa', it.defense ?? 0, t.defense]);
   if (it.slot !== 'weapon') f.push(['vocações', vocsGame(it.vocations), t.vocations]);
-  if (wp?.type === 'melee') f.push(['ataque', wp.attack, t.attack], ['defesa', wp.defense ?? 0, t.defense], ['defesa extra', wp.extraDefense ?? 0, t.extraDefense]);
+  if (wp?.type === 'melee') f.push(['ataque', wp.attack, t.attack], ['defesa', wp.defense ?? 0, t.defense], ['defesa extra', wp.extraDefense ?? 0, t.extraDefense],
+    ['elemento', wp.elementAttack ? wp.element : null, t.elementAttack ? t.element : null], ['ataque elemental', wp.elementAttack ?? 0, t.elementAttack]);
   if (wp?.type === 'distance') f.push(['ataque', wp.attack, t.attack], ['alcance', wp.range, t.range], ['acerto', wp.hitBonus ?? 0, t.hitBonus]);
   if (wp?.type === 'wand') f.push(['dano mín', wp.min, t.min], ['dano máx', wp.max, t.max], ['mana', wp.mana, t.mana], ['alcance', wp.range, t.range], ['elemento', wp.element, t.element]);
   return f;

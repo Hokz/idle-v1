@@ -64,9 +64,10 @@ test('mitigation only on mitigable types; the creature element comes last', () =
 });
 
 test('creatures have the Tibia armor, defense, mitigation and elements', () => {
-  assert.deepEqual([MONSTERS.demon.armor, MONSTERS.demon.defense, MONSTERS.demon.mitigation, MONSTERS.demon.elements.fire], [44, 55, 1.74, 100]);
+  // armor, mitigation, elements [WIKI] (M22.4); defense [CANARY]
+  assert.deepEqual([MONSTERS.demon.armor, MONSTERS.demon.defense, MONSTERS.demon.mitigation, MONSTERS.demon.elements.fire, MONSTERS.demon.elements.ice], [44, 55, 2.76, 100, -12]);
   const d = C.creatureDefense(MONSTERS.demon, {});
-  assert.equal(d.mitigation, Math.min(45, 1.74 * 1.5));
+  assert.equal(d.mitigation, Math.min(45, 2.76 * 1.5));
 });
 
 test('a real hunt shows blocked hits (defense) and hits on armor, and stays deterministic', () => {

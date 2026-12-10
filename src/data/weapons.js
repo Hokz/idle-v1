@@ -22,6 +22,7 @@
 // wands, druids rods (the `vocations` of each item in items.js).
 import { defineTuningLeaves, leaves } from './tuning.js';
 import { ITEMS } from './items.js';
+import { LOOT_WEAPONS } from './loot-items.js';
 import * as B from './balance.js';
 
 export const WEAPON_SOURCE = 'Canary (Hokz/canary f6b81a8): weapons.cpp, items.xml';
@@ -112,6 +113,9 @@ export function weaponOf(itemId) {
   return { ...w };
 }
 
+// weapons that only come from the creatures' loot (M22.4, generated)
+Object.assign(WEAPONS, LOOT_WEAPONS);
+
 // How strong a weapon is, for auto-equip and comparisons: attack (bows: with
 // their ammunition) or the average damage of a wand.
 export function weaponPower(id) {
@@ -134,7 +138,7 @@ const NUM = (label, min, max, step) => ({ label, unit: '', min, max, step });
 const FIELDS = {
   defense: NUM('defesa', 0, 1000, 1), extraDefense: NUM('modificador de defesa (com escudo)', 0, 100, 1),
   level: NUM('level mínimo', 0, 2000, 1),
-  attack: NUM('ataque', 0, 1000, 1), range: NUM('alcance (SQM)', 1, 10, 1), hitBonus: NUM('acerto a mais (%)', 0, 100, 1), min: NUM('dano mínimo', 0, 10000, 1), max: NUM('dano máximo', 0, 10000, 1), mana: NUM('mana devolvida por tiro', 0, 1000, 1),
+  attack: NUM('ataque', 0, 1000, 1), range: NUM('alcance (SQM)', 1, 10, 1), hitBonus: NUM('acerto a mais (%)', 0, 100, 1), min: NUM('dano mínimo', 0, 10000, 1), max: NUM('dano máximo', 0, 10000, 1), mana: NUM('mana devolvida por tiro', 0, 1000, 1), elementAttack: NUM('ataque elemental', 0, 1000, 1),
 };
 defineTuningLeaves({
   id: 'armas',
