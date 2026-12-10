@@ -147,3 +147,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Boosted Creature (C3): respawn ×2 no Canary divide o intervalo de respawn por 2 (spawn_monster.cpp). O jogo não tem respawn (a sala é preenchida na entrada), então a boostada pesa ×2 no sorteio das criaturas da sala [INFERIDO].
 - Boosted Creature (C3): boosted boss (Bosstiary) fica para o C9. O histórico do sorteio começa em BOOST_EPOCH_DAY (2026-12-10); a criatura do dia é a mesma para qualquer save, mas não é a mesma do Tibia global.
 - Server save (C3): a virada de dia só sorteia a boosted por enquanto; prey (C6) e weekly tasks (C7) entram em serverSave (src/engine/world.js).
+
+## Cyclopedia e visual do cliente (D1–D3, 2026-12-10)
+- Abas da Cyclopedia ainda sem sistema, com o lugar reservado na ordem do cliente: Itens, Charms (C4), Mapa, Casas (fora de escopo), Bosstiary (C9).
+- Ícones 20x20 de cooldown e os 11 ícones de grupo (spellgroup-icons-20x20) quando a janela de magias mostrar grupo e cooldown lado a lado.
+- Arquivo Mágico: texto de descrição de cada magia (hoje é gerado dos dados), runas e magias de suporte (os filtros já existem).

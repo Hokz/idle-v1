@@ -106,7 +106,7 @@ const MEASURE = `(() => {
 const SMOKE = `(async () => {
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const out = { center: {}, hide: null };
-  for (const name of ['Loja', 'Forja', 'Magias', 'Hunts']) {
+  for (const name of ['Loja', 'Forja', 'Cyclopedia', 'Hunts']) {
     document.querySelector('.menu-btn').click();
     await wait(50);
     const item = [...document.querySelectorAll('.menu-list button')].find((b) => b.textContent.includes(name));

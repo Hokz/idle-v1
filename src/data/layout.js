@@ -41,9 +41,10 @@ export const WINDOWS = {
   shop: { name: 'Loja', icon: 'ui.icon_shop', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
   sellall: { name: 'Vender tudo', icon: 'ui.icon_shop', scenes: ['lobby'], mode: 'center', menu: false }, // opened by the Loja button (M23.2)
   forge: { name: 'Forja', scenes: ['lobby', 'hunt'], mode: 'center' }, // in the hunt only the Conversão tab works (2026-12-10)
-  spells: { name: 'Magias', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
+  spells: { name: 'Magias', scenes: ['lobby'], mode: 'center', menu: false }, // not during a hunt (M20.4); desktop: tab Arquivo Mágico of the Cyclopedia (D3)
   hotkeys: { name: 'Hotkeys', mode: 'center' }, // editor of the hotkey bar (M23.6), also during a hunt; Ctrl+K
-  bestiary: { name: 'Bestiary', mode: 'center' }, // C2: read only, lobby and hunt
+  bestiary: { name: 'Bestiary', mode: 'center', menu: false }, // C2: read only, lobby and hunt; desktop: tab of the Cyclopedia (D3)
+  cyclopedia: { name: 'Cyclopedia', mode: 'center' }, // D3: Bestiary, Personagem, Arquivo Mágico as tabs [OTCLIENT modules/game_cyclopedia]
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu
   hunts: { name: 'Hunts', scenes: ['lobby'], mode: 'center' }, // another hunt only from the lobby (M22.1)
   loot: { name: 'Loot da sessão', icon: 'ui.icon_bag', scenes: ['hunt'] },
