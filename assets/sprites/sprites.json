@@ -939,6 +939,1056 @@
     ]
    }
   },
+  "snake": {
+   "file": "snake.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.snake",
+   "name": "Snake",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Reptile0.png",
+     "Characters/Reptile1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 4,
+     "size": 16
+    },
+    "file": "snake.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "snake_king": {
+   "file": "snake_king.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "boss.snake_king",
+   "name": "Snake King",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Reptile0.png",
+     "Characters/Reptile1.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 4,
+     "size": 16
+    },
+    "file": "snake_king.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "wolf": {
+   "file": "wolf.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.wolf",
+   "name": "Wolf",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Dog0.png",
+     "Characters/Dog1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 1,
+     "size": 16
+    },
+    "file": "wolf.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "winter_wolf": {
+   "file": "winter_wolf.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.winter_wolf",
+   "name": "Winter Wolf",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Dog0.png",
+     "Characters/Dog1.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 1,
+     "size": 16
+    },
+    "file": "winter_wolf.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "alpha_wolf": {
+   "file": "alpha_wolf.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "boss.alpha_wolf",
+   "name": "Alpha Wolf",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Dog0.png",
+     "Characters/Dog1.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 1,
+     "size": 16
+    },
+    "file": "alpha_wolf.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "wasp": {
+   "file": "wasp.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.wasp",
+   "name": "Wasp",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 8,
+     "size": 16
+    },
+    "file": "wasp.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "bug": {
+   "file": "bug.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.bug",
+   "name": "Bug",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 10,
+     "size": 16
+    },
+    "file": "bug.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "wasp_queen": {
+   "file": "wasp_queen.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "boss.wasp_queen",
+   "name": "Wasp Queen",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 8,
+     "size": 16
+    },
+    "file": "wasp_queen.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "troll": {
+   "file": "troll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.troll",
+   "name": "Troll",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 0,
+     "size": 16
+    },
+    "file": "troll.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "swamp_troll": {
+   "file": "swamp_troll.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.swamp_troll",
+   "name": "Swamp Troll",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 0,
+     "size": 16
+    },
+    "file": "swamp_troll.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "troll_chieftain": {
+   "file": "troll_chieftain.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "boss.troll_chieftain",
+   "name": "Troll Chieftain",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 0,
+     "size": 16
+    },
+    "file": "troll_chieftain.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "spider": {
+   "file": "spider.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.spider",
+   "name": "Spider",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 4,
+     "size": 16
+    },
+    "file": "spider.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "tarantula": {
+   "file": "tarantula.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.tarantula",
+   "name": "Tarantula",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 2,
+     "size": 16
+    },
+    "file": "tarantula.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "brood_mother": {
+   "file": "brood_mother.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "boss.brood_mother",
+   "name": "Brood Mother",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Pest0.png",
+     "Characters/Pest1.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 2,
+     "size": 16
+    },
+    "file": "brood_mother.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "skeleton": {
+   "file": "skeleton.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.skeleton",
+   "name": "Skeleton",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 0,
+     "row": 2,
+     "size": 16
+    },
+    "file": "skeleton.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "ghoul": {
+   "file": "ghoul.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.ghoul",
+   "name": "Ghoul",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 2,
+     "size": 16
+    },
+    "file": "ghoul.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "bone_lord": {
+   "file": "bone_lord.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "boss.bone_lord",
+   "name": "Bone Lord",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 2,
+     "size": 16
+    },
+    "file": "bone_lord.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "orc": {
+   "file": "orc.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.orc",
+   "name": "Orc",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 1,
+     "row": 0,
+     "size": 16
+    },
+    "file": "orc.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "orc_spearman": {
+   "file": "orc_spearman.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.orc_spearman",
+   "name": "Orc Spearman",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 3,
+     "row": 0,
+     "size": 16
+    },
+    "file": "orc_spearman.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "orc_warrior": {
+   "file": "orc_warrior.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.orc_warrior",
+   "name": "Orc Warrior",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 2,
+     "row": 0,
+     "size": 16
+    },
+    "file": "orc_warrior.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "orc_warchief": {
+   "file": "orc_warchief.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "boss.orc_warchief",
+   "name": "Orc Warchief",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Undead0.png",
+     "Characters/Undead1.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 0,
+     "size": 16
+    },
+    "file": "orc_warchief.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "minotaur": {
+   "file": "minotaur.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.minotaur",
+   "name": "Minotaur",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Demon0.png",
+     "Characters/Demon1.png"
+    ],
+    "sourceCell": {
+     "col": 5,
+     "row": 1,
+     "size": 16
+    },
+    "file": "minotaur.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "minotaur_archer": {
+   "file": "minotaur_archer.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.minotaur_archer",
+   "name": "Minotaur Archer",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Demon0.png",
+     "Characters/Demon1.png"
+    ],
+    "sourceCell": {
+     "col": 7,
+     "row": 1,
+     "size": 16
+    },
+    "file": "minotaur_archer.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "minotaur_guard": {
+   "file": "minotaur_guard.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "creature.minotaur_guard",
+   "name": "Minotaur Guard",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Demon0.png",
+     "Characters/Demon1.png"
+    ],
+    "sourceCell": {
+     "col": 6,
+     "row": 1,
+     "size": 16
+    },
+    "file": "minotaur_guard.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
+  "minotaur_king": {
+   "file": "minotaur_king.png",
+   "width": 16,
+   "height": 16,
+   "frames": 2,
+   "group": "monsters",
+   "assetKey": "boss.minotaur_king",
+   "name": "Minotaur King",
+   "visual": {
+    "pack": "dawnlike",
+    "approvedByUser": false,
+    "status": "old-rejected",
+    "sourceFiles": [
+     "Characters/Demon0.png",
+     "Characters/Demon1.png"
+    ],
+    "sourceCell": {
+     "col": 4,
+     "row": 1,
+     "size": 16
+    },
+    "file": "minotaur_king.png",
+    "native": {
+     "width": 16,
+     "height": 16
+    },
+    "frames": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   }
+  },
   "dagger": {
    "file": "dagger.png",
    "width": 16,

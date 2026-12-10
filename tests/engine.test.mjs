@@ -124,7 +124,7 @@ test('locked hunt cannot be chosen; the hunt list says why', () => {
   const s = createCharacter({ name: 'x', vocation: 'knight' });
   assert.throws(() => selectHunt(s, 'rotworms'), /level 15/);
   const list = view(s).hunts;
-  assert.deepEqual(list.map((h) => [h.id, h.minLevel, h.unlocked]), HUNTS.map((h) => [h.id, h.minLevel, h.minLevel <= 8]));
+  assert.deepEqual(list.map((h) => [h.id, h.minLevel, h.unlocked]), HUNTS.map((h) => [h.id, h.minLevel, h.minLevel <= s.player.level]));
 });
 
 test('skills train with use: attack skill on attacking, shielding on taking damage', () => {

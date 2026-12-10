@@ -23,8 +23,6 @@ import { applyTuning, cleanTuning, tuningGroups } from '../data/tuning.js';
 import { serialize, deserialize, SAVE_KEY } from '../save/save.js';
 import { ITEMS, SLOTS, SLOT_NAMES } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
-import { MONSTERS } from '../data/monsters.js';
-import { HUNTS } from '../data/hunts.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView } from './map-view.js';
@@ -156,7 +154,13 @@ function showGame() {
   ui.hotbarMsg = el('div', { class: 'hotbar-msg' });
   ui.hotbarEdit = el('div', { class: 'hotbar-edit hidden' });
   ui.hotbarKey = '';
-  const arena = el('section', { class: 'panel arena' }, ui.status, el('div', { class: 'world' }, ui.map.canvas), ui.death,
+  // lobby (M19): where the character stands before choosing a hunt; the map
+  // shows only during a hunt
+  ui.world = el('div', { class: 'world' }, ui.map.canvas);
+  ui.lobby = el('div', { class: 'lobby hidden' });
+  ui.lobbyKey = '';
+  ui.toLobby = el('button', { type: 'button', class: 'to-lobby hidden', onclick: () => { state = selectHunt(state, null); save(); draw(); } }, 'Voltar ao lobby');
+  const arena = el('section', { class: 'panel arena' }, el('div', { class: 'status-row' }, ui.status, ui.toLobby), ui.world, ui.lobby, ui.death,
     ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
 
   ui.session = el('div', { class: 'session' });
@@ -176,6 +180,44 @@ function showGame() {
   drawSpeed();
   drawTab(true);
   draw();
+}
+
+// A hunt to choose (lobby and Hunts tab): level range, creatures, boss (M19).
+function huntCard(h) {
+  const range = !h.maxLevel ? `level ${h.minLevel}+` : h.maxLevel > h.minLevel ? `level ${h.minLevel} a ${h.maxLevel}` : `level ${h.minLevel}`;
+  return el('button', {
+    type: 'button', class: `hunt${h.current ? ' on' : ''}${h.unlocked ? '' : ' locked'}${h.recommended ? ' best' : ''}`, disabled: !h.unlocked,
+    onclick: () => { state = selectHunt(state, h.id); save(); draw(); },
+  }, el('div', {},
+    el('b', {}, h.name, h.recommended ? el('span', { class: 'tag' }, 'recomendada') : null),
+    el('small', {}, h.unlocked ? range : `bloqueada: precisa de level ${h.minLevel}`),
+    el('small', {}, h.monsters.map((m) => m.name).join(', '), h.boss ? ` · chefe ${h.boss.name}` : '')),
+  el('div', { class: 'icons' }, h.monsters.map((m) => spriteCanvas(m.assetKey, 2)), h.boss ? spriteCanvas(h.boss.assetKey, 2) : null));
+}
+
+const LOBBY_TABS = [['equip', 'Equipamento'], ['bag', 'Mochila'], ['shop', 'Loja'], ['forge', 'Forja'], ['spells', 'Magias']];
+function drawLobby(vw) {
+  const p = state.player;
+  const key = `${p.level}|${state.gold}|${state.inventory.length}|${JSON.stringify(state.equipment)}|${tab}`;
+  if (key === ui.lobbyKey) return;
+  ui.lobbyKey = key;
+  const hunts = vw.hunts;
+  const best = hunts.find((h) => h.recommended);
+  const open = hunts.filter((h) => h.unlocked);
+  const next = hunts.find((h) => !h.unlocked);
+  const gear = SLOTS.map((slot) => state.equipment[slot]).filter(Boolean);
+  ui.lobby.replaceChildren(
+    el('div', { class: 'lobby-head' },
+      spriteCanvas(vw.vocation.assetKey, 4),
+      el('div', {}, el('h2', {}, 'Lobby'),
+        el('small', {}, `${p.name}, level ${p.level} ${vw.vocation.name} · ${fmt(state.gold)} gold`),
+        el('small', {}, best ? `Hunt recomendada para o seu level: ${best.name}.` : ''),
+        next ? el('small', {}, `Próxima hunt: ${next.name} no level ${next.minLevel}.`) : null),
+      el('div', { class: 'lobby-gear' }, gear.map((id) => spriteCanvas(ITEMS[id].assetKey, 2)))),
+    el('div', { class: 'lobby-links' }, LOBBY_TABS.map(([t, label]) =>
+      el('button', { type: 'button', class: tab === t ? 'on' : '', onclick: () => { tab = t; ui.sel = null; drawTab(true); ui.lobbyKey = ''; draw(); ui.tabBody.closest('.side')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, label))),
+    el('h3', {}, 'Escolha a hunt'),
+    el('div', { class: 'hunts' }, [...open].reverse().map(huntCard), next ? huntCard(next) : null));
 }
 
 // "Alimentado 12:34 (máx 60:00) · Cheese: +5 vida +5 mana a cada 2 s" (M17)
@@ -207,6 +249,11 @@ function draw() {
   setBar(ui.xp, vw.xpProgress, 1, `${pct(vw.xpProgress)} · faltam ${fmt(vw.xpNextLevel - p.xp)} XP`);
 
   ui.status.textContent = vw.status;
+  const inLobby = !state.huntId;
+  ui.world.classList.toggle('hidden', inLobby);
+  ui.lobby.classList.toggle('hidden', !inLobby);
+  ui.toLobby.classList.toggle('hidden', inLobby);
+  if (inLobby) drawLobby(vw);
   const fedText = foodLine(vw.food);
   if (ui.fed.textContent !== fedText) { ui.fed.textContent = fedText; ui.fed.classList.toggle('hungry', !vw.food.fedMs); }
   drawHotbar();
@@ -285,14 +332,8 @@ function drawTab(force, vw = view(state)) {
     const bossCard = b ? el('div', { class: 'boss-card' }, spriteCanvas(b.assetKey, 3),
       el('div', {}, el('b', {}, `Chefe: ${b.name}`), el('small', {}, b.fighting ? 'lutando agora' : `aparece depois da sala ${r?.of ?? 10}`, ` · derrotado ${b.kills}x`)),
       r ? el('div', { class: 'room-pill' }, `Sala ${r.n}/${r.of}`) : null) : null;
-    show(bossCard, el('div', { class: 'hunts' }, vw.hunts.map((h) => {
-      const def = HUNTS.find((x) => x.id === h.id);
-      const icons = el('div', { class: 'icons' }, def.monsters.map((m) => spriteCanvas(MONSTERS[m.id].assetKey, 2)));
-      return el('button', {
-        type: 'button', class: `hunt${h.current ? ' on' : ''}${h.unlocked ? '' : ' locked'}`, disabled: !h.unlocked,
-        onclick: () => { state = selectHunt(state, h.id); draw(); },
-      }, el('div', {}, el('b', {}, h.name), el('small', {}, h.unlocked ? `level ${h.minLevel}+` : `bloqueada: precisa de level ${h.minLevel}`)), icons);
-    })));
+    const back = state.huntId ? el('button', { type: 'button', class: 'to-lobby', onclick: () => { state = selectHunt(state, null); save(); draw(); } }, 'Voltar ao lobby') : null;
+    show(bossCard, back, el('div', { class: 'hunts' }, vw.hunts.map(huntCard)));
     return;
   } else if (tab === 'skills') {
     ui.tabBody.replaceChildren(el('div', { class: 'skills' }, vw.skills.map((sk) =>

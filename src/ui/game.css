@@ -221,3 +221,21 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
 .hk .min { position: absolute; left: 2px; bottom: 0; font-size: 9px; font-weight: 700; color: #ffcf6b; text-shadow: 0 1px 2px #000; pointer-events: none; }
 .strategy { display: grid; gap: .3rem; padding: .4rem; background: #26232f; border-radius: 6px; }
 .strategy .num.wide { width: 9.5rem; }
+
+/* M19: lobby before choosing a hunt */
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; }
+.status-row .status { margin-bottom: 0; }
+.to-lobby { padding: .3rem .6rem; font-size: 12px; white-space: nowrap; }
+.side .to-lobby { margin-bottom: .5rem; }
+.lobby { display: grid; gap: .6rem; }
+.lobby-head { display: grid; grid-template-columns: auto 1fr; gap: .4rem .75rem; align-items: center; padding: .6rem; border-radius: 6px; background: linear-gradient(135deg, #2b3a2c, #1f2630); border: 1px solid #7fae4c44; }
+.lobby-head h2 { margin: 0 0 .15rem; font-size: 1.1rem; }
+.lobby-head small { display: block; color: var(--muted); font-size: 12px; }
+.lobby-gear { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px; }
+.lobby-links { display: flex; flex-wrap: wrap; gap: .35rem; }
+.lobby-links button { padding: .35rem .6rem; font-size: 13px; }
+.lobby h3 { margin: .2rem 0 0; font-size: .95rem; }
+.hunt.best { border-color: #7fae4c; }
+.hunt .tag { margin-left: .4rem; padding: 0 .35rem; border-radius: 999px; background: #4f7a34; color: #fff; font-size: 10px; font-weight: 600; vertical-align: middle; }
+.hunt .icons { flex-wrap: wrap; justify-content: flex-end; }
+.lobby.hidden, .to-lobby.hidden { display: none; }

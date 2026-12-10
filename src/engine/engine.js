@@ -307,7 +307,7 @@ export function isUnlocked(state, hunt) {
 }
 
 // Changes hunt at any moment. The current monster is left behind.
-// huntId null goes back to the city. `ignoreLevel` exists only for tests and
+// huntId null goes back to the lobby (phase 'city', M19). `ignoreLevel` exists only for tests and
 // tools/simulate.mjs (to check what happens two hunts above your level).
 export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
   const s = structuredClone(state);
@@ -316,7 +316,7 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
     s.monster = null;
     s.creatures = [];
     if (s.phase !== 'dead') s.phase = 'city';
-    log(s, 'info', 'Você volta para a cidade.');
+    log(s, 'info', 'Você volta para o lobby.');
     return s;
   }
   const hunt = huntById(huntId);
@@ -1200,7 +1200,7 @@ function die(s, voc, m) {
   s.creatures = [];
   s.phase = 'dead';
   s.timerMs = B.DEATH_RETURN_MS;
-  log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP e ${goldLost} gold. Voltando à cidade.`);
+  log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP e ${goldLost} gold. Voltando ao lobby.`);
 }
 
 function train(s, voc, skill, amount) {
@@ -1259,7 +1259,7 @@ export function view(state) {
     xpProgress: (p.xp - from) / (to - from),
     monster: mon,
     hunt: state.huntId ? huntById(state.huntId) : null,
-    hunts: HUNTS.map((h) => ({ id: h.id, name: h.name, minLevel: h.minLevel, unlocked: isUnlocked(state, h), current: h.id === state.huntId })),
+    hunts: huntList(state),
     skills: SKILL_ORDER.filter((id) => p.skills[id]).map((id) => [id, p.skills[id]]).map(([id, sk]) => {
       const need = B.skillTriesFor(voc, id, sk.value);
       return { id, value: sk.value, progress: sk.tries / need, tries: sk.tries, need };
@@ -1284,6 +1284,22 @@ export function view(state) {
   };
 }
 
+// Hunts for the lobby and the Hunts tab (M19): level range up to the next
+// hunt, its creatures and boss; `recommended` is the highest hunt the level opens.
+export function huntList(state) {
+  const best = HUNTS.filter((h) => isUnlocked(state, h)).at(-1)?.id;
+  return HUNTS.map((h, i) => {
+    const next = HUNTS.slice(i + 1).find((x) => x.minLevel > h.minLevel);
+    const boss = bossOfHunt(h.id);
+    return {
+      id: h.id, name: h.name, minLevel: h.minLevel, maxLevel: next ? next.minLevel - 1 : null,
+      unlocked: isUnlocked(state, h), current: h.id === state.huntId, recommended: h.id === best,
+      monsters: h.monsters.map((m) => ({ id: m.id, name: MONSTERS[m.id].name, assetKey: MONSTERS[m.id].assetKey })),
+      boss: boss && { id: boss.id, name: boss.name, assetKey: boss.assetKey, kills: state.bossKills?.[boss.id] ?? 0 },
+    };
+  });
+}
+
 // Food (M17): time fed, the ceiling and what the current food gives.
 export function foodView(state) {
   const cur = Food.currentFood(state);
@@ -1296,7 +1312,7 @@ export function foodView(state) {
 
 function statusText(state) {
   switch (state.phase) {
-    case 'city': return 'Na cidade. Escolha uma hunt.';
+    case 'city': return 'No lobby: vida e mana regeneram. Escolha uma hunt.';
     case 'dead': return `Você morreu. Voltando à hunt em ${Math.ceil(state.timerMs / 1000)} s.`;
     case 'resting': return 'Descansando para recuperar HP e mana.';
     case 'walking': return (state.creatures ?? []).length ? `Indo atrás de ${creature(nearest(state).id).name}.` : 'Andando pela hunt...';

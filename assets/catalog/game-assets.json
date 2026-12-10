@@ -1901,6 +1901,456 @@
     "interaction": "unknown",
     "rulesSource": null
    }
+  },
+  "boss.alpha_wolf": {
+   "kind": "boss",
+   "name": "Alpha Wolf",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "alpha_wolf"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "boss.bone_lord": {
+   "kind": "boss",
+   "name": "Bone Lord",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "bone_lord"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "boss.brood_mother": {
+   "kind": "boss",
+   "name": "Brood Mother",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "brood_mother"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "boss.minotaur_king": {
+   "kind": "boss",
+   "name": "Minotaur King",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "minotaur_king"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "boss.orc_warchief": {
+   "kind": "boss",
+   "name": "Orc Warchief",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "orc_warchief"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "boss.snake_king": {
+   "kind": "boss",
+   "name": "Snake King",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "snake_king"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "boss.troll_chieftain": {
+   "kind": "boss",
+   "name": "Troll Chieftain",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "troll_chieftain"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "boss.wasp_queen": {
+   "kind": "boss",
+   "name": "Wasp Queen",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wasp_queen"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.bug": {
+   "kind": "creature",
+   "name": "Bug",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "bug"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.ghoul": {
+   "kind": "creature",
+   "name": "Ghoul",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "ghoul"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.minotaur": {
+   "kind": "creature",
+   "name": "Minotaur",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "minotaur"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.minotaur_archer": {
+   "kind": "creature",
+   "name": "Minotaur Archer",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "minotaur_archer"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.minotaur_guard": {
+   "kind": "creature",
+   "name": "Minotaur Guard",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "minotaur_guard"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.orc": {
+   "kind": "creature",
+   "name": "Orc",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "orc"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.orc_spearman": {
+   "kind": "creature",
+   "name": "Orc Spearman",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "orc_spearman"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.orc_warrior": {
+   "kind": "creature",
+   "name": "Orc Warrior",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "orc_warrior"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.skeleton": {
+   "kind": "creature",
+   "name": "Skeleton",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "skeleton"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.snake": {
+   "kind": "creature",
+   "name": "Snake",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "snake"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.spider": {
+   "kind": "creature",
+   "name": "Spider",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "spider"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.swamp_troll": {
+   "kind": "creature",
+   "name": "Swamp Troll",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "swamp_troll"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.tarantula": {
+   "kind": "creature",
+   "name": "Tarantula",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "tarantula"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.troll": {
+   "kind": "creature",
+   "name": "Troll",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "troll"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.wasp": {
+   "kind": "creature",
+   "name": "Wasp",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wasp"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.winter_wolf": {
+   "kind": "creature",
+   "name": "Winter Wolf",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "winter_wolf"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
+  },
+  "creature.wolf": {
+   "kind": "creature",
+   "name": "Wolf",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wolf"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "M19 (2026-12-10): hunts de level baixo."
   }
  }
 }

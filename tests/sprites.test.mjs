@@ -36,6 +36,10 @@ test('required sets: 4 outfits, 2-3 monsters + 1 boss per hunt', () => {
   assert.deepEqual(g('outfits').sort(), ['druid', 'knight', 'paladin', 'sorcerer']);
   const hunts = {
     rats: ['rat', 'cave_rat', 'rat_king'],
+    snakes: ['snake', 'snake_king'], wolves: ['wolf', 'winter_wolf', 'alpha_wolf'], wasps: ['wasp', 'bug', 'wasp_queen'],
+    trolls: ['troll', 'swamp_troll', 'troll_chieftain'], spider_cave: ['spider', 'tarantula', 'brood_mother'],
+    skeletons: ['skeleton', 'ghoul', 'bone_lord'], orcs: ['orc', 'orc_spearman', 'orc_warrior', 'orc_warchief'],
+    minotaurs: ['minotaur', 'minotaur_archer', 'minotaur_guard', 'minotaur_king'],
     worms: ['worm', 'carrion_worm', 'worm_mother'],
     cyclops: ['cyclops', 'cyclops_brute', 'cyclops_chief'],
     dragons: ['dragon_hatchling', 'dragon', 'dragon_lord', 'elder_wyrm'],

@@ -93,7 +93,7 @@ export let SLIVER_MAX = 7;
 // Slivers by the hunt of the fiendish (user, 2026-12-09), every value equally
 // likely. Rats and Rotworms were not in the proposal: they get the lowest, 3.
 // A hunt missing here (a new one) drops SLIVER_MIN.
-export const SLIVERS_BY_HUNT = { rats: [3, 3], rotworms: [3, 3], cyclops: [3, 4], dragons: [3, 5], spiders: [4, 6], demons: [5, 7] };
+export const SLIVERS_BY_HUNT = { rats: [3, 3], snakes: [3, 3], wolves: [3, 3], wasps: [3, 3], trolls: [3, 3], spider_cave: [3, 3], skeletons: [3, 3], orcs: [3, 3], minotaurs: [3, 3], rotworms: [3, 3], cyclops: [3, 4], dragons: [3, 5], spiders: [4, 6], demons: [5, 7] };
 export const SLIVER_DROP = (huntId, rand01) => {
   const [min, max] = SLIVERS_BY_HUNT[huntId] ?? [SLIVER_MIN, SLIVER_MIN];
   return min + Math.floor(rand01 * (max - min + 1));
