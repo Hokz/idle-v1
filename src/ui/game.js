@@ -27,6 +27,7 @@ import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView } from './map-view.js';
 import { VERSION } from '../version.js';
+import { createViewport, SCALE_MODES } from './viewport.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
 
@@ -172,14 +173,83 @@ function showGame() {
   ui.tabBtns = TABS.map((t) => el('button', { type: 'button', onclick: () => { tab = t; ui.sel = null; drawTab(true); } }, TAB_NAMES[t]));
   ui.tabBtns.forEach((b, i) => (b.dataset.tab = TABS[i]));
   ui.tabBody = el('div');
-  const side = el('section', { class: 'panel side' }, el('div', { class: 'tabs' }, ui.tabBtns), ui.tabBody);
+  ui.tabsRow = el('div', { class: 'tabs' }, ui.tabBtns);
+  const side = el('section', { class: 'panel side' }, ui.tabsRow, ui.tabBody);
 
-  app.replaceChildren(top, arena, sess, side);
+  ui.parts = { top, arena, sess, side, statusRow: arena.firstChild };
+  arrange();
   ui.lastFx = state.fxSeq;
   ui.lastKey = '';
   drawSpeed();
   drawTab(true);
   draw();
+}
+
+// ---------------------------------------------------------------------------
+// M20.1: the frame. Desktop (>= 1024 px wide) puts the same panels in a
+// full-screen grid: side bars of 176 px, the scene with a thin top bar and the
+// scaled viewport, the hotkey row and the console row under it. Narrower
+// screens keep the phone layout exactly as before.
+
+const desktop = matchMedia('(min-width: 1024px)');
+desktop.addEventListener('change', () => { if (ui.parts) arrange(); });
+const PREFS_KEY = 'idle-v1.prefs'; // personal preferences of this browser (not game data)
+let prefs = {};
+try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') ?? {}; } catch { prefs = {}; }
+function setPref(k, v) {
+  prefs = { ...prefs, [k]: v };
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private mode */ }
+}
+const scaleMode = () => (prefs.scale === 'integer' ? 'integer' : 'fill');
+const credits = document.querySelector('.credits');
+
+function sidebar(side, wide, ...children) {
+  return el('aside', { class: 'sidebar', 'data-side': side }, el('div', { class: `sbar${wide ? ' wide' : ''}` }, ...children));
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+
+function arrange() {
+  const { top, arena, sess, side, statusRow } = ui.parts;
+  const optionsBtn = ui.tabBtns[TABS.indexOf('game')];
+  ui.viewport?.stop();
+  ui.viewport = null;
+  if (desktop.matches) {
+    document.documentElement.classList.add('framed');
+    ui.sceneName ??= el('span', { class: 'scene-name' });
+    ui.fullBtn ??= el('button', { type: 'button', class: 'icon', title: 'Tela cheia', onclick: toggleFullscreen }, '⛶');
+    ui.fullBtn.hidden = !document.fullscreenEnabled;
+    optionsBtn.textContent = 'Opções';
+    const menu = el('nav', { class: 'menu' }, ui.tabBtns.filter((b) => b !== optionsBtn));
+    const topbar = el('div', { class: 'topbar' }, ui.sceneName, menu, el('span', { class: 'grow' }), ui.toLobby, ui.fullBtn, optionsBtn);
+    const box = el('div', { class: 'viewport' }, ui.world, ui.lobby, ui.death);
+    const area = el('div', { class: 'viewport-area' }, box);
+    const scene = el('section', { class: 'scene' }, topbar, area);
+    const shortcuts = el('section', { class: 'shortcuts' }, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    const consoleRow = el('section', { class: 'console' }, ui.status, sess);
+    side.replaceChildren(ui.tabBody);
+    const left = sidebar('left', false, top);
+    // two bars side by side: Loja and Forja need the width until the windows of M20.3
+    const right = sidebar('right', true, side, credits ?? '');
+    app.className = 'playing frame';
+    app.replaceChildren(left, scene, shortcuts, consoleRow, right);
+    ui.viewport = createViewport(area, box, { mode: scaleMode, onScale: (sc) => ui.map.resize(sc * (devicePixelRatio || 1)) });
+  } else {
+    document.documentElement.classList.remove('framed');
+    optionsBtn.textContent = TAB_NAMES.game;
+    ui.tabsRow.replaceChildren(...ui.tabBtns);
+    side.replaceChildren(ui.tabsRow, ui.tabBody);
+    statusRow.replaceChildren(ui.status, ui.toLobby);
+    arena.replaceChildren(statusRow, ui.world, ui.lobby, ui.death, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    sess.style.removeProperty('display');
+    app.className = 'playing';
+    app.replaceChildren(top, arena, sess, side);
+    if (credits) document.body.insertBefore(credits, app.nextSibling);
+    ui.map.resize();
+  }
 }
 
 // A hunt to choose (lobby and Hunts tab): level range, creatures, boss (M19).
@@ -215,7 +285,7 @@ function drawLobby(vw) {
         next ? el('small', {}, `Próxima hunt: ${next.name} no level ${next.minLevel}.`) : null),
       el('div', { class: 'lobby-gear' }, gear.map((id) => spriteCanvas(ITEMS[id].assetKey, 2)))),
     el('div', { class: 'lobby-links' }, LOBBY_TABS.map(([t, label]) =>
-      el('button', { type: 'button', class: tab === t ? 'on' : '', onclick: () => { tab = t; ui.sel = null; drawTab(true); ui.lobbyKey = ''; draw(); ui.tabBody.closest('.side')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, label))),
+      el('button', { type: 'button', class: tab === t ? 'on' : '', onclick: () => { tab = t; ui.sel = null; drawTab(true); ui.lobbyKey = ''; draw(); if (!desktop.matches) ui.tabBody.closest('.side')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, label))),
     el('h3', {}, 'Escolha a hunt'),
     el('div', { class: 'hunts' }, [...open].reverse().map(huntCard), next ? huntCard(next) : null));
 }
@@ -253,6 +323,11 @@ function draw() {
   ui.world.classList.toggle('hidden', inLobby);
   ui.lobby.classList.toggle('hidden', !inLobby);
   ui.toLobby.classList.toggle('hidden', inLobby);
+  if (ui.sceneName) {
+    const hunt = vw.hunts.find((h) => h.current);
+    const name = inLobby ? 'Lobby' : `Hunt: ${hunt?.name ?? ''}`;
+    if (ui.sceneName.textContent !== name) ui.sceneName.textContent = name;
+  }
   if (inLobby) drawLobby(vw);
   const fedText = foodLine(vw.food);
   if (ui.fed.textContent !== fedText) { ui.fed.textContent = fedText; ui.fed.classList.toggle('hungry', !vw.food.fedMs); }
@@ -988,6 +1063,10 @@ function drawGameTab() {
   const ago = lastSave ? Math.round((Date.now() - lastSave) / 1000) : null;
   const area = el('textarea', { class: 'save-text', rows: 4, placeholder: 'Cole aqui um save exportado' });
   show(
+    desktop.matches ? el('h3', {}, 'Tela') : null,
+    desktop.matches ? el('div', { class: 'row' }, Object.entries(SCALE_MODES).map(([k, label]) =>
+      el('button', { type: 'button', class: scaleMode() === k ? 'on' : '', title: k === 'integer' ? 'Pixels sempre inteiros; pode sobrar borda preta' : 'Usa todo o espaço disponível',
+        onclick: () => { setPref('scale', k); ui.viewport?.fit(); drawTab(true); } }, label))) : null,
     el('h3', {}, 'Save'),
     el('p', { class: 'note' }, `O jogo salva sozinho neste navegador a cada 10 s e ao fechar. ${ago === null ? '' : `Último save há ${ago} s.`} Ao voltar, o tempo fora conta como offline (até ${clock(offlineMaxMs())}).`),
     el('div', { class: 'row' },

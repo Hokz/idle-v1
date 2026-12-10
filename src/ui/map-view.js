@@ -6,7 +6,9 @@ import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, MAP_ROWS, ROOM_W, isTree, isWallColumn, isDoor } from '../data/map.js';
 
-const RES = 2; // canvas pixels per screen pixel, for crisp text
+const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
+const LOGICAL_W = VIEW_COLS * SQM_PX; // 480 (M20.1: the logical resolution of every scene)
+const LOGICAL_H = VIEW_ROWS * SQM_PX; // 352
 const MINIBOSS_COLOR = '#ff3bf5'; // outline and name of a mini boss
 const INFLUENCED_COLOR = '#b48cff'; // badge with the number of stacks (M10.2)
 const FIENDISH_COLOR = '#ff8a1f'; // "!" badge and orange glow on the name (M10.2)
@@ -142,7 +144,9 @@ export function createMapView(cat) {
   // m: engine mapView(); player: { name, hpFrac }; anim: animation counter;
   // hud: { room, banner } from view().
   function draw(m, player, anim, now, hud = {}) {
-    ctx.setTransform(RES, 0, 0, RES, 0, 0);
+    // everything below is in logical pixels; text, names and damage grow with the scale
+    ctx.setTransform(canvas.width / LOGICAL_W, 0, 0, canvas.height / LOGICAL_H, 0, 0);
+    ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#10131a';
     ctx.fillRect(0, 0, VIEW_COLS * SQM_PX, VIEW_ROWS * SQM_PX);
     const half = Math.floor(VIEW_COLS / 2);
@@ -310,5 +314,13 @@ export function createMapView(cat) {
     blocks.push({ x: at.x, y: at.y, kind, t0: now });
   }
 
-  return { canvas, draw, float, flash, shot, block };
+  // M20.1: canvas pixels per logical pixel (scale s times devicePixelRatio).
+  function resize(k = RES) {
+    const w = Math.max(1, Math.round(LOGICAL_W * k));
+    const h = Math.max(1, Math.round(LOGICAL_H * k));
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+  }
+
+  return { canvas, draw, float, flash, shot, block, resize };
 }
