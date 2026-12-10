@@ -1008,7 +1008,7 @@ function monsterTurn(s, voc, mon, m) {
   mon.attackMs += B.ATTACK_INTERVAL_MS;
   const tfx = TierFx.onMonsterAttack(s); // Ruse dodges, the avatar takes 15% off (M10.4)
   if (tfx.dodged) {
-    fx(s, 'player', 0);
+    fx(s, 'player', 0, undefined, { block: 'miss' });
     log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Ruse).`);
     return false;
   }
@@ -1016,11 +1016,11 @@ function monsterTurn(s, voc, mon, m) {
   const k = (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(mon);
   const raw = Math.round(tfx.factor * Combat.normal(s, Math.round(lo * k), Math.round(hi * k))); // Combat::getCombatDamage, normal_random
   // its melee: protections, defense (2 creatures per round), armor, mitigation (M14.2)
-  const { dmg, block } = raw > 0 ? Combat.blockHit(s, raw, playerBlock(s), { defense: true, armor: true, element: 'physical', blocks: Combat.canBlock(s, p, mon.uid ?? 0) }) : { dmg: 0, block: 'none' };
+  const { dmg, block } = raw > 0 ? Combat.blockHit(s, raw, playerBlock(s), { defense: true, armor: true, element: 'physical', blocks: Combat.canBlock(s, p, mon.uid ?? 0) }) : { dmg: 0, block: 'miss' };
   p.hp -= dmg;
   fx(s, 'player', dmg, undefined, { block });
   log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você.`
-    : block === 'defense' ? `Você bloqueia o ataque de ${m.name}.` : block === 'armor' ? `O ataque de ${m.name} bate na sua armadura.` : `${m.name} erra o ataque.`);
+    : block === 'defense' ? `Você bloqueia o ataque de ${m.name}.` : block === 'armor' ? `O ataque de ${m.name} bate na sua armadura.` : block === 'immune' ? `O ataque de ${m.name} não causa dano.` : `${m.name} erra o ataque.`);
   train(s, voc, 'shielding', 1);
   if (p.hp <= 0) {
     die(s, voc, m);
@@ -1060,6 +1060,7 @@ function basicAttack(s, voc, f) {
   const chance = w.type === 'distance' ? Combat.hitChance(w.hitKind, cheb(f.x, f.y, s.pos.x, s.pos.y), p.skills.distance.value + Items.gearStats(s).skill, w.hitBonus) : 100;
   if (chance < Combat.uniform(s, 1, 100)) {
     fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
+    fx(s, f === s.monster ? 'monster' : 'spellhit', 0, undefined, { x: f.x, y: f.y, block: 'miss' }); // grey puff (M22.2)
     log(s, 'hit', `Você erra ${m.name}.`);
     train(s, voc, W.weaponSkill(w), 1);
     return false;
@@ -1091,7 +1092,8 @@ function basicAttack(s, voc, f) {
   fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block, crit: crit.crit && dmg > 0 });
   const extra = (crit.crit && dmg > 0 ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '');
   log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
-    : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : `Seu ataque bate na armadura de ${m.name}.`);
+    : block === 'defense' ? `${m.name} bloqueia o seu ataque.` : block === 'armor' ? `Seu ataque bate na armadura de ${m.name}.`
+    : block === 'immune' ? `${m.name} não sofre dano desse elemento.` : `Seu ataque não causa dano em ${m.name}.`);
   if (w.type !== 'wand') train(s, voc, W.weaponSkill(w), 1); // the weapon's skill; fists train fist (M14.4)
   return f.hp <= 0;
 }
@@ -1194,7 +1196,11 @@ function reward(s, voc, dead, m, isTarget) {
       log(s, 'info', 'Você para e descansa.');
     } else s.phase = 'walking';
   }
-  log(s, m.boss || elite ? 'boss' : 'kill', `Você ${m.boss ? 'derrotou o chefe' : elite ? 'derrotou o mini boss' : 'matou'} ${m.name}${forgeTag(dead)} e ganhou ${gain} de XP.`);
+  const kind = m.boss || elite ? 'boss' : 'kill';
+  log(s, kind, `Você ${m.boss ? 'derrotou o chefe' : elite ? 'derrotou o mini boss' : 'matou'} ${m.name}${forgeTag(dead)}.`);
+  // the XP of this kill, white over the character and in the console, as Tibia (M22.2)
+  fx(s, 'xp', gain);
+  log(s, kind, `Você ganhou ${thousands(gain)} pontos de experiência.`);
   let leveled = false;
   while (p.xp >= B.xpForLevel(p.level + 1)) {
     const before = [Items.maxHpOf(s), Items.maxManaOf(s)];
@@ -1325,6 +1331,11 @@ export function addLog(state, kind, text) {
 function log(s, kind, text) {
   s.log.push({ t: s.timeMs, kind, text });
   if (s.log.length > B.LOG_LINES) s.log.splice(0, s.log.length - B.LOG_LINES);
+}
+
+// 6000 -> "6.000" (pt-BR), without the locale tables (the engine stays deterministic)
+export function thousands(n) {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
 function fx(s, on, amount, items, extra) {

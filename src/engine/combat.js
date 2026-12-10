@@ -136,27 +136,35 @@ export function canBlock(s, who, uid) {
 /**
  * One hit. stats: { defense, armor, mitigation (%), protections: { type: [p...] },
  * elements: { type: % } }. opts: { defense: bool, armor: bool, element, blocks: bool }.
- * Returns { dmg, block: 'none' | 'defense' | 'armor' }.
+ * Returns { dmg, block }: block is 'none' when dmg > 0, else why nothing got
+ * through (M22.2, Tibia's effects): 'miss' (rolled 0), 'defense' (shield or
+ * weapon defense, or mitigation), 'armor' (armor: yellow spark), 'immune'
+ * (protection or element resistance took it all). Never dmg 0 with 'none'.
  */
 export function blockHit(s, d, stats, opts) {
   const type = opts.element ?? 'physical';
-  let block = 'none';
+  // the order and the dice stay as before (determinism); only the reason changes
+  const rolled0 = d <= 0;
   d = applyProtections(d, stats.protections?.[type] ?? []);
+  const protected0 = d <= 0;
+  const why = (stage) => (rolled0 ? 'miss' : protected0 ? 'immune' : stage);
   if (opts.defense && opts.blocks && stats.defense > 0) {
     const def = Math.floor(stats.defense);
     d -= uniform(s, Math.floor(def / 2), def); // [ESTIMADO, CANARY]
-    if (d <= 0) return { dmg: 0, block: 'defense' };
+    if (d <= 0) return { dmg: 0, block: why('defense') };
   }
   if (opts.armor && stats.armor > 0) {
     const [lo, hi] = armorRange(Math.floor(stats.armor));
     d -= uniform(s, lo, hi);
-    if (d <= 0) return { dmg: 0, block: 'armor' };
+    if (d <= 0) return { dmg: 0, block: why('armor') };
   }
+  if (d <= 0) return { dmg: 0, block: why('miss') };
   if (stats.mitigation && B_.MITIGABLE.includes(type)) d = Math.floor(d - (d * stats.mitigation) / 100);
+  if (d <= 0) return { dmg: 0, block: 'defense' };
   const mod = stats.elements?.[type] ?? 0;
   if (mod) d = Math.round(d * ((100 - mod) / 100));
-  if (d <= 0) return { dmg: 0, block: 'armor' };
-  return { dmg: d, block };
+  if (d <= 0) return { dmg: 0, block: 'immune' };
+  return { dmg: d, block: 'none' };
 }
 
 // A creature's numbers: mini boss factor and forge stacks [CANARY getDefenseMultiplier].
