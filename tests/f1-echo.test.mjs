@@ -266,3 +266,20 @@ test('F1 UI: the Bestiary tells whether the Warden of each creature fell; the ma
   assert.equal(v.find((c) => c.uid === w.uid).warden, true);
   assert.equal(v.find((c) => c.uid !== w.uid).empowered, true);
 });
+
+test('F1 + C4: the charm points of a Warden can be spent on a charm', async () => {
+  const Charms = await import('../src/engine/charms.js');
+  const s = clean('dragons');
+  s.bestiary.charmPoints = 0;
+  for (const id of ['dragon', 'dragon_lord', 'dragon_hatchling', 'giant_spider', 'cyclops_drone', 'diabolic_imp', 'demon']) {
+    const w = Echo.makeEchoCreature(s, MONSTERS[id], 20, 2, s.timeMs + 1000);
+    Echo.makeWarden(w);
+    s.creatures.push(w);
+    reward(s, VOCATIONS.knight, w, MONSTERS[id], false);
+  }
+  assert.equal(s.bestiary.charmPoints, 6 * 10 + 15);
+  s.bestiary.charmPoints += 240; // enough for the cheapest major (Wound 240)
+  const before = s.bestiary.charmPoints;
+  Charms.unlock(s, 'wound');
+  assert.ok(s.bestiary.charmPoints < before);
+});
