@@ -253,6 +253,14 @@ const MIGRATIONS = {
   29: (s) => {
     s.world ??= newWorld();
   },
+  // C3 -> fix "300.9999999999977": natural regen left HP/mana fractional; whole numbers from now on
+  30: (s) => {
+    const p = s.player ?? {};
+    for (const k of ['hp', 'mana', 'xp']) if (typeof p[k] === 'number') p[k] = Math.floor(p[k]);
+    if (typeof s.gold === 'number') s.gold = Math.floor(s.gold);
+    for (const k of ['xp', 'rawXp', 'gold', 'spent', 'damageTaken']) if (typeof s.session?.[k] === 'number') s.session[k] = Math.floor(s.session[k]);
+    s.regenAcc = { hp: 0, mana: 0 };
+  },
 };
 
 export function migrate(state, ids = {}) {

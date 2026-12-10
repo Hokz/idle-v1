@@ -41,7 +41,7 @@ import * as Targeting from './targeting.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 30;
+export const STATE_VERSION = 31;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -105,6 +105,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     spells: Spells.newSpellState(), // cooldowns of spells and groups (M12)
     hotbar: null, // hotkey bar (M15), built below
     food: Food.newFood(), // foods eaten and the regeneration while fed (M17)
+    regenAcc: { hp: 0, mana: 0 }, // fraction of natural regen still below one point
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS, neverSell: [], lootBlacklist: [] },
     prefs: defaultPrefs(),
@@ -900,8 +901,16 @@ function regen(s, voc) {
   const mh = Items.maxHpOf(s);
   const mm = Items.maxManaOf(s);
   const r = B.regenPerSecond(voc, mh, mm);
-  p.hp = Math.min(mh, p.hp + (r.hp * B.TICK_MS) / 1000);
-  p.mana = Math.min(mm, p.mana + (r.mana * B.TICK_MS) / 1000);
+  // whole points only, as in Tibia: the fraction waits in regenAcc for the next tick
+  // (adding it straight to HP/mana is what showed "+300.9999999999977")
+  const acc = (s.regenAcc ??= { hp: 0, mana: 0 });
+  acc.hp += (r.hp * B.TICK_MS) / 1000;
+  acc.mana += (r.mana * B.TICK_MS) / 1000;
+  const hp = Math.floor(acc.hp), mana = Math.floor(acc.mana);
+  acc.hp -= hp;
+  acc.mana -= mana;
+  p.hp = Math.min(mh, p.hp + hp);
+  p.mana = Math.min(mm, p.mana + mana);
 }
 
 function bossOnMap(s, boss) {
