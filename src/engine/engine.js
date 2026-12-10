@@ -24,7 +24,7 @@ import { NAMES as FORGE_NAMES, TRANSCENDENCE_MS, MOMENTUM_COOLDOWN_MS, FIENDISH_
 import * as Spells from './spells.js';
 import * as W from '../data/weapons.js';
 import * as Combat from './combat.js';
-import { ELEMENT_NAMES, SPELLS } from '../data/spells.js';
+import { ELEMENT_NAMES, SPELLS, SPELL_FX } from '../data/spells.js';
 import * as Supplies from '../data/supplies.js';
 import * as Hotbar from './hotbar.js';
 import * as Food from './food.js';
@@ -1093,7 +1093,11 @@ function castAttack(s, voc, sp, pick) {
     hits.push(`${m.name} ${dmg}`);
     fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0, element: sp.element, race: m.race ?? 'blood' });
   }
-  fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element });
+  // E4: the client's effect on each SQM hit and the missile to the target, by name
+  const sfx = SPELL_FX[sp.id] ?? {};
+  const aimed = ['target', 'targetArea', 'chain'].includes(sp.target) && pick.hits?.[0];
+  fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element, effect: sfx.effect ?? null,
+    ...(aimed && sfx.missile ? { missile: sfx.missile, from: { ...s.pos }, to: { x: pick.hits[0].x, y: pick.hits[0].y } } : {}) });
   fx(s, 'say', 0, undefined, { text: sp.words, kind: 'spell' });
   const extra = (crit.crit ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '');
   log(s, 'hit', `Você usa ${sp.name} (${sp.words}, ${ELEMENT_NAMES[sp.element]}): ${hits.join(', ')}${extra}.`);
@@ -1317,7 +1321,7 @@ function basicAttack(s, voc, f) {
   // chance >= uniform_random(1, 100) [CANARY WeaponDistance::useWeapon]
   const chance = w.type === 'distance' ? Combat.hitChance(w.hitKind, cheb(f.x, f.y, s.pos.x, s.pos.y), p.skills.distance.value + (Items.gearStats(s).skills.distance ?? 0), w.hitBonus) : 100;
   if (chance < Combat.uniform(s, 1, 100)) {
-    fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
+    fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true, missile: W.missileOf(s.equipment?.weapon) });
     fx(s, f === s.monster ? 'monster' : 'spellhit', 0, undefined, { x: f.x, y: f.y, block: 'miss', element: 'physical', race: m.race ?? 'blood' }); // grey puff (M22.2)
     log(s, 'hit', `Você erra ${m.name}.`);
     train(s, voc, W.weaponSkill(w), B.SKILL_TRIES_MISS);
@@ -1351,7 +1355,7 @@ function basicAttack(s, voc, f) {
   if (!parts?.length) parts = [[dmg, w.type === 'wand' ? w.element ?? 'physical' : 'physical']];
   f.hp -= dmg;
   for (const [d, element] of parts) noteDamage(s, 'dealt', 'Ataque básico', element, d);
-  if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical' });
+  if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical', missile: W.missileOf(s.equipment?.weapon) });
   for (const [d, element] of parts) fx(s, f === s.monster ? 'monster' : 'spellhit', d, undefined, { x: f.x, y: f.y, block, crit: crit.crit && dmg > 0, element, race: m.race ?? 'blood' }); // physical colour = target's blood (M24.2)
   const extra = (crit.crit && dmg > 0 ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '');
   log(s, 'hit', dmg > 0 ? `Você ${w.fist ? 'soca' : voc.verb} ${m.name}: ${dmg} de dano${extra}.`
@@ -1726,6 +1730,7 @@ export function view(state) {
   return {
     vocation: voc,
     light: lightView(),
+    outfit: p.outfit ?? voc.outfit, // E4: { id, head, body, legs, feet, addons }; per character later (colour choice is BACKLOG)
     maxHp: Items.maxHpOf(state),
     maxMana: Items.maxManaOf(state),
     combat: combatStats(state),

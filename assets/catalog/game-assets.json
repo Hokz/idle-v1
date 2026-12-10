@@ -5165,6 +5165,486 @@
     "rulesSource": null
    },
    "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "effect.bigclouds": {
+   "kind": "effect",
+   "name": "Bigclouds",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_BIGCLOUDS (efeito 41 do cliente)."
+  },
+  "effect.carniphila": {
+   "kind": "effect",
+   "name": "Carniphila",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_CARNIPHILA (efeito 47 do cliente)."
+  },
+  "effect.energyarea": {
+   "kind": "effect",
+   "name": "Energyarea",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_ENERGYAREA (efeito 38 do cliente)."
+  },
+  "effect.energyhit": {
+   "kind": "effect",
+   "name": "Energyhit",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_ENERGYHIT (efeito 12 do cliente)."
+  },
+  "effect.explosionarea": {
+   "kind": "effect",
+   "name": "Explosionarea",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_EXPLOSIONAREA (efeito 5 do cliente)."
+  },
+  "effect.firearea": {
+   "kind": "effect",
+   "name": "Firearea",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_FIREAREA (efeito 7 do cliente)."
+  },
+  "effect.fireattack": {
+   "kind": "effect",
+   "name": "Fireattack",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_FIREATTACK (efeito 37 do cliente)."
+  },
+  "effect.groundshaker": {
+   "kind": "effect",
+   "name": "Groundshaker",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_GROUNDSHAKER (efeito 35 do cliente)."
+  },
+  "effect.hitarea": {
+   "kind": "effect",
+   "name": "Hitarea",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_HITAREA (efeito 10 do cliente)."
+  },
+  "effect.hitbyfire": {
+   "kind": "effect",
+   "name": "Hitbyfire",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_HITBYFIRE (efeito 16 do cliente)."
+  },
+  "effect.holyarea": {
+   "kind": "effect",
+   "name": "Holyarea",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_HOLYAREA (efeito 50 do cliente)."
+  },
+  "effect.holydamage": {
+   "kind": "effect",
+   "name": "Holydamage",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_HOLYDAMAGE (efeito 40 do cliente)."
+  },
+  "effect.icearea": {
+   "kind": "effect",
+   "name": "Icearea",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_ICEAREA (efeito 42 do cliente)."
+  },
+  "effect.iceattack": {
+   "kind": "effect",
+   "name": "Iceattack",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_ICEATTACK (efeito 44 do cliente)."
+  },
+  "effect.icetornado": {
+   "kind": "effect",
+   "name": "Icetornado",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_ICETORNADO (efeito 43 do cliente)."
+  },
+  "effect.mortarea": {
+   "kind": "effect",
+   "name": "Mortarea",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_MORTAREA (efeito 18 do cliente)."
+  },
+  "effect.smallplants": {
+   "kind": "effect",
+   "name": "Smallplants",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o efeito no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ME_SMALLPLANTS (efeito 46 do cliente)."
+  },
+  "missile.arrow": {
+   "kind": "missile",
+   "name": "Arrow",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_ARROW (projétil 3 do cliente)."
+  },
+  "missile.bolt": {
+   "kind": "missile",
+   "name": "Bolt",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_BOLT (projétil 2 do cliente)."
+  },
+  "missile.death": {
+   "kind": "missile",
+   "name": "Death",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_DEATH (projétil 11 do cliente)."
+  },
+  "missile.energy": {
+   "kind": "missile",
+   "name": "Energy",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_ENERGY (projétil 5 do cliente)."
+  },
+  "missile.etherealspear": {
+   "kind": "missile",
+   "name": "Etherealspear",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_ETHEREALSPEAR (projétil 28 do cliente)."
+  },
+  "missile.explosion": {
+   "kind": "missile",
+   "name": "Explosion",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_EXPLOSION (projétil 41 do cliente)."
+  },
+  "missile.fire": {
+   "kind": "missile",
+   "name": "Fire",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_FIRE (projétil 4 do cliente)."
+  },
+  "missile.redstar": {
+   "kind": "missile",
+   "name": "Redstar",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_REDSTAR (projétil 19 do cliente)."
+  },
+  "missile.royalspear": {
+   "kind": "missile",
+   "name": "Royalspear",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_ROYALSPEAR (projétil 21 do cliente)."
+  },
+  "missile.smallearth": {
+   "kind": "missile",
+   "name": "Smallearth",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_SMALLEARTH (projétil 39 do cliente)."
+  },
+  "missile.smallholy": {
+   "kind": "missile",
+   "name": "Smallholy",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_SMALLHOLY (projétil 38 do cliente)."
+  },
+  "missile.smallice": {
+   "kind": "missile",
+   "name": "Smallice",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_SMALLICE (projétil 37 do cliente)."
+  },
+  "missile.spear": {
+   "kind": "missile",
+   "name": "Spear",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "E4: sem arte própria; no link público o jogo desenha o tiro no canvas, o pack local traz o do cliente",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Tibia CONST_ANI_SPEAR (projétil 1 do cliente)."
   }
  }
 }

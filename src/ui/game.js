@@ -716,11 +716,11 @@ function draw() {
   const now = performance.now();
   for (const f of state.fx) {
     if (f.id <= ui.lastFx) continue;
-    if (f.on === 'spell') { ui.map.flash(f.cells ?? [], f.element, now); continue; }
+    if (f.on === 'spell') { ui.map.flash(f.cells ?? [], f.element, now, f); continue; } // E4: client effect + missile by name
     if (f.on === 'say') { ui.map.say(f.text, m.player.sqm, now, f.kind); continue; } // spell words (yellow), "Aaaah..." (orange)
     if (f.on === 'magic') { ui.map.magic(f.effect, m.player.sqm, now); continue; } // e.g. blue sparkles of a potion
     if (f.on === 'shot') { // arrow, spear or wand bolt (M13); a miss puffs on the target (M22.2)
-      ui.map.shot(f.from, f.to, f.element, f.miss, now);
+      ui.map.shot(f.from, f.to, f.element, f.miss, now, f.missile);
       continue;
     }
     if (f.on === 'xp') { // XP of a kill: white, over the character; kills close together join (M24.2)
@@ -740,7 +740,7 @@ function draw() {
     if (fl) ui.map.float(fl, at, now);
   }
   ui.lastFx = state.fxSeq;
-  ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey }, Math.floor(now / 160), now, { room: vw.room, banner: vw.banner });
+  ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey, outfit: vw.outfit }, Math.floor(now / 160), now, { room: vw.room, banner: vw.banner });
 
   const s = vw.session;
   ui.session.replaceChildren(

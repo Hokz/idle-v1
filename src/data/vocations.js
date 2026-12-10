@@ -1,6 +1,10 @@
 import { defineTuningLeaves } from './tuning.js';
 import { SKILL_BASE } from './balance.js';
 
+// E4: the colours of a new character's outfit in Tibia (head, body, legs, feet:
+// indexes of the client's outfit palette, 0..132) and no addons.
+export const DEFAULT_OUTFIT_COLORS = { head: 78, body: 69, legs: 58, feet: 76, addons: 0 };
+
 // The four vocations. `assetKey` is the outfit drawn for the character.
 // skill: the attack skill that trains with use and adds damage.
 // Magic level (M12): every vocation has it now, trained by mana spent on spells.
@@ -10,6 +14,7 @@ import { SKILL_BASE } from './balance.js';
 export const VOCATIONS = {
   knight: {
     id: 'knight', name: 'Knight', assetKey: 'outfit.knight',
+    outfit: { id: 'knight', ...DEFAULT_OUTFIT_COLORS }, // E4: one combination per vocation; choosing colours is BACKLOG
     description: 'Extremamente difícil no early game e muito dependente dos seus equipamentos. Tempo de progressão geral muito lento, mas no late game fica extremamente poderoso. Ótimo para tankar e aguentar hordas e grupos de criaturas.', // shown on character creation; qualitative on purpose (balance still moving)
     mitigation: { skillFactor: 1.3, primaryShield: 2.05, secondaryShield: 1.25 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 15, manaPerLevel: 5,
@@ -21,6 +26,7 @@ export const VOCATIONS = {
   },
   paladin: {
     id: 'paladin', name: 'Paladin', assetKey: 'outfit.paladin',
+    outfit: { id: 'paladin', ...DEFAULT_OUTFIT_COLORS }, // E4: one combination per vocation; choosing colours is BACKLOG
     description: 'Começo lento: o dano à distância cresce junto com o skill de distance, que sobe devagar. Meio-termo entre vida e mana, depende de boas armas à distância. Ganha força no mid game e vira um dos mais fortes no late game. Bom para quem tem paciência e quer um personagem equilibrado.', // shown on character creation; qualitative on purpose (balance still moving)
     mitigation: { skillFactor: 1.28, primaryShield: 2.08, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 10, manaPerLevel: 15,
@@ -32,6 +38,7 @@ export const VOCATIONS = {
   },
   sorcerer: {
     id: 'sorcerer', name: 'Sorcerer', assetKey: 'outfit.sorcerer',
+    outfit: { id: 'sorcerer', ...DEFAULT_OUTFIT_COLORS }, // E4: one combination per vocation; choosing colours is BACKLOG
     description: 'O mais rápido no early game: mata em poucos golpes e sobe de level depressa. Muito frágil, com pouca vida, depende de mana e de poções. O dano é de fogo e energia, então sofre muito contra criaturas resistentes ou imunes a esses elementos no late game. Ótimo para quem quer evoluir rápido no começo.', // shown on character creation; qualitative on purpose (balance still moving)
     mitigation: { skillFactor: 1.26, primaryShield: 2.0, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 5, manaPerLevel: 30,
@@ -43,6 +50,7 @@ export const VOCATIONS = {
   },
   druid: {
     id: 'druid', name: 'Druid', assetKey: 'outfit.druid',
+    outfit: { id: 'druid', ...DEFAULT_OUTFIT_COLORS }, // E4: one combination per vocation; choosing colours is BACKLOG
     description: 'Rápido e seguro no early game, quase tanto quanto o sorcerer. Frágil e dependente de mana, mas tem as melhores magias de cura. O dano é de gelo e terra: criaturas imunes a terra travam o progresso com a rod errada. Mantém um bom ritmo até o late game. Ótimo para quem quer uma progressão estável.', // shown on character creation; qualitative on purpose (balance still moving)
     mitigation: { skillFactor: 1.26, primaryShield: 2.0, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 5, manaPerLevel: 30,

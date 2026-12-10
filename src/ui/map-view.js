@@ -2,7 +2,7 @@
 // SQM of 32 px around the character, sprites anchored at the bottom-right of
 // their SQM (big ones spill up and left), drawn row by row, with names and
 // health bars on top. Only draws: positions come from the engine (mapView).
-import { resolve, imageUrl } from '../assets/catalog.mjs';
+import { resolve, imageUrl, resolveOutfit } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { el } from './dom.js';
 import { createClientFont } from './client-font.js';
@@ -62,6 +62,12 @@ export function forgeBadgeEl(cat, c) {
     m.count ? el('b', {}, m.count) : null);
 }
 
+// E4: a missile's picture by direction [OTCLIENT missile.cpp setDirection]: the
+// strip holds the 3 x 3 patterns, row by row from north-west; x = sign(dx) + 1,
+// y = sign(dy) + 1. Its flight lasts 150 ms x sqrt(distance in SQM).
+export const missilePattern = (dx, dy) => (Math.sign(dy) + 1) * 3 + Math.sign(dx) + 1;
+export const missileMs = (from, to) => 150 * Math.sqrt(Math.hypot(to.x - from.x, to.y - from.y));
+
 export function createMapView(cat) {
   const canvas = document.createElement('canvas');
   canvas.className = 'mapview';
@@ -119,8 +125,8 @@ export function createMapView(cat) {
   const light = createLight(() => document.createElement('canvas')); // E3
   const fixed = new Map(); // "x,y" -> stack of a SQM with no door nor corpse (E2)
   let fixedMeta = null;
-  function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null, x = 0, y = 0, quiet = false } = {}) {
-    const r = resolve(cat, key);
+  function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null, x = 0, y = 0, quiet = false, outfit = null } = {}) {
+    const r = outfit ? resolveOutfit(cat, outfit) : resolve(cat, key); // E4: the outfit's colours when the local pack has them
     if (r.status !== 'ok') {
       if (quiet) return 0; // a ground or border with no picture: nothing, not a red square
       ctx.fillStyle = '#7a2e2e';
@@ -302,7 +308,7 @@ export function createMapView(cat) {
         const name = creatureLabel(t.c);
         labels.push((f) => label(name, t.c.hp / t.c.maxHp, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish }));
       } else {
-        sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim });
+        sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim, outfit: player.outfit });
         labels.push((f) => label(player.name, player.hpFrac, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { you: true }));
       }
     }
@@ -333,13 +339,15 @@ export function createMapView(cat) {
     // is 27 px below the top of the name (SQM top + 5 in the client), so it sits over the bar
     inText((f) => { for (const b of says) sayBlock(b, (px(b.x) + SQM_PX / 2) * f, py(b.y) * f + SAY_BOTTOM); });
 
-    // projectiles: a short streak flying from the character to the creature
+    // projectiles: the client's missile flying from the character to the creature
+    // (E4), else a short streak
     for (let i = shots.length - 1; i >= 0; i--) {
       const f = shots[i];
-      const k = (now - f.t0) / SHOT_MS;
+      const k = (now - f.t0) / (f.key ? missileMs(f.from, f.to) : SHOT_MS);
       if (k >= 1) { shots.splice(i, 1); continue; }
       const cx = (t) => px(f.from.x + (f.to.x - f.from.x) * t) + SQM_PX / 2;
       const cy = (t) => py(f.from.y + (f.to.y - f.from.y) * t) + SQM_PX / 2;
+      if (f.key) { missile(f, cx(k) + SQM_PX / 2, cy(k) + SQM_PX / 2); continue; }
       ctx.globalAlpha = f.miss ? 0.6 : 1;
       ctx.strokeStyle = f.color;
       ctx.lineWidth = 2;
@@ -550,12 +558,35 @@ export function createMapView(cat) {
     ctx.restore();
   }
 
-  function flash(cells, element, now) {
-    flashes.push({ cells, color: ELEMENT_COLORS[element] ?? '#ffffff', t0: now });
+  // A spell on the map (E4): the client's effect on every SQM hit and its
+  // missile to the target, when the pack has them; else the SQM light up in
+  // the colour of the element (M12). fx: { effect, missile, from, to } by name.
+  function flash(cells, element, now, fx = {}) {
+    const key = fx.effect && `effect.${fx.effect}`;
+    if (key && resolve(cat, key).status === 'ok') for (const c of cells) magics.push({ key, x: c.x, y: c.y, t0: now });
+    else flashes.push({ cells, color: ELEMENT_COLORS[element] ?? '#ffffff', t0: now });
+    if (fx.missile && fx.from && fx.to) shot(fx.from, fx.to, element, false, now, fx.missile);
   }
 
-  function shot(from, to, element, miss, now) {
-    shots.push({ from, to, color: ELEMENT_COLORS[element] ?? '#ffffff', t0: now, miss });
+  function shot(from, to, element, miss, now, missileName = null) {
+    const key = missileName && `missile.${missileName}`;
+    shots.push({ from, to, color: ELEMENT_COLORS[element] ?? '#ffffff', t0: now, miss, key: key && resolve(cat, key).status === 'ok' ? key : null });
+  }
+
+  // One missile sprite, bottom-right on (bx, by), the picture of its direction
+  // (missilePattern).
+  function missile(f, bx, by) {
+    const r = resolve(cat, f.key);
+    const img = image(r);
+    if (!img) return;
+    const s = r.sprite, n = s.frames ?? 1;
+    const frame = n >= 9 ? missilePattern(f.to.x - f.from.x, f.to.y - f.from.y) : 0;
+    const k = SQM_PX / (r.tile ?? 16);
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = f.miss ? 0.6 : 1;
+    ctx.drawImage(img, frame * s.width, 0, s.width, s.height, Math.round(bx - s.width * k), Math.round(by - s.height * k), s.width * k, s.height * k);
+    ctx.restore();
   }
 
   function block(at, kind, now) {
