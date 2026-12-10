@@ -470,3 +470,11 @@ button.cslot { cursor: pointer; }
 .session .ignored { grid-column: 1 / -1; color: var(--muted); text-align: center; }
 input[name=loot-search] { width: 100%; margin: 4px 0; }
 select[name=loot-mode] { max-width: 100%; }
+
+/* item tooltip (M23.4): the balloon of the client */
+.tip { position: fixed; z-index: 1000; pointer-events: none; max-width: 280px; padding: 4px 7px; background: #15161bf2; border: 1px solid #6b6f80; border-radius: 2px; font-size: 11px; line-height: 1.35; color: #d8d8d8; box-shadow: 0 2px 6px #0008; }
+.tip b { display: block; color: #fff; font-size: 12px; }
+.tip .tip-marks { margin-top: 2px; color: #f0b050; }
+.tip.pinned { pointer-events: auto; }
+.tip .tip-actions { display: flex; gap: 4px; margin-top: 4px; }
+.tip .tip-actions button { font-size: 11px; padding: 2px 6px; }

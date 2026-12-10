@@ -36,7 +36,7 @@ export function slotTooltip(id, { tier = 0, count = 1, value } = {}) {
 export function containerCell(entry, { sprite, selected = false, onclick = null, title = null, oncontext = null } = {}) {
   if (!entry) return el('div', { class: 'cslot empty' });
   const it = ITEMS[entry.id];
-  const cell = el('button', { type: 'button', class: `cslot${selected ? ' on' : ''}`, title: title ?? slotTooltip(entry.id, entry), 'data-id': entry.id, onclick, oncontextmenu: oncontext ? (ev) => { ev.preventDefault(); oncontext(entry); } : null });
+  const cell = el('button', { type: 'button', class: `cslot${selected ? ' on' : ''}`, title: title ?? slotTooltip(entry.id, entry), 'data-id': entry.id, 'data-tier': (entry.tier ?? 0) > 0 ? entry.tier : null, onclick, oncontextmenu: oncontext ? (ev) => { ev.preventDefault(); oncontext(entry); } : null });
   if (it) cell.append(Object.assign(sprite(it.assetKey, 2), { className: 'sprite item' }));
   if ((entry.tier ?? 0) > 0) cell.append(el('span', { class: 'ctier' }, `T${entry.tier}`));
   if ((entry.count ?? 1) > 1) cell.append(el('span', { class: 'cnt' }, entry.count >= 10000 ? `${Math.floor(entry.count / 1000)}k` : String(entry.count)));

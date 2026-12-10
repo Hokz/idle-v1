@@ -29,6 +29,7 @@ import { equipView } from './equip-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
 import { zeroHitEffect, xpSpread, floatFor } from './fx.js';
 import { sellAllView } from './sell-all-view.js';
+import { installTooltips } from './tooltip.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen } from '../data/layout.js';
 
@@ -952,6 +953,7 @@ function drawHotbar() {
       b.ondragover = (e) => e.preventDefault();
       b.ondrop = (e) => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isInteger(from) && from !== x.i) { ui.hotbarSel = x.i; act('moveHotkey', { from, to: x.i }); } };
       if (!x.empty) b.append(hotbarEntryIcon(x));
+      if (x.kind === 'item') b.dataset.id = x.id; // item tooltip (M23.4)
       if (x.cond?.minCreatures > 1) b.append(el('span', { class: 'min' }, `${x.cond.minCreatures}+`));
       const cd = el('span', { class: 'cd' });
       const secs = el('span', { class: 'secs' });
@@ -977,7 +979,7 @@ function drawHotbar() {
     s.secs.textContent = secs > 0 ? String(secs) : '';
     s.count.textContent = x.kind === 'item' ? String(x.count) : '';
     s.b.classList.toggle('blocked', !x.empty && Boolean(x.problem));
-    s.b.title = slotTitle(x);
+    if (x.kind === 'item') s.b.dataset.title = slotTitle(x); else s.b.title = slotTitle(x);
   });
   const msg = hv.msg ?? '';
   if (ui.hotbarMsg.textContent !== msg) ui.hotbarMsg.textContent = msg;
@@ -1664,6 +1666,7 @@ function drawBattle(vw) {
 
 export async function startGame(t) {
   transport = t;
+  installTooltips(document.body, { stateOf: () => state, act }); // item balloon (M23.4)
   cat = await loadCatalog();
   transport.on('snapshot', (ev) => {
     snap = ev.snap;

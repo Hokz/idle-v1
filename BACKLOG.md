@@ -113,5 +113,10 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 ## M23.3 (lista de loot)
 - Só existe o modo "Pegar tudo, menos a lista negra". Outros modos (lista branca, por valor mínimo) ficam para depois; a escolha já está no seletor de Ajustes.
 - Capacidade (peso) ainda não existe: quando entrar, a checagem vai em `shouldLoot` (src/engine/loot.js).
-- "Não pegar este item" pelo tooltip chega com o M23.4 (tooltip). Hoje: Ajustes, botão no item selecionado da Mochila e da janela Loot da sessão, e clique direito no Loot da sessão.
+- "Não pegar este item" pelo tooltip: feito no M23.4 (balão aberto por pressão longa no toque ou Alt+clique no PC).
 - O item ignorado não aparece no chão/corpo na tela (o jogo não desenha corpos com loot).
+
+## M23.4 (tooltip de item)
+- Peso (oz): nenhum item tem peso nos dados ainda; a linha aparece sozinha quando `weight` existir (junto com a capacidade).
+- O balão que segue o mouse não recebe clique (some ao sair do item). Os botões "Não pegar este item" / "Nunca vender" ficam no balão aberto: pressão longa no toque, Alt+clique no PC.
+- Bônus de tier (Onslaught, Ruse...) não aparecem no balão; continuam na linha de efeitos do Equipamento.
