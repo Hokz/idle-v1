@@ -58,9 +58,9 @@ export function addFloat(list, fl, at, now) {
   return f;
 }
 
-// Loot over the corpse, as a little reel: the gold coin with the gold gained,
-// then the icon of each item picked up (sold by auto-sell too), with its count
-// when more than one, one under the other. A new one comes up from the corpse
+// Loot over the corpse, as a little reel: the gold coin (its pile picture by the gold gained),
+// then the icon of each item picked up (sold by auto-sell too), icons only,
+// one exactly above the other. A new one comes up from the corpse
 // every LOOT_STAGGER ms and pushes the column up. What the loot list left in
 // the corpse (M23.3) is not in f.items. An item worth more than RARE_VALUE at
 // the NPC is `rare` (bluish glow behind it). null = nothing picked.
@@ -73,7 +73,6 @@ export function lootFloat(f) {
   for (const { id, count } of f.items ?? []) if (ITEMS[id]) entries.push({ key: ITEMS[id].assetKey, count, ...((ITEMS[id].value ?? 0) > RARE_VALUE ? { rare: true } : {}) });
   return entries.length ? { kind: 'loot', entries } : null;
 }
-export const lootText = (e) => (e.gold || e.count > 1 ? String(e.count) : '');
 // Each extra entry adds its stagger, so the last one is seen as long as the first.
 export const lootMs = (n) => LOOT_MS + Math.max(0, n - 1) * LOOT_STAGGER;
 // Entry i of n at time t: how far above the column's base (in rows, eased while
