@@ -100,7 +100,8 @@ test('overview: per class of the game, with the global totals', () => {
 
 test('importer: every non-boss creature with a bestiary level is in; the file is up to date', async () => {
   const { text, warnings } = await buildBestiary();
-  assert.equal(readFileSync(new URL('../src/data/bestiary.js', import.meta.url), 'utf8'), text, 'src/data/bestiary.js is stale: npm run import:bestiary');
+  assert.equal(readFileSync(new URL('../src/data/bestiary.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), text, // a Windows checkout may have CRLF
+    'src/data/bestiary.js is stale: npm run import:bestiary');
   const wiki = new Map(JSON.parse(readFileSync(new URL('../docs/ref/tibia_creatures.json', import.meta.url), 'utf8')).creatures.map((c) => [c.name, c]));
   for (const m of Object.values(MONSTERS)) {
     const c = wiki.get(m.name);

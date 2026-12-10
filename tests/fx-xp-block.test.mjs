@@ -65,3 +65,20 @@ test('the map code has no "errou" float left', async () => {
   const src = readFileSync(new URL('../src/ui/game.js', import.meta.url), 'utf8');
   assert.ok(!src.includes("'errou'"));
 });
+
+test('a mana drain on a character without mana shows nothing (no "0" with block none)', () => {
+  let s = selectHunt(createCharacter({ name: 'T', vocation: 'sorcerer', seed: 11, level: 30 }), 'demons');
+  let seen = 0, drains = 0;
+  for (let i = 0; i < 300; i++) {
+    s.player.mana = 0;
+    s = step(s, 1000);
+    for (const f of s.fx.filter((x) => x.id > seen)) {
+      if (f.element === 'manadrain') drains++;
+      if (f.on === 'player' && !f.amount) assert.notEqual(f.block, 'none', JSON.stringify(f));
+    }
+    seen = s.fxSeq;
+    if (s.log.some((l) => l.text.includes('não drena mana'))) break;
+  }
+  assert.ok(s.log.some((l) => l.text.includes('não drena mana')), 'a Demon tried to drain');
+  void drains;
+});
