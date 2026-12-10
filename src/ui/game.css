@@ -216,3 +216,8 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
 /* food (M17): time fed under the bars */
 .top .fed { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
 .top .fed.hungry { color: #d9a441; }
+
+/* M18: strategy per slot */
+.hk .min { position: absolute; left: 2px; bottom: 0; font-size: 9px; font-weight: 700; color: #ffcf6b; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.strategy { display: grid; gap: .3rem; padding: .4rem; background: #26232f; border-radius: 6px; }
+.strategy .num.wide { width: 9.5rem; }

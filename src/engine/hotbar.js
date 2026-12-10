@@ -163,3 +163,48 @@ export function removeFromBar(s, id) {
   s.hotbar.custom = true;
   return null;
 }
+
+// --- Strategy per slot (M18, src/data/hotbar.js) ------------------------------
+
+// Spells aimed at a creature: the target choice applies to them.
+export const aimed = (sp) => ['target', 'targetArea', 'chain'].includes(sp.target);
+
+const frac = (x) => (x === null || x === undefined || x === '' ? null : Math.min(1, Math.max(0, Number(x))));
+
+// Sets the conditions of a spell slot; keys left out keep their value, null
+// clears one (back to the default).
+export function setCond(s, i, cond) {
+  const e = s.hotbar.slots[i];
+  if (!e || e.kind !== 'spell') return 'só magias têm condições';
+  const sp = SPELLS[e.id];
+  const c = { ...(e.cond ?? {}) };
+  if ('minCreatures' in cond) {
+    if (sp.group !== 'attack') return 'só magias de ataque';
+    const n = Math.round(Number(cond.minCreatures));
+    c.minCreatures = Number.isFinite(n) ? Math.min(H.MIN_CREATURES_MAX, Math.max(1, n)) : 1;
+  }
+  if ('target' in cond) {
+    if (!(cond.target in H.TARGETS)) return 'tipo de alvo inválido';
+    c.target = cond.target;
+  }
+  if ('manaAbove' in cond) c.manaAbove = frac(cond.manaAbove);
+  if ('hpBelow' in cond) {
+    if (sp.group !== 'healing') return 'só magias de cura';
+    c.hpBelow = frac(cond.hpBelow);
+  }
+  for (const k of Object.keys(c)) if (c[k] === null || (k === 'minCreatures' && c[k] === 1) || (k === 'target' && c[k] === 'current')) delete c[k];
+  if (Object.keys(c).length) e.cond = c;
+  else delete e.cond;
+  s.hotbar.custom = true;
+  return null;
+}
+
+// Foes in the order the slot aims at them (the first one is the target).
+// `pos` is the character's SQM.
+export function orderFoes(foes, target = 'current', pos = { x: 0, y: 0 }) {
+  if (target === 'current' || foes.length < 2) return foes;
+  const d = (f) => Math.max(Math.abs(f.x - pos.x), Math.abs(f.y - pos.y));
+  const hp = (f) => f.hp / (f.maxHp || f.hp || 1);
+  const by = { nearest: (a, b) => d(a) - d(b), lowestHp: (a, b) => hp(a) - hp(b) || d(a) - d(b), highestHp: (a, b) => hp(b) - hp(a) || d(a) - d(b) }[target];
+  return by ? [...foes].sort(by) : foes;
+}
