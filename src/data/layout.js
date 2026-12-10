@@ -40,7 +40,7 @@ export const WINDOWS = {
   bag: { name: 'Mochila', icon: 'ui.icon_bag' },
   shop: { name: 'Loja', icon: 'ui.icon_shop', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
   sellall: { name: 'Vender tudo', icon: 'ui.icon_shop', scenes: ['lobby'], mode: 'center', menu: false }, // opened by the Loja button (M23.2)
-  forge: { name: 'Forja', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
+  forge: { name: 'Forja', scenes: ['lobby', 'hunt'], mode: 'center' }, // in the hunt only the Conversão tab works (2026-12-10)
   spells: { name: 'Magias', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
   hotkeys: { name: 'Hotkeys', mode: 'center' }, // editor of the hotkey bar (M23.6), also during a hunt; Ctrl+K
   bestiary: { name: 'Bestiary', mode: 'center' }, // C2: read only, lobby and hunt

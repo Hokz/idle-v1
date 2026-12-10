@@ -10,10 +10,10 @@ import { WINDOWS, DEFAULT_LAYOUT, normalizeLayout, normalizeScene, openWindow, c
 const memoryStorage = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 const char = () => createCharacter({ name: 'Teste', vocation: 'knight', seed: 1, level: 8, characterId: 'c1', accountId: 'a1' });
 
-test('Forja, Magias, Hunts and Loja are big windows in the middle, lobby only', () => {
+test('Forja, Magias, Hunts and Loja are big windows in the middle, lobby only (Forja also in the hunt)', () => {
   for (const id of ['forge', 'spells', 'hunts', 'shop']) {
     assert.equal(WINDOWS[id].mode, 'center', id);
-    assert.deepEqual(WINDOWS[id].scenes, ['lobby'], id);
+    assert.deepEqual(WINDOWS[id].scenes, id === 'forge' ? ['lobby', 'hunt'] : ['lobby'], id);
   }
   for (const id of ['character', 'bag', 'battle', 'settings']) assert.equal(WINDOWS[id].mode, undefined, id);
 });
