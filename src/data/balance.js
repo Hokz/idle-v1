@@ -203,7 +203,7 @@ export function itemScore(item, voc) {
 }
 
 // --- Shop, potions and death (M3) ------------------------------------------
-export let POTION_COOLDOWN_MS = 2000;
+export let POTION_COOLDOWN_MS = 1000; // [WIKI] potions (and runes) share their own 1 s exhaust, which does not block instant spells (M21.5)
 export let DEATH_GOLD_LOSS = 0.1; // of the gold carried
 // Default player settings (adjustable on screen)
 // (the refill list is settings.refillList, src/data/supplies.js; M21.2 removed the single number 'refill')
