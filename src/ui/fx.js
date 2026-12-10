@@ -1,6 +1,7 @@
 // What the map shows for a combat effect (M22.2, M24.2), kept apart from game.js
 // so the rules can be tested in Node.
 import { DAMAGE_COLORS, physicalColor } from '../data/colors.js';
+import { ITEMS } from '../data/items.js';
 
 // A hit with no damage is never drawn as "0": armor = yellow spark, everything
 // else (miss, defense, mitigation, immunity) = grey puff, as in Tibia.
@@ -12,13 +13,12 @@ export function zeroHitEffect(f) {
 
 // The floating number of an effect (M24.2): no "+" or "-", never "0"; the
 // colour the Canary server sends (src/data/colors.js): physical by the target's
-// blood, the rest by element; heal, mana, XP, loot gold. A critical hit keeps
+// blood, the rest by element; heal, mana, XP (loot: lootFloat). A critical hit keeps
 // colour and size (the client does not enlarge it); `crit` marks an effect.
 // null = nothing to float.
 export function floatFor(f) {
   if (!f.amount) return null; // never a "0" (M22.2)
   const n = (color, kind = 'num') => ({ amount: f.amount, kind, color, crit: Boolean(f.crit), text: floatText(kind, f.amount) });
-  if (f.on === 'loot') return n(DAMAGE_COLORS.gold, 'gold');
   if (f.on === 'xp') return n(DAMAGE_COLORS.xp);
   if (f.on === 'heal' || f.on === 'mana') return n(DAMAGE_COLORS[f.on]);
   if (!['monster', 'spellhit', 'player'].includes(f.on)) return null;
@@ -26,7 +26,7 @@ export function floatFor(f) {
   const el = f.element ?? 'physical';
   return n(el === 'physical' ? physicalColor(race) : DAMAGE_COLORS[el] ?? physicalColor(race));
 }
-export const floatText = (kind, amount) => (kind === 'gold' ? `${amount} gold` : String(amount));
+export const floatText = (kind, amount) => String(Math.round(amount)); // never "300.9999…" on screen
 
 // Animation [OTCLIENT src/client/animatedtext.cpp]: 1000 ms; from the top of
 // the SQM + 8 px it rises 48 px in a straight line; full alpha until 1000/1.2 ms,
@@ -56,4 +56,42 @@ export function addFloat(list, fl, at, now) {
   const f = { ...fl, x: at.x, y: at.y, t0: now };
   list.push(f);
   return f;
+}
+
+// Loot over the corpse: the gold coin with the gold gained, then the icon of
+// each item picked up (sold by auto-sell too), with its count when more than
+// one. What the loot list left in the corpse (M23.3) is not in f.items.
+// Rows of LOOT_PER_ROW so a big drop stays readable. null = nothing picked.
+export const LOOT_PER_ROW = 4;
+export const LOOT_MS = 1600; // longer than a number: icons take longer to read
+export function lootFloat(f) {
+  const entries = [];
+  if (f.amount) entries.push({ key: ITEMS.gold_coin.assetKey, count: f.amount, gold: true });
+  for (const { id, count } of f.items ?? []) if (ITEMS[id]) entries.push({ key: ITEMS[id].assetKey, count });
+  return entries.length ? { kind: 'loot', entries } : null;
+}
+export const lootText = (e) => (e.gold || e.count > 1 ? String(e.count) : '');
+export function lootRows(entries, perRow = LOOT_PER_ROW) {
+  const rows = [];
+  for (let i = 0; i < entries.length; i += perRow) rows.push(entries.slice(i, i + perRow));
+  return rows;
+}
+// Same rise and fade as a number, stretched over LOOT_MS.
+export const lootPos = (t, sqmX, sqmY, sqmPx, w) => floatPos(t * (FLOAT_MS / LOOT_MS), sqmX, sqmY, sqmPx, w);
+// Two corpses on one SQM within MERGE_MS (an area spell) show as one pile.
+export function addLoot(list, fl, at, now) {
+  const same = list.find((f) => f.kind === 'loot' && f.x === at.x && f.y === at.y && now - f.t0 < MERGE_MS);
+  if (!same) { const f = { ...fl, entries: fl.entries.map((e) => ({ ...e })), x: at.x, y: at.y, t0: now }; list.push(f); return f; }
+  for (const e of fl.entries) {
+    const k = same.entries.find((x) => x.key === e.key && Boolean(x.gold) === Boolean(e.gold));
+    if (k) k.count += e.count; else if (e.gold) same.entries.unshift({ ...e }); else same.entries.push({ ...e });
+  }
+  return same;
+}
+
+// Stack picture of a coin pile [OTCLIENT Item::calculatePatterns, stackable
+// with 8 patterns]: 1-4 coins = pattern 0-3, 5-9 = 4, 10-24 = 5, 25-49 = 6, 50+ = 7.
+export function stackPattern(count, patterns = 8) {
+  if (patterns < 8) return 0;
+  return count < 5 ? Math.max(0, count - 1) : count < 10 ? 4 : count < 25 ? 5 : count < 50 ? 6 : 7;
 }
