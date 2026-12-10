@@ -14,7 +14,7 @@ const MIN = 60000;
 const hunting = (vocation = 'knight', huntId = 'rats', level = 8, seed = 1) => {
   const s = createCharacter({ name: 'Teste', vocation, level, seed });
   s.gold = 100000;
-  return selectHunt(s, huntId, { ignoreLevel: true });
+  return selectHunt(s, huntId);
 };
 
 test('every hunt has a boss whose assetKey resolves', async () => {

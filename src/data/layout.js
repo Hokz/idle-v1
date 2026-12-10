@@ -28,7 +28,7 @@ export const WINDOWS = {
   forge: { name: 'Forja', scenes: ['lobby'] }, // not during a hunt (M20.4)
   spells: { name: 'Magias', scenes: ['lobby'] }, // not during a hunt (M20.4)
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu
-  hunts: { name: 'Hunts' },
+  hunts: { name: 'Hunts', scenes: ['lobby'] }, // another hunt only from the lobby (M22.1)
   loot: { name: 'Loot da sessão', icon: 'ui.icon_bag', scenes: ['hunt'] },
   analyser: { name: 'Hunt Analyser', fit: true, scenes: ['hunt'] },
   battle: { name: 'Battle List', scenes: ['hunt'] },

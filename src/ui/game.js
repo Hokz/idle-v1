@@ -462,15 +462,18 @@ function layoutOptions() {
 }
 
 // A hunt to choose (Hunts window): level range, creatures, boss (M19).
+export function recommendedRange(h) {
+  const lo = h.recommendedLevel;
+  return `Recomendado: level ${!h.maxLevel ? `${lo}+` : h.maxLevel > lo ? `${lo}–${h.maxLevel}` : lo}`;
+}
+
 function huntCard(h) {
-  const range = !h.maxLevel ? `level ${h.minLevel}+` : h.maxLevel > h.minLevel ? `level ${h.minLevel} a ${h.maxLevel}` : `level ${h.minLevel}`;
   return el('button', {
-    type: 'button', class: `hunt${h.current ? ' on' : ''}${h.unlocked ? '' : ' locked'}${h.recommended ? ' best' : ''}`, disabled: !h.unlocked && !can('gm.anyHunt'),
-    title: !h.unlocked && can('gm.anyHunt') ? 'GM: entra sem o level mínimo' : null,
-    onclick: () => act(h.unlocked ? 'enterHunt' : 'enterAnyHunt', { huntId: h.id }),
+    type: 'button', class: `hunt${h.current ? ' on' : ''}${h.recommended ? ' best' : ''}`,
+    onclick: () => act('enterHunt', { huntId: h.id }),
   }, el('div', {},
     el('b', {}, h.name, h.recommended ? el('span', { class: 'tag' }, 'recomendada') : null),
-    el('small', {}, h.unlocked ? range : `bloqueada: precisa de level ${h.minLevel}`),
+    el('small', {}, recommendedRange(h)),
     el('small', {}, h.monsters.map((m) => m.name).join(', '), h.boss ? ` · chefe ${h.boss.name}` : '')),
   el('div', { class: 'icons' }, h.monsters.map((m) => spriteCanvas(m.assetKey, 2)), h.boss ? spriteCanvas(h.boss.assetKey, 2) : null));
 }
@@ -491,10 +494,6 @@ function drawLobby(vw) {
     ui.lobbyUsed = l.used.n;
     const e = LOBBY_MAP.entities.find((x) => x.id === l.used.id);
     if (e?.kind === 'station') openStation(e.window);
-    else if (e?.kind === 'portal' && l.used.locked) {
-      const h = vw.hunts.find((x) => x.id === e.huntId);
-      notify(`Portal de ${e.name}: precisa de level ${h?.minLevel ?? '?'}.`);
-    }
   }
 }
 

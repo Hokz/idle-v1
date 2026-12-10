@@ -24,7 +24,7 @@ test('a change is live in the data and in the engine, and goes back to the defau
   applyTuning({ salas: { ROOM_CREATURES_BASE: 5 }, combate: { XP_RATE: 2 } });
   assert.equal(B.XP_RATE, 2);
   assert.equal(B.roomCreatures(1), 7);
-  const s = selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 1, level: 60 }), 'cyclops', { ignoreLevel: true });
+  const s = selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 1, level: 60 }), 'cyclops');
   assert.equal(s.creatures.length, 7);
   applyTuning({});
   assert.equal(B.XP_RATE, 1);
@@ -45,7 +45,7 @@ test('cleanTuning drops unknown keys, non-numbers and defaults, and keeps values
 });
 
 test('the same tuning gives the same game (deterministic)', () => {
-  const run = () => step(selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 3, level: 20 }), 'rats', { ignoreLevel: true }), 120000);
+  const run = () => step(selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 3, level: 20 }), 'rats'), 120000);
   applyTuning({ mapa: { PLAYER_STEP_MS: 150 } });
   assert.deepEqual(run(), run());
 });

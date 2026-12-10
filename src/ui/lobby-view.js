@@ -92,7 +92,7 @@ export function createLobbyView(cat) {
   }
 
   // lobby: state.lobby; me: { name, assetKey }; hunts: snapshot view of the hunts
-  // (unlocked, minLevel); msLeft: step left now; anim: walk frame.
+  // (recommendedLevel; all open, M22.1); msLeft: step left now; anim: walk frame.
   function draw(lobby, me, hunts, msLeft, anim) {
     if (!ground) ground = drawGround();
     const pos = playerAt(lobby, msLeft);
@@ -113,14 +113,13 @@ export function createLobbyView(cat) {
     things.push({ y: pos.y, x: pos.x, ref: { key: me.assetKey, facing: lobby.facing, moving: Boolean(lobby.move), anim }, me: true });
     things.sort((a, b) => a.y - b.y || a.x - b.x);
     for (const t of things) sprite(ctx, t.ref, (t.x + 1) * SQM_PX, (t.y + 1) * SQM_PX);
-    // names: portals (hunt and level; red when locked), stations, the character
+    // names: portals (hunt and recommended level), stations, the character
     for (const e of LOBBY_MAP.entities) {
       const cx = (e.x + 0.5) * SQM_PX;
       if (e.kind === 'portal') {
         const h = hunts.find((x) => x.id === e.huntId);
-        const open = h?.unlocked;
-        text(e.name, cx, e.y * SQM_PX + 2, open ? '#e8e0ff' : '#ff9a9a', 8);
-        text(open ? `lvl ${h?.minLevel ?? ''}` : `🔒 lvl ${h?.minLevel ?? ''}`, cx, (e.y + 1) * SQM_PX + 10, open ? '#b9a6ff' : '#ff9a9a', 7);
+        text(e.name, cx, e.y * SQM_PX + 2, '#e8e0ff', 8);
+        text(`lvl ${h?.recommendedLevel ?? ''}+`, cx, (e.y + 1) * SQM_PX + 10, '#b9a6ff', 7);
       } else {
         text(e.name, cx, e.y * SQM_PX - 1, '#ffe7a6', 8);
       }

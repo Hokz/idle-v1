@@ -10,7 +10,7 @@ import { createCharacter, selectHunt, step, view, mapView, challengeBoss } from 
 import { migrate } from '../src/save/save.js';
 
 const hunting = (seed = 7, level = 30, hunt = 'rats') =>
-  selectHunt(createCharacter({ name: 'Teste', vocation: 'knight', seed, level }), hunt, { ignoreLevel: true });
+  selectHunt(createCharacter({ name: 'Teste', vocation: 'knight', seed, level }), hunt);
 const until = (s, pred, maxMs = 10 * 60000) => {
   for (let t = 0; t < maxMs; t += B.TICK_MS) {
     if (pred(s)) return s;

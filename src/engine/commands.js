@@ -73,7 +73,8 @@ export const COMMANDS = {
   enterHunt: { cap: 'play', run: (s, a) => {
     const hunt = HUNTS.find((h) => h.id === a.huntId);
     need(hunt, 'hunt desconhecida');
-    if (s.player.level < hunt.minLevel) fail(`precisa de level ${hunt.minLevel}`, 'locked');
+    // M22.1: no level limit; another hunt is chosen only in the lobby
+    if (s.huntId) fail('Volte ao lobby para escolher outra hunt.', 'in_hunt');
     return { state: E.selectHunt(s, hunt.id) };
   } },
   leaveHunt: { cap: 'play', run: (s) => ({ state: E.selectHunt(s, null) }) },
@@ -153,7 +154,7 @@ export const COMMANDS = {
   enterAnyHunt: { cap: 'gm.anyHunt', run: (s, a) => {
     const hunt = HUNTS.find((h) => h.id === a.huntId);
     need(hunt, 'hunt desconhecida');
-    return { state: E.selectHunt(s, hunt.id, { ignoreLevel: true }), before: s.huntId, after: hunt.id };
+    return { state: E.selectHunt(s, hunt.id), before: s.huntId, after: hunt.id };
   } },
   broadcast: { cap: 'gm.broadcast', run: (s, a) => {
     const text = String(a.text ?? '').trim().slice(0, 200);

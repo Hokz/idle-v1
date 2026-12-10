@@ -15,9 +15,9 @@ const fmt = (n) => Math.round(n).toLocaleString('pt-BR');
 const rows = [];
 for (const h of HUNTS) {
   for (const v of Object.keys(VOCATIONS)) {
-    let s = expectedGear(createCharacter({ name: 'sim', vocation: v, seed: 1, level: h.minLevel }));
+    let s = expectedGear(createCharacter({ name: 'sim', vocation: v, seed: 1, level: h.recommendedLevel }));
     s.gold = 1e7;
-    s = selectHunt(s, h.id, { ignoreLevel: true });
+    s = selectHunt(s, h.id);
     let last = s.fxSeq, basic = [0, 0], spell = [0, 0], taken = [0, 0];
     for (let t = 0; t < MINUTES * 60000; t += 100) {
       s = step(s, 100);
@@ -31,7 +31,7 @@ for (const h of HUNTS) {
     }
     const avg = ([sum, n]) => (n ? (sum / n).toFixed(1) : '-');
     rows.push({
-      hunt: `${h.name} (${h.minLevel})`, voc: VOCATIONS[v].name,
+      hunt: `${h.name} (${h.recommendedLevel})`, voc: VOCATIONS[v].name,
       'XP/h': fmt(s.session.xp / HOURS), 'mortes/h': (s.session.deaths / HOURS).toFixed(1),
       'dano/golpe': avg(basic), 'dano/magia': avg(spell), 'dano recebido/golpe': avg(taken),
     });

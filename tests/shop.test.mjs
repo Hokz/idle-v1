@@ -65,7 +65,7 @@ test('in combat the best allowed potion is drunk below the HP setting', () => {
   let s = rich(char('knight', 15));
   s = buy(buy(s, 'health_potion', 5), 'strong_health_potion', 5);
   s = setRefillList(setSetting(s, 'potionHp', 0.999), []); // creature damage is low after the M16 balance
-  s = step(selectHunt(s, 'cyclops', { ignoreLevel: true }), 60000); // rotworms barely scratch a level 15 knight after the M16 balance
+  s = step(selectHunt(s, 'cyclops'), 60000); // rotworms barely scratch a level 15 knight after the M16 balance
   assert.ok(countOf(s, 'health_potion') < 5, 'used health potions');
   assert.equal(countOf(s, 'strong_health_potion'), 5, 'strong needs level 50');
   assert.ok(s.session.potions > 0);
@@ -102,7 +102,7 @@ test('death takes 10% of the gold carried and keeps items; lastDeath tells what 
   s.gold = 1000;
   s.player.xp += 1000; // mid-level, so the XP loss is not clamped to 0
   addItem(s, 'dragon_scale', 2);
-  s = selectHunt(s, 'demons', { ignoreLevel: true });
+  s = selectHunt(s, 'demons');
   for (let i = 0; i < 300 && !s.session.deaths; i++) s = step(s, 1000);
   assert.equal(s.session.deaths, 1);
   assert.equal(s.gold, 900);

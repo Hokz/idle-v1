@@ -13,7 +13,7 @@ import { configure, eligibleSpecies, eligibleCreature, onKill, onRoomPopulated, 
 
 const char = (hunt = null, vocation = 'knight', level = 200) => {
   const s = createCharacter({ name: 'Teste', vocation, level, seed: 7 });
-  return hunt ? selectHunt(s, hunt, { ignoreLevel: true }) : s;
+  return hunt ? selectHunt(s, hunt) : s;
 };
 const withConfig = (o, fn) => {
   const restore = configure(o);
@@ -94,7 +94,7 @@ test('mini boss is never influenced or fiendish', () => {
   withConfig({ INFLUENCED_CHANCE: 1, INFLUENCED_STACK_WEIGHTS: [1, 1, 1, 1, 1] }, () => {
     let s = createCharacter({ name: 'Teste', vocation: 'knight', level: 200, seed: 3 });
     s.settings.minibossChance = 1;
-    s = selectHunt(s, 'dragons', { ignoreLevel: true });
+    s = selectHunt(s, 'dragons');
     const elite = s.creatures.find((c) => c.elite);
     assert.ok(elite);
     assert.ok(!elite.stacks && !elite.fiendish);

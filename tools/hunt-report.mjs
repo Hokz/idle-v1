@@ -11,16 +11,16 @@ import { expectedGear } from './expected-gear.mjs';
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const MIN = Number(arg('--min', 30));
-const ids = arg('--hunts', null)?.split(',') ?? HUNTS.filter((h) => h.minLevel < 15).map((h) => h.id);
+const ids = arg('--hunts', null)?.split(',') ?? HUNTS.filter((h) => h.recommendedLevel < 15).map((h) => h.id);
 const plus = arg('--plus', '0,3').split(',').map(Number);
 const rows = [];
 for (const id of ids) {
   const h = HUNTS.find((x) => x.id === id);
   for (const d of plus) {
-    const row = { hunt: id, level: h.minLevel + d };
+    const row = { hunt: id, level: h.recommendedLevel + d };
     for (const v of Object.keys(VOCATIONS)) {
-      let s = expectedGear(createCharacter({ name: 'sim', vocation: v, seed: 7, level: h.minLevel + d }));
-      s = step(selectHunt(s, id, { ignoreLevel: true }), MIN * 60000);
+      let s = expectedGear(createCharacter({ name: 'sim', vocation: v, seed: 7, level: h.recommendedLevel + d }));
+      s = step(selectHunt(s, id), MIN * 60000);
       const per = 60 / MIN;
       row[v.slice(0, 3)] = `${Math.round(s.session.xp * per / 1000 * 10) / 10}k xp/h ${Math.round(s.session.kills * per)}k/h ${Math.round(s.session.deaths * per)}m/h`;
     }

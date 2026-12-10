@@ -118,7 +118,7 @@ test('in a hunt every vocation casts spells, trains magic level and stays determ
     const start = () => {
       const s = char(voc, 40, 9);
       if (voc === 'knight') s.equipment.weapon = 'battle_axe'; // knight attack spells need a weapon
-      return selectHunt(s, 'cyclops', { ignoreLevel: true });
+      return selectHunt(s, 'cyclops');
     };
     const run = () => step(start(), 10 * 60000);
     const a = run();

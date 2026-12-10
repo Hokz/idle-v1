@@ -112,7 +112,7 @@ test('Exaltation Overload is off by default', () => {
 });
 
 test('Overload: influenced twice as often, twice the fiendish per room, XP 50% per stack', () => {
-  const s = selectHunt(rich(), 'dragons', { ignoreLevel: true });
+  const s = selectHunt(rich(), 'dragons');
   const count = (fn) => {
     let infl = 0, n = 0;
     for (let k = 0; k < 2000; k++) {
