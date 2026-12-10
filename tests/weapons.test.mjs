@@ -1,5 +1,5 @@
 // M13: basic attack by weapon type (melee, distance, wand/rod) with the Tibia
-// global formulas, hit chance, wand mana, shooting from range, starting weapons.
+// global formulas (Canary main since M23.1), hit chance, wand mana, shooting from range, starting weapons.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../src/data/weapons.js';
@@ -24,45 +24,50 @@ test('every weapon item has its combat data, and every combat entry is an item',
   for (const w of Object.values(W.WEAPONS)) assert.ok(['melee', 'distance', 'wand'].includes(w.type));
 });
 
-test('base damage B [WIKI]: level 100 = 20, 500 = 100, 600 = 116', () => {
-  assert.deepEqual([100, 500, 600].map(C.baseDamage), [20, 100, 116]);
-  assert.equal(C.baseDamage(495), 99, '+1 every 5 levels up to 500');
-  assert.deepEqual([505, 506, 512].map(C.baseDamage), [100, 101, 102], 'then every 6');
-});
-
-test('melee [WIKI]: level 100, skill 80, W 40 -> average 164; range B .. 2*avg - B', () => {
-  const r = C.meleeRange(100, 80, { attack: 40 });
-  assert.deepEqual([r.avg, r.min, r.max], [164, 20, 308]);
+// M23.1: the player's damage follows Canary main 666a60f6 (weapons.cpp); fight mode
+// balanced (attack factor 0.75) is the default, offensive is 1.
+test('melee [CANARY getMaxWeaponDamage]: round(0.085 * factor * attack * skill + level/5), min level/5', () => {
+  const r = C.meleeRange(100, 80, { attack: 40 }, 1);
+  assert.deepEqual([r.min, r.max], [20, Math.round(0.085 * 40 * 80 + 20)]); // 292
+  assert.deepEqual([C.meleeRange(100, 80, { attack: 40 }, 0.75).max], [Math.round(0.085 * 0.75 * 40 * 80 + 20)]);
   const s = wear(char('knight', 100), 'longsword');
   s.player.skills.sword.value = 80; // longsword is a sword [CANARY items.xml]
-  assert.equal(basicAttackRange(s).avg, 20 + Math.floor(Math.floor(1.2 * 17) * 84 / 28));
+  s.player.fightMode = 'offensive';
+  assert.equal(basicAttackRange(s).max, Math.round(0.085 * 17 * 80 + 20));
 });
 
-test('fist [CANARY]: W = 7 without the 1.2 compensation', () => {
-  const f = basicAttackRange(wear(char('knight', 100), null));
+test('fist [CANARY Weapon::useFist]: attack 7, skill fist, normal_random(0, max)', () => {
+  const s = wear(char('knight', 100), null);
+  s.player.fightMode = 'offensive';
+  const f = basicAttackRange(s);
   assert.ok(f.w.fist);
-  assert.equal(f.avg, 20 + Math.floor(7 * 14 / 28));
+  assert.deepEqual([f.min, f.max], [0, Math.round(0.085 * 7 * s.player.skills.fist.value + 20)]);
 });
 
-test('an element weapon splits the roll by the raw values (10 physical + 47 energy)', () => {
-  const r = C.meleeRange(100, 80, { attack: 10, elementAttack: 47 });
+test('an element weapon splits the roll by the attack values (10 physical + 47 energy); no physical: min 0', () => {
+  const r = C.meleeRange(100, 80, { attack: 10, elementAttack: 47 }, 1);
   assert.equal(r.physicalShare, 10 / 57);
-  assert.equal(r.avg, 20 + Math.floor(Math.floor(1.2 * 57) * 84 / 28));
+  assert.equal(r.max, Math.round(0.085 * 57 * 80 + 20));
+  assert.equal(C.meleeRange(100, 80, { attack: 0, elementAttack: 47 }, 1).min, 0);
 });
 
-test('distance [WIKI]: avg = floor(1.2 * atk * (skill + 4) / 28) + B; bow = bow + arrow', () => {
+test('distance [CANARY WeaponDistance]: max = round(0.09 * factor * skill * (bow + arrow) + level/5); element halves', () => {
   const s = wear(char('paladin', 100), 'bow');
   s.player.skills.distance.value = 70;
+  s.player.fightMode = 'offensive';
   const r = basicAttackRange(s);
   assert.equal(r.w.attack, 25);
-  assert.equal(r.avg, Math.floor(1.2 * 25 * 74 / 28) + 20);
+  assert.deepEqual([r.min, r.max], [20, Math.round(0.09 * 70 * 25 + 20)]);
+  const e = C.distanceRange(100, 70, { attack: 25, elementAttack: 10 }, 1);
+  assert.deepEqual([e.min, e.max], [10, Math.trunc(Math.round(0.09 * 70 * 35 + 20) / 2)]);
 });
 
-test('hit chance [WIKI]: bow at 2 SQM, skill 20 -> 64%, skill 40 -> 90%; throwing capped at 75', () => {
+test('hit chance [CANARY WeaponDistance::useWeapon]: bow at 2 SQM, skill 20 -> 64%, skill 40 -> 89%; throwing at most 75', () => {
+  // M23.1: the Canary table caps the skill per distance (min(skill, 28) * 3.2 at 2 SQM), so 89 instead of the wiki's 90
   assert.equal(C.hitChance('bow', 2, 20), 64);
-  assert.equal(C.hitChance('bow', 2, 40), 90);
+  assert.equal(C.hitChance('bow', 2, 40), 89);
   assert.equal(C.hitChance('throw', 1, 100), 75);
-  assert.equal(C.hitChance('bow', 2, 40, 5), 95, 'elvish bow +5');
+  assert.equal(C.hitChance('bow', 2, 40, 5), 94, 'elvish bow +5');
   assert.equal(W.weaponOf('elvish_bow').hitBonus, 3); // [WIKI] hit_mod +3 (M22.3)
   assert.equal(W.weaponOf('spear').hitKind, 'throw');
 });
@@ -85,8 +90,7 @@ test('normal_random stays in range and is concentrated in the middle', () => {
   assert.ok(mid / 4000 > 0.6, `middle half ${mid / 4000}`);
 });
 
-test('creature melee: explicit min/max, or ceil(skill * attack * 0.05 + attack * 0.5)', () => {
-  assert.deepEqual(C.monsterMeleeRange({ minHit: 0, maxHit: 500 }), [0, 500]);
+test('creature melee: ceil(skill * attack * 0.05 + attack * 0.5) [CANARY getMaxMeleeDamage]', () => {
   assert.equal(C.monsterMeleeMax(60, 40), Math.ceil(60 * 40 * 0.05 + 20));
 });
 

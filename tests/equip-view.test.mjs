@@ -74,14 +74,22 @@ test('clicking a slot with an item selects it and shows "Tirar"', () => {
   assert.deepEqual(sent.at(-1), ['unequip', { slot: 'weapon' }]);
 });
 
-test('combat buttons: only Stop works (leaves the hunt); the others say "Em breve"', () => {
+test('combat buttons: the stances change the fight mode (M23.1), Stop leaves the hunt; follow and PvP say "Em breve"', () => {
   const sent = [];
-  const nodes = draw(char(), { inHunt: true, act: (t) => sent.push(t) });
-  for (const name of ['stance-offense', 'stance-balanced', 'stance-defense', 'follow', 'pvp']) {
+  const nodes = draw(char(), { inHunt: true, act: (t, a) => sent.push(a ? [t, a] : t) });
+  for (const name of ['follow', 'pvp']) {
     const b = findAll(nodes, (n) => n.attributes?.name === name)[0];
     assert.ok(b.disabled, name);
     assert.equal(b.attributes.title, 'Em breve');
   }
+  const bal = findAll(nodes, (n) => n.attributes?.name === 'stance-balanced')[0];
+  assert.ok(bal.className.includes('on'), 'balanced is the default');
+  for (const [name, mode] of [['stance-offense', 'offensive'], ['stance-balanced', 'balanced'], ['stance-defense', 'defensive']]) {
+    const b = findAll(nodes, (n) => n.attributes?.name === name)[0];
+    assert.ok(!b.disabled, name);
+    b.dispatch('click');
+    assert.deepEqual(sent.at(-1), ['setFightMode', { mode }]);
+  }
   findAll(nodes, (n) => n.attributes?.name === 'stop')[0].dispatch('click');
-  assert.deepEqual(sent, ['leaveHunt']);
+  assert.equal(sent.at(-1), 'leaveHunt');
 });

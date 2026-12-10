@@ -68,8 +68,13 @@ export function equipView(ctx) {
   const box = id ? details(id, [el('button', { type: 'button', name: 'unequip', onclick: () => { ctx.onSlot(null); act('unequip', { slot: selected }); } }, 'Tirar')], { compare: false, tier: state.equipmentTier?.[selected] ?? 0 }) : null;
   const grid = el('div', { class: 'egrid' }, EQUIP_GRID.flat().map((slot) => slotNode(slot, ctx)));
   const soon = (label, name) => el('button', { type: 'button', class: 'ebtn', name, disabled: true, title: SOON }, label);
+  // fight mode (M23.1): the three stance buttons change it, the current one is lit
+  const mode = state.player.fightMode ?? 'balanced';
+  const stance = (label, name, value, title) => el('button', { type: 'button', class: `ebtn${mode === value ? ' on' : ''}`, name, title, 'aria-pressed': String(mode === value), onclick: () => act('setFightMode', { mode: value }) }, label);
   const buttons = el('div', { class: 'ebtns' },
-    soon('⚔', 'stance-offense'), soon('⚖', 'stance-balanced'), soon('🛡', 'stance-defense'),
+    stance('⚔', 'stance-offense', 'offensive', 'Ofensivo: dano cheio, defesa menor enquanto ataca'),
+    stance('⚖', 'stance-balanced', 'balanced', 'Balanceado: 75% do dano e da defesa enquanto ataca'),
+    stance('🛡', 'stance-defense', 'defensive', 'Defensivo: metade do dano, defesa cheia e mais mitigação'),
     soon('➜', 'follow'), soon('PvP', 'pvp'),
     el('button', { type: 'button', class: 'ebtn stop', name: 'stop', disabled: !inHunt, title: inHunt ? 'Parar a hunt e voltar ao lobby' : 'Só durante a hunt', onclick: () => act('leaveHunt') }, 'Stop'));
   return [el('div', { class: 'epanel' }, grid, buttons), ...below.filter(Boolean), box].filter(Boolean);

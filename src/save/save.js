@@ -214,6 +214,19 @@ const MIGRATIONS = {
     s.prefs.zoom = 'auto';
     s.prefs.layout = normalizeLayout(s.prefs.layout);
   },
+  // M22.6 -> M23.1: combat from Canary main. Fight mode (balanced, as Tibia
+  // starts); the old attack timers (attackMs, contact) and round blocks go; the
+  // creatures start their think/attack timers and block charges afresh.
+  24: (s) => {
+    s.player.fightMode ??= 'balanced';
+    delete s.player.blocks;
+    s.session && (s.session.damageTaken ??= 0);
+    for (const c of [s.monster, ...(s.creatures ?? [])]) {
+      if (!c) continue;
+      delete c.attackMs;
+      delete c.blocks;
+    }
+  },
 };
 
 export function migrate(state, ids = {}) {

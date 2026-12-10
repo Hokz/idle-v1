@@ -24,7 +24,7 @@ export function runHunt(voc, hunt, seed = 1) {
   return {
     hunt: `${hunt.name} (${hunt.recommendedLevel})`, voc: VOCATIONS[voc].name,
     'XP/h': fmt(s.session.xp / HOURS), 'gold/h': fmt(s.session.gold / HOURS), 'itens/h': fmt(count((it) => it && it.kind !== 'coin') / HOURS),
-    'equip. da vocação/h': fmt(count(wearable) / HOURS), 'mortes/h': (s.session.deaths / HOURS).toFixed(1),
+    'equip. da vocação/h': fmt(count(wearable) / HOURS), 'dano recebido/h': fmt((s.session.damageTaken ?? 0) / HOURS), 'mortes/h': (s.session.deaths / HOURS).toFixed(1),
   };
 }
 

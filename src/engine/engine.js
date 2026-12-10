@@ -7,7 +7,7 @@
 //   view(state) -> numbers the UI shows (max HP, XP progress, XP/h, hunt list...)
 import * as B from '../data/balance.js';
 import { VOCATIONS, SKILL_ORDER } from '../data/vocations.js';
-import { MONSTERS } from '../data/monsters.js';
+import { MONSTERS, behaviourOf } from '../data/monsters.js';
 import { HUNTS, huntById } from '../data/hunts.js';
 import { seedToRng, range, pickWeighted } from './rng.js';
 import { ITEMS } from '../data/items.js';
@@ -35,7 +35,7 @@ import * as Lobby from './lobby.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 24;
+export const STATE_VERSION = 25;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -72,13 +72,15 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
       hp: B.maxHp(voc, level),
       mana: B.maxMana(voc, level),
       skills,
+      fightMode: B.DEFAULT_FIGHT_MODE, // offensive | balanced | defensive (M23.1)
     },
     huntId: null,
     phase: 'city', // city | walking | fighting | resting | dead
     pos: { ...START }, // SQM of the character on the hunt map
     move: null, // step in progress: { dx, dy, ms, total } (pos is already the destination)
     facing: 'east', // north | east | south | west
-    creatures: [], // on the map, not being fought: { uid, id, hp, maxHp, x, y, move, facing, wanderMs, chase, contact }
+    creatures: [], // on the map, not being fought: { uid, id, hp, maxHp, x, y, move, facing, wanderMs, chase, contact,
+    //   thinkMs, attackTicks, lastMelee, extraMelee, block } (attacks: M23.1)
     spawnMs: 0,
     uidSeq: 0,
     room: newRoom(1), // room of the hunt the character is in (M9)
@@ -135,7 +137,7 @@ function noteLoot(s, id, count) {
 function newSession() {
   // gold: earned (coins + sales); spent: potions drunk (at shop price) + equipment bought
   // loot: items looted this session, one entry per item, the newest first (Loot da sessão, M20.3)
-  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, loot: [] };
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, loot: [] };
 }
 
 // --- Bag and equipment actions (each returns a new state; problems go to the log)
@@ -160,6 +162,14 @@ export function discard(state, itemId, count = Infinity, tier = 0) {
   const s = structuredClone(state);
   const n = Math.min(count, Items.countOf(s, itemId, tier));
   if (n > 0 && Items.removeItem(s, itemId, n, tier)) log(s, 'info', `Você jogou fora ${n}x ${itemName(itemId, tier)}.`);
+  return s;
+}
+
+// Fight mode (M23.1) [CANARY player.cpp fightMode]: offensive, balanced or defensive.
+export function setFightMode(state, mode) {
+  if (!Combat.FIGHT_MODES.includes(mode)) throw new Error(`Modo de luta desconhecido: ${mode}`);
+  const s = structuredClone(state);
+  s.player.fightMode = mode;
   return s;
 }
 
@@ -496,6 +506,7 @@ function tick(s) {
         break;
       }
       creaturesTick(s, true);
+      if (creaturesAttack(s, voc)) break; // ranged creatures shoot while it walks (M23.1)
       // finish the step under way first, so a ranged weapon can stop and shoot
       if (s.move) { s.move.ms -= B.TICK_MS; if (s.move.ms > 0) break; s.move = null; }
       if (!shootFromRange(s, voc)) walk(s);
@@ -702,42 +713,89 @@ function nearest(s) {
 
 function engage(s, c) {
   s.creatures = s.creatures.filter((o) => o.uid !== c.uid);
-  s.monster = { id: c.id, uid: c.uid, hp: c.hp, maxHp: c.maxHp, lvl: c.lvl ?? 1, ...(c.elite ? { elite: true } : {}), ...(c.stacks ? { stacks: c.stacks } : {}), ...(c.fiendish ? { fiendish: true } : {}), attackMs: c.attackMs ?? B.MONSTER_FIRST_ATTACK_MS, x: c.x, y: c.y, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
+  // the creature keeps its attack timers and block charges (M23.1)
+  const { move, contact, chase, wanderMs, danceMs, ...keep } = c;
+  s.monster = { ...keep, lvl: c.lvl ?? 1, facing: facingOf(s.pos.x - c.x, s.pos.y - c.y) };
   s.facing = facingOf(c.x - s.pos.x, c.y - s.pos.y);
   s.phase = 'fighting';
 }
 
-// Spawning at the right edge and the creatures' own movement. `aggro` is false
-// while the character rests: creatures keep wandering but do not come for it.
+// The creatures' own movement. `aggro` is false while the character rests:
+// creatures keep wandering but do not come for it. One that hunts the character
+// follows the flags of its Canary script (M23.1) [CANARY monster.cpp]:
+// targetDistance (1 walks up to it; more keeps that distance and attacks from
+// there), runHealth (runs away at that HP or less), staticAttackChance (chance to
+// stand still instead of dancing around once in place); its speed gives its step.
 function creaturesTick(s, aggro) {
   const r = s.room;
   const left = roomStart(r.n), right = doorX(r.n) - 1;
   for (const c of s.creatures) {
     advance(c);
-    const hunts = aggro;
+    const m = creature(c.id);
     const d = cheb(c.x, c.y, s.pos.x, s.pos.y);
-    if (hunts && d <= B.AGGRO_SQM) c.chase = true; // the room's creatures come for the character as soon as it enters
-    const touching = hunts && c.chase && d <= 1 && !c.move && !s.move;
-    if (touching && !c.contact) {
-      c.contact = true;
-      c.attackMs = s.monster ? B.JOIN_FIRST_ATTACK_MS : B.MONSTER_FIRST_ATTACK_MS;
-      c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y);
-    } else if (!touching && c.contact) {
-      c.contact = false;
-      delete c.attackMs;
-    }
-    if (c.move || c.contact) continue;
-    if (c.chase && hunts) {
-      const st = pathStep(s, c, s.pos.x, s.pos.y, c);
-      if (st) { startStep(c, st[0], st[1], B.CREATURE_STEP_MS); continue; }
-      if (d <= 1) continue; // next to it, waiting for the character to stop
+    if (aggro && d <= B.AGGRO_SQM) c.chase = true; // the room's creatures come for the character as soon as it enters
+    const hunting = aggro && c.chase;
+    c.contact = hunting && d <= 1 && !c.move && !s.move; // next to the character: it can pick this one
+    if (c.contact) c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y);
+    if (c.move) continue;
+    const stepMs = Combat.stepDuration(m.speed ?? B.DEFAULT_CREATURE_SPEED);
+    if (hunting) {
+      const st = huntStep(s, c, m, d, left, right);
+      if (st) startStep(c, st[0], st[1], stepMs * (st[2] ?? 1));
+      continue;
     }
     c.wanderMs -= B.TICK_MS;
     if (c.wanderMs > 0) continue;
     c.wanderMs = Math.round(range(s, B.WANDER_MIN_MS, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS;
     const [dx, dy] = DIRS[Math.floor(nextFloat(s) * DIRS.length)];
-    if (free(s, c.x + dx, c.y + dy, c) && c.x + dx >= left && c.x + dx <= right) startStep(c, dx, dy, B.CREATURE_STEP_MS);
+    if (free(s, c.x + dx, c.y + dy, c) && c.x + dx >= left && c.x + dx <= right) startStep(c, dx, dy, stepMs);
   }
+}
+
+// Fleeing at runHealth or less [CANARY monster.cpp isFleeing]; runHealth is in HP of
+// the script's creature, scaled to this one's max HP (balance, rooms, mini boss).
+function isFleeing(c, m = creature(c.id)) {
+  const run = behaviourOf(m).runHealth;
+  return run > 0 && c.hp <= run * (c.maxHp / (m.hp || c.maxHp));
+}
+
+// Next step of a creature that hunts the character: [dx, dy, cost] or null.
+function huntStep(s, c, m, d, left, right) {
+  const bh = behaviourOf(m);
+  const inRoom = (st) => st && c.x + st[0] >= left && c.x + st[0] <= right;
+  if (isFleeing(c, m)) return inRoom(awayStep(s, c)) ? awayStep(s, c) : null; // [CANARY getDistanceStep flee]
+  const td = Math.max(1, bh.targetDistance);
+  if (d > td) { // walk up to its distance
+    const st = pathStep(s, c, s.pos.x, s.pos.y, c) ?? stepToward(s, c, s.pos.x, s.pos.y, c);
+    return inRoom(st) ? st : null;
+  }
+  if (d < td) { const st = awayStep(s, c); return inRoom(st) && cheb(c.x + st[0], c.y + st[1], s.pos.x, s.pos.y) > d ? st : null; }
+  // in place: once per think it may dance to another SQM at the same distance
+  // [CANARY monster.cpp doFollowCreature / getDanceStep]
+  c.danceMs = (c.danceMs ?? 0) - B.TICK_MS;
+  if (c.danceMs > 0 || s.move) return null;
+  c.danceMs = B.CREATURE_THINK_MS;
+  if (bh.staticAttackChance >= Combat.uniform(s, 1, 100)) return null;
+  const opts = [];
+  for (const [dx, dy] of DIRS.slice(0, 4)) { // getDanceStep tries the 4 straight directions
+    const x = c.x + dx, y = c.y + dy;
+    if (x < left || x > right || !free(s, x, y, c)) continue;
+    if (cheb(x, y, s.pos.x, s.pos.y) !== d) continue; // keeps its distance (and its attack)
+    opts.push([dx, dy, d <= 1 ? B.TARGET_NEARBY_STEP_COST : 1]);
+  }
+  return opts.length ? opts[Math.floor(nextFloat(s) * opts.length)] : null;
+}
+
+// The free neighbour farthest from the character (straight steps win ties).
+function awayStep(s, c) {
+  let best = null, bd = cheb(c.x, c.y, s.pos.x, s.pos.y);
+  for (const [dx, dy] of DIRS) {
+    const x = c.x + dx, y = c.y + dy;
+    if (!free(s, x, y, c)) continue;
+    const d = cheb(x, y, s.pos.x, s.pos.y);
+    if (d > bd) { best = [dx, dy]; bd = d; }
+  }
+  return best;
 }
 
 // Rest regeneration (M1), out of combat; off when only food regenerates (food.js).
@@ -831,9 +889,8 @@ function fight(s, voc) {
   // Player first when both are ready on the same tick.
   if (s.playerAttackMs <= 0 && basicAttack(s, voc, mon)) return kill(s, voc, m);
 
-  // the target and every other creature already next to the character attack
-  if (monsterTurn(s, voc, mon, m)) return;
-  for (const c of s.creatures) if (c.contact && monsterTurn(s, voc, c, creature(c.id))) return;
+  // the target and every creature hunting the character run their attacks (M23.1)
+  creaturesAttack(s, voc);
 }
 
 // Spells (M12) and potions (M3), through the hotkey bar (M15): the bar is read
@@ -916,7 +973,7 @@ function castAttack(s, voc, sp, pick) {
     const m = creature(f.id);
     let dmg = 0, block = 'none';
     for (const part of sp.echo ? [1, sp.echo] : [1]) {
-      const r = Combat.blockHit(s, Math.round(roll * part * crit.mult * tfx.factor), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element });
+      const r = Combat.blockHit(s, Math.round(roll * part * crit.mult * tfx.factor), creatureDefense(f, m), { armor: Spells.blockedByArmor(sp), element: sp.element, who: f });
       dmg += r.dmg;
       if (!r.dmg) block = r.block;
     }
@@ -1000,28 +1057,94 @@ export function hotbarView(state) {
   return { custom: Boolean(s.hotbar?.custom), slots, groups: Spells.groupCooldowns(s), msg: s.hotbar?.msg && s.timeMs - s.hotbar.msg.t < 4000 ? s.hotbar.msg.text : null, choices: Hotbar.choices(s) };
 }
 
-// One creature's attack timer; returns true if the character died.
-function monsterTurn(s, voc, mon, m) {
+// --- Creature attacks (M23.1) [CANARY monster.cpp onThink / doAttacking / canUseSpell]
+// Every creature hunting the character thinks every CREATURE_THINK_MS: attackTicks
+// adds up that time and each attack of its script is checked once per its own
+// interval, then needs range and goes off on chance% (uniform 1..100). Melee:
+// adjacent, never while fleeing, MELEE_MIN_GAP_MS apart; a melee that could not
+// reach is kept and goes off as soon as it can (extraMeleeAttack). When no attack
+// is waiting for its interval, attackTicks starts again from 0.
+// Returns true if the character died.
+function creaturesAttack(s, voc) {
+  const list = [...(s.monster ? [s.monster] : []), ...s.creatures.filter((c) => c.chase)];
+  for (const c of list) {
+    if (s.phase === 'dead') return true;
+    if (creatureThink(s, voc, c)) return true;
+  }
+  return false;
+}
+
+function creatureThink(s, voc, c) {
+  c.thinkMs = (c.thinkMs ?? 0) + B.TICK_MS;
+  if (c.thinkMs < B.CREATURE_THINK_MS) return false;
+  c.thinkMs -= B.CREATURE_THINK_MS;
+  const interval = B.CREATURE_THINK_MS;
+  const m = creature(c.id);
+  const bh = behaviourOf(m);
+  c.attackTicks = (c.attackTicks ?? 0) + interval;
+  const d = cheb(c.x, c.y, s.pos.x, s.pos.y);
+  const fleeing = isFleeing(c, m);
+  let reset = true;
+  for (const at of bh.attacks) {
+    const melee = at.name === 'melee';
+    if (melee && fleeing) continue;
+    if (c.extraMelee) c.lastMelee = s.timeMs;
+    else if (melee && c.lastMelee != null && s.timeMs - c.lastMelee < B.MELEE_MIN_GAP_MS) continue;
+    if (!melee || !c.extraMelee) {
+      if (at.interval > c.attackTicks) { reset = false; continue; }
+      if (c.attackTicks % at.interval >= interval) continue; // already used this round
+    }
+    const reach = melee ? 1 : at.range;
+    if (reach && d > reach) { if (melee) c.extraMelee = true; continue; }
+    if (at.chance < Combat.uniform(s, 1, 100)) continue;
+    if (melee) c.extraMelee = false; // lastMelee is set only while a melee is pending [CANARY canUseSpell]
+    c.facing = facingOf(s.pos.x - c.x, s.pos.y - c.y);
+    if (creatureCast(s, voc, c, m, at, d)) return true;
+  }
+  if (reset) c.attackTicks = 0;
+  return false;
+}
+
+// Does the attack reach the character? Melee and aimed attacks: yes (range was
+// checked); a beam/wave: within its length; a ball around the creature: its radius.
+function reaches(at, d) {
+  if (at.name === 'melee' || at.target || !at.area) return true;
+  return at.area.kind === 'beam' ? d <= at.area.length : d <= at.area.radius;
+}
+
+// One attack on the character [CANARY combat.cpp getCombatDamage: normal_random(min, max)].
+// Melee: defense and armor; physical spells: armor; elemental: mitigation and
+// protections only. Damage x the balance factor (M16), room, mini boss and forge.
+function creatureCast(s, voc, c, m, at, d) {
   const p = s.player;
-  mon.attackMs -= B.TICK_MS;
-  if (mon.attackMs > 0) return false;
-  mon.attackMs += B.ATTACK_INTERVAL_MS;
+  const melee = at.name === 'melee';
+  const el = at.element ?? 'physical';
+  if (!melee && at.range > 1) fx(s, 'shot', 0, undefined, { from: { x: c.x, y: c.y }, to: { ...s.pos }, element: el });
+  if (!reaches(at, d)) return false;
   const tfx = TierFx.onMonsterAttack(s); // Ruse dodges, the avatar takes 15% off (M10.4)
   if (tfx.dodged) {
-    fx(s, 'player', 0, undefined, { block: 'miss', element: 'physical' });
+    fx(s, 'player', 0, undefined, { block: 'miss', element: el });
     log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Ruse).`);
     return false;
   }
-  const [lo, hi] = Combat.monsterMeleeRange(m); // explicit min/max, or skill and attack
-  const k = (mon.lvl ? B.roomHit(mon.lvl) : 1) * (mon.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(mon);
-  const raw = Math.round(tfx.factor * Combat.normal(s, Math.round(lo * k), Math.round(hi * k))); // Combat::getCombatDamage, normal_random
-  // its melee: protections, defense (2 creatures per round), armor, mitigation (M14.2)
-  const { dmg, block } = raw > 0 ? Combat.blockHit(s, raw, playerBlock(s), { defense: true, armor: true, element: 'physical', blocks: Combat.canBlock(s, p, mon.uid ?? 0) }) : { dmg: 0, block: 'miss' };
+  const k = (m.dmgFactor ?? 1) * (c.lvl ? B.roomHit(c.lvl) : 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c);
+  const raw = Math.round(tfx.factor * Combat.normal(s, Math.round(at.min * k), Math.round(at.max * k)));
+  const { dmg, block } = Combat.blockHit(s, raw, playerBlock(s), { defense: melee, armor: melee || el === 'physical', element: el, who: p });
+  if (el === 'manadrain') {
+    const lost = Math.min(Math.floor(p.mana), dmg);
+    p.mana -= lost;
+    fx(s, 'player', lost, undefined, { block: lost ? 'none' : block, element: el });
+    log(s, 'hurt', lost ? `${m.name} drena ${lost} de mana.` : `O ataque de ${m.name} não drena mana.`);
+    return false;
+  }
   p.hp -= dmg;
-  fx(s, 'player', dmg, undefined, { block, element: 'physical' }); // creature melee: physical (M22.5)
-  log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você.`
-    : block === 'defense' ? `Você bloqueia o ataque de ${m.name}.` : block === 'armor' ? `O ataque de ${m.name} bate na sua armadura.` : block === 'immune' ? `O ataque de ${m.name} não causa dano.` : `${m.name} erra o ataque.`);
-  train(s, voc, 'shielding', 1);
+  s.session.damageTaken = (s.session.damageTaken ?? 0) + dmg;
+  if (el === 'lifedrain' && dmg > 0) c.hp = Math.min(c.maxHp, c.hp + dmg); // [CANARY game.cpp combatChangeHealth] the drain heals it
+  fx(s, 'player', dmg, undefined, { block, element: el });
+  const what = melee ? 'ataque' : `ataque de ${ELEMENT_NAMES[el] ?? el}`;
+  log(s, 'hurt', dmg > 0 ? `${m.name} causa ${dmg} de dano em você${melee ? '' : ` (${ELEMENT_NAMES[el] ?? el})`}.`
+    : block === 'defense' ? `Você bloqueia o ${what} de ${m.name}.` : block === 'armor' ? `O ${what} de ${m.name} bate na sua armadura.` : block === 'immune' ? `O ${what} de ${m.name} não causa dano.` : `${m.name} erra o ataque.`);
+  if (melee) train(s, voc, 'shielding', 1);
   if (p.hp <= 0) {
     die(s, voc, m);
     return true;
@@ -1035,16 +1158,18 @@ function monsterTurn(s, voc, mon, m) {
 // [min, max] of the basic attack with what is worn now, and the weapon.
 export function basicAttackRange(s) {
   const p = s.player;
-  const voc = VOCATIONS[p.vocation];
   const w = W.weaponOf(s.equipment?.weapon);
   if (w.type === 'wand') return { w, ...Combat.wandRange(w) };
   const g = Items.gearStats(s);
-  if (w.fist) return { w, ...Combat.fistRange(p.level, (p.skills.fist?.value ?? B.START_SKILL.fist) + (g.skills.fist ?? 0)) };
+  const f = Combat.attackFactor(fightModeOf(s)); // getAttackFactor (M23.1)
+  if (w.fist) return { w, ...Combat.fistRange(p.level, (p.skills.fist?.value ?? B.START_SKILL.fist) + (g.skills.fist ?? 0), f) };
   const k = W.weaponSkill(w);
   const skill = (p.skills[k]?.value ?? B.START_SKILL.sword) + (g.skills[k] ?? 0); // sword/axe/club/distance (M14.4) + the items' (M22.3)
   const raw = { attack: w.attack, elementAttack: w.elementAttack ?? 0 };
-  return { w, ...(w.type === 'distance' ? Combat.distanceRange(p.level, skill, raw) : Combat.meleeRange(p.level, skill, raw)) };
+  return { w, ...(w.type === 'distance' ? Combat.distanceRange(p.level, skill, raw, f) : Combat.meleeRange(p.level, skill, raw, f)) };
 }
+
+export const fightModeOf = (s) => s.player.fightMode ?? B.DEFAULT_FIGHT_MODE;
 
 // One basic attack on `f` (the target, or a creature shot from range).
 // Returns true if it died.
@@ -1073,7 +1198,7 @@ function basicAttack(s, voc, f) {
   let parts; // the numbers shown: one per element, physical first (M22.5)
   if (w.type === 'wand') {
     // elemental: no defense or armor; mitigation and the element resistance (M14.2)
-    ({ dmg, block } = Combat.blockHit(s, Math.max(0, Math.round(raw * tfx.factor)), creatureDefense(f, m), { element: w.element }));
+    ({ dmg, block } = Combat.blockHit(s, Math.max(0, Math.round(raw * tfx.factor)), creatureDefense(f, m), { element: w.element, who: f }));
     // 15.25: a shot gives the item's mana back (user kept it, 2026-12-09)
     const before = p.mana;
     p.mana = Math.min(Items.maxManaOf(s), p.mana + (w.mana ?? 0) * B.WAND_MANA_GENERATION);
@@ -1084,8 +1209,8 @@ function basicAttack(s, voc, f) {
     const total = Math.round(raw * tfx.factor);
     const phys = Math.trunc(total * physicalShare), elem = total - phys;
     const st = creatureDefense(f, m);
-    const r = Combat.blockHit(s, phys, st, { defense: w.type === 'melee', armor: true, element: 'physical', blocks: true });
-    const ed = elem ? Combat.blockHit(s, elem, st, { element: w.element }).dmg : 0;
+    const r = Combat.blockHit(s, phys, st, { defense: w.type === 'melee', armor: true, element: 'physical', who: f });
+    const ed = elem ? Combat.blockHit(s, elem, st, { element: w.element, who: f }).dmg : 0;
     dmg = r.dmg + ed;
     block = dmg ? 'none' : r.block;
     parts = [[r.dmg, 'physical'], [ed, w.element]].filter(([d]) => d > 0);
@@ -1132,35 +1257,38 @@ function playerMaxHit(s) {
   return basicAttackRange(s).max;
 }
 
-// The player's defense numbers (M14.2): defense value [WIKI], armor of the worn
-// items, mitigation [CANARY], item protections [WIKI].
+// The player's defense numbers (M23.1) [CANARY player.cpp]: getDefense with the fight
+// mode (the defense factor drops while it attacked within its attack interval),
+// armor of the worn items (getArmor), mitigation (calculateMitigation), protections.
 function playerBlock(s) {
   const p = s.player;
   const voc = VOCATIONS[p.vocation];
   const w = W.weaponOf(s.equipment?.weapon);
   const g = Items.gearStats(s);
-  const shield = s.equipment?.shield ? ITEMS[s.equipment.shield] : null;
+  const shield = s.equipment?.shield ? { ...ITEMS[s.equipment.shield], spellbook: /spellbook/.test(s.equipment.shield) } : null;
   const skillOf = (k) => (p.skills[k]?.value ?? 0) + (g.skills[k] ?? 0);
   const twoHanded = Boolean(s.equipment?.weapon && ITEMS[s.equipment.weapon]?.twoHanded);
+  const mode = fightModeOf(s);
+  const attacked = s.playerAttackMs > 0; // attacked within its attack interval
   return {
-    defense: Combat.playerDefense(skillOf, w, shield),
-    armor: g.armor,
-    mitigation: Combat.playerMitigation(skillOf('shielding'), voc.mitigation, w, twoHanded, shield),
+    defense: Combat.playerDefense(skillOf, w, shield, Combat.defenseFactor(mode, attacked), mode),
+    armor: g.armor * B.ARMOR_MULTIPLIER,
+    mitigation: Combat.playerMitigation(skillOf('shielding'), voc.mitigation, w, twoHanded, shield, mode),
     protections: g.protections,
     elements: {},
   };
 }
 
-// A creature's defense numbers: mini boss and forge stacks included.
+// A creature's defense numbers: forge stacks (never the mini boss factor, M23.1).
 function creatureDefense(f, m = creature(f.id)) {
-  return Combat.creatureDefense(m, f, f.elite ? B.MINIBOSS_FACTOR : 1, FIENDISH_STACKS);
+  return Combat.creatureDefense(m, f, FIENDISH_STACKS);
 }
 
 // Damage a spell is expected to leave on `f` (to choose the spell).
 function expectedDamage(f, dmg, sp) {
   const st = creatureDefense(f);
-  if (Spells.blockedByArmor(sp) && st.armor > 0) { const [lo, hi] = Combat.armorRange(Math.floor(st.armor)); dmg -= (lo + hi) / 2; }
-  if (B.MITIGABLE.includes(sp.element)) dmg *= 1 - st.mitigation / 100;
+  if (Spells.blockedByArmor(sp) && st.armor > 0) { const [lo, hi] = Combat.armorRange(st.armor); dmg -= (lo + hi) / 2; }
+  if (!B.NOT_MITIGABLE.includes(sp.element)) dmg *= 1 - st.mitigation / 100;
   dmg *= 1 - (st.elements[sp.element] ?? 0) / 100;
   return Math.max(0, dmg);
 }

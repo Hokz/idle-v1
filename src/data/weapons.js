@@ -4,8 +4,8 @@
 // Tibia global 15.25:
 //   src/items/weapons/weapons.cpp  Weapons::getMaxWeaponDamage, WeaponMelee,
 //     WeaponDistance (hit chance), WeaponWand, Weapon::useFist
-//   src/creatures/combat/effective_combat_values.hpp  weapon attack counts 120%
-//   src/creatures/players/player.cpp  getAttackFactor() = 1.0 on the modern model
+//   src/creatures/players/player.cpp  getAttackFactor() by fight mode (M23.1: Canary
+//     main 666a60f6, no 120% weapon compensation there)
 //   data/items/items.xml  attack, range, hit chance, wand damage and mana
 //   config.lua.dist  wandManaGenerationPercent = 100
 //
