@@ -478,3 +478,12 @@ select[name=loot-mode] { max-width: 100%; }
 .tip.pinned { pointer-events: auto; }
 .tip .tip-actions { display: flex; gap: 4px; margin-top: 4px; }
 .tip .tip-actions button { font-size: 11px; padding: 2px 6px; }
+
+/* reset of Hunt Analyser / Loot da sessão (M23.5) */
+.reset-ctl { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; }
+.reset-ctl small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+#app.frame .reset-ctl .win-btn[name=reset-yes], #app.frame .reset-ctl .win-btn[name=reset-no] { width: auto; padding: 0 4px; }
+.sess-head { display: flex; justify-content: flex-end; }
+/* while asking, the title gives its room to the question */
+.win-head:has(.reset-ctl.asking) > .win-btn, .win-head:has(.reset-ctl.asking) > .win-name { display: none; }
+.reset-ctl.asking { margin-left: 0; flex: 1 1 auto; justify-content: space-between; }

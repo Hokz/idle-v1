@@ -142,6 +142,22 @@ function newSession() {
   // ignored: what fell and was left in the corpse by the loot list (M23.3)
 }
 
+// Reset button of the Hunt Analyser and of Loot da sessão (M23.5): only the
+// session counters; XP, gold, bag and the character stay as they are.
+//   'analyser': XP/h, gold/h, damage, kills, deaths, time, items... (the loot list stays)
+//   'loot':     the Loot da sessão list and its "ignorado" counter
+//   'all':      both (the "zerar sessão" of Ferramentas de Dev)
+export const RESET_SCOPES = ['analyser', 'loot', 'all'];
+export function resetSession(state, scope) {
+  if (!RESET_SCOPES.includes(scope)) throw new Error('escopo inválido');
+  const s = structuredClone(state);
+  if (scope === 'all') { s.session = newSession(); return s; }
+  if (scope === 'analyser') s.session = { ...newSession(), loot: s.session.loot ?? [], ignored: s.session.ignored ?? { items: 0, value: 0 } };
+  else { s.session.loot = []; s.session.ignored = { items: 0, value: 0 }; }
+  log(s, 'info', scope === 'analyser' ? 'Hunt Analyser zerado.' : 'Loot da sessão zerado.');
+  return s;
+}
+
 // --- Bag and equipment actions (each returns a new state; problems go to the log)
 
 export function equip(state, itemId, tier = 0) {
@@ -494,12 +510,6 @@ function goHunt(s, huntId) {
 function useLobby(s, e) {
   if (e.kind !== 'portal') return;
   goHunt(s, huntById(e.huntId).id);
-}
-
-export function resetSession(state) {
-  const s = structuredClone(state);
-  s.session = newSession();
-  return s;
 }
 
 // ---------------------------------------------------------------------------

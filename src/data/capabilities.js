@@ -27,7 +27,7 @@ export const CAPABILITIES = {
   'staff.give': CM, // create items, give resources
   'audit.view': CM,
   'dev.balance': DEV, // Ferramentas de Dev: every number of the game (the old Ajustes tab)
-  'dev.speed': DEV, // 5x / 20x, reset the session
+  'dev.speed': DEV, // 5x / 20x (reset of the session is 'play' since M23.5)
   'save.import': IMPORT_SAVE_MIN_TYPE, // see src/data/policy.js
   'dev.state': DEV, // edit the state
   'dev.tools': DEV, // map, catalog and sprite editors; debug panels
@@ -38,6 +38,6 @@ export const CAPABILITY_NAMES = {
   'character.create': 'criar novo personagem', 'character.inspect': 'ver dados de outro personagem', 'gm.teleport': 'teleportar a si mesmo',
   'gm.anyHunt': 'entrar em qualquer hunt sem requisito', 'gm.broadcast': 'mensagem de aviso global', 'gm.moderate': 'silenciar/expulsar',
   'world.rates': 'taxas e eventos do mundo', 'staff.give': 'criar itens e dar recursos', 'audit.view': 'ver o log de auditoria',
-  'dev.balance': 'editor de balanceamento', 'dev.speed': 'velocidade 5x/20x e zerar sessão', 'save.import': 'importar save',
+  'dev.balance': 'editor de balanceamento', 'dev.speed': 'velocidade 5x/20x', 'save.import': 'importar save',
   'dev.state': 'editar estado', 'dev.tools': 'editores e painéis de depuração',
 };
