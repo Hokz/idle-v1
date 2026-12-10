@@ -1,0 +1,50 @@
+// Supplies the character refills by itself (M21.2): which kinds of item, how
+// many at most, and which items of the shop can go on the refill list.
+//
+// state.settings.refillList = [{ id, qty }]: order = priority when the gold
+// does not pay for everything. The engine (refill in engine.js) tops each item
+// up to qty. Runes and ammunition are accepted already, but the shop sells
+// none yet (BACKLOG): their tabs show that nothing is for sale.
+import { SHOP_SELLS } from './shop.js';
+import { ITEMS } from './items.js';
+
+export const REFILL_KINDS = ['potion', 'rune', 'ammo'];
+export const REFILL_KIND_NAMES = { potion: 'Poções', rune: 'Runas', ammo: 'Munição' };
+export const REFILL_MAX = 200; // most of one item the list can ask for
+export const REFILL_ADD_QTY = 50; // quantity of an item added from the list of options (UI)
+export const DEFAULT_REFILL_QTY = 20; // the old 'refill' default
+// A new character: the first potions of the shop up to 20 (bought from level 8,
+// when it can drink them, as the hotkey bar did before M21.2).
+export const defaultRefillList = () => [{ id: 'health_potion', qty: DEFAULT_REFILL_QTY }, { id: 'mana_potion', qty: DEFAULT_REFILL_QTY }];
+
+// May this vocation use the item at all? (Items.potionProblem without the level.)
+export const vocationUses = (vocation, id) => !ITEMS[id]?.vocations || ITEMS[id].vocations.includes(vocation);
+
+// Items of the shop that can go on the refill list of this character, by kind:
+// { potion: [{ id, price }], rune: [], ammo: [] }. Items above the level of the
+// character are listed (the engine buys them once the level is reached).
+export function refillOptions(state) {
+  const out = Object.fromEntries(REFILL_KINDS.map((k) => [k, []]));
+  for (const { id, price } of SHOP_SELLS) {
+    const it = ITEMS[id];
+    if (!it || !REFILL_KINDS.includes(it.kind) || !vocationUses(state.player.vocation, id)) continue;
+    out[it.kind].push({ id, price });
+  }
+  return out;
+}
+
+export const canRefill = (state, id) => Object.values(refillOptions(state)).some((l) => l.some((x) => x.id === id));
+
+// The refill list of an older save (settings.refill = n) or of a new character:
+// each potion on the hotkey bar that the vocation uses, in the order of the
+// slots, with `qty`. qty 0: empty list.
+export function listFromHotbar(state, qty) {
+  if (!(qty > 0)) return [];
+  const ids = [];
+  for (const e of state.hotbar?.slots ?? []) {
+    if (!e || (e.kind !== 'item' && e.kind !== 'potion') || ITEMS[e.id]?.kind !== 'potion') continue;
+    if (!vocationUses(state.player.vocation, e.id) || ids.includes(e.id)) continue;
+    ids.push(e.id);
+  }
+  return ids.map((id) => ({ id, qty: Math.min(REFILL_MAX, Math.round(qty)) }));
+}

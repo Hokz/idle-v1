@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as B from '../src/data/balance.js';
 import { ITEMS } from '../src/data/items.js';
 import { SHOP_SELLS, shopPrice } from '../src/data/shop.js';
-import { createCharacter, selectHunt, step, buy, sell, usePotion, setSetting, view } from '../src/engine/engine.js';
+import { createCharacter, selectHunt, step, buy, sell, usePotion, setSetting, setRefillList, refillSet, view } from '../src/engine/engine.js';
 import { addItem, countOf } from '../src/engine/items.js';
 
 const MIN = 60000;
@@ -64,39 +64,41 @@ test('potions heal their share of the max, respect the cooldown and the level', 
 test('in combat the best allowed potion is drunk below the HP setting', () => {
   let s = rich(char('knight', 15));
   s = buy(buy(s, 'health_potion', 5), 'strong_health_potion', 5);
-  s = setSetting(setSetting(s, 'potionHp', 0.999), 'refill', 0); // creature damage is low after the M16 balance
+  s = setRefillList(setSetting(s, 'potionHp', 0.999), []); // creature damage is low after the M16 balance
   s = step(selectHunt(s, 'cyclops', { ignoreLevel: true }), 60000); // rotworms barely scratch a level 15 knight after the M16 balance
   assert.ok(countOf(s, 'health_potion') < 5, 'used health potions');
   assert.equal(countOf(s, 'strong_health_potion'), 5, 'strong needs level 50');
   assert.ok(s.session.potions > 0);
 });
 
-test('refill tops the best potion back up to N, as far as the gold goes', () => {
-  let s = setSetting(rich(char('sorcerer', 15), 10000), 'refill', 7);
+test('refill tops each item of the list back up to its quantity, as far as the gold goes', () => {
+  const list = (n) => [{ id: 'health_potion', qty: n }, { id: 'mana_potion', qty: n }];
+  let s = setRefillList(rich(char('sorcerer', 15), 10000), list(7));
+  s = refillSet(s, 'health_potion', 7); // any change of the list refills
   assert.equal(countOf(s, 'health_potion'), 7);
   assert.equal(countOf(s, 'mana_potion'), 7);
   assert.equal(s.gold, 10000 - 7 * 50 - 7 * 56);
-  let poor = setSetting(Object.assign(char('knight'), { gold: 120 }), 'refill', 20);
+  let poor = refillSet(setRefillList(Object.assign(char('knight'), { gold: 120 }), []), 'health_potion', 20);
   assert.equal(countOf(poor, 'health_potion'), 2, 'only what the gold pays');
-  poor = setSetting(char('knight'), 'refill', 0);
+  poor = setRefillList(char('knight'), []);
   assert.equal(countOf(poor, 'health_potion'), 0);
-  let some = buy(rich(char('knight'), 10000), 'health_potion', 3);
-  some = setSetting(some, 'refill', 10);
+  let some = buy(rich(setRefillList(char('knight'), [])), 'health_potion', 3);
+  some = refillSet(some, 'health_potion', 10);
   assert.equal(countOf(some, 'health_potion'), 10, 'topped up from 3 to 10');
 });
 
 test('auto-sell turns creature loot into gold; off keeps it in the bag; food is never auto-sold', () => {
-  const on = step(selectHunt(setSetting(char('knight', 20, 3), 'refill', 0), 'rotworms'), 10 * MIN);
+  const on = step(selectHunt(setRefillList(char('knight', 20, 3), []), 'rotworms'), 10 * MIN);
   assert.equal(countOf(on, 'worm_bait'), 0);
-  const off = step(selectHunt(setSetting(setSetting(char('knight', 20, 3), 'refill', 0), 'autoSell', false), 'rotworms'), 10 * MIN);
+  const off = step(selectHunt(setSetting(setRefillList(char('knight', 20, 3), []), 'autoSell', false), 'rotworms'), 10 * MIN);
   assert.ok(countOf(off, 'worm_bait') > 0);
   assert.ok(on.gold > off.gold);
-  const rats = step(selectHunt(setSetting(char('knight', 8, 3), 'refill', 0), 'rats'), 10 * MIN);
+  const rats = step(selectHunt(setRefillList(char('knight', 8, 3), []), 'rats'), 10 * MIN);
   assert.ok(countOf(rats, 'cheese') + rats.food.line.length > 0, 'cheese (food, M17) is kept');
 });
 
 test('death takes 10% of the gold carried and keeps items; lastDeath tells what was lost', () => {
-  let s = setSetting(char('knight', 15, 2), 'refill', 0);
+  let s = setRefillList(char('knight', 15, 2), []);
   s.gold = 1000;
   s.player.xp += 1000; // mid-level, so the XP loss is not clamped to 0
   addItem(s, 'dragon_scale', 2);
@@ -113,6 +115,6 @@ test('death takes 10% of the gold carried and keeps items; lastDeath tells what 
 test('settings are clamped and unknown ones refused', () => {
   const s = char();
   assert.equal(setSetting(s, 'potionHp', 5).settings.potionHp, 0.95);
-  assert.equal(setSetting(s, 'refill', -3).settings.refill, 0);
+  assert.throws(() => setSetting(s, 'refill', 5), 'the single refill number is gone (M21.2)');
   assert.throws(() => setSetting(s, 'hack', 1));
 });

@@ -22,7 +22,7 @@ defineTuningLeaves({
   id: 'politica',
   title: 'Política: o que pode acontecer durante a hunt',
   items: [
-    { key: 'AUTO_REFILL_IN_HUNT', field: { label: 'Reabastecer poções sozinho durante a hunt (1 = sim, 0 = só no lobby)', unit: '', min: 0, max: 1, step: 1 }, get: () => AUTO_REFILL_IN_HUNT, set: (x) => { AUTO_REFILL_IN_HUNT = x; } },
+    { key: 'AUTO_REFILL_IN_HUNT', field: { label: 'Reabastecer sozinho (lista de Ajustes) durante a hunt (1 = sim, 0 = só no lobby)', unit: '', min: 0, max: 1, step: 1 }, get: () => AUTO_REFILL_IN_HUNT, set: (x) => { AUTO_REFILL_IN_HUNT = x; } },
     { key: 'AUTO_SELL_IN_HUNT', field: { label: 'Vender loot sozinho durante a hunt (1 = sim, 0 = só no lobby)', unit: '', min: 0, max: 1, step: 1 }, get: () => AUTO_SELL_IN_HUNT, set: (x) => { AUTO_SELL_IN_HUNT = x; } },
   ],
 });

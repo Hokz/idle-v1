@@ -353,3 +353,18 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
 /* M21.1: Ajustes window, small section titles */
 h4.sec { margin: .6rem 0 .3rem; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid #ffffff1a; padding-bottom: 2px; }
 h4.sec:first-child { margin-top: .1rem; }
+
+/* M21.2: refill list */
+.refill-list { display: grid; gap: 4px; }
+.refill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-size: 12px; }
+.refill-row .name { flex: 1 1 60px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.refill-row .ctrl { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.refill-row .stepper { display: inline-flex; align-items: center; gap: 1px; }
+.refill-row .stepper .num { width: 3.4em; padding: 1px 2px; text-align: right; }
+.refill-row .mini { padding: 0 4px; min-width: 18px; }
+.refill-cost { margin: .35rem 0 0; font-size: 12px; }
+.refill-cost.bad { color: #ff6b6b; }
+h4.sub { margin: .45rem 0 .2rem; font-size: 11px; color: var(--muted); }
+.refill-add { display: grid; gap: 2px; }
+.refill-pick { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 4px; text-align: left; font-size: 12px; padding: 2px 4px; }
+.refill-pick .price { color: #ffd34d; }

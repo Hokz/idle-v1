@@ -126,14 +126,15 @@ test('manual attack needs a creature; potions are drunk from the bag', () => {
   assert.ok(hotbarView(s).slots[1].leftMs > 0);
 });
 
-test('refill buys the potions that are on the bar', () => {
+test('refill no longer follows the bar: it buys the refill list (M21.2)', () => {
   let s = char();
   for (let i = 0; i < HOTBAR_SIZE; i++) s = setHotkey(s, i, null);
   s.gold = 100000;
-  s = setHotkey(s, 0, { kind: 'potion', id: 'mana_potion' });
+  s.settings.refillList = [{ id: 'mana_potion', qty: 15 }];
+  s = setHotkey(s, 0, { kind: 'potion', id: 'health_potion' });
   s = selectHunt(s, 'cyclops', { ignoreLevel: true });
-  assert.equal(countOf(s, 'mana_potion'), s.settings.refill);
-  assert.equal(countOf(s, 'health_potion'), 0);
+  assert.equal(countOf(s, 'mana_potion'), 15);
+  assert.equal(countOf(s, 'health_potion'), 0, 'on the bar but not on the list');
 });
 
 test('old saves get the default bar', () => {

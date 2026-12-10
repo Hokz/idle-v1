@@ -645,7 +645,7 @@ function drawOne(force, vw) {
   else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot])}`;
   else if (tab === 'battle') key = `b${JSON.stringify(vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking]))}`;
   else if (tab === 'spells') key = `m${JSON.stringify(snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
-  else if (tab === 'settings') key = `a${JSON.stringify(state.settings)}`;
+  else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
@@ -1216,7 +1216,9 @@ function drawShop() {
 
 // Ajustes (M21.1): potions, refill and automation, a window of its own.
 function drawSettings() {
-  show(...settingsView({ state, act }));
+  ui.settingsView ??= {};
+  ui.settingsView.redraw = () => drawTab(true);
+  show(...settingsView({ state, act, sprite: spriteCanvas, view: ui.settingsView }));
 }
 
 // ---------------------------------------------------------------------------

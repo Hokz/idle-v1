@@ -23,6 +23,7 @@ import * as Spells from './spells.js';
 import * as W from '../data/weapons.js';
 import * as Combat from './combat.js';
 import { ELEMENT_NAMES, SPELLS } from '../data/spells.js';
+import * as Supplies from '../data/supplies.js';
 import * as Hotbar from './hotbar.js';
 import * as Food from './food.js';
 import * as F from '../data/food.js';
@@ -34,7 +35,7 @@ import * as Lobby from './lobby.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 20;
+export const STATE_VERSION = 21;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -112,6 +113,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
   };
   for (const slot of Object.keys(s.equipment)) if (s.equipment[slot]) s.equipmentUid[slot] = Items.newItemUid(s);
   Hotbar.refreshDefault(s, spendsMana(voc));
+  s.settings.refillList = Supplies.defaultRefillList(); // M21.2
   return s;
 }
 
@@ -268,10 +270,53 @@ export function setSetting(state, key, value) {
     const [lo, hi] = B.SETTING_LIMITS[key];
     const v = Number(value);
     s.settings[key] = Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : B.DEFAULT_SETTINGS[key]));
-    if (key === 'refill') s.settings[key] = Math.round(s.settings[key]);
   }
   if (key === 'autoEquip' && s.settings.autoEquip) autoEquip(s);
-  if (key === 'refill') refill(s);
+  return s;
+}
+
+// --- the refill list (M21.2): what to refill, which item and how many -------
+
+// Adds or changes an item of the list (qty 0 removes it). Throws a readable
+// error for an item that cannot be refilled or a bad quantity.
+export function refillSet(state, id, qty) {
+  if (!Supplies.canRefill(state, id)) throw new Error('Este item não pode ser reabastecido.');
+  const n = Number(qty);
+  if (!Number.isInteger(n) || n < 0 || n > Supplies.REFILL_MAX) throw new Error(`Quantidade inválida: use um número inteiro de 0 a ${Supplies.REFILL_MAX}.`);
+  const s = structuredClone(state);
+  const list = (s.settings.refillList ??= []);
+  const at = list.findIndex((x) => x.id === id);
+  if (n === 0) { if (at >= 0) list.splice(at, 1); }
+  else if (at >= 0) list[at].qty = n;
+  else list.push({ id, qty: n });
+  refill(s);
+  return s;
+}
+
+export function refillRemove(state, id) {
+  const s = structuredClone(state);
+  s.settings.refillList = (s.settings.refillList ?? []).filter((x) => x.id !== id);
+  refill(s);
+  return s;
+}
+
+// Moves an item of the list to position `to` (0 = first priority).
+export function refillMove(state, id, to) {
+  const s = structuredClone(state);
+  const list = (s.settings.refillList ??= []);
+  const from = list.findIndex((x) => x.id === id);
+  if (from < 0) throw new Error('Este item não está na lista.');
+  if (!Number.isInteger(to)) throw new Error('posição inválida');
+  const [x] = list.splice(from, 1);
+  list.splice(Math.max(0, Math.min(list.length, to)), 0, x);
+  refill(s);
+  return s;
+}
+
+// Replaces the whole list (tests and tools; the screen uses the commands above).
+export function setRefillList(state, list) {
+  const s = structuredClone(state);
+  s.settings.refillList = structuredClone(list);
   return s;
 }
 
@@ -287,23 +332,22 @@ export function spendsMana(voc) {
   return voc.usesMana || Spells.spellsOn();
 }
 
-// Tops every potion on the hotkey bar back up to `refill` (M15; before, the best
-// potion of each kind), as far as the gold goes (after each kill, on arrival and
-// on settings change). Only potions the shop sells and the character can drink.
+// Goes down the refill list (M21.2) in order and tops each item up to its
+// quantity, as far as the gold goes (after each kill, on arrival and when the
+// list changes). Skips what the shop no longer sells and what this character
+// cannot use (vocation, or level not reached yet: Items.potionProblem).
 function refill(s) {
-  const n = s.settings.refill;
-  if (!n) return;
+  const list = s.settings.refillList;
+  if (!list?.length) return;
   if (!P.AUTO_REFILL_IN_HUNT && s.huntId) return; // locked to the lobby (src/data/policy.js)
-  const voc = VOCATIONS[s.player.vocation];
-  Hotbar.refreshDefault(s, spendsMana(voc));
-  const ids = [...new Set(s.hotbar.slots.filter((e) => e?.kind === 'item' && ITEMS[e.id]?.kind === 'potion').map((e) => e.id))];
-  for (const id of ids) {
+  for (const { id, qty } of list) {
     const price = shopPrice(id);
-    if (!price || Items.potionProblem(s, id)) continue;
-    if (ITEMS[id].restores === 'mana' && !spendsMana(voc)) continue;
+    if (!price || !ITEMS[id]) continue;
+    if (!Supplies.vocationUses(s.player.vocation, id)) continue;
+    if (ITEMS[id].kind === 'potion' && Items.potionProblem(s, id)) continue;
     const have = Items.countOf(s, id);
-    if (have >= n) continue;
-    const k = Math.min(n - have, Math.floor(s.gold / price));
+    if (have >= qty) continue;
+    const k = Math.min(qty - have, Math.floor(s.gold / price));
     if (k < 1 || !Items.addItem(s, id, k)) continue;
     s.gold -= price * k;
     log(s, 'shop', `Reabastecido: ${k}x ${ITEMS[id].name} por ${price * k} gold.`);
