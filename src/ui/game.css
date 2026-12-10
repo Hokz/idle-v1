@@ -368,3 +368,25 @@ h4.sub { margin: .45rem 0 .2rem; font-size: 11px; color: var(--muted); }
 .refill-add { display: grid; gap: 2px; }
 .refill-pick { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 4px; text-align: left; font-size: 12px; padding: 2px 4px; }
 .refill-pick .price { color: #ffd34d; }
+
+/* M21.3: containers in the style of the Tibia client (CSS frame, no client art) */
+:root { --slot-bg: #262626; --slot-edge-dark: #111; --slot-edge-light: #555; --win-body: #474747; --win-title: #5a5a5a; }
+.cgrid { display: grid; gap: 3px; justify-content: start; margin: 3px 0; }
+.cslot { position: relative; width: 34px; height: 34px; padding: 0; margin: 0; border-radius: 0; background: var(--slot-bg);
+  border: 1px solid; border-color: var(--slot-edge-dark) var(--slot-edge-light) var(--slot-edge-light) var(--slot-edge-dark); }
+button.cslot { cursor: pointer; }
+.cslot.on { border-color: #e8e8e8; }
+.cslot canvas.sprite { position: absolute; left: 0; top: 0; width: 32px; height: 32px; image-rendering: pixelated; }
+.cslot .cnt { position: absolute; right: 1px; bottom: 0; font: 700 9px/1 'Verdana', monospace; color: #fff; pointer-events: none;
+  text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000, 1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000; }
+.cslot .ctier { position: absolute; left: 0; top: 0; padding: 0 1px; font: 700 8px/1.1 monospace; color: #ffd27a; background: #000a; pointer-events: none; }
+.container-head { display: flex; gap: .4rem; align-items: center; font-size: 12px; }
+.container-head .grow { flex: 1; }
+.cactions { display: grid; gap: 3px; margin-top: 4px; font-size: 12px; }
+.cactions .row { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.cactions .row button { padding: 1px 8px; }
+.shop-split { display: grid; gap: 4px; }
+#app.frame .win[data-win="bag"], #app.frame .win[data-win="loot"], #app.frame .win[data-win="shop"] { background: var(--win-body); }
+#app.frame .win[data-win="bag"] .win-head, #app.frame .win[data-win="loot"] .win-head, #app.frame .win[data-win="shop"] .win-head { background: var(--win-title); }
+#app.frame .win[data-win="bag"] .win-body, #app.frame .win[data-win="loot"] .win-body, #app.frame .win[data-win="shop"] .win-body { padding: 2px 2px 2px 3px; scrollbar-width: thin; scrollbar-gutter: stable; }
+.win-icon { flex: none; width: 16px; height: 16px; margin-right: 3px; }

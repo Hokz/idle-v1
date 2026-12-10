@@ -24,6 +24,7 @@ import { createLobbyView } from './lobby-view.js';
 import { el, numberInput, fmt } from './dom.js';
 import { settingsView } from './settings-view.js';
 import { shopView } from './shop-view.js';
+import { containerGrid, containerColumns } from './container-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, windowAllowed, normalizeLayout, defaultLayout, findWindow, isOpen, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars } from '../data/layout.js';
 
@@ -332,7 +333,8 @@ function windowEl(id) {
   const entry = () => { const at = findWindow(ui.layouts[sceneNow()], id); return at && ui.layouts[sceneNow()][at.side][at.col][at.index]; };
   const minBtn = el('button', { type: 'button', class: 'win-btn', title: 'Minimizar', onclick: () => changeLayout((l) => setWindow(l, id, { min: !entry()?.min })) }, '–');
   const closeBtn = el('button', { type: 'button', class: 'win-btn', title: 'Fechar', onclick: () => changeLayout((l) => closeWindow(l, id)) }, '×');
-  const head = el('header', { class: 'win-head', draggable: 'true', title: 'Arraste para mover' }, name, minBtn, closeBtn);
+  const icon = WINDOWS[id].icon ? Object.assign(spriteCanvas(WINDOWS[id].icon, 1), { className: 'sprite win-icon' }) : null;
+  const head = el('header', { class: 'win-head', draggable: 'true', title: 'Arraste para mover' }, icon, name, minBtn, closeBtn);
   const grip = el('div', { class: 'win-grip', title: 'Arraste para mudar a altura' });
   const root = el('section', { class: `win${WINDOWS[id].fit ? ' fit' : ''}`, 'data-win': id }, head, body, grip);
   head.addEventListener('dragstart', (e) => {
@@ -635,6 +637,16 @@ function drawTab(force, vw = snap.view) {
   }
 }
 
+// Columns of a container grid in the body being drawn (M21.3), from its usable width.
+const CONTAINER_TABS = new Set(['bag', 'loot', 'shop', 'forge']);
+function bodyCols() {
+  const b = ui.tabBody;
+  const w = b?.clientWidth ?? 0;
+  if (!w) return 4;
+  const cs = getComputedStyle(b);
+  return containerColumns(w - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0));
+}
+
 function drawOne(force, vw) {
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
@@ -647,8 +659,9 @@ function drawOne(force, vw) {
   else if (tab === 'spells') key = `m${JSON.stringify(snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
   else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
-  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
+  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
+  if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
   if (!force && key === ui.lastKey) return;
   ui.lastKey = key;
 
@@ -998,8 +1011,8 @@ function drawBag(vw) {
   const sel = ui.sel?.from === 'bag' ? ui.sel : null;
   const tierOf = (e) => e.tier ?? 0;
   const isSel = (e) => sel && sel.id === e.id && sel.tier === tierOf(e);
-  const grid = el('div', { class: 'bag' }, state.inventory.map((e) =>
-    slotCell(e.id, { count: e.count, tier: tierOf(e), selected: isSel(e), onclick: () => { ui.sel = { from: 'bag', id: e.id, tier: tierOf(e) }; drawTab(true); } })));
+  const grid = containerGrid(state.inventory, { cols: bodyCols(), sprite: spriteCanvas, capacity: vw.bag.size, isSelected: isSel,
+    onpick: (e) => { ui.sel = isSel(e) ? null : { from: 'bag', id: e.id, tier: tierOf(e) }; drawTab(true); } });
   const entry = state.inventory.find(isSel);
   const id = entry?.id ?? null;
   const tier = entry ? tierOf(entry) : 0;
@@ -1013,12 +1026,11 @@ function drawBag(vw) {
   ] : [];
   const fv = snap.forge;
   show(
-    el('div', { class: 'bag-head' }, spriteCanvas('item.gold_coin', 2), el('b', {}, `${fmt(state.gold)} gold`),
-      el('span', {}, `Mochila ${vw.bag.used}/${vw.bag.size}`)),
+    el('div', { class: 'container-head' }, el('b', {}, `${fmt(state.gold)} gold`), el('span', { class: 'grow' }), el('small', {}, `${vw.bag.used}/${vw.bag.size}`)),
+    grid,
+    it ? details(id, buttons, { tier }) : null,
     el('p', { class: `forge-line${fv.dustFull ? ' full' : ''}` },
-      `${FORGE_NAMES.dust} ${fv.dust}/${fv.dustLimit} · ${FORGE_NAMES.sliver} ${fv.slivers} · ${FORGE_NAMES.core} ${fv.cores}`),
-    state.inventory.length ? grid : el('p', { class: 'note' }, 'A mochila está vazia. O loot aparece aqui.'),
-    it ? details(id, buttons, { tier }) : el('p', { class: 'note' }, 'Gold, platinum, gemas e recursos da forja não ocupam espaço.'));
+      `${FORGE_NAMES.dust} ${fv.dust}/${fv.dustLimit} · ${FORGE_NAMES.sliver} ${fv.slivers} · ${FORGE_NAMES.core} ${fv.cores}`));
 }
 
 // ---------------------------------------------------------------------------
@@ -1077,8 +1089,7 @@ const stillThere = (keep, x) => (x && pickList(keep).some((e) => same(x, e)) ? x
 function pickGrid(keep, picked, onpick) {
   const list = pickList(keep);
   if (!list.length) return el('p', { class: 'note' }, 'Nenhum item da mochila serve aqui.');
-  return el('div', { class: 'bag' }, list.map((e) =>
-    slotCell(e.id, { count: e.count, tier: e.tier ?? 0, selected: same(picked, e), onclick: () => { onpick(ref(e)); drawTab(true); } })));
+  return containerGrid(list, { cols: bodyCols(), sprite: spriteCanvas, isSelected: (e) => same(picked, e), onpick: (e) => { onpick(ref(e)); drawTab(true); } });
 }
 
 function checkbox(label, checked, onchange, disabled = false) {
@@ -1211,7 +1222,8 @@ function forgeConvert(fv) {
 }
 
 function drawShop() {
-  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true) }));
+  ui.shopView ??= {};
+  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true), cols: bodyCols(), view: ui.shopView }));
 }
 
 // Ajustes (M21.1): potions, refill and automation, a window of its own.
@@ -1444,10 +1456,9 @@ function drawConsole() {
 
 function drawLoot(vw) {
   const list = state.session.loot ?? [];
-  show(el('div', { class: 'loot-total' }, spriteCanvas('item.gold_coin', 1), el('b', {}, `${fmt(vw.session.gold)} gold`), el('small', {}, ' na sessão')),
-    list.length ? el('ul', { class: 'loot-list' }, list.map((e) => el('li', {},
-      spriteCanvas(ITEMS[e.id].assetKey, 2), el('span', { class: 'n' }, `${fmt(e.count)}x`), el('span', { class: 'name' }, ITEMS[e.id].name), el('small', {}, `${fmt(e.value)} gp`))))
-      : el('p', { class: 'note' }, 'Nada saqueado nesta sessão ainda.'));
+  show(el('div', { class: 'container-head' }, el('b', {}, `${fmt(vw.session.gold)} gold`), el('small', {}, 'na sessão')),
+    containerGrid(list, { cols: bodyCols(), sprite: spriteCanvas, fillRow: true, title: (e) => `${fmt(e.count)}x ${ITEMS[e.id].name} · ${fmt(e.value)} gold no total` }),
+    list.length ? null : el('p', { class: 'note' }, 'Nada saqueado nesta sessão ainda.'));
 }
 
 function drawBattle(vw) {
