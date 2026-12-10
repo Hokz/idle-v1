@@ -35,7 +35,7 @@ import { hotkeyEditorView } from './hotkey-editor.js';
 import { bestiaryWindowView } from './bestiary-view.js';
 import { installHotkeyDrag } from './hotkey-drag.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
-import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen } from '../data/layout.js';
+import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen, middleBox } from '../data/layout.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
 
@@ -258,7 +258,7 @@ function arrange() {
     ui.fullBtn.hidden = !document.fullscreenEnabled;
     ui.menuBtn ??= el('button', { type: 'button', class: 'menu-btn', 'aria-haspopup': 'true', onclick: (e) => { e.stopPropagation(); toggleMenu(); } }, 'Janelas ▾');
     ui.menuList ??= el('div', { class: 'menu-list hidden', role: 'menu' });
-    ui.optionsBtn ??= el('button', { type: 'button', class: 'options-btn', onclick: () => changeLayout((l) => toggleWindow(l, 'game')) }, 'Opções');
+    ui.optionsBtn ??= el('button', { type: 'button', class: 'options-btn', onclick: () => changeLayout((l) => toggleWindow(l, 'game', middleBox(l, innerWidth, innerHeight))) }, 'Opções');
     const topbar = el('div', { class: 'topbar' }, ui.sceneName, el('div', { class: 'menu' }, ui.menuBtn, ui.menuList), el('span', { class: 'grow' }), ui.toLobby, ui.fullBtn, ui.optionsBtn);
     const box = el('div', { class: 'viewport' }, ui.world, ui.lobby, ui.death);
     const area = el('div', { class: 'viewport-area' }, box);
@@ -313,7 +313,7 @@ function drawMenu() {
   const dustFull = snap.forge.dustFull;
   ui.menuList.replaceChildren(...WINDOW_IDS.filter((id) => id !== 'game' && WINDOWS[id].menu !== false && tabAllowed(id)).map((id) =>
     el('button', { type: 'button', role: 'menuitemcheckbox', 'aria-checked': String(isOpen(lay, id)), class: `${isOpen(lay, id) ? 'on' : ''}${id === 'forge' && dustFull ? ' alert' : ''}`,
-      onclick: () => { changeLayout((l) => toggleWindow(l, id)); drawMenu(); } },
+      onclick: () => { changeLayout((l) => toggleWindow(l, id, middleBox(l, innerWidth, innerHeight))); drawMenu(); } },
     el('span', { class: 'check' }, isOpen(lay, id) ? '✓' : ''), WINDOWS[id].name)),
   ...WINDOW_IDS.filter((id) => WINDOWS[id].reserved && (WINDOWS[id].scenes ?? [sceneNow()]).includes(sceneNow())).map((id) =>
     el('button', { type: 'button', disabled: true, title: 'Chega com o jogo online' }, el('span', { class: 'check' }, ''), `${WINDOWS[id].name} (online)`)));
@@ -552,7 +552,7 @@ function layoutOptions() {
     [0, 1, 2].map((n) => el('button', { type: 'button', class: lay[s].length === n ? 'on' : '', onclick: () => changeLayout((l) => setBars(l, s, n)) }, String(n))));
   return [
     el('h3', {}, `Janelas (${SCENE_NAMES[sc]})`),
-    el('p', { class: 'note' }, 'Cada cena guarda a sua arrumação. Arraste uma janela pelo título para mudar a ordem ou a barra, ou solte fora das barras para deixá-la flutuando sobre o jogo (o canto de baixo muda o tamanho). Loja, Forja, Magias e Hunts abrem no meio da tela (Esc fecha). Ctrl+H esconde e mostra todas as barras e janelas.'),
+    el('p', { class: 'note' }, 'Cada cena guarda a sua arrumação. Uma janela aberta pelo menu aparece no meio da tela e, depois de fechada, volta a abrir onde você a deixou. Arraste uma janela pelo título para mudar a ordem ou a barra, ou solte fora das barras para deixá-la flutuando sobre o jogo (o canto de baixo muda o tamanho). Loja, Forja, Magias e Hunts abrem no meio da tela (Esc fecha). Ctrl+H esconde e mostra todas as barras e janelas.'),
     bars('left', 'Barras à esquerda'),
     bars('right', 'Barras à direita'),
     el('button', { type: 'button', onclick: () => changeLayout(() => defaultLayout(sc)) }, `Restaurar layout padrão (${SCENE_NAMES[sc]})`),
@@ -609,7 +609,7 @@ function drawLobby(vw) {
 function openStation(id) {
   if (!tabAllowed(id)) return;
   if (desktop.matches) {
-    if (!isOpen(ui.layouts.lobby, id)) changeLayout((l) => openWindow(l, id));
+    if (!isOpen(ui.layouts.lobby, id)) changeLayout((l) => openWindow(l, id, middleBox(l, innerWidth, innerHeight)));
     ui.wins[id]?.root.scrollIntoView({ block: 'nearest' });
     ui.wins[id]?.root.classList.add('flash');
     setTimeout(() => ui.wins[id]?.root.classList.remove('flash'), 700);

@@ -12,6 +12,9 @@
 // Forja, Magias, Hunts, Loja) open as one panel in the middle, `center` = its
 // id or null (one at a time). So every window has a dock: 'left' | 'right'
 // (bar `col`, position `index`), 'floating' (x, y, w, h) or 'center'.
+// C4: a window opened from the menu floats in the middle of the screen the
+// first time; `places` keeps where each closed window was (floating box or bar
+// side/col) so it opens there again: { id: { x, y, w, h } | { side, col, h } }.
 
 export const BAR_WIDTH = 176;
 export const MAX_BARS = 2;
@@ -74,8 +77,8 @@ const win = (id, h = null, min = false) => ({ id, h, min });
 // opens in the middle since M22.6). Hunt: Personagem + Skills | Loot da sessão
 // + Battle List + Hunt Analyser. Nothing floats, no panel in the middle.
 export const DEFAULT_LAYOUT = {
-  lobby: { left: [[win('character'), win('equip')]], right: [[win('bag')]], floating: [], center: null },
-  hunt: { left: [[win('character'), win('skills')]], right: [[win('loot'), win('battle'), win('analyser')]], floating: [], center: null },
+  lobby: { left: [[win('character'), win('equip')]], right: [[win('bag')]], floating: [], center: null, places: {} },
+  hunt: { left: [[win('character'), win('skills')]], right: [[win('loot'), win('battle'), win('analyser')]], floating: [], center: null, places: {} },
 };
 
 export const defaultLayout = (scene) => structuredClone(DEFAULT_LAYOUT[scene]);
@@ -121,6 +124,14 @@ export function normalizeScene(layout, scene) {
     return [floatEntry(w.id, w)];
   });
   out.center = typeof layout.center === 'string' && ok(layout.center) && isCenter(layout.center) ? layout.center : null;
+  if (out.center) seen.add(out.center);
+  out.places = {};
+  for (const [id, p] of Object.entries(layout.places && typeof layout.places === 'object' ? layout.places : {})) {
+    if (!ok(id) || !p || typeof p !== 'object') continue;
+    if ('x' in p) { const { x, y, w, h } = floatEntry(id, p); out.places[id] = { x, y, w, h }; } else if ((p.side === 'left' || p.side === 'right') && !isCenter(id)) {
+      out.places[id] = { side: p.side, col: clampNum(p.col, 0, MAX_BARS - 1, 0), h: Number.isFinite(p.h) ? clampNum(p.h, MIN_HEIGHT, MAX_HEIGHT, null) : null };
+    }
+  }
   return out;
 }
 
@@ -170,28 +181,52 @@ function detach(l, id) {
   if (at.side === 'floating') return l.floating.splice(at.index, 1)[0];
   return l[at.side][at.col].splice(at.index, 1)[0];
 }
-const withShape = (layout) => { const l = structuredClone(layout); l.floating ??= []; l.center ??= null; return l; };
+const withShape = (layout) => { const l = structuredClone(layout); l.floating ??= []; l.center ??= null; l.places ??= {}; return l; };
 
 export const isOpen = (layout, id) => Boolean(findWindow(layout, id));
 
 // The helpers below return a new layout and never change the one given.
 
+// Closing remembers where the window was (C4); the middle panel is not kept,
+// a big window opens there anyway.
 export function closeWindow(layout, id) {
   const l = withShape(layout);
-  detach(l, id);
+  const at = findWindow(l, id);
+  const old = detach(l, id);
+  if (at?.side === 'floating') l.places[id] = { x: old.x, y: old.y, w: old.w, h: old.h };
+  else if (at?.side === 'left' || at?.side === 'right') l.places[id] = { side: at.side, col: at.col, h: old.h };
+  else if (at) delete l.places[id];
   return l;
 }
 
-// Opens a window at the end of the last right bar (one is added if the right
-// side has none); a big window (mode 'center') opens as the panel in the middle,
-// in place of the one there; an open window is left where it is.
-export function openWindow(layout, id, side = 'right') {
+// Opens a window where it was when closed (C4). The first time: a big window
+// (mode 'center') opens as the panel in the middle, in place of the one there;
+// another window floats at `box` (the interface gives the middle of the
+// screen), or without a box goes to the end of the last right bar (one is added
+// if the right side has none). An open window is left where it is.
+export function openWindow(layout, id, box = null) {
   if (isOpen(layout, id)) return layout;
   const l = withShape(layout);
+  const place = l.places[id];
+  delete l.places[id];
+  if (place && 'x' in place) { l.floating.push(floatEntry(id, place)); return l; }
+  if (place?.side && !isCenter(id)) {
+    if (!l[place.side].length) l[place.side].push([]);
+    l[place.side][Math.min(place.col, l[place.side].length - 1)].push(win(id, place.h));
+    return l;
+  }
   if (isCenter(id)) { l.center = id; return l; }
-  if (!l[side].length) l[side].push([]);
-  l[side][l[side].length - 1].push(win(id));
+  if (box) { l.floating.push(floatEntry(id, { ...FLOAT_DEFAULT, ...box })); return l; }
+  if (!l.right.length) l.right.push([]);
+  l.right[l.right.length - 1].push(win(id));
   return l;
+}
+
+// The box of a window opened in the middle of a screen of sw x sh px; each
+// window already floating moves the next one 24 px, so they do not hide each other.
+export function middleBox(layout, sw, sh) {
+  const k = 24 * (layout.floating?.length ?? 0);
+  return clampToScreen({ ...FLOAT_DEFAULT, x: (sw - FLOAT_DEFAULT.w) / 2 + k, y: (sh - FLOAT_DEFAULT.h) / 2 + k }, sw, sh);
 }
 
 // Lets a window float at box { x, y, w, h } (from a bar or the middle).
@@ -211,7 +246,7 @@ export function centerWindow(layout, id) {
   return l;
 }
 
-export const toggleWindow = (layout, id) => (isOpen(layout, id) ? closeWindow(layout, id) : openWindow(layout, id));
+export const toggleWindow = (layout, id, box) => (isOpen(layout, id) ? closeWindow(layout, id) : openWindow(layout, id, box));
 
 // Moves a window to bar `col` of `side`, before position `index` (end if
 // omitted). A bar that does not exist yet is added (up to 2 per side).
