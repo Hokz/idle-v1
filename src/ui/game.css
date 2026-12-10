@@ -445,6 +445,39 @@ button.cslot { cursor: pointer; }
   #app.frame .win.center .hunt .icons { justify-content: flex-end; }
   #app.frame .win.center .shop-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
   #app.frame .win.center .subtabs { gap: 4px; }
+  /* D3: Cyclopedia [OTCLIENT modules/game_cyclopedia] MainWindow 700x560, tab bar 668x36 */
+  #app.frame .win.center[data-win="cyclopedia"] { width: 700px; height: 560px; }
+  #app.frame .win[data-win="cyclopedia"] .win-body { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .cy-tabs { display: flex; gap: 2px; align-items: flex-end; flex: none; border-bottom: 1px solid #ffffff22; box-sizing: border-box; }
+  .cy-tab { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0; flex: none; overflow: hidden; white-space: nowrap; border-radius: 4px 4px 0 0; }
+  .cy-tab.on { justify-content: flex-start; padding: 0 6px; background: #5a4f2a; border-color: #ffcf6b88; } /* same as button.on */
+  .cy-tab canvas, .cy-tab img { image-rendering: pixelated; flex: none; }
+  .cy-pane { flex: 1; min-height: 0; overflow: auto; }
+  .cy-pane[data-cy="magic"] { overflow: hidden; }
+  /* Arquivo Mágico, laid out like the client's Magical Archive: filters | list | detail */
+  .ma { display: grid; grid-template-columns: 150px auto 1fr; gap: 8px; height: 100%; font-size: 12px; }
+  .ma fieldset { margin: 0; border: 1px solid #ffffff22; border-radius: 3px; padding: 2px 6px 4px; min-width: 0; }
+  .ma legend { margin: 0 auto; padding: 0 4px; font-size: 11px; color: var(--muted); }
+  .ma-filters { display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+  .ma-filters fieldset { display: flex; flex-direction: column; gap: 1px; }
+  .ma-radio { display: flex; gap: 4px; align-items: flex-start; line-height: 1.25; }
+  .ma-filters input[type="search"], .ma select { width: 100%; font-size: 12px; box-sizing: border-box; }
+  .ma-middle { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+  .ma-count { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; padding: 0 2px; }
+  .ma-list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; border: 1px solid #ffffff1a; }
+  .ma-list li { display: grid; grid-template-columns: 32px 1fr; gap: 6px; align-items: center; padding: 2px 4px; cursor: pointer; border: 1px solid transparent; }
+  .ma-list li.on { background: #ffffff1a; border-color: #ffffffaa; }
+  .ma-list li small { display: block; color: var(--muted); }
+  .ma-detail { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .ma-detail header { display: flex; gap: 8px; align-items: center; border: 1px solid #ffffff22; border-radius: 3px; padding: 4px 6px; }
+  .ma-detail .words { display: block; color: #ff9b3d; } /* the spell words in orange, as in the client */
+  .ma-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 6px; text-align: center; }
+  .ma-stats-grid small { display: block; color: var(--muted); }
+  .ma-desc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .ma-desc-body { overflow: auto; flex: 1; }
+  .ma-desc-body p { margin: 0 0 4px; }
+  .ma-detail footer { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ma-detail footer .ma-close { margin-left: auto; }
   .spells-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .spells-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 2px 6px; border-bottom: 1px solid #ffffff22; position: sticky; top: -8px; background: var(--panel); }
   .spells-table td { padding: 2px 6px; border-bottom: 1px solid #ffffff0d; vertical-align: middle; }

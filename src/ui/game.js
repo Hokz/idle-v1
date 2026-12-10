@@ -34,6 +34,7 @@ import { installTooltips } from './tooltip.js';
 import { resetControl } from './reset-control.js';
 import { hotkeyEditorView } from './hotkey-editor.js';
 import { bestiaryWindowView } from './bestiary-view.js';
+import { cyclopediaView, magicArchiveView } from './cyclopedia-view.js';
 import { installHotkeyDrag } from './hotkey-drag.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen, middleBox } from '../data/layout.js';
@@ -146,7 +147,7 @@ function showCreate() {
 // ---------------------------------------------------------------------------
 // Game screen
 
-const ui = {};
+const ui = { cyclo: { tab: 'bestiary' } }; // cyclo: open tab of the Cyclopedia (D3)
 // Phone: one tab open at a time, chosen in the tab grid (the phone layout of
 // before M20.1). Desktop: windows in the side bars (M20.3), see below.
 const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'hotkeys', 'bestiary', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
@@ -612,6 +613,10 @@ function drawLobby(vw) {
 // Opens the window of a station (desktop) or its tab (phone).
 function openStation(id) {
   if (!tabAllowed(id)) return;
+  if (desktop.matches && (id === 'spells' || id === 'bestiary')) { // D3: these are tabs of the Cyclopedia on the desktop
+    ui.cyclo.tab = id === 'spells' ? 'magic' : id;
+    id = 'cyclopedia';
+  }
   if (desktop.matches) {
     if (!isOpen(ui.layouts.lobby, id)) changeLayout((l) => openWindow(l, id, middleBox(l, innerWidth, innerHeight)));
     ui.wins[id]?.root.scrollIntoView({ block: 'nearest' });
@@ -802,6 +807,7 @@ function drawOne(force, vw) {
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
   else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
   else if (tab === 'bestiary') key = `y${JSON.stringify([state.bestiary, ui.bestiaryView])}`;
+  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
@@ -829,12 +835,12 @@ function drawOne(force, vw) {
   } else if (tab === 'battle') {
     drawBattle(vw);
   } else if (tab === 'skills') {
-    const bonus = vw.lowLevelBonus ? el('p', { class: 'note low-level', name: 'low-level-bonus' }, `Bônus de level baixo: +${Math.round(vw.lowLevelBonus * 100)}% de experiência (até o level 50)`) : null; // M24.1
-    ui.tabBody.replaceChildren(bonus ?? '', el('div', { class: 'skills' }, vw.skills.map((sk) =>
-      el('div', { class: 'skill' },
-        el('b', {}, SKILL_NAMES[sk.id]), el('b', {}, String(sk.value)),
-        el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(sk.progress)}` })),
-        el('small', {}, `${pct(sk.progress)} para o próximo (${fmt(sk.tries)} / ${fmt(sk.need)}${sk.id === 'magic' ? ' de mana gasta' : ''})`)))));
+    ui.tabBody.replaceChildren(...skillsNodes(vw));
+  } else if (tab === 'cyclopedia') {
+    show(...cyclopediaView({ view: ui.cyclo, icon: cyclopediaIcon, redraw: () => drawTab(true), pane: (id) => (
+      id === 'bestiary' ? bestiaryWindowView({ data: snap.bestiary, sprite: spriteCanvas, itemName, view: (ui.bestiaryView ??= {}), redraw: () => drawTab(true) })
+        : id === 'character' ? skillsNodes(vw)
+          : magicArchiveView({ view: (ui.magicView ??= {}), me: { vocation: state.player.vocation, level: state.player.level }, mine: snap.spells, slots: state.hotbar?.slots ?? [], keys: HOTBAR_KEYS, icon: spellIconUrl, act, openHotkeys: () => changeLayout((l) => openWindow(l, 'hotkeys')), close: () => changeLayout((l) => closeWindow(l, 'cyclopedia')), redraw: () => drawTab(true) })) }));
   } else if (tab === 'spells') {
     drawSpells();
   } else if (tab === 'forge') {
@@ -858,6 +864,23 @@ function drawOne(force, vw) {
     ui.tabBody.replaceChildren(el('ul', { class: 'log' }, [...state.log].reverse().map((l) =>
       el('li', { class: l.kind }, el('span', { class: 't' }, clock(l.t)), l.text))));
   }
+}
+
+// Skills with their progress (window Skills and the Cyclopedia tab Personagem).
+function skillsNodes(vw) {
+  const bonus = vw.lowLevelBonus ? el('p', { class: 'note low-level', name: 'low-level-bonus' }, `Bônus de level baixo: +${Math.round(vw.lowLevelBonus * 100)}% de experiência (até o level 50)`) : null; // M24.1
+  return [bonus ?? '', el('div', { class: 'skills' }, vw.skills.map((sk) =>
+    el('div', { class: 'skill' },
+      el('b', {}, SKILL_NAMES[sk.id]), el('b', {}, String(sk.value)),
+      el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(sk.progress)}` })),
+      el('small', {}, `${pct(sk.progress)} para o próximo (${fmt(sk.tries)} / ${fmt(sk.need)}${sk.id === 'magic' ? ' de mana gasta' : ''})`))))];
+}
+
+// Icon of a Cyclopedia tab button (D3): the game's own art.
+function cyclopediaIcon(id) {
+  if (id === 'magic') return el('img', { src: spellIconUrl('fire_wave'), alt: '', width: 24, height: 24 });
+  const key = id === 'bestiary' ? 'creature.rat' : VOCATIONS[state.player.vocation]?.assetKey;
+  return Object.assign(spriteCanvas(key, 1.5), { className: 'sprite' });
 }
 
 // ---------------------------------------------------------------------------
