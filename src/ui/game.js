@@ -31,6 +31,8 @@ import { zeroHitEffect, xpSpread, floatFor } from './fx.js';
 import { sellAllView } from './sell-all-view.js';
 import { installTooltips } from './tooltip.js';
 import { resetControl } from './reset-control.js';
+import { hotkeyEditorView } from './hotkey-editor.js';
+import { installHotkeyDrag } from './hotkey-drag.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen } from '../data/layout.js';
 
@@ -143,8 +145,8 @@ function showCreate() {
 const ui = {};
 // Phone: one tab open at a time, chosen in the tab grid (the phone layout of
 // before M20.1). Desktop: windows in the side bars (M20.3), see below.
-const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', sellall: 'Vender tudo', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
+const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'hotkeys', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', sellall: 'Vender tudo', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', hotkeys: 'Hotkeys', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
 // A tab or window that edits game data needs its capability; without it, it is not shown (M20.2).
 const tabAllowed = (t) => windowAllowed(t, sceneNow(), can, desktop.matches);
 let mobileTab = 'hunts';
@@ -180,7 +182,6 @@ function showGame() {
   ui.hotbar = el('div', { class: 'hotbar' });
   ui.cdBar = el('div', { class: 'cd-bar', title: 'Cooldown dos grupos de magia' }); // M21.5
   ui.hotbarMsg = el('div', { class: 'hotbar-msg' });
-  ui.hotbarEdit = el('div', { class: 'hotbar-edit hidden' });
   ui.hotbarKey = '';
   // the map shows only during a hunt; the lobby is its own scene (M19, M20.5)
   ui.world = el('div', { class: 'world' }, ui.map.canvas);
@@ -193,7 +194,7 @@ function showGame() {
   // "Voltar ao lobby" exists once: top bar on desktop, status row on the phone
   ui.toLobby = el('button', { type: 'button', class: 'to-lobby hidden', onclick: () => act('leaveHunt') }, 'Voltar ao lobby');
   const arena = el('section', { class: 'panel arena' }, el('div', { class: 'status-row' }, ui.status, ui.toLobby), ui.noticeEl, ui.world, ui.lobby, ui.death,
-    ui.cdBar, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    ui.cdBar, ui.hotbar, ui.hotbarMsg);
 
   ui.session = el('div', { class: 'session' });
   ui.sessionReset ??= resetControl({ scope: 'analyser', act }); // phone: the Analyser is this panel (M23.5)
@@ -260,7 +261,7 @@ function arrange() {
     const box = el('div', { class: 'viewport' }, ui.world, ui.lobby, ui.death);
     const area = el('div', { class: 'viewport-area' }, box);
     const scene = el('section', { class: 'scene' }, topbar, area);
-    const shortcuts = el('section', { class: 'shortcuts' }, ui.cdBar, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    const shortcuts = el('section', { class: 'shortcuts' }, ui.cdBar, ui.hotbar, ui.hotbarMsg);
     ui.consoleTabs ??= el('div', { class: 'console-tabs', role: 'tablist' });
     ui.consoleLines ??= el('ul', { class: 'log console-lines' });
     ui.consoleKey = '';
@@ -282,7 +283,7 @@ function arrange() {
     ui.tabsRow.replaceChildren(...ui.tabBtns);
     side.replaceChildren(ui.tabsRow, ui.mobileBody);
     statusRow.replaceChildren(ui.status, ui.toLobby);
-    arena.replaceChildren(statusRow, ui.noticeEl, ui.world, ui.lobby, ui.death, ui.cdBar, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    arena.replaceChildren(statusRow, ui.noticeEl, ui.world, ui.lobby, ui.death, ui.cdBar, ui.hotbar, ui.hotbarMsg);
     sess.replaceChildren(el('div', { class: 'sess-head' }, ui.sessionReset), ui.session);
     top.remove();
     app.className = 'playing';
@@ -760,6 +761,7 @@ function drawOne(force, vw) {
   else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
+  else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
@@ -802,6 +804,8 @@ function drawOne(force, vw) {
     drawBag(vw);
   } else if (tab === 'shop') {
     drawShop(vw);
+  } else if (tab === 'hotkeys') {
+    drawHotkeys();
   } else if (tab === 'sellall') {
     drawSellAll(() => changeLayout((l) => openWindow(l, 'shop')));
   } else if (tab === 'settings') {
@@ -823,7 +827,7 @@ function drawSpells() {
     const status = !x.on ? 'desligada em Ferramentas de Dev' : x.problem ? x.problem : x.waitMs > 0 ? `pronta em ${Math.ceil(x.waitMs / 1000)} s` : 'pronta';
     const groups = [GROUP_NAMES[x.group], x.secondary ? GROUP_NAMES[x.secondary] : null].filter(Boolean).join(' + ');
     const onBar = state.hotbar?.slots.findIndex((e) => e?.kind === 'spell' && e.id === x.id) ?? -1;
-    return el('div', { class: `spell${x.problem || !x.on ? ' locked' : ''}` },
+    return el('div', { class: `spell${x.problem || !x.on ? ' locked' : ''}`, 'data-spell': x.id },
       el('img', { class: 'spell-icon', src: spellIconUrl(x.id), alt: '', width: 32, height: 32 }),
       el('b', {}, x.name, onBar >= 0 ? el('span', { class: 'onbar' }, ` ${HOTBAR_KEYS[onBar]}`) : null), el('small', { class: 'words' }, x.words),
       el('small', {}, `level ${x.level} · ${x.mana} mana · ${x.group === 'healing' ? 'cura' : 'dano'} ${fmt(x.min)}–${fmt(x.max)} (${ELEMENT_NAMES[x.element]}) · ${x.cooldownMs / 1000} s · ${groups}`),
@@ -845,9 +849,9 @@ function spellsTable(list) {
       const onBar = slots.findIndex((e) => e?.kind === 'spell' && e.id === x.id);
       const free = slots.findIndex((e) => !e);
       const toggle = onBar >= 0
-        ? el('button', { type: 'button', class: 'on', title: 'Tirar da barra de atalhos', onclick: () => act('setHotkey', { i: onBar, entry: null }) }, `${HOTBAR_KEYS[onBar]} ✓`)
-        : el('button', { type: 'button', disabled: free < 0 || Boolean(x.problem), title: free < 0 ? 'A barra está cheia' : x.problem ?? 'Pôr no primeiro atalho livre', onclick: () => act('setHotkey', { i: free, entry: { kind: 'spell', id: x.id } }) }, 'Ligar');
-      return el('tr', { class: x.problem || !x.on ? 'locked' : '' },
+        ? el('button', { type: 'button', class: 'on', title: 'Tirar da barra de atalhos', onclick: () => act('hotkeyClear', { slot: onBar }) }, `${HOTBAR_KEYS[onBar]} ✓`)
+        : el('button', { type: 'button', disabled: free < 0 || Boolean(x.problem), title: free < 0 ? 'A barra está cheia' : x.problem ?? 'Pôr no primeiro atalho livre', onclick: () => act('hotkeySet', { slot: free, ref: { kind: 'spell', id: x.id } }) }, 'Ligar');
+      return el('tr', { class: x.problem || !x.on ? 'locked' : '', 'data-spell': x.id, title: 'Arraste para um atalho da barra' },
         el('td', {}, el('img', { class: 'spell-icon', src: spellIconUrl(x.id), alt: '', width: 32, height: 32 })),
         el('td', {}, el('b', {}, x.name)), el('td', { class: 'words' }, x.words), el('td', {}, String(x.level)), el('td', {}, String(x.mana)),
         el('td', {}, `${x.cooldownMs / 1000} s`), el('td', {}, groups),
@@ -945,17 +949,14 @@ function drawCooldownBar(groups) {
 function drawHotbar() {
   const hv = snap.hotbar;
   drawCooldownBar(hv.groups ?? []);
-  const editing = ui.hotbarSel !== undefined && ui.hotbarSel !== null;
-  const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), ui.hotbarSel, hv.custom]);
+  const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), hv.custom]);
   if (key !== ui.hotbarKey) {
     ui.hotbarKey = key;
+    // M23.6: drag and drop (src/ui/hotkey-drag.js) edits the bar; click uses; right click = menu
     ui.hotbarSlots = hv.slots.map((x) => {
-      const b = el('button', { type: 'button', class: `hk${x.empty ? ' empty' : ''}${x.auto ? ' auto' : ''}${ui.hotbarSel === x.i ? ' sel' : ''}`, draggable: editing ? 'true' : 'false' });
-      b.onclick = () => { if (editing) { ui.hotbarSel = x.i; drawHotbar(); } else act('useHotkey', { i: x.i }); };
-      b.oncontextmenu = (e) => { e.preventDefault(); ui.hotbarSel = x.i; drawHotbar(); };
-      b.ondragstart = (e) => e.dataTransfer.setData('text/plain', String(x.i));
-      b.ondragover = (e) => e.preventDefault();
-      b.ondrop = (e) => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isInteger(from) && from !== x.i) { ui.hotbarSel = x.i; act('moveHotkey', { from, to: x.i }); } };
+      const b = el('button', { type: 'button', class: `hk${x.empty ? ' empty' : ''}${x.auto ? ' auto' : ''}`, 'data-hk-slot': x.i, 'data-hk-empty': x.empty ? '1' : '0' });
+      b.onclick = () => act('useHotkey', { i: x.i });
+      b.oncontextmenu = (e) => { e.preventDefault(); hotkeyMenu(e, x); };
       if (!x.empty) b.append(hotbarEntryIcon(x));
       if (x.kind === 'item') b.dataset.id = x.id; // item tooltip (M23.4)
       if (x.cond?.minCreatures > 1) b.append(el('span', { class: 'min' }, `${x.cond.minCreatures}+`));
@@ -967,9 +968,8 @@ function drawHotbar() {
     });
     const head = el('div', { class: 'hotbar-head' },
       el('small', {}, hv.custom ? 'Barra de atalhos (sua ordem = prioridade)' : 'Barra de atalhos (padrão automático)'),
-      el('button', { type: 'button', class: `mini${editing ? ' on' : ''}`, onclick: () => { ui.hotbarSel = editing ? null : 0; drawHotbar(); } }, editing ? 'fechar' : 'editar'));
+      el('button', { type: 'button', class: 'mini', title: 'Editor de hotkeys (Ctrl+K)', onclick: () => openHotkeys() }, 'editar'));
     ui.hotbar.replaceChildren(head, el('div', { class: 'hk-row' }, ui.hotbarSlots.map((s) => s.b)));
-    drawHotbarEditor(hv);
   }
   // every frame: cooldown sweep, seconds left, counts, blocked slots
   hv.slots.forEach((x, i) => {
@@ -989,51 +989,50 @@ function drawHotbar() {
   if (ui.hotbarMsg.textContent !== msg) ui.hotbarMsg.textContent = msg;
 }
 
-function drawHotbarEditor(hv) {
-  const i = ui.hotbarSel;
-  ui.hotbarEdit.classList.toggle('hidden', i === null || i === undefined);
-  if (i === null || i === undefined) return;
-  const x = hv.slots[i];
-  const pick = (entry) => act('setHotkey', { i, entry });
-  const lvl = state.player.level;
-  const spells = hv.choices.spells.map((id) => {
-    const sp = SPELLS[id];
-    const on = x.kind === 'spell' && x.id === id;
-    return el('button', { type: 'button', class: `hk-pick${on ? ' on' : ''}${sp.level > lvl ? ' locked' : ''}`, title: `${sp.name} (${sp.words}) · level ${sp.level} · ${sp.mana} mana`, onclick: () => pick({ kind: 'spell', id, auto: x.auto ?? true }) },
-      el('img', { src: spellIconUrl(id), alt: '', width: 24, height: 24 }), el('span', {}, sp.name));
-  });
-  const potions = hv.choices.potions.map((id) => {
-    const it = ITEMS[id];
-    const on = x.kind === 'item' && x.id === id;
-    return el('button', { type: 'button', class: `hk-pick${on ? ' on' : ''}${fact(id).potionProblem ? ' locked' : ''}`, title: `${it.name} · level ${it.level}`, onclick: () => pick({ kind: 'item', id, auto: x.auto ?? true }) },
-      spriteCanvas(it.assetKey, 1.5), el('span', {}, it.name));
-  });
-  const foods = hv.choices.foods.map((id) => {
-    const it = ITEMS[id];
-    const f = FOODS[id];
-    const on = x.kind === 'item' && x.id === id;
-    return el('button', { type: 'button', class: `hk-pick${on ? ' on' : ''}`, title: `${it.name} · +${f.hp} vida, +${f.mana} mana a cada 2 s por ${mmss(f.durationMs)}`, onclick: () => pick({ kind: 'item', id, auto: x.auto ?? true }) },
-      spriteCanvas(it.assetKey, 1.5), el('span', {}, it.name));
-  });
-  ui.hotbarEdit.replaceChildren(
-    el('div', { class: 'hk-edit-head' },
-      el('b', {}, `${x.key}: ${x.empty ? 'vazio' : x.name}`),
-      el('button', { type: 'button', class: 'mini', disabled: i === 0, title: 'Sobe a prioridade', onclick: () => { ui.hotbarSel = i - 1; act('moveHotkey', { from: i, to: i - 1 }); } }, '◀'),
-      el('button', { type: 'button', class: 'mini', disabled: i === HOTBAR_KEYS.length - 1, title: 'Desce a prioridade', onclick: () => { ui.hotbarSel = i + 1; act('moveHotkey', { from: i, to: i + 1 }); } }, '▶'),
-      x.empty ? null : checkbox('automático', x.auto, (on) => act('setHotkeyAuto', { i, on })),
-      x.empty ? null : el('button', { type: 'button', class: 'mini', onclick: () => pick(null) }, 'limpar'),
-      el('button', { type: 'button', class: 'mini', title: 'Volta para a barra que o jogo monta sozinho', onclick: () => act('resetHotbar') }, 'restaurar padrão')),
-    x.kind === 'spell' ? strategyBox(x) : null,
-    el('small', { class: 'note' }, 'Toque num atalho para escolher o que vai nele (magias, poções, comida). No computador dá para arrastar os atalhos. A ordem da barra é a prioridade do uso automático.'),
-    el('h4', {}, 'Magias'), el('div', { class: 'hk-picks' }, spells),
-    el('h4', {}, 'Poções'), el('div', { class: 'hk-picks' }, potions),
-    el('h4', {}, 'Comida'), el('small', { class: 'note' }, 'No automático, come quando a comida anterior acaba.'), el('div', { class: 'hk-picks' }, foods));
+// What follows the pointer while dragging a hotkey (M23.6).
+function hotkeyGhost(p) {
+  if (p.from === 'none') return el('div', { class: 'hk' }, el('span', { class: 'hk-none' }, '∅'));
+  const ref = p.from === 'slot' ? snap.hotbar.slots[p.slot] : p.ref;
+  if (!ref || ref.empty) return null;
+  return el('div', { class: 'hk' }, ref.kind === 'item' ? Object.assign(spriteCanvas(ITEMS[ref.id].assetKey, 2), { className: 'sprite hk-icon' }) : el('img', { class: 'hk-icon', src: spellIconUrl(ref.id), alt: '' }));
+}
+
+// Right click on the hotkey bar (M23.6): "Editar hotkeys" and "Remover".
+function hotkeyMenu(e, x) {
+  ui.hkMenu?.remove();
+  const close = () => { ui.hkMenu?.remove(); ui.hkMenu = null; };
+  ui.hkMenu = el('div', { class: 'hk-menu', role: 'menu' },
+    el('button', { type: 'button', role: 'menuitem', onclick: () => { close(); openHotkeys(x.i); } }, 'Editar hotkeys'),
+    x.empty ? null : el('button', { type: 'button', role: 'menuitem', onclick: () => { close(); act('hotkeyClear', { slot: x.i }); } }, `Remover (${x.key})`));
+  ui.hkMenu.style.left = `${Math.min(e.clientX, innerWidth - 170)}px`;
+  ui.hkMenu.style.top = `${Math.max(4, e.clientY - 70)}px`;
+  document.body.append(ui.hkMenu);
+  setTimeout(() => document.addEventListener('pointerdown', (ev) => { if (!ui.hkMenu?.contains(ev.target)) close(); }, { once: true }));
+}
+
+// The editor of hotkeys (M23.6): big panel on desktop, its own tab on the phone.
+function openHotkeys(slot = null) {
+  ui.hotkeyView ??= {};
+  if (Number.isInteger(slot)) ui.hotkeyView.sel = slot;
+  if (desktop.matches) changeLayout((l) => openWindow(l, 'hotkeys'));
+  else { mobileTab = 'hotkeys'; drawTab(true); }
+}
+
+function drawHotkeys() {
+  ui.hotkeyView ??= {};
+  show(...hotkeyEditorView({ state, hv: snap.hotbar, act, sprite: spriteCanvas, spellIcon: spellIconUrl, strategy: strategyBox, view: ui.hotkeyView, redraw: () => drawTab(true) }));
 }
 
 // M22.6: Ctrl+H hides/shows every side bar and window (only the game on
 // screen); Esc closes the big panel in the middle.
 addEventListener('keydown', (e) => {
   if (!ui.sides || !desktop.matches) return;
+  if (e.ctrlKey && !e.altKey && !e.metaKey && (e.key === 'k' || e.key === 'K')) { // editor of hotkeys, like the client (M23.6)
+    e.preventDefault();
+    if (ui.layouts[sceneNow()]?.center === 'hotkeys') changeLayout((l) => closeWindow(l, 'hotkeys'));
+    else openHotkeys();
+    return;
+  }
   if (e.ctrlKey && !e.altKey && !e.metaKey && (e.key === 'h' || e.key === 'H')) {
     e.preventDefault();
     ui.hideAll = !ui.hideAll;
@@ -1672,6 +1671,7 @@ function drawBattle(vw) {
 export async function startGame(t) {
   transport = t;
   installTooltips(document.body, { stateOf: () => state, act }); // item balloon (M23.4)
+  installHotkeyDrag(document.body, { act, isUsable: (id) => ['potion', 'food'].includes(ITEMS[id]?.kind) && (snap?.hotbar?.choices ? [...snap.hotbar.choices.potions, ...snap.hotbar.choices.foods].includes(id) : true), ghostOf: hotkeyGhost }); // M23.6
   cat = await loadCatalog();
   transport.on('snapshot', (ev) => {
     snap = ev.snap;

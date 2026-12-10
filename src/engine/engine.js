@@ -1106,6 +1106,22 @@ function editHotbar(state, fn) {
 }
 export const setHotkey = (state, i, entry) => editHotbar(state, (s) => Hotbar.setSlot(s, i, entry));
 export const moveHotkey = (state, from, to) => editHotbar(state, (s) => Hotbar.moveSlot(s, from, to));
+// Editor of hotkeys (M23.6): strict versions for the commands (a refused edit
+// is an error the screen shows, not a log line). ref = { kind: 'spell' | 'item', id }.
+function strictHotbar(state, fn) {
+  const s = structuredClone(state);
+  s.hotbar ??= Hotbar.newHotbar();
+  const err = fn(s);
+  if (err) throw new Error(`Barra de atalhos: ${err}.`);
+  return s;
+}
+export function hotkeySet(state, slot, ref) {
+  if (!ref) throw new Error('Barra de atalhos: nada para pôr.');
+  const old = state.hotbar?.slots?.[slot];
+  return strictHotbar(state, (s) => Hotbar.setSlot(s, slot, { kind: ref.kind, id: ref.id, auto: ref.auto ?? old?.auto ?? true }));
+}
+export const hotkeySwap = (state, a, b) => strictHotbar(state, (s) => Hotbar.moveSlot(s, a, b));
+export const hotkeyClear = (state, slot) => strictHotbar(state, (s) => Hotbar.setSlot(s, slot, null));
 export const setHotkeyCond = (state, i, cond) => editHotbar(state, (s) => Hotbar.setCond(s, i, cond));
 export const setHotkeyAuto = (state, i, on) => editHotbar(state, (s) => Hotbar.setAuto(s, i, on));
 export const addItemToHotbar = (state, id) => editHotbar(state, (s) => Hotbar.addToBar(s, id));
