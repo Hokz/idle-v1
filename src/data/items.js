@@ -111,11 +111,12 @@ const LIST = [
   potion('mana_potion', 'Mana Potion', 'mana', 0.12, 8, null),
   potion('strong_mana_potion', 'Strong Mana Potion', 'mana', 0.16, 50, ['paladin', 'sorcerer', 'druid']),
   potion('great_mana_potion', 'Great Mana Potion', 'mana', 0.2, 80, MAGES),
+  // --- food (M17): regeneration while fed (food.js). Not auto-sold.
+  { id: 'cheese', name: 'Cheese', assetKey: 'item.cheese', kind: 'food', value: 2 },
   // --- coins (go straight into the gold count)
   loot('gold_coin', 'Gold Coin', 1, { kind: 'coin', coinValue: 1 }),
   loot('platinum_coin', 'Platinum Coin', 100, { kind: 'coin', coinValue: 100 }),
   // --- loot (sold in the M3 shop). Gems do not take bag space.
-  loot('cheese', 'Cheese', 2),
   loot('worm_bait', 'Worm Bait', 5),
   loot('meat', 'Meat', 8),
   loot('ham', 'Ham', 10),

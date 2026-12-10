@@ -2,7 +2,8 @@
 // (by the player or on its own in combat) is in engine.js, next to the rest of
 // the combat. The rules are written in src/data/hotbar.js.
 //
-// state.hotbar = { custom, level, slots: [ null | { kind: 'spell' | 'potion', id, auto } ] }
+// state.hotbar = { custom, level, slots: [ null | { kind: 'spell' | 'item', id, auto } ] }
+//   item    any usable item: potions and food (M17; 'potion' before)
 //   custom  false: the game keeps the default bar up to date (new spells and
 //           potions as the character levels); true: the player edited it.
 //   level   level the default bar was built for.
@@ -12,6 +13,11 @@ import { ITEMS } from '../data/items.js';
 import { SHOP_SELLS } from '../data/shop.js';
 import * as Spells from './spells.js';
 import * as Items from './items.js';
+import { FOODS } from '../data/food.js';
+import { eatProblem } from './food.js';
+
+// Items that can be used (from the bag or the bar): potions and food (M17).
+export const isUsable = (id) => ITEMS[id]?.kind === 'potion' || ITEMS[id]?.kind === 'food';
 
 export function newHotbar() {
   return { custom: false, level: 0, slots: Array(H.HOTBAR_SIZE).fill(null) };
@@ -29,7 +35,7 @@ function known(s, sp) {
   return !p || p === 'sem mana' || p === 'precisa de arma';
 }
 
-// The default bar: healing spells, potions, attack spells (src/data/hotbar.js).
+// The default bar: healing spells, potions, food, attack spells (src/data/hotbar.js).
 export function defaultSlots(s, spendsMana = true) {
   const list = spellsOf(s.player.vocation).filter((sp) => known(s, sp));
   const heals = list.filter((sp) => sp.group === 'healing').sort((a, b) => avg(s, b) - avg(s, a) || a.mana - b.mana).slice(0, H.DEFAULT_HEALS);
@@ -38,7 +44,8 @@ export function defaultSlots(s, spendsMana = true) {
   const potions = (spendsMana ? ['hp', 'mana'] : ['hp']).map((k) => Items.bestPotion(s, k, shop)).filter(Boolean);
   const out = [
     ...heals.map((sp) => ({ kind: 'spell', id: sp.id, auto: true })),
-    ...potions.map((id) => ({ kind: 'potion', id, auto: true })),
+    ...potions.map((id) => ({ kind: 'item', id, auto: true })),
+    ...Object.keys(FOODS).map((id) => ({ kind: 'item', id, auto: true })),
     ...attacks.map((sp) => ({ kind: 'spell', id: sp.id, auto: true })),
   ].slice(0, H.HOTBAR_SIZE);
   while (out.length < H.HOTBAR_SIZE) out.push(null);
@@ -59,27 +66,32 @@ export function resetDefault(s, spendsMana) {
   refreshDefault(s, spendsMana);
 }
 
-// What can go on a slot of this character: every spell of the vocation and
-// every potion it can drink (also the ones above its level, like the client).
+// What can go on a slot of this character: every spell of the vocation, every
+// potion it can drink (also the ones above its level, like the client) and
+// every food.
 export function choices(s) {
   return {
     spells: spellsOf(s.player.vocation).map((sp) => sp.id),
     potions: Object.values(ITEMS).filter((it) => it.kind === 'potion' && (!it.vocations || it.vocations.includes(s.player.vocation))).map((it) => it.id),
+    foods: Object.values(ITEMS).filter((it) => it.kind === 'food').map((it) => it.id),
   };
 }
 
+// 'potion' is the M15 name of an item slot
+const kindOf = (e) => (e.kind === 'potion' ? 'item' : e.kind);
+
 export function validEntry(s, e) {
   if (e === null) return true;
-  if (!e || (e.kind !== 'spell' && e.kind !== 'potion')) return false;
+  if (!e || (kindOf(e) !== 'spell' && kindOf(e) !== 'item')) return false;
   const c = choices(s);
-  return e.kind === 'spell' ? c.spells.includes(e.id) : c.potions.includes(e.id);
+  return kindOf(e) === 'spell' ? c.spells.includes(e.id) : [...c.potions, ...c.foods].includes(e.id);
 }
 
 // Editing: each one marks the bar as the player's own.
 export function setSlot(s, i, entry) {
   if (i < 0 || i >= H.HOTBAR_SIZE) return 'slot inválido';
   if (!validEntry(s, entry)) return 'não pode ir na barra';
-  s.hotbar.slots[i] = entry ? { kind: entry.kind, id: entry.id, auto: entry.auto ?? true } : null;
+  s.hotbar.slots[i] = entry ? { kind: kindOf(entry), id: entry.id, auto: entry.auto ?? true } : null;
   s.hotbar.custom = true;
   return null;
 }
@@ -102,10 +114,13 @@ export function setAuto(s, i, on) {
 
 // Cooldown of a slot: ms left and the length of the cooldown that is running
 // (for the sweep on the screen). Spells: the longest of the spell and its
-// groups; potions: the potion cooldown.
+// groups; potions: the potion cooldown; food: none.
 export function slotCooldown(s, e, potionCooldownMs) {
   if (!e) return { leftMs: 0, totalMs: 0 };
-  if (e.kind === 'potion') return { leftMs: Math.max(0, s.potionMs ?? 0), totalMs: potionCooldownMs };
+  if (e.kind === 'item') {
+    if (ITEMS[e.id]?.kind !== 'potion') return { leftMs: 0, totalMs: 0 };
+    return { leftMs: Math.max(0, s.potionMs ?? 0), totalMs: potionCooldownMs };
+  }
   const sp = SPELLS[e.id];
   const st = s.spells ?? Spells.newSpellState();
   const parts = [[st.cd[sp.id] ?? 0, sp.cooldownMs], [st.groups[sp.group] ?? 0, sp.groupMs]];
@@ -118,11 +133,33 @@ export function slotCooldown(s, e, potionCooldownMs) {
 // Why a slot cannot be used now, cooldown apart (null = it can).
 export function slotProblem(s, e) {
   if (!e) return 'vazio';
-  if (e.kind === 'potion') {
-    const p = Items.potionProblem(s, e.id);
-    if (p) return p;
-    return Items.countOf(s, e.id) < 1 ? 'acabou' : null;
-  }
+  if (e.kind === 'item') return itemProblem(s, e.id);
   if (!Spells.spellsOn()) return 'magias desligadas';
   return Spells.spellProblem(s, SPELLS[e.id]);
+}
+
+// Why a usable item cannot be used now (null = it can). Potion: vocation and
+// level; food: "You are full." when the time would pass the ceiling.
+export function itemProblem(s, id) {
+  if (!isUsable(id)) return 'não dá para usar';
+  if (Items.countOf(s, id) < 1) return 'acabou';
+  return ITEMS[id].kind === 'potion' ? Items.potionProblem(s, id) : eatProblem(s, id);
+}
+
+// Puts an item on the first empty slot (from the bag). Returns an error text or null.
+export function addToBar(s, id) {
+  if (!validEntry(s, { kind: 'item', id })) return 'não pode ir na barra';
+  if (s.hotbar.slots.some((e) => e?.kind === 'item' && e.id === id)) return 'já está na barra';
+  const i = s.hotbar.slots.indexOf(null);
+  if (i < 0) return 'barra cheia';
+  return setSlot(s, i, { kind: 'item', id, auto: true });
+}
+
+// Takes every slot of this item off the bar.
+export function removeFromBar(s, id) {
+  const idx = s.hotbar.slots.map((e, i) => (e?.kind === 'item' && e.id === id ? i : -1)).filter((i) => i >= 0);
+  if (!idx.length) return 'não está na barra';
+  for (const i of idx) s.hotbar.slots[i] = null;
+  s.hotbar.custom = true;
+  return null;
 }

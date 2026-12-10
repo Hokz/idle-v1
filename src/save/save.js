@@ -9,6 +9,7 @@ import { emptyEquipment, emptyEquipmentTier } from '../engine/items.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar } from '../engine/hotbar.js';
+import { newFood } from '../engine/food.js';
 import { DEFAULT_SETTINGS } from '../data/balance.js';
 
 export const SAVE_FORMAT = 'idle-v1.save';
@@ -136,6 +137,13 @@ const MIGRATIONS = {
   // spells and potions the automatic use picked before); it fills on the first tick.
   15: (s) => {
     s.hotbar = newHotbar();
+  },
+  // M16.4 -> M17: food. Not fed yet; potion slots become item slots (potions
+  // and food). A default bar is rebuilt on the next tick with the cheese on it.
+  16: (s) => {
+    s.food = newFood();
+    for (const e of s.hotbar?.slots ?? []) if (e?.kind === 'potion') e.kind = 'item';
+    if (s.hotbar && !s.hotbar.custom) s.hotbar.level = 0;
   },
 };
 

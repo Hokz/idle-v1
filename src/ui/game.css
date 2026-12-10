@@ -213,3 +213,6 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
 .spell small { grid-column: 2 / -1; }
 .onbar { color: #ffcf6b; font-size: 11px; font-weight: 600; }
 .hotbar-edit.hidden { display: none; }
+/* food (M17): time fed under the bars */
+.top .fed { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
+.top .fed.hungry { color: #d9a441; }

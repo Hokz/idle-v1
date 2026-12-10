@@ -85,12 +85,14 @@ test('refill tops the best potion back up to N, as far as the gold goes', () => 
   assert.equal(countOf(some, 'health_potion'), 10, 'topped up from 3 to 10');
 });
 
-test('auto-sell turns creature loot into gold; off keeps it in the bag', () => {
-  const on = step(selectHunt(setSetting(char('knight', 8, 3), 'refill', 0), 'rats'), 10 * MIN);
-  assert.equal(countOf(on, 'cheese'), 0);
-  const off = step(selectHunt(setSetting(setSetting(char('knight', 8, 3), 'refill', 0), 'autoSell', false), 'rats'), 10 * MIN);
-  assert.ok(countOf(off, 'cheese') > 0);
+test('auto-sell turns creature loot into gold; off keeps it in the bag; food is never auto-sold', () => {
+  const on = step(selectHunt(setSetting(char('knight', 20, 3), 'refill', 0), 'rotworms'), 10 * MIN);
+  assert.equal(countOf(on, 'worm_bait'), 0);
+  const off = step(selectHunt(setSetting(setSetting(char('knight', 20, 3), 'refill', 0), 'autoSell', false), 'rotworms'), 10 * MIN);
+  assert.ok(countOf(off, 'worm_bait') > 0);
   assert.ok(on.gold > off.gold);
+  const rats = step(selectHunt(setSetting(char('knight', 8, 3), 'refill', 0), 'rats'), 10 * MIN);
+  assert.ok(countOf(rats, 'cheese') + rats.food.line.length > 0, 'cheese (food, M17) is kept');
 });
 
 test('death takes 10% of the gold carried and keeps items; lastDeath tells what was lost', () => {

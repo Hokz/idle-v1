@@ -1,5 +1,6 @@
 // M15: hotkey bar. 12 slots with spells or potions; order = priority of the
 // automatic use; the player can use a slot; cooldowns are respected.
+import { ITEMS } from '../src/data/items.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SPELLS } from '../src/data/spells.js';
@@ -17,13 +18,13 @@ const char = (vocation = 'sorcerer', level = 60, seed = 3) => {
 };
 const ids = (s) => s.hotbar.slots.map((e) => e?.id ?? null);
 
-test('a new character gets the default bar: heals, potions, then attacks; 12 slots, F1..F12', () => {
+test('a new character gets the default bar: heals, potions, food, then attacks; 12 slots, F1..F12', () => {
   const s = char();
   assert.equal(s.hotbar.slots.length, HOTBAR_SIZE);
   assert.equal(HOTBAR_KEYS.length, HOTBAR_SIZE);
   assert.equal(s.hotbar.custom, false);
-  const kinds = s.hotbar.slots.map((e) => (e.kind === 'potion' ? 'p' : SPELLS[e.id].group[0]));
-  assert.match(kinds.join(''), /^h+p+a+$/);
+  const kinds = s.hotbar.slots.map((e) => (e.kind === 'item' ? (ITEMS[e.id].kind === 'food' ? 'f' : 'p') : SPELLS[e.id].group[0]));
+  assert.match(kinds.join(''), /^h+p+f+a+$/);
   assert.ok(s.hotbar.slots.every((e) => e.auto));
 });
 
