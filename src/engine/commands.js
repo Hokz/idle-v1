@@ -26,6 +26,7 @@ import { ZOOM_MODES } from '../data/prefs.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
 import * as Lobby from './lobby.js';
+import * as Targeting from './targeting.js';
 
 export class CommandError extends Error {
   constructor(message, code = 'invalid') {
@@ -43,6 +44,13 @@ function lobbyCmd(s, fn, code) {
   return { state: n };
 }
 const isInt = (n) => Number.isInteger(n);
+// runs fn on a copy; a returned sentence refuses the command
+function change(s, fn) {
+  const n = structuredClone(s);
+  const err = fn(n);
+  if (err) throw new CommandError(err);
+  return { state: n };
+}
 // an engine error (a readable sentence) becomes the result of the command
 const engineCall = (fn) => { try { return fn(); } catch (e) { throw new CommandError(e.message, 'invalid'); } };
 const known = (id) => Boolean(ITEMS[id]);
@@ -126,6 +134,12 @@ export const COMMANDS = {
   refillSet: { cap: 'play.automation', run: (s, a) => ({ state: engineCall(() => E.refillSet(s, a.id, a.qty)) }) },
   refillRemove: { cap: 'play.automation', run: (s, a) => ({ state: E.refillRemove(s, a.id) }) },
   refillMove: { cap: 'play.automation', run: (s, a) => ({ state: engineCall(() => E.refillMove(s, a.id, a.to)) }) },
+  // target priority of the Battle List, and the creature clicked to attack (saved)
+  setTargeting: { cap: 'play.automation', run: (s, a) => change(s, (n) => Targeting.setTargeting(n, a)) },
+  attackCreature: { cap: 'play', run: (s, a) => {
+    need(a.uid === null || isInt(a.uid), 'criatura inválida');
+    return change(s, (n) => Targeting.lockTarget(n, a.uid));
+  } },
   setHotkeyCond: { cap: 'play.automation', run: (s, a) => ({ state: E.setHotkeyCond(s, a.i, a.cond ?? null) }) },
 
   // --- options (type 0): personal preferences, never a game value ---

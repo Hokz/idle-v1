@@ -338,6 +338,10 @@ button.mini { padding: .15rem .45rem; font-size: 12px; }
 .battle li canvas { width: 16px; height: 16px; }
 .battle li.target { border-color: #ff4d4d; }
 .battle li.attacking:not(.target) { border-color: #ff4d4d55; }
+.battle li { cursor: pointer; }
+.battle li.locked { background: #ff4d4d22; }
+.battle-prio { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-bottom: 4px; font-size: 12px; }
+.battle-prio select { font-size: 12px; max-width: 100%; }
 .battle .track { height: 4px; background: #000; border-radius: 2px; overflow: hidden; }
 .battle .fill { height: 100%; background: #4caf50; }
 
