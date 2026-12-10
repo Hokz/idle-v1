@@ -283,3 +283,26 @@ test('F1 + C4: the charm points of a Warden can be spent on a charm', async () =
   Charms.unlock(s, 'wound');
   assert.ok(s.bestiary.charmPoints < before);
 });
+
+test('F1 + E5: on the hand-made Rats map the raid lands on the corpse, inside the area, on walkable SQM', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parseMap } = await import('../src/map/mapfile.mjs');
+  const { registerHuntMap, unregisterHuntMap, geometryOf } = await import('../src/map/hunt-map.mjs');
+  registerHuntMap('rats', parseMap(readFileSync(new URL('../assets/maps/rats.json', import.meta.url), 'utf8')));
+  try {
+    withTuning({ ECHO_TRIGGER_CHANCE: 1 }, () => {
+      const s = clean();
+      const G = geometryOf('rats');
+      const dead = s.creatures.find((c) => !c.elite);
+      const at = { x: dead.x, y: dead.y };
+      reward(s, VOCATIONS.knight, dead, MONSTERS[dead.id], false);
+      const pack = echoes(s);
+      assert.ok(pack.length > 0);
+      assert.ok(pack.some((c) => c.x === at.x && c.y === at.y), 'one stands on the corpse');
+      for (const c of pack) {
+        assert.ok(G.walkable(c.x, c.y), `walkable ${c.x},${c.y}`);
+        assert.ok(c.x >= G.roomStart(s.room.n) && c.x < G.doorX(s.room.n), 'inside the area');
+      }
+    });
+  } finally { unregisterHuntMap('rats'); }
+});

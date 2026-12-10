@@ -729,8 +729,9 @@ function populate(s) {
 
 // Up to n free SQM of the room, nearest to pos first (pos itself when free).
 function freeNear(s, pos, n) {
+  const G = geo(s); // E5: a hand-made map or the rooms by code
   const spots = [];
-  for (let x = roomStart(s.room.n); x < doorX(s.room.n); x++) for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) spots.push([x, y]);
+  for (let x = G.roomStart(s.room.n); x < G.doorX(s.room.n); x++) for (let y = 0; y < G.rows; y++) if (free(s, x, y)) spots.push([x, y]);
   return spots.sort((a, b) => cheb(a[0], a[1], pos.x, pos.y) - cheb(b[0], b[1], pos.x, pos.y)).slice(0, n);
 }
 
