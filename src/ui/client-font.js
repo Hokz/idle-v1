@@ -84,27 +84,30 @@ export function createClientFont() {
     let c = cache.get(key);
     if (c) return c;
     const { meta, widths, perRow } = bmp;
-    c = document.createElement('canvas');
-    c.width = Math.max(1, measure(null, text));
-    c.height = meta.height;
-    const g = c.getContext('2d');
+    // the white glyphs with their dark border, once
+    const glyphs = document.createElement('canvas');
+    glyphs.width = Math.max(1, measure(null, text));
+    glyphs.height = meta.height;
+    const gg = glyphs.getContext('2d');
     let x = 0;
     for (const ch of text) {
       const code = cp1252(ch), i = code - meta.firstGlyph;
-      if (i >= 0) g.drawImage(bmp.img, (i % perRow) * meta.glyphW, Math.floor(i / perRow) * meta.glyphH, meta.glyphW, meta.glyphH, x, 0, meta.glyphW, meta.glyphH);
+      if (i >= 0) gg.drawImage(bmp.img, (i % perRow) * meta.glyphW, Math.floor(i / perRow) * meta.glyphH, meta.glyphW, meta.glyphH, x, 0, meta.glyphW, meta.glyphH);
       x += widths[code] + meta.spacing;
     }
-    // the client multiplies the white glyph by the colour; the dark border stays dark
+    // the client multiplies the white glyph by the colour; the dark border stays dark.
+    // The mask is ONE drawImage: destination-in clears everything outside the image
+    // drawn, so masking glyph by glyph left only the last one (names vanished).
+    c = document.createElement('canvas');
+    c.width = glyphs.width;
+    c.height = glyphs.height;
+    const g = c.getContext('2d');
+    g.drawImage(glyphs, 0, 0);
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = color;
     g.fillRect(0, 0, c.width, c.height);
     g.globalCompositeOperation = 'destination-in';
-    x = 0;
-    for (const ch of text) {
-      const code = cp1252(ch), i = code - meta.firstGlyph;
-      if (i >= 0) g.drawImage(bmp.img, (i % perRow) * meta.glyphW, Math.floor(i / perRow) * meta.glyphH, meta.glyphW, meta.glyphH, x, 0, meta.glyphW, meta.glyphH);
-      x += widths[code] + meta.spacing;
-    }
+    g.drawImage(glyphs, 0, 0);
     if (cache.size > 300) cache.delete(cache.keys().next().value);
     cache.set(key, c);
     return c;
