@@ -30,6 +30,7 @@ import { LOBBY_MAP } from '../data/lobby.js';
 import { zeroHitEffect, xpSpread, floatFor } from './fx.js';
 import { sellAllView } from './sell-all-view.js';
 import { installTooltips } from './tooltip.js';
+import { resetControl } from './reset-control.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen } from '../data/layout.js';
 
@@ -195,6 +196,7 @@ function showGame() {
     ui.cdBar, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
 
   ui.session = el('div', { class: 'session' });
+  ui.sessionReset ??= resetControl({ scope: 'analyser', act }); // phone: the Analyser is this panel (M23.5)
   const sess = el('section', { class: 'panel' }, ui.session);
 
   ui.tabBtns = TABS.map((t) => el('button', { type: 'button', onclick: () => { mobileTab = t; ui.sel = null; drawTab(true); } }, TAB_NAMES[t]));
@@ -281,7 +283,7 @@ function arrange() {
     side.replaceChildren(ui.tabsRow, ui.mobileBody);
     statusRow.replaceChildren(ui.status, ui.toLobby);
     arena.replaceChildren(statusRow, ui.noticeEl, ui.world, ui.lobby, ui.death, ui.cdBar, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
-    sess.replaceChildren(ui.session);
+    sess.replaceChildren(el('div', { class: 'sess-head' }, ui.sessionReset), ui.session);
     top.remove();
     app.className = 'playing';
     app.replaceChildren(top, arena, sess, side);
@@ -344,6 +346,7 @@ function changeLayout(fn) {
   });
 }
 
+const RESET_WINDOWS = { analyser: 'analyser', loot: 'loot' };
 function windowEl(id) {
   if (ui.wins[id]) return ui.wins[id];
   const body = el('div', { class: 'win-body' });
@@ -360,7 +363,8 @@ function windowEl(id) {
   } }, '⇱');
   const closeBtn = el('button', { type: 'button', class: 'win-btn', title: 'Fechar (Esc no painel do meio)', onclick: () => changeLayout((l) => closeWindow(l, id)) }, '×');
   const icon = WINDOWS[id].icon ? Object.assign(spriteCanvas(WINDOWS[id].icon, 1), { className: 'sprite win-icon' }) : null;
-  const head = el('header', { class: 'win-head', title: 'Arraste para mover' }, icon, name, popBtn, minBtn, closeBtn);
+  const reset = RESET_WINDOWS[id] ? resetControl({ scope: RESET_WINDOWS[id], act }) : null; // M23.5
+  const head = el('header', { class: 'win-head', title: 'Arraste para mover' }, icon, name, reset, popBtn, minBtn, closeBtn);
   const grip = el('div', { class: 'win-grip', title: 'Arraste para mudar a altura' });
   const corner = el('div', { class: 'win-resize', title: 'Arraste para mudar o tamanho' });
   const root = el('section', { class: `win${WINDOWS[id].fit ? ' fit' : ''}`, 'data-win': id }, head, body, grip, corner);
@@ -1474,7 +1478,7 @@ function drawTuningTab() {
     el('p', { class: 'note' }, `Sessão ${ACCOUNT_TYPES[snap.account.accountType]} (tipo ${snap.account.accountType}), ativada por ?dev=1. Isto não é segurança: no jogo online o tipo da conta vem do servidor.`),
     el('h3', {}, 'Velocidade (teste)'),
     can('dev.speed') ? el('div', { class: 'row' }, [1, 5, 20].map((x) => el('button', { type: 'button', class: snap.speed === x ? 'on' : '', onclick: () => act('setSpeed', { speed: x }) }, `${x}x`)),
-      el('button', { type: 'button', title: 'Zera o painel de sessão', onclick: () => act('resetSession') }, 'zerar sessão')) : null,
+      el('button', { type: 'button', title: 'Zera o painel de sessão', onclick: () => act('resetSession', { scope: 'all' }) }, 'zerar sessão')) : null,
     el('h3', {}, 'Conta salva neste navegador'),
     can('dev.state') ? el('label', { class: 'tune-row' }, el('span', {}, 'Tipo da conta sem ?dev=1'), acctType) : null,
     el('h3', {}, 'Números do jogo'),
@@ -1644,7 +1648,8 @@ function drawLoot(vw) {
   const sel = ui.sel?.from === 'loot' && list.some((e) => e.id === ui.sel.id) ? ui.sel : null;
   const pick = (e) => { ui.sel = sel?.id === e.id ? null : { from: 'loot', id: e.id }; drawTab(true); };
   const toggle = (e) => { if (canBlacklist(e.id)) act('setLootBlacklist', { id: e.id, on: !isBlacklisted(state, e.id) }); };
-  show(el('div', { class: 'container-head' }, el('b', {}, `${fmt(vw.session.gold)} gold`), el('small', {}, 'na sessão')),
+  if (!desktop.matches) ui.lootReset ??= resetControl({ scope: 'loot', act }); // phone: in the tab (desktop: window title)
+  show(el('div', { class: 'container-head' }, el('b', {}, `${fmt(vw.session.gold)} gold`), el('small', {}, 'na sessão'), desktop.matches ? null : el('span', { class: 'grow' }), desktop.matches ? null : ui.lootReset),
     containerGrid(list, { cols: bodyCols(), sprite: spriteCanvas, fillRow: true, isSelected: (e) => sel?.id === e.id, onpick: pick, oncontext: toggle,
       title: (e) => `${fmt(e.count)}x ${ITEMS[e.id].name} · ${fmt(e.value)} gold no total${isBlacklisted(state, e.id) ? ' · na lista negra' : ''} · clique direito: ${isBlacklisted(state, e.id) ? 'voltar a pegar' : 'não pegar'}` }),
     sel ? el('div', { class: 'row' }, el('b', {}, ITEMS[sel.id].name), lootListButton(sel.id)) : null,

@@ -113,6 +113,7 @@ export const COMMANDS = {
   // --- play.automation (type 0): how the character plays by itself ---
   setFightMode: { cap: 'play', run: (s, a) => ({ state: engineCall(() => E.setFightMode(s, a.mode)) }) },
   setNeverSell: { cap: 'play.automation', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.setNeverSell(s, a.id, Boolean(a.on)) }; } },
+  resetSession: { cap: 'play', run: (s, a) => ({ state: engineCall(() => E.resetSession(s, a.scope)) }) }, // M23.5
   setLootBlacklist: { cap: 'play.automation', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: engineCall(() => E.setLootBlacklist(s, a.id, Boolean(a.on))) }; } }, // M23.3
   setAutoEquip: { cap: 'play.automation', run: (s, a) => ({ state: E.setAutoEquip(s, Boolean(a.on)) }) },
   setSetting: { cap: 'play.automation', run: (s, a) => {
@@ -211,7 +212,6 @@ export const COMMANDS = {
     need([1, 5, 20].includes(a.speed), 'velocidade inválida');
     return { effects: [{ kind: 'speed', speed: a.speed }], before: env?.speed ?? 1, after: a.speed };
   } },
-  resetSession: { cap: 'dev.speed', run: (s) => ({ state: E.resetSession(s), before: s.session, after: null }) },
   importSave: { cap: 'save.import', run: (s, a) => ({ effects: [{ kind: 'importSave', text: String(a.text ?? '') }] }) },
   setState: { cap: 'dev.state', run: (s, a) => {
     const n = structuredClone(s);
