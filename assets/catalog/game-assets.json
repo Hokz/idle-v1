@@ -4661,6 +4661,510 @@
     "sprite": "icon_fiendish"
    },
    "visualStatus": "available"
+  },
+  "tile.dirt_1": {
+   "kind": "tile",
+   "name": "Terra 1",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "dirt_1"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.dirt_2": {
+   "kind": "tile",
+   "name": "Terra 2",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "dirt_2"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.dirt_3": {
+   "kind": "tile",
+   "name": "Terra 3",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "dirt_3"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.dirt_4": {
+   "kind": "tile",
+   "name": "Terra 4",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "dirt_4"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.grass_1": {
+   "kind": "tile",
+   "name": "Grama 1",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_1"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.grass_2": {
+   "kind": "tile",
+   "name": "Grama 2",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_2"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.grass_3": {
+   "kind": "tile",
+   "name": "Grama 3",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_3"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.grass_4": {
+   "kind": "tile",
+   "name": "Grama 4",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_4"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.stone_1": {
+   "kind": "tile",
+   "name": "Pedra 1",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_1"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.stone_2": {
+   "kind": "tile",
+   "name": "Pedra 2",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_2"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.stone_3": {
+   "kind": "tile",
+   "name": "Pedra 3",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_3"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.stone_4": {
+   "kind": "tile",
+   "name": "Pedra 4",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_4"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: variação de chão (arte provisória própria; o pack local troca pela do cliente)."
+  },
+  "tile.grass_border_n": {
+   "kind": "tile",
+   "name": "Borda de grama (norte)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_border_n"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.grass_border_e": {
+   "kind": "tile",
+   "name": "Borda de grama (leste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_border_e"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.grass_border_s": {
+   "kind": "tile",
+   "name": "Borda de grama (sul)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_border_s"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.grass_border_w": {
+   "kind": "tile",
+   "name": "Borda de grama (oeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_border_w"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.grass_border_nw": {
+   "kind": "tile",
+   "name": "Borda de grama (canto noroeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_border_nw"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.grass_border_ne": {
+   "kind": "tile",
+   "name": "Borda de grama (canto nordeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_border_ne"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.grass_border_sw": {
+   "kind": "tile",
+   "name": "Borda de grama (canto sudoeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_border_sw"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.grass_border_se": {
+   "kind": "tile",
+   "name": "Borda de grama (canto sudeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "grass_border_se"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.stone_border_n": {
+   "kind": "tile",
+   "name": "Borda de pedra (norte)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_border_n"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.stone_border_e": {
+   "kind": "tile",
+   "name": "Borda de pedra (leste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_border_e"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.stone_border_s": {
+   "kind": "tile",
+   "name": "Borda de pedra (sul)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_border_s"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.stone_border_w": {
+   "kind": "tile",
+   "name": "Borda de pedra (oeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_border_w"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.stone_border_nw": {
+   "kind": "tile",
+   "name": "Borda de pedra (canto noroeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_border_nw"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.stone_border_ne": {
+   "kind": "tile",
+   "name": "Borda de pedra (canto nordeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_border_ne"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.stone_border_sw": {
+   "kind": "tile",
+   "name": "Borda de pedra (canto sudoeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_border_sw"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
+  },
+  "tile.stone_border_se": {
+   "kind": "tile",
+   "name": "Borda de pedra (canto sudeste)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "stone_border_se"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "E2: borda (clip) sobre o terreno vizinho mais baixo; regra dos 8 vizinhos em src/map/borders.mjs."
   }
  }
 }

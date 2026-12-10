@@ -52,6 +52,39 @@ export function walkable(x, y) {
   return inside(x, y) && !isTree(x, y) && (!isWallColumn(x) || isDoor(x, y));
 }
 
+// E2: the ground under every SQM. A dirt path along the middle lanes, grass
+// around it inside the strip, stone outside; TERRAIN_RANK says who lays its
+// border over whom (src/map/borders.mjs). Each terrain has GROUND_VARIANTS
+// pictures (tile.<terrain>_1..N), picked by the same fixed hash.
+export const TERRAIN_RANK = ['dirt', 'grass', 'stone'];
+export const GROUND_VARIANTS = 4;
+export function terrainAt(x, y) {
+  if (!inside(x, y)) return 'stone';
+  return y >= 4 && y <= 6 ? 'dirt' : 'grass';
+}
+export function groundKey(x, y) {
+  return `tile.${terrainAt(x, y)}_${(hash(x, y) >>> 3) % GROUND_VARIANTS + 1}`;
+}
+
+// What stands on a SQM (one object at most): a tree, a wall, a door or the
+// scenery outside the strip. Doors are 'object.door'; the engine and the map
+// decide if it is open.
+export function objectAt(x, y) {
+  if (!inside(x, y)) return borderAt(x, y);
+  if (isTree(x, y)) return 'object.boulder';
+  if (isWallColumn(x)) return isDoor(x, y) ? 'object.door' : 'object.wall';
+  return null;
+}
+
+// E2: what each map object does to walking and to sight, the client's flags
+// unpass and unsight [DAT flags 13, 15] for the art each one stands for.
+export const OBJECT_FLAGS = {
+  'object.boulder': { unpass: true, unsight: true },
+  'object.wall': { unpass: true, unsight: true },
+  'object.door': { unpass: false, unsight: true }, // the engine shuts it until the room is cleared
+};
+export const blocksSight = (x, y) => Boolean(OBJECT_FLAGS[objectAt(x, y)]?.unsight);
+
 // M22.6: the scenery around the strip, so a big screen never shows black. Not
 // walkable and never seen by the engine (creatures stay inside the rooms): a
 // wall along the top and the bottom of the strip, then rocky ground with

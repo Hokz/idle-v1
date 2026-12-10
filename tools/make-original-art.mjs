@@ -361,6 +361,52 @@ const iconFiendish = () => rows11([
   '...........',
 ]);
 
+// E2: ground with variation and borders. Three terrains, four 16x16 variants
+// each (same palette, different fixed speckles), and for the two that draw a
+// border over a lower one (grass over dirt, stone over grass) eight pieces:
+// four sides and four outer corners, the rule of the 8 neighbours
+// (src/map/borders.mjs). The local pack swaps all of them for the client's.
+const TERRAINS = {
+  dirt: [hex('#6b4a2b'), hex('#7d5733'), hex('#8f673d'), hex('#5a3d23')],
+  grass: [hex('#3f6b2a'), hex('#4c7d31'), hex('#5f9439'), hex('#33581f')],
+  stone: [hex('#55535e'), hex('#64626e'), hex('#77757f'), hex('#45434d')],
+};
+// Pixel (x, y) of terrain t, variant v: a base colour with fixed speckles.
+function terrainPixel(t, v, x, y) {
+  const [base, mid, light, dark] = TERRAINS[t];
+  const h = ((x * 73856093) ^ (y * 19349663) ^ (v * 83492791)) >>> 0;
+  if (t === 'stone') { // cobbles: a dark seam every 8 px, offset by row
+    const sx = (x + (y >> 3) * 4 + v) % 8, sy = (y + v) % 8;
+    if (sx === 0 || sy === 0) return dark;
+    return h % 7 === 0 ? light : h % 3 === 0 ? mid : base;
+  }
+  const r = h % 11;
+  return r === 0 ? light : r < 3 ? dark : r < 6 ? mid : base;
+}
+function terrainTile(t, v) {
+  const img = blank(16, 16);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) set(img, x, y, terrainPixel(t, v, x, y));
+  return img;
+}
+// A border piece of terrain t entering the SQM from side/corner `dir`: the
+// terrain's own pixels with a ragged edge 3 to 5 px deep (corners: a quarter disc).
+function borderTile(t, dir) {
+  const img = blank(16, 16);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const along = dir === 'n' || dir === 's' ? x : y;
+    const depth = 3 + ((along * 5 + 3) % 7 === 0 ? 2 : (along * 3) % 4 === 0 ? 1 : 0);
+    const d = { n: y, s: 15 - y, w: x, e: 15 - x }[dir];
+    let on;
+    if (d !== undefined) on = d < depth;
+    else {
+      const cx = dir.includes('w') ? 0 : 15, cy = dir.includes('n') ? 0 : 15;
+      on = Math.hypot(x - cx, y - cy) < 5 + ((x + y) % 3 === 0 ? 1 : 0);
+    }
+    if (on) set(img, x, y, terrainPixel(t, 0, x, y));
+  }
+  return img;
+}
+
 const sprites = {};
 const b = boulder();
 writeFileSync(join(outDir, 'boulder.png'), encodePng(b));
@@ -388,6 +434,17 @@ sprites.magic_blue = { file: 'magic_blue.png', width: 16, height: 16, frames: 6,
 for (const [name, img] of [['icon_influenced', iconInfluenced()], ['icon_fiendish', iconFiendish()]]) {
   writeFileSync(join(outDir, `${name}.png`), encodePng(img));
   sprites[name] = { file: `${name}.png`, width: 11, height: 11, frames: 1, origin: { x: 0, y: 0 } };
+}
+
+for (const t of Object.keys(TERRAINS)) for (let v = 1; v <= 4; v++) {
+  const name = `${t}_${v}`;
+  writeFileSync(join(outDir, `${name}.png`), encodePng(terrainTile(t, v)));
+  sprites[name] = { file: `${name}.png`, width: 16, height: 16, frames: 1, origin: { x: 0, y: 0 } };
+}
+for (const t of ['grass', 'stone']) for (const dir of ['n', 'e', 's', 'w', 'nw', 'ne', 'sw', 'se']) {
+  const name = `${t}_border_${dir}`;
+  writeFileSync(join(outDir, `${name}.png`), encodePng(borderTile(t, dir)));
+  sprites[name] = { file: `${name}.png`, width: 16, height: 16, frames: 1, origin: { x: 0, y: 0 } };
 }
 
 const pack = {

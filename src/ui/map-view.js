@@ -6,8 +6,10 @@ import { resolve, imageUrl } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { el } from './dom.js';
 import { createClientFont } from './client-font.js';
-import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, addLoot, stackPattern, addSay, sayTick, SAY_COLORS, effectFrame, EFFECT_FRAME_MS } from './fx.js';
-import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
+import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, addLoot, stackPattern, addSay, sayTick, SAY_COLORS, effectFrame, effectFrameByPhases } from './fx.js';
+import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, objectAt, groundKey, terrainAt, TERRAIN_RANK } from '../data/map.js';
+import { bordersAt } from '../map/borders.mjs';
+import { stackOrder, phaseFrame, stripFrame } from './tile-stack.mjs';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
 const LOGICAL_W = VIEW_COLS * SQM_PX; // 480 (M20.1: the logical resolution of every scene)
@@ -109,9 +111,15 @@ export function createMapView(cat) {
 
   // Draws assetKey with its bottom-right corner at screen pixel (bx, by).
   // `outline` draws a coloured border around the sprite (mini boss, M22.5).
-  function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null } = {}) {
+  // (x, y): the map SQM, for the client's position patterns (E2).
+  const phases = new Map(); // assetKey -> { frame, until }: animation by phase (E2)
+  let drawNow = 0;
+  const fixed = new Map(); // "x,y" -> stack of a SQM with no door nor corpse (E2)
+  let fixedMeta = null;
+  function sprite(key, bx, by, { facing, moving = false, anim = 0, outline = null, x = 0, y = 0, quiet = false } = {}) {
     const r = resolve(cat, key);
     if (r.status !== 'ok') {
+      if (quiet) return 0; // a ground or border with no picture: nothing, not a red square
       ctx.fillStyle = '#7a2e2e';
       ctx.fillRect(bx - SQM_PX, by - SQM_PX, SQM_PX, SQM_PX);
       return SQM_PX;
@@ -123,7 +131,17 @@ export function createMapView(cat) {
     const w = s.width * scale, h = s.height * scale;
     let frame = 0;
     if (s.walkFrames) frame = moving ? s.walkFrames[anim % s.walkFrames.length] : 0;
-    else frame = anim % (s.frames ?? 1);
+    else {
+      // E2: with the client's flags, each frame lasts its own phase and the
+      // picture follows the SQM's pattern; without them, the map's counter
+      const m = s.dirs ? null : cat.meta?.[key];
+      let phase = 0;
+      if (m?.phases?.length > 1) {
+        if (!phases.has(key)) phases.set(key, {});
+        phase = phaseFrame(phases.get(key), m.phases, drawNow);
+      }
+      frame = stripFrame(m, s.frames ?? 1, { x, y, phase, anim });
+    }
     const row = s.dirs ? Math.max(0, s.dirs.indexOf(facing ?? 'south')) : 0;
     const flip = !s.dirs && facing && s.facing && { east: 'west', west: 'east' }[facing] === s.facing;
     ctx.save();
@@ -194,25 +212,52 @@ export function createMapView(cat) {
     const x0 = Math.floor(m.player.x - offX / SQM_PX) - 2, x1 = Math.ceil(m.player.x + (viewW - offX) / SQM_PX) + 2;
     const y0 = Math.floor(m.player.y - offY / SQM_PX) - 1, y1 = Math.ceil(m.player.y + (viewH - offY) / SQM_PX) + 2;
 
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) sprite('tile.floor', px(x) + SQM_PX, py(y) + SQM_PX);
-    // corpses lie on the floor, under everything standing (oldest first)
-    for (const c of m.corpses ?? []) if (c.x >= x0 && c.x <= x1 + 1 && c.y >= y0 && c.y <= y1) sprite(c.assetKey, px(c.x) + SQM_PX, py(c.y) + SQM_PX);
-
-    // everything standing on the map, in drawing order: by row, then column;
-    // outside the strip, the scenery of borderAt (never walkable)
-    const things = [];
-    for (let x = x0; x <= x1 + 1; x++) for (let y = y0; y <= y1; y++) {
-      if (!inside(x, y)) { const key = borderAt(x, y); if (key) things.push({ kind: 'wall', key, x, y, oy: y }); }
-      else if (isTree(x, y)) things.push({ kind: 'tree', x, y, oy: y });
-      else if (isWallColumn(x)) {
-        // a door is open once its room is cleared (and every door behind the character)
-        const key = !isDoor(x, y) ? 'object.wall' : Math.floor(x / ROOM_W) + 1 <= m.openThrough ? 'object.door_open' : 'object.door_closed';
-        things.push({ kind: 'wall', key, x, y, oy: y });
-      }
+    drawNow = now;
+    const meta = cat.meta ?? null;
+    // E2: every SQM is a stack drawn in the client's order (src/ui/tile-stack.mjs):
+    // ground and borders first, for the whole view; then, row by row, the
+    // bottom and common items of each SQM (map objects, corpses oldest first)
+    // and the creatures standing there; top items last, over every creature.
+    // Items with elevation lift what comes after them on their SQM.
+    const corpsesAt = new Map();
+    for (const c of m.corpses ?? []) {
+      const k = `${c.x},${c.y}`;
+      if (!corpsesAt.has(k)) corpsesAt.set(k, []);
+      corpsesAt.get(k).push({ key: c.assetKey });
     }
-    for (const c of m.creatures) things.push({ kind: 'creature', c, x: c.x, y: c.y, oy: Math.max(c.y, c.sqm.y) });
-    things.push({ kind: 'player', x: m.player.x, y: m.player.y, oy: Math.max(m.player.y, m.player.sqm.y) });
-    things.sort((a, b) => a.oy - b.oy || a.x - b.x);
+    // a door is open once its room is cleared (and every door behind the character)
+    const doorKey = (x) => (Math.floor(x / ROOM_W) + 1 <= m.openThrough ? 'object.door_open' : 'object.door_closed');
+    const tiles = new Map(); // "x,y" -> { x, y, order, lift }
+    if (fixedMeta !== meta || fixed.size > 50000) { fixed.clear(); fixedMeta = meta; }
+    for (let x = x0; x <= x1 + 1; x++) for (let y = y0; y <= y1; y++) {
+      const k = `${x},${y}`;
+      const obj = objectAt(x, y);
+      const corpses = corpsesAt.get(k);
+      // the map never changes but for doors and corpses: the rest of each stack is kept
+      const still = !corpses && obj !== 'object.door';
+      let st = still ? fixed.get(k) : null;
+      if (!st) {
+        const stack = [{ key: groundKey(x, y) }, ...bordersAt(terrainAt, x, y, TERRAIN_RANK).map((key) => ({ key }))];
+        if (obj) stack.push({ key: obj === 'object.door' ? doorKey(x) : obj });
+        if (corpses) stack.push(...corpses);
+        st = { x, y, ...stackOrder(stack, meta) };
+        if (still) fixed.set(k, st);
+      }
+      tiles.set(k, st);
+    }
+    const draw1 = (t, layers) => {
+      for (const it of t.order) if (layers.includes(it.layer)) sprite(it.key, px(t.x) + SQM_PX, py(t.y) + SQM_PX - it.lift, { anim, x: t.x, y: t.y, quiet: it.layer === 'ground' || it.layer === 'clip' });
+    };
+    for (const t of tiles.values()) draw1(t, ['ground', 'clip']);
+
+    // everything standing on the map, in drawing order: by row, then column
+    // (a SQM's items before a creature at the same place)
+    const things = [];
+    for (const t of tiles.values()) if (t.order.some((it) => it.layer === 'bottom' || it.layer === 'common')) things.push({ kind: 'tile', t, x: t.x, y: t.y, oy: t.y, k: 0 });
+    for (const c of m.creatures) things.push({ kind: 'creature', c, x: c.x, y: c.y, oy: Math.max(c.y, c.sqm.y), k: 1 });
+    things.push({ kind: 'player', x: m.player.x, y: m.player.y, oy: Math.max(m.player.y, m.player.sqm.y), k: 1 });
+    things.sort((a, b) => a.oy - b.oy || a.x - b.x || a.k - b.k);
+    const liftAt = (x, y) => tiles.get(`${Math.round(x)},${Math.round(y)}`)?.lift ?? 0;
 
     // spell areas: the SQM hit light up in the colour of the element, then fade
     for (let i = flashes.length - 1; i >= 0; i--) {
@@ -233,10 +278,9 @@ export function createMapView(cat) {
     }
     const labels = [];
     for (const t of things) {
-      const bx = px(t.x) + SQM_PX, by = py(t.y) + SQM_PX;
-      if (t.kind === 'tree') sprite('object.boulder', bx, by);
-      else if (t.kind === 'wall') sprite(t.key, bx, by);
-      else if (t.kind === 'creature') {
+      if (t.kind === 'tile') { draw1(t.t, ['bottom', 'common']); continue; }
+      const bx = px(t.x) + SQM_PX, by = py(t.y) + SQM_PX - liftAt(t.x, t.y);
+      if (t.kind === 'creature') {
         // mini boss (M24.3): normal size and anchor, only the pink outline and pink name
         sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim, outline: t.c.elite ? MINIBOSS_COLOR : null });
         const name = creatureLabel(t.c);
@@ -246,6 +290,7 @@ export function createMapView(cat) {
         labels.push(() => label(player.name, player.hpFrac, bx - SQM_PX / 2, by - SQM_PX, { you: true }));
       }
     }
+    for (const t of tiles.values()) draw1(t, ['top']);
     // magic effects over their SQM, frame by frame (e.g. the blue sparkles of a potion)
     for (let i = magics.length - 1; i >= 0; i--) {
       const e = magics[i];
@@ -424,10 +469,12 @@ export function createMapView(cat) {
     const r = resolve(cat, e.key);
     if (r.status !== 'ok') return false;
     const s = r.sprite, frames = s.frames ?? 1;
-    const frame = effectFrame(t, frames);
+    const ph = cat.meta?.[e.key]?.phases;
+    const timed = ph?.length === frames;
+    const frame = timed ? effectFrameByPhases(t, ph) : effectFrame(t, frames);
     if (frame === null) return false;
     const img = image(r);
-    if (!img) return t < frames * EFFECT_FRAME_MS;
+    if (!img) return true;
     const k = SQM_PX / (r.tile ?? 16);
     ctx.save();
     ctx.imageSmoothingEnabled = false;

@@ -170,6 +170,286 @@
     "x": 0,
     "y": 0
    }
+  },
+  "dirt_1": {
+   "file": "dirt_1.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "dirt_2": {
+   "file": "dirt_2.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "dirt_3": {
+   "file": "dirt_3.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "dirt_4": {
+   "file": "dirt_4.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_1": {
+   "file": "grass_1.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_2": {
+   "file": "grass_2.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_3": {
+   "file": "grass_3.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_4": {
+   "file": "grass_4.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_1": {
+   "file": "stone_1.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_2": {
+   "file": "stone_2.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_3": {
+   "file": "stone_3.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_4": {
+   "file": "stone_4.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_border_n": {
+   "file": "grass_border_n.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_border_e": {
+   "file": "grass_border_e.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_border_s": {
+   "file": "grass_border_s.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_border_w": {
+   "file": "grass_border_w.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_border_nw": {
+   "file": "grass_border_nw.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_border_ne": {
+   "file": "grass_border_ne.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_border_sw": {
+   "file": "grass_border_sw.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "grass_border_se": {
+   "file": "grass_border_se.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_border_n": {
+   "file": "stone_border_n.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_border_e": {
+   "file": "stone_border_e.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_border_s": {
+   "file": "stone_border_s.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_border_w": {
+   "file": "stone_border_w.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_border_nw": {
+   "file": "stone_border_nw.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_border_ne": {
+   "file": "stone_border_ne.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_border_sw": {
+   "file": "stone_border_sw.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "stone_border_se": {
+   "file": "stone_border_se.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
   }
  }
 }

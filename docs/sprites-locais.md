@@ -55,3 +55,27 @@ a arte local que entra no lugar, de onde ela vem e quais ainda faltam. Abra em
 
 `frames` são quadros lado a lado no PNG (o jogo troca a cada 0,5 s). `facing` é para onde a sprite olha; o jogo
 espelha quando precisa do outro lado.
+
+## `local-sprites/meta.json` (E1–E2): as flags do cliente
+
+Opcional. O gerador local (`rubinot-tools/build_local_sprites.py`, com `tibia_meta.py`) escreve uma entrada por
+assetKey do pack com as flags da appearance do cliente. Sem o arquivo, o mapa desenha exatamente como antes.
+
+```json
+{ "format": "gi.meta", "version": "1.0", "assets": {
+  "item.parcel": { "ground": false, "clip": false, "bottom": false, "top": false, "unpass": true, "unsight": false,
+                   "light": null, "elevation": 8, "phases": [], "patternW": 1, "patternH": 1, "layers": 1, "size": [32, 32] } } }
+```
+
+| Campo | Do `.dat` | O que o jogo faz |
+|---|---|---|
+| `ground`, `clip`, `bottom`, `top` | flags 1, 2, 3, 4 | camada na pilha do SQM: chão, borda, itens de baixo, comuns, criaturas, itens de cima (`src/ui/tile-stack.mjs`) |
+| `elevation` | flag 27 | levanta o que vem depois no mesmo SQM, até 24 px |
+| `phases` | SpriteInfo 6 | duração de cada quadro em ms (`[min, max]` quando varia); vale para itens e efeitos |
+| `patternW`, `patternH` | SpriteInfo 1, 2 | variação por posição (um chão 4x4 repete a cada 4 SQM), não SQM ocupados; a tira do PNG guarda fases × padrões |
+| `light` | flag 23 | brilho e cor (índice de 8 bits) para o mapa de luz (E3) |
+| `unpass`, `unsight` | flags 13, 15 | conferência das regras de `OBJECT_FLAGS` em `src/data/map.js` (o motor não lê o meta: o jogo é o mesmo com e sem arte local) |
+
+O chão das hunts usa `tile.<terreno>_1..4` (terra, grama, pedra) e as bordas `tile.<terreno>_border_<n|e|s|w|nw|ne|sw|se>`
+(regra dos 8 vizinhos em `src/map/borders.mjs`). Os ids do cliente sugeridos para elas estão em
+`rubinot-tools/rubinot-map.e2-additions.json`.
