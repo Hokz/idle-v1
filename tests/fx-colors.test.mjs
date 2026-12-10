@@ -1,5 +1,6 @@
 // M22.5 / M24.2: floating numbers without signs, in the colours the Canary
-// server sends (physical by the target's blood); the mini boss shows only its name.
+// server sends (physical by the target's blood); the mini boss is normal size
+// with a pink outline and only its name (M24.3).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
@@ -73,7 +74,7 @@ function fakeCanvasDom() {
   return { texts, images };
 }
 
-test('smoke: a map with a mini boss draws, 2x, and its label has no "mini boss"', async () => {
+test('smoke: a map with a mini boss draws it 32x32 with the outline, and its label has no "mini boss" (M24.3)', async () => {
   const { texts, images } = fakeCanvasDom();
   const { createMapView, creatureLabel } = await import('../src/ui/map-view.js');
   const cat = await loadCatalog();
@@ -93,7 +94,10 @@ test('smoke: a map with a mini boss draws, 2x, and its label has no "mini boss"'
   assert.ok(texts.includes(rot.name), texts.join('|'));
   assert.ok(!texts.some((t) => /mini boss/i.test(t)), texts.join('|'));
   assert.ok(texts.includes('12'));
-  assert.ok(images.some((a) => a.length === 9 && a[7] === 64 && a[8] === 64), 'the mini boss sprite is drawn 64x64');
+  assert.ok(images.some((a) => a.length === 9 && a[7] === 32 && a[8] === 32), 'the mini boss sprite is drawn 32x32');
+  const outline = images.filter((a) => a.length === 5);
+  assert.equal(outline.length, 8, 'pink outline: the silhouette in 8 directions');
+  assert.ok(outline.every((a) => a[3] === 32 && a[4] === 32), 'outline at the normal size');
   assert.equal(creatureLabel({ name: 'Rotworm', elite: true }), 'Rotworm');
   assert.equal(creatureLabel({ name: 'Rat King', boss: true }), 'Chefe Rat King');
 });
