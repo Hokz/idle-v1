@@ -1379,7 +1379,7 @@ function reward(s, voc, dead, m, isTarget) {
   s.session.xp += gain;
   s.session.rawXp = (s.session.rawXp ?? 0) + raw;
   s.session.kills++;
-  Hunting.onCreatureKilled(s, m, { dead, elite }); // C1: bestiary, tasks, prey... hang there
+  const events = Hunting.onCreatureKilled(s, m, { dead, elite }); // C1: bestiary, tasks, prey... hang there
   if (m.boss) {
     s.session.bosses++;
     s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
@@ -1405,6 +1405,9 @@ function reward(s, voc, dead, m, isTarget) {
     p.mana += Items.maxManaOf(s) - before[1];
     leveled = true;
     log(s, 'level', `Você subiu para o level ${p.level}!`);
+  }
+  for (const ev of events) {
+    if (ev.kind === 'bestiaryStage') log(s, 'info', `Bestiary: você liberou novos detalhes de ${m.name} (estágio ${ev.stage}/3)${ev.charmPoints ? ` e recebeu ${ev.charmPoints} charm points` : ''}.`);
   }
   takeLoot(s, m, elite ? B.MINIBOSS_LOOT_ROLLS : 1);
   const forged = Influence.onKill(s, dead, m);
@@ -1452,6 +1455,7 @@ function takeLoot(s, m, rolls = 1) {
       else got.push(g);
     }
   }
+  if (!m.boss) for (const { id } of got) (s.bestiary.seenLoot[m.id] ??= {})[id] = true; // very rare shows in the bestiary once looted (C2)
   const kept = [];
   let goldGain = 0;
   const left = [];

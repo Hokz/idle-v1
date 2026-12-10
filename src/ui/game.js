@@ -32,6 +32,7 @@ import { sellAllView } from './sell-all-view.js';
 import { installTooltips } from './tooltip.js';
 import { resetControl } from './reset-control.js';
 import { hotkeyEditorView } from './hotkey-editor.js';
+import { bestiaryWindowView } from './bestiary-view.js';
 import { installHotkeyDrag } from './hotkey-drag.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen } from '../data/layout.js';
@@ -145,8 +146,8 @@ function showCreate() {
 const ui = {};
 // Phone: one tab open at a time, chosen in the tab grid (the phone layout of
 // before M20.1). Desktop: windows in the side bars (M20.3), see below.
-const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'hotkeys', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', sellall: 'Vender tudo', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', hotkeys: 'Hotkeys', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
+const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'hotkeys', 'bestiary', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', sellall: 'Vender tudo', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', hotkeys: 'Hotkeys', bestiary: 'Bestiary', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
 // A tab or window that edits game data needs its capability; without it, it is not shown (M20.2).
 const tabAllowed = (t) => windowAllowed(t, sceneNow(), can, desktop.matches);
 let mobileTab = 'hunts';
@@ -763,6 +764,7 @@ function drawOne(force, vw) {
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
   else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
+  else if (tab === 'bestiary') key = `y${JSON.stringify([state.bestiary, ui.bestiaryView])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
@@ -808,6 +810,9 @@ function drawOne(force, vw) {
     drawShop(vw);
   } else if (tab === 'hotkeys') {
     drawHotkeys();
+  } else if (tab === 'bestiary') {
+    ui.bestiaryView ??= {};
+    show(...bestiaryWindowView({ data: snap.bestiary, sprite: spriteCanvas, itemName, view: ui.bestiaryView, redraw: () => drawTab(true) }));
   } else if (tab === 'sellall') {
     drawSellAll(() => changeLayout((l) => openWindow(l, 'shop')));
   } else if (tab === 'settings') {
