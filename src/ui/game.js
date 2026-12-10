@@ -21,6 +21,9 @@ import { createMapView } from './map-view.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
 import { createLobbyView } from './lobby-view.js';
+import { el, numberInput, fmt } from './dom.js';
+import { settingsView } from './settings-view.js';
+import { shopView } from './shop-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, windowAllowed, normalizeLayout, defaultLayout, findWindow, isOpen, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars } from '../data/layout.js';
 
@@ -66,17 +69,6 @@ const itemName = (id, tier = 0) => (tier > 0 ? `${ITEMS[id].name} (tier ${tier})
 // ---------------------------------------------------------------------------
 // Small DOM helpers
 
-function el(tag, attrs = {}, ...children) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') e.className = v;
-    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (v !== false && v !== null && v !== undefined) e.setAttribute(k, v);
-  }
-  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) e.append(c);
-  return e;
-}
-
 // A canvas showing one assetKey at an integer scale (16x16 sprites).
 function spriteCanvas(key, scale, facing) {
   const cv = el('canvas', { class: 'sprite', width: 16 * scale, height: 16 * scale });
@@ -96,7 +88,6 @@ function paint(cv) {
   drawRef(ctx, cat, { key: cv.dataset.key, facing: cv.dataset.facing || undefined }, { scale, frame: animFrame });
 }
 
-const fmt = (n) => Math.floor(n).toLocaleString('pt-BR');
 const pct = (x) => `${Math.max(0, Math.min(100, x * 100)).toFixed(1)}%`;
 function clock(ms) {
   const s = Math.floor(ms / 1000);
@@ -145,8 +136,8 @@ function showCreate() {
 const ui = {};
 // Phone: one tab open at a time, chosen in the tab grid (the phone layout of
 // before M20.1). Desktop: windows in the side bars (M20.3), see below.
-const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'spells', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', spells: 'Magias', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
+const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
 // A tab or window that edits game data needs its capability; without it, it is not shown (M20.2).
 const tabAllowed = (t) => windowAllowed(t, sceneNow(), can, desktop.matches);
 let mobileTab = 'hunts';
@@ -227,6 +218,8 @@ function showGame() {
 // its own layout, kept in the save (state.prefs.layout, src/data/layout.js).
 // Windows never float over the viewport.
 
+// windows whose content is built once (arrange) instead of drawn by drawTab
+const FIXED_WINDOWS = new Set(['character', 'analyser']);
 const desktop = matchMedia('(min-width: 1024px)');
 desktop.addEventListener('change', () => { if (ui.parts) { arrange(); drawTab(true); } });
 const scaleMode = () => (state?.prefs?.scale === 'integer' ? 'integer' : 'fill'); // Opções > Tela (state.prefs, M20.2)
@@ -631,7 +624,7 @@ function drawTab(force, vw = snap.view) {
   ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'forge' && dustFull));
   ui.wins.forge?.root.classList.toggle('alert', dustFull);
   const targets = desktop.matches
-    ? Object.values(visibleLayout()).flat(2).filter((w) => !w.min && !WINDOWS[w.id].fit && ui.wins[w.id]).map((w) => ({ id: w.id, body: ui.wins[w.id].body, holder: ui.wins[w.id] }))
+    ? Object.values(visibleLayout()).flat(2).filter((w) => !w.min && !FIXED_WINDOWS.has(w.id) && ui.wins[w.id]).map((w) => ({ id: w.id, body: ui.wins[w.id].body, holder: ui.wins[w.id] }))
     : [{ id: mobileTab, body: ui.mobileBody, holder: ui.mobileHolder }];
   for (const t of targets) {
     tab = t.id;
@@ -652,6 +645,7 @@ function drawOne(force, vw) {
   else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot])}`;
   else if (tab === 'battle') key = `b${JSON.stringify(vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking]))}`;
   else if (tab === 'spells') key = `m${JSON.stringify(snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
+  else if (tab === 'settings') key = `a${JSON.stringify(state.settings)}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
@@ -694,6 +688,8 @@ function drawOne(force, vw) {
     drawBag(vw);
   } else if (tab === 'shop') {
     drawShop(vw);
+  } else if (tab === 'settings') {
+    drawSettings();
   } else {
     ui.tabBody.replaceChildren(el('ul', { class: 'log' }, [...state.log].reverse().map((l) =>
       el('li', { class: l.kind }, el('span', { class: 't' }, clock(l.t)), l.text))));
@@ -1028,11 +1024,6 @@ function drawBag(vw) {
 // ---------------------------------------------------------------------------
 // Potions bar and shop
 
-function numberInput(value, { min, max, stepBy, onchange }) {
-  const i = el('input', { type: 'number', min, max, step: stepBy, class: 'num', onchange: (e) => onchange(e.target.value) });
-  i.value = value;
-  return i;
-}
 
 // ---------------------------------------------------------------------------
 // Exaltation Forge (M10.6). Rules live in src/engine/forge.js; this only shows
@@ -1220,45 +1211,12 @@ function forgeConvert(fv) {
 }
 
 function drawShop() {
-  const st = state.settings;
-  // items for other vocations are hidden
-  const buyRows = SHOP_SELLS.filter(({ id }) => !ITEMS[id].vocations || ITEMS[id].vocations.includes(state.player.vocation)).map(({ id, price }) => {
-    const it = ITEMS[id];
-    const problem = it.kind === 'potion' ? fact(id).potionProblem : fact(id).equipProblem;
-    return el('div', { class: 'shop-row' }, spriteCanvas(it.assetKey, 2),
-      el('div', {}, el('b', {}, it.name), el('small', {}, [it.kind === 'potion' ? `${it.restores === 'hp' ? 'vida' : 'mana'} +${Math.round(it.healPct * 100)}%` : statText(it), problem ? `(${problem})` : null].filter(Boolean).join(' '))),
-      el('span', { class: 'price' }, `${fmt(price)}`),
-      el('button', { type: 'button', disabled: state.gold < price, onclick: () => act('buy', { id, count: 1 }) }, '+1'),
-      el('button', { type: 'button', disabled: state.gold < price * 10, onclick: () => act('buy', { id, count: 10 }) }, '+10'));
-  });
-  const sellable = state.inventory.filter((e) => ITEMS[e.id].value > 0);
-  const lootIds = sellable.filter((e) => ITEMS[e.id].kind === 'loot');
-  const sellRows = sellable.map((e) => {
-    const it = ITEMS[e.id];
-    return el('div', { class: 'shop-row' }, spriteCanvas(it.assetKey, 2),
-      el('div', {}, el('b', {}, `${e.count}x ${itemName(e.id, e.tier ?? 0)}`), el('small', {}, `${fmt(it.value)} gold cada`)),
-      el('span', { class: 'price' }, fmt(it.value * e.count)),
-      el('button', { type: 'button', onclick: () => act('sell', { id: e.id, count: 1, tier: e.tier ?? 0 }) }, '1'),
-      el('button', { type: 'button', onclick: () => act('sell', { id: e.id, count: Infinity, tier: e.tier ?? 0 }) }, 'Tudo'));
-  });
-  const toggle = (key, text) => {
-    const c = el('input', { type: 'checkbox', onchange: (e) => act('setSetting', { key, value: e.target.checked }) });
-    c.checked = st[key];
-    return el('label', { class: 'auto' }, c, ` ${text}`);
-  };
-  show(
-    el('div', { class: 'bag-head' }, spriteCanvas('item.gold_coin', 2), el('b', {}, `${fmt(state.gold)} gold`), el('span', {}, 'A loja funciona a qualquer momento')),
-    el('h3', {}, 'Comprar'), el('div', { class: 'shop' }, buyRows),
-    el('h3', {}, 'Vender'),
-    sellRows.length ? el('div', { class: 'shop' }, sellRows) : el('p', { class: 'note' }, 'Nada para vender. Poções e o que você está usando não entram aqui.'),
-    lootIds.length > 1 ? el('button', { type: 'button', onclick: async () => { for (const e of lootIds) await cmd('sell', { id: e.id, count: Infinity, tier: e.tier ?? 0 }); drawTab(true); } }, 'Vender todo o loot de criatura') : null,
-    el('h3', {}, 'Ajustes'),
-    el('div', { class: 'settings' },
-      el('label', {}, 'Poção de vida abaixo de (% do HP) ', numberInput(Math.round(st.potionHp * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act('setSetting', { key: 'potionHp', value: v / 100 }) })),
-      el('label', {}, 'Poção de mana abaixo de (% da mana) ', numberInput(Math.round(st.potionMana * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act('setSetting', { key: 'potionMana', value: v / 100 }) })),
-      el('label', {}, 'Reabastecer até (0 desliga) ', numberInput(st.refill, { min: 0, max: 200, stepBy: 5, onchange: (v) => act('setSetting', { key: 'refill', value: v }) })),
-      toggle('autoSell', 'Vender loot de criatura e gemas automaticamente')));
-  // the mini boss chance is a world rate now: Ferramentas de GM (M20.2)
+  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true) }));
+}
+
+// Ajustes (M21.1): potions, refill and automation, a window of its own.
+function drawSettings() {
+  show(...settingsView({ state, act }));
 }
 
 // ---------------------------------------------------------------------------
