@@ -49,9 +49,17 @@ export let REST_BELOW = 0.7; // start resting below 70% HP (or mana, for mana us
 export let REST_UNTIL = 0.9; // resume at 90%
 
 // Character
-export const START_LEVEL = 8;
-export const START_HP = 185;
-export const START_MANA = 90;
+// Tibia global (M16): everyone starts at level 1 with 150 HP and 55 mana and,
+// up to level 8, gains 5 HP and 5 mana per level as a character without a
+// vocation [CANARY data/XML/vocations.xml id 0; lib/others/dawnport.lua
+// Player.changeVocation: 150 / 55 + 7 levels of 5 / 5 + vocation gains after 8].
+export let START_LEVEL = 1;
+export let START_HP = 150;
+export let START_MANA = 55;
+export let NO_VOCATION_HP = 5; // [CANARY vocations.xml id 0 gainhp]
+export let NO_VOCATION_MANA = 5; // [CANARY vocations.xml id 0 gainmana]
+export const VOCATION_LEVEL = 8; // vocation gains start here (Dawnport/Rookgaard)
+export const SKILL_REF_LEVEL = 8; // typicalSkill counts from here (tests/tools only)
 export const START_SKILL = { fist: 10, club: 10, sword: 10, axe: 10, distance: 10, shielding: 10, magic: 0 };
 
 // Log and effects kept in the state
@@ -74,11 +82,13 @@ export function levelForXp(xp) {
 }
 
 export function maxHp(voc, level) {
-  return START_HP + (level - START_LEVEL) * voc.hpPerLevel;
+  const early = Math.min(level, VOCATION_LEVEL) - 1;
+  return START_HP + early * NO_VOCATION_HP + Math.max(0, level - VOCATION_LEVEL) * voc.hpPerLevel;
 }
 
 export function maxMana(voc, level) {
-  return START_MANA + (level - START_LEVEL) * voc.manaPerLevel;
+  const early = Math.min(level, VOCATION_LEVEL) - 1;
+  return START_MANA + early * NO_VOCATION_MANA + Math.max(0, level - VOCATION_LEVEL) * voc.manaPerLevel;
 }
 
 // XP lost on death: 5% of what the current level needs, never below the level start.
@@ -106,7 +116,7 @@ export function skillTriesFor(voc, skill, value) {
 // simulate higher hunts; a new player always starts at level 8).
 export function typicalSkill(voc, skill, level) {
   const gain = voc.typicalSkillPerLevel[skill] ?? 0;
-  return Math.round(START_SKILL[skill] + (level - START_LEVEL) * gain);
+  return Math.round(START_SKILL[skill] + Math.max(0, level - SKILL_REF_LEVEL) * gain);
 }
 
 // --- Attack (M14): Tibia global. Formulas in src/engine/combat.js. Each constant

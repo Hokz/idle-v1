@@ -41,7 +41,7 @@ test('sell gives the item value; potions and equipped items are not sold', () =>
   assert.equal(sell(s, 'health_potion').gold, s.gold);
   addItem(s, 'giant_sword');
   s = setSetting(s, 'autoEquip', true);
-  assert.equal(s.equipment.weapon, 'short_sword', 'giant sword needs level 55 (keeps the starting weapon)');
+  assert.equal(s.equipment.weapon, 'dagger', 'giant sword needs level 55 (keeps the starting weapon)');
 });
 
 test('potions heal their share of the max, respect the cooldown and the level', () => {

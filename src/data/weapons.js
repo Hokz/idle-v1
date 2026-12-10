@@ -58,6 +58,8 @@ export const WEAPONS = {
   elven_bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 5, ref: 'elvish bow' },
   royal_trident: { type: 'distance', level: 80, attack: 65, range: 4, ref: 'assassin star' },
   // mages (wand / rod): damage, mana it used to cost (now given back), element
+  scorcher: { type: 'wand', level: 1, min: 4, max: 8, mana: 1, range: 3, element: 'fire' }, // [CANARY items.xml 21348]
+  chiller: { type: 'wand', level: 1, min: 4, max: 8, mana: 1, range: 3, element: 'ice' }, // [CANARY items.xml 21350]
   wand_vortex: { type: 'wand', level: 6, min: 8, max: 18, mana: 1, range: 3, element: 'energy' },
   snakebite_rod: { type: 'wand', level: 6, min: 8, max: 18, mana: 2, range: 3, element: 'earth' },
   wand_spark: { type: 'wand', level: 13, min: 13, max: 25, mana: 3, range: 3, element: 'fire', ref: 'wand of dragonbreath' },
@@ -72,6 +74,18 @@ export const WEAPONS = {
 // send_first_items.lua: wand of vortex, snakebite rod, spear; the knight's steel
 // axe does not exist here, so the closest weapon of the game).
 export const STARTER_WEAPON = { knight: 'short_sword', paladin: 'spear', sorcerer: 'wand_vortex', druid: 'snakebite_rod' };
+
+// What a new character (level 1) wears (M16), from Dawnport [CANARY
+// dawnport_vocation_trial.lua]: the trial weapon and off-hand of the vocation,
+// plus a leather set (the global gives leather helmet, coat, leather legs and
+// leather boots; the user asked for a leather set, so leather armor instead of coat).
+export const STARTER_KIT = {
+  knight: { weapon: 'dagger', shield: 'wooden_shield' },
+  paladin: { weapon: 'bow' },
+  sorcerer: { weapon: 'scorcher', shield: 'spellbook_novice' },
+  druid: { weapon: 'chiller', shield: 'spellbook_novice' },
+};
+export const STARTER_ARMOR = { head: 'leather_cap', armor: 'leather_armor', legs: 'leather_legs', boots: 'leather_boots' };
 
 // The skill a weapon trains and hits with [CANARY Player::getWeaponSkill]:
 // sword/axe/club by the weapon, distance, fist without a weapon; wands use magic.

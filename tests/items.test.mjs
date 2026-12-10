@@ -13,7 +13,7 @@ import { loadCatalog } from './helpers.mjs';
 const MIN = 60000;
 const char = (vocation = 'knight', level = 8, seed = 1) => createCharacter({ name: 'Teste', vocation, level, seed });
 // without the starting weapon (M13)
-const bare = (s) => { s.equipment.weapon = null; return s; };
+const bare = (s) => { for (const k of Object.keys(s.equipment)) s.equipment[k] = null; return s; };
 const withItems = (s, ...ids) => {
   const c = structuredClone(s);
   for (const id of ids) addItem(c, id);

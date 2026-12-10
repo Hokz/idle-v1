@@ -78,7 +78,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     monster: null,
     gold: 0,
     inventory: [], // [{ id, count }], equipment also { tier } (M10)
-    equipment: { ...Items.emptyEquipment(), weapon: W.STARTER_WEAPON[vocation] ?? null }, // starting weapon (M13)
+    equipment: { ...Items.emptyEquipment(), ...W.STARTER_ARMOR, ...W.STARTER_KIT[vocation] }, // Dawnport kit + leather set (M16)
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
     forge: newForge(), // { dust, dustLimit } (M10)
     avatarUntil: 0, // Transcendence avatar ends at this timeMs (M10.4)
