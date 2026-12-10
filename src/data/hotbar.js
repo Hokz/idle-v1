@@ -23,6 +23,9 @@ export const HOTBAR_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9'
 // "restaurar padrão"): the healing spells (strongest first, at most this many),
 // the best health and mana potions, then the attack spells (most damage first).
 export const DEFAULT_HEALS = 3;
+// Foods on the default bar (C3.1), eaten in this order when hungry: meat drops in
+// most hunts, cheese in the first ones. The others go on the bar by hand.
+export const DEFAULT_FOODS = ['meat', 'cheese'];
 
 // --- Strategy per slot (M18) ---------------------------------------------------
 // Each spell slot can carry its own conditions, edited on the bar:

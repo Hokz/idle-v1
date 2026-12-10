@@ -45,7 +45,7 @@ export function defaultSlots(s, spendsMana = true) {
   const out = [
     ...heals.map((sp) => ({ kind: 'spell', id: sp.id, auto: true })),
     ...potions.map((id) => ({ kind: 'item', id, auto: true })),
-    ...Object.keys(FOODS).map((id) => ({ kind: 'item', id, auto: true })),
+    ...H.DEFAULT_FOODS.filter((id) => FOODS[id]).map((id) => ({ kind: 'item', id, auto: true })),
     ...attacks.map((sp) => ({ kind: 'spell', id: sp.id, auto: true })),
   ].slice(0, H.HOTBAR_SIZE);
   while (out.length < H.HOTBAR_SIZE) out.push(null);

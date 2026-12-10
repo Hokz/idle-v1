@@ -250,7 +250,7 @@ export function potionProblem(s, id) {
 export function bestPotion(s, restores, ids) {
   return ids
     .filter((id) => ITEMS[id]?.kind === 'potion' && ITEMS[id].restores === restores && !potionProblem(s, id))
-    .sort((a, b) => ITEMS[b].healPct - ITEMS[a].healPct)[0] ?? null;
+    .sort((a, b) => ITEMS[b].min + ITEMS[b].max - ITEMS[a].min - ITEMS[a].max)[0] ?? null;
 }
 
 // Drinks one potion from the bag. Returns the amount restored, or an error text.
@@ -263,14 +263,14 @@ export function drink(s, id) {
   removeItem(s, id);
   s.potionMs = B.POTION_COOLDOWN_MS;
   const p = s.player;
+  // a whole number from min to max, as Canary's doTargetCombatHealth/Mana
+  const roll = it.min + Math.floor(nextFloat(s) * (it.max - it.min + 1));
   if (it.restores === 'hp') {
-    const max = maxHpOf(s);
-    const gain = Math.min(max - p.hp, Math.round(max * it.healPct));
+    const gain = Math.min(maxHpOf(s) - p.hp, roll);
     p.hp += gain;
     return gain;
   }
-  const max = maxManaOf(s);
-  const gain = Math.min(max - p.mana, Math.round(max * it.healPct));
+  const gain = Math.min(maxManaOf(s) - p.mana, roll);
   p.mana += gain;
   return gain;
 }

@@ -44,14 +44,13 @@ test('sell gives the item value; potions and equipped items are not sold', () =>
   assert.equal(s.equipment.weapon, 'dagger', 'giant sword needs level 55 (keeps the starting weapon)');
 });
 
-test('potions heal their share of the max, respect the cooldown and the level', () => {
+test('potions heal the global amount (min to max), respect the cooldown and the level', () => {
   let s = char('knight', 60);
   addItem(s, 'strong_health_potion', 3);
   addItem(s, 'great_health_potion', 1);
   s.player.hp = 100;
-  const max = view(s).maxHp;
   s = usePotion(s, 'strong_health_potion');
-  assert.equal(s.player.hp, 100 + Math.round(max * ITEMS.strong_health_potion.healPct));
+  assert.ok(s.player.hp >= 100 + 250 && s.player.hp <= 100 + 350, `strong health heals 250-350 (${s.player.hp - 100})`);
   assert.equal(countOf(s, 'strong_health_potion'), 2);
   const again = usePotion(s, 'strong_health_potion');
   assert.equal(countOf(again, 'strong_health_potion'), 2, 'cooldown');
@@ -119,4 +118,29 @@ test('settings are clamped and unknown ones refused', () => {
   assert.equal(setSetting(s, 'potionHp', 5).settings.potionHp, 0.95);
   assert.throws(() => setSetting(s, 'refill', 5), 'the single refill number is gone (M21.2)');
   assert.throws(() => setSetting(s, 'hack', 1));
+});
+
+test('C3.1: potion amounts, levels and vocations of Tibia global (Canary potions.lua)', () => {
+  const got = Object.fromEntries(Object.values(ITEMS).filter((it) => it.kind === 'potion').map((it) => [it.id, [it.restores, it.min, it.max, it.level, it.vocations]]));
+  assert.deepEqual(got, {
+    health_potion: ['hp', 125, 175, 0, null],
+    strong_health_potion: ['hp', 250, 350, 50, ['knight', 'paladin']],
+    great_health_potion: ['hp', 425, 575, 80, ['knight']],
+    mana_potion: ['mana', 75, 125, 0, null],
+    strong_mana_potion: ['mana', 115, 185, 50, null],
+    great_mana_potion: ['mana', 150, 250, 80, ['paladin', 'sorcerer', 'druid']],
+  });
+  // every roll stays in the range, and the whole range comes up
+  let s = char('knight', 20);
+  const seen = new Set();
+  for (let i = 0; i < 400; i++) {
+    addItem(s, 'health_potion', 1);
+    s.player.hp = 1;
+    s.potionMs = 0;
+    s = usePotion(s, 'health_potion');
+    seen.add(s.player.hp - 1);
+  }
+  const all = [...seen];
+  assert.ok(Math.min(...all) >= 125 && Math.max(...all) <= 175, all.join());
+  assert.ok(seen.has(125) && seen.has(175), 'both ends come up');
 });

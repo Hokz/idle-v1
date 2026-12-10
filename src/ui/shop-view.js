@@ -34,7 +34,7 @@ export function shopView({ state, act, cmd, sprite, fact, statText, itemName, re
     const problem = problemOf(buying.id);
     action = el('div', { class: 'cactions', name: 'shop-action' },
       el('b', {}, it.name),
-      el('small', {}, [it.kind === 'potion' ? `${it.restores === 'hp' ? 'vida' : 'mana'} +${Math.round(it.healPct * 100)}%` : statText(it), problem ? `(${problem})` : null].filter(Boolean).join(' ')),
+      el('small', {}, [it.kind === 'potion' ? `${it.restores === 'hp' ? 'vida' : 'mana'} +${it.min}-${it.max}` : statText(it), problem ? `(${problem})` : null].filter(Boolean).join(' ')),
       el('div', { class: 'row' }, el('span', { class: 'price' }, `${fmt(p)} gold`),
         el('button', { type: 'button', name: 'buy-1', disabled: most < 1, onclick: () => act('buy', { id: buying.id, count: 1 }) }, '+1'),
         el('button', { type: 'button', name: 'buy-10', disabled: most < 10, onclick: () => act('buy', { id: buying.id, count: 10 }) }, '+10'),

@@ -21,9 +21,24 @@ export let FOOD_MAX_MS = 60 * 60 * 1000;
 export let NATURAL_REGEN_ON = 1;
 
 // id -> { hp, mana: per tick; durationMs; buffs: { skill, defense, ... } (future) }
+// C3.1: the foods the creatures of the game drop (TibiaWiki loot, creatures-tibia.js).
+// Every food gives what cheese gives per tick (in Tibia global the amount does
+// not depend on the food); the time is the global one: [CANARY data/scripts/
+// actions/items/foods.lua] value x 12 s. Cheese keeps the 5 minutes the user chose
+// (global: 9 x 12 s = 1:48).
+const SEC = 1000;
+const food = (canary) => ({ hp: 5, mana: 5, durationMs: canary * 12 * SEC, buffs: {} });
 export const FOODS = {
   // drops from Rats and Cave Rats (monsters.js), for low levels (user, 2026-12-10)
-  cheese: { hp: 5, mana: 5, durationMs: 5 * 60 * 1000, buffs: {} },
+  cheese: { hp: 5, mana: 5, durationMs: 5 * 60 * SEC, buffs: {} },
+  cherry: food(1), // Bug
+  cookie: food(2), // Cave Rat
+  green_mushroom: food(5), // Dragon Lord
+  fish: food(12), // Swamp Troll
+  meat: food(15), // Wolves, Trolls, Orcs, Minotaurs, Rotworms, Cyclops
+  ham: food(30), // Rotworm
+  fire_mushroom: food(36), // Demon
+  dragon_ham: food(60), // Dragons
 };
 
 export const isFood = (id) => Boolean(FOODS[id]);

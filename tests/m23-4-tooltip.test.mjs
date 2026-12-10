@@ -35,7 +35,7 @@ test('two-handed bow, wand and armor pieces show only what they have', () => {
 
 test('loot, potion, food, coin, unsellable', () => {
   assert.deepEqual(describeItem('green_dragon_scale').lines, ['Loot de criatura', 'Vende ao NPC por 120 gold']);
-  assert.ok(describeItem('health_potion').lines.includes('Recupera 10% da vida'));
+  assert.ok(describeItem('health_potion').lines.includes('Recupera 125 a 175 de vida'));
   assert.ok(describeItem('cheese').lines.some((l) => /vida, .* mana a cada 2 s/.test(l)));
   assert.ok(describeItem('gold_coin').lines.includes('Vale 1 gold'));
   assert.ok(describeItem('bone').lines.includes('Não vendável a NPC'));
