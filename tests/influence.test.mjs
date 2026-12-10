@@ -79,7 +79,7 @@ test('influenced: born with 1-5 stacks and the HP bonus; ineligible creatures ne
     for (const c of s.creatures) {
       if (c.elite) { assert.ok(!c.stacks); continue; }
       assert.ok(c.stacks >= 1 && c.stacks <= 5);
-      const base = Math.round(MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor * B.roomHp(c.lvl));
+      const base = Math.round(MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor);
       assert.equal(c.maxHp, Math.round(base * (1 + F.STACKS[c.stacks].hp)), c.id);
     }
     const r = char('rats');
@@ -108,7 +108,7 @@ test('fiendish: rolled per room on a normal eligible creature (HP +260%), Rats t
     assert.equal(f.length, 1);
     const c = f[0];
     assert.ok(!c.elite && !c.stacks);
-    assert.equal(c.maxHp, Math.round(Math.round(MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor * B.roomHp(c.lvl)) * 3.6));
+    assert.equal(c.maxHp, Math.round(Math.round(MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor) * 3.6));
     assert.equal(char('rats').creatures.filter((x) => x.fiendish).length, 1);
   });
   withConfig({ FIENDISH_ROOM_CHANCE: 1, FIENDISH_PER_ROOM: 3, INFLUENCED_CHANCE: 0 }, () => {

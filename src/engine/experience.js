@@ -1,0 +1,39 @@
+// Experience of a kill (M24.1), the only rule used by the engine, the offline
+// summary and the Hunt Analyser. Tibia global:
+// [CANARY data/events/scripts/player.lua Player:onGainExperience]
+//   return (exp * (1 + xpBoostPercent/100 + lowLevelBonusExp/100)) * staminaBonusXp * baseRateExp
+// [CANARY data/libs/functions/player.lua Player.getFinalLowLevelBonus]
+//   level 1..50 -> lowLevelBonusExp (config.lua.dist: 50), else 0
+//
+//   base     = creature XP (TibiaWiki, M22.4)
+//   forge    = Influence.xpFactor (+10% per stack, fiendish x2.5)            [forge, M10]
+//   miniBoss = MINIBOSS_FACTOR (10)                                          [REGRA DO JOGO]
+//   bonus    = lowLevelBonus + xpBoost (0: no XP boost in the game yet)
+//   stamina  = 1 (no stamina yet, BACKLOG)
+//   rate     = XP_RATE (1 = global)
+//   final    = round(base * forge * miniBoss * (1 + bonus) * stamina * rate)
+// The room no longer changes the XP (the per-room bonus left in M24.1).
+import * as B from '../data/balance.js';
+import * as Influence from './influence.js';
+
+export const LOW_LEVEL_BONUS = 0.5; // [CANARY config.lua.dist lowLevelBonusExp = 50]
+export const LOW_LEVEL_MAX = 50; // [CANARY Player.getFinalLowLevelBonus: level > 0 and level <= 50]
+export const XP_BOOST = 0; // store XP boost: does not exist in the game
+export const STAMINA_FACTOR = 1; // stamina does not exist in the game (BACKLOG)
+
+export const lowLevelBonus = (level) => (level > 0 && level <= LOW_LEVEL_MAX ? LOW_LEVEL_BONUS : 0);
+
+// monster: MONSTERS/BOSSES entry; dead: the creature that died (elite, influence), may be null.
+export function experienceFor(s, monster, dead = null) {
+  const parts = {
+    forge: dead ? Influence.xpFactor(dead) : 1,
+    miniBoss: dead?.elite ? B.MINIBOSS_FACTOR : 1,
+    lowLevel: lowLevelBonus(s.player.level),
+    boost: XP_BOOST,
+    stamina: STAMINA_FACTOR,
+    rate: B.XP_RATE,
+  };
+  const raw = monster.xp;
+  const final = Math.round(raw * parts.forge * parts.miniBoss * (1 + parts.lowLevel + parts.boost) * parts.stamina * parts.rate);
+  return { raw, final, parts };
+}

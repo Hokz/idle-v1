@@ -31,9 +31,10 @@ export let AGGRO_SQM = 4;
 export let WANDER_MIN_MS = 700; // pause between wandering steps
 export let WANDER_MAX_MS = 2200;
 // Rooms (M9): each room has more creatures, already standing in it when the
-// character comes in, and stronger ones; the next room opens only when every creature of this one is dead, and
-// the boss of the hunt appears after the last room. Later rooms also make the
-// creatures tougher (roomHp, which also raises their XP) and hit harder (roomHit).
+// character comes in; the next room opens only when every creature of this one
+// is dead, and the boss of the hunt appears after the last room. Since M24.1 a
+// room changes only how many creatures there are: HP, hit and XP are the same
+// in every room (the per-room +6% HP/XP and +3% hit are gone, not in Tibia).
 export let ROOM_CREATURES_BASE = 1;
 export let ROOM_CREATURES_STEP = 2;
 // all in the room when the character comes in: 3, 5, 7 ... 21; a hunt with
@@ -43,15 +44,11 @@ export const roomCreatures = (n, hunt = null) => {
   return hunt?.maxPerRoom > 0 ? Math.min(all, hunt.maxPerRoom) : all;
 };
 // Mini boss (M9.4): random event when a room fills up. One of its creatures
-// gets MINIBOSS_FACTOR times the HP, hit, armor and XP, and rolls its loot
+// gets MINIBOSS_FACTOR times the HP, hit and XP [REGRA DO JOGO] (not the armor, M23.1), and rolls its loot
 // MINIBOSS_LOOT_ROLLS times. The chance per room is a player setting (0-100%).
 export let MINIBOSS_FACTOR = 10;
 export let MINIBOSS_LOOT_ROLLS = 2;
 export let ROOM_SAFE_SQM = 5; // no creature this close to the room's entrance when it fills up
-export let ROOM_HP_STEP = 0.06;
-export const roomHp = (n) => 1 + ROOM_HP_STEP * (n - 1); // HP and XP: +6% per room (x1.54 in room 10)
-export let ROOM_HIT_STEP = 0.03;
-export const roomHit = (n) => 1 + ROOM_HIT_STEP * (n - 1); // max hit: +3% per room (x1.27 in room 10); the creatures' real hit, no softening
 export const ROOM_WAIT_SQM = 6; // where the character waits for the room's creatures (from its left wall)
 export let HUNT_RESTART_MS = 3000; // after the boss dies, back to room 1
 export const BANNER_MS = 3500; // big message on the map
@@ -304,13 +301,11 @@ defineTuning({
   fields: {
     ROOM_CREATURES_BASE: { label: "Criaturas por sala: base", unit: '', min: 0, max: 100, step: 1 },
     ROOM_CREATURES_STEP: { label: "Criaturas a mais por sala", unit: '', min: 0, max: 20, step: 1 },
-    ROOM_HP_STEP: { label: "Vida e XP a mais por sala", unit: '%', min: 0, max: 2, step: 0.01 },
-    ROOM_HIT_STEP: { label: "Dano a mais por sala", unit: '%', min: 0, max: 2, step: 0.01 },
     ROOM_SAFE_SQM: { label: "Distância da entrada sem criaturas", unit: 'SQM', min: 0, max: 14, step: 1 },
     HUNT_RESTART_MS: { label: "Espera para a nova rodada", unit: 'ms', min: 0, max: 60000, step: 500 },
   },
-  get: () => ({ ROOM_CREATURES_BASE, ROOM_CREATURES_STEP, ROOM_HP_STEP, ROOM_HIT_STEP, ROOM_SAFE_SQM, HUNT_RESTART_MS }),
-  set: (v) => { ({ ROOM_CREATURES_BASE, ROOM_CREATURES_STEP, ROOM_HP_STEP, ROOM_HIT_STEP, ROOM_SAFE_SQM, HUNT_RESTART_MS } = v); },
+  get: () => ({ ROOM_CREATURES_BASE, ROOM_CREATURES_STEP, ROOM_SAFE_SQM, HUNT_RESTART_MS }),
+  set: (v) => { ({ ROOM_CREATURES_BASE, ROOM_CREATURES_STEP, ROOM_SAFE_SQM, HUNT_RESTART_MS } = v); },
 });
 defineTuning({
   id: 'miniboss',

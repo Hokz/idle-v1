@@ -125,3 +125,10 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - No toque, arrastar da Mochila para a barra não funciona (a célula da mochila precisa rolar a página). No celular: aba Hotkeys (arrastar ou tocar no atalho e depois na magia/item) ou "Pôr na barra" na Mochila.
 - Runas ainda não existem no jogo; a aba Itens lista poções e comida da mochila.
 - Os comandos antigos setHotkey/moveHotkey saíram (a tela usa hotkeySet/hotkeySwap/hotkeyClear); as funções do motor continuam para os testes e o uso interno.
+
+## M24.1 (experiência no padrão global)
+- Stamina do Tibia (42 h; premium com mais de 39 h = x1,5; 14 h ou menos = x0,5) [CANARY Player.getFinalBonusStamina]. Hoje STAMINA_FACTOR = 1 em src/engine/experience.js.
+- Criatura boosted do dia (x2 de XP e loot).
+- Prey (bônus de XP por criatura).
+- XP boost da loja (XP_BOOST = 0).
+- Sem o bônus de sala, as salas finais ficaram mais fáceis (vida e dano iguais à sala 1); o balanceamento não foi mexido.

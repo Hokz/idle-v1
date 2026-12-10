@@ -40,8 +40,8 @@ test('boss factors rebuild the bosses', () => {
 });
 
 test('cleanTuning drops unknown keys, non-numbers and defaults, and keeps values within limits', () => {
-  const c = cleanTuning({ combate: { XP_RATE: 1, SKILL_RATE: 700, NOPE: 1, ATTACK_INTERVAL_MS: 'x' }, other: { A: 1 }, salas: { ROOM_HP_STEP: 0.1 } });
-  assert.deepEqual(c, { combate: { SKILL_RATE: 100 }, salas: { ROOM_HP_STEP: 0.1 } });
+  const c = cleanTuning({ combate: { XP_RATE: 1, SKILL_RATE: 700, NOPE: 1, ATTACK_INTERVAL_MS: 'x' }, other: { A: 1 }, salas: { ROOM_SAFE_SQM: 3 } });
+  assert.deepEqual(c, { combate: { SKILL_RATE: 100 }, salas: { ROOM_SAFE_SQM: 3 } });
 });
 
 test('the same tuning gives the same game (deterministic)', () => {

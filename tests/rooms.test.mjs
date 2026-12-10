@@ -29,14 +29,10 @@ test('the map: a wall column after every room, with a door in the middle rows', 
   }
 });
 
-test('more creatures, and tougher ones, room after room', () => {
-  // each creature hits less in a crowded room, but the room as a whole hits harder
-  const roomThreat = (n) => B.roomCreatures(n) * B.roomHit(n);
-  for (let n = 2; n <= ROOMS; n++) {
-    assert.ok(B.roomCreatures(n) > B.roomCreatures(n - 1));
-    assert.ok(B.roomHp(n) >= B.roomHp(n - 1) && roomThreat(n) > roomThreat(n - 1));
-  }
-  assert.ok(B.roomHp(ROOMS) > 1.3);
+test('more creatures room after room (M24.1: the room changes only how many)', () => {
+  for (let n = 2; n <= ROOMS; n++) assert.ok(B.roomCreatures(n) > B.roomCreatures(n - 1));
+  assert.equal(B.roomHp, undefined, 'no per-room HP/XP bonus');
+  assert.equal(B.roomHit, undefined, 'no per-room hit bonus');
 });
 
 test('the door stays shut until the room is cleared, then the character walks into the next one', () => {
@@ -68,13 +64,12 @@ test('the whole room comes for the character at once', () => {
   assert.ok(most >= 3, `at most ${most} attacking together`);
 });
 
-test('later rooms spawn their creatures stronger', () => {
+test('later rooms spawn their creatures exactly like room 1 (M24.1)', () => {
   const plain = (c) => !c.elite && !c.stacks && !c.fiendish; // no mini boss or forge bonus
   const s = until(hunting(), (t) => t.room.n === 5 && t.creatures.some(plain));
   const c = s.creatures.find(plain);
   assert.equal(c.lvl, 5);
-  assert.equal(c.maxHp, Math.round(MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor * B.roomHp(5)));
-  assert.ok(c.maxHp > MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor);
+  assert.equal(c.maxHp, Math.round(MONSTERS[c.id].hp * MONSTERS[c.id].hpFactor));
 });
 
 test('after the last room the boss comes; killing it starts a new round from room 1', () => {
@@ -113,7 +108,7 @@ test('mini boss: with chance 100% every room has one, 10x HP; with 0% none', asy
   let s = selectHunt(setSetting(base, 'minibossChance', 1), 'rats');
   const elites = s.creatures.filter((c) => c.elite);
   assert.equal(elites.length, 1);
-  assert.equal(elites[0].maxHp, Math.round(MONSTERS[elites[0].id].hp * MONSTERS[elites[0].id].hpFactor * B.roomHp(1)) * B.MINIBOSS_FACTOR);
+  assert.equal(elites[0].maxHp, Math.round(MONSTERS[elites[0].id].hp * MONSTERS[elites[0].id].hpFactor) * B.MINIBOSS_FACTOR);
   assert.ok(view(s).map.creatures.some((c) => c.elite));
   s = until(s, (t) => (t.session.minibosses ?? 0) > 0, 10 * 60000, 100);
   assert.ok(s.log.some((l) => l.text.startsWith('Você derrotou o mini boss')));

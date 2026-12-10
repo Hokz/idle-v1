@@ -16,6 +16,7 @@ import { BOSSES, bossOfHunt, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
 import { nextFloat } from './rng.js';
 import * as Items from './items.js';
 import * as Loot from './loot.js';
+import { experienceFor, lowLevelBonus } from './experience.js';
 import { newForge } from './forge.js';
 import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
@@ -138,7 +139,7 @@ function noteLoot(s, id, count) {
 function newSession() {
   // gold: earned (coins + sales); spent: potions drunk (at shop price) + equipment bought
   // loot: items looted this session, one entry per item, the newest first (Loot da sessão, M20.3)
-  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, loot: [], ignored: { items: 0, value: 0 } };
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, rawXp: 0, loot: [], ignored: { items: 0, value: 0 } };
   // ignored: what fell and was left in the corpse by the loot list (M23.3)
 }
 
@@ -628,7 +629,7 @@ function populate(s) {
   for (let i = 0; i < total && spots.length; i++) {
     const [x, y] = spots.splice(Math.floor(nextFloat(s) * spots.length), 1)[0];
     const m = MONSTERS[pickWeighted(s, hunt.monsters).id];
-    const hp = Math.round(m.hp * (m.hpFactor ?? 1) * B.roomHp(r.n));
+    const hp = Math.round(m.hp * (m.hpFactor ?? 1)); // same in every room (M24.1)
     s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: r.n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: true });
   }
   r.spawned = s.creatures.length;
@@ -910,7 +911,7 @@ function spawnCreature(s, m, { chase = false, lvl = 1 } = {}) {
     for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) rows.push(y);
     if (!rows.length) continue;
     const y = rows[Math.floor(nextFloat(s) * rows.length)];
-    const hp = Math.round(m.hp * (m.hpFactor ?? 1) * B.roomHp(lvl));
+    const hp = Math.round(m.hp * (m.hpFactor ?? 1));
     s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl, x, y, move: null, facing: 'west', wanderMs: 0, chase });
     log(s, m.boss ? 'boss' : 'info', m.boss ? `O chefe ${m.name} apareceu!` : `${m.name} aparece.`);
     return true;
@@ -1212,7 +1213,7 @@ function creatureCast(s, voc, c, m, at, d) {
     log(s, 'hurt', `Você se esquiva do ataque de ${m.name} (Ruse).`);
     return false;
   }
-  const k = (m.dmgFactor ?? 1) * (c.lvl ? B.roomHit(c.lvl) : 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c);
+  const k = (m.dmgFactor ?? 1) * (c.elite ? B.MINIBOSS_FACTOR : 1) * Influence.dmgFactor(c);
   const raw = Math.round(tfx.factor * Combat.normal(s, Math.round(at.min * k), Math.round(at.max * k)));
   const { dmg, block } = Combat.blockHit(s, raw, playerBlock(s), { defense: melee, armor: melee || el === 'physical', element: el, who: p });
   if (el === 'manadrain') {
@@ -1393,10 +1394,11 @@ function kill(s, voc, m) {
 function reward(s, voc, dead, m, isTarget) {
   const p = s.player;
   const elite = Boolean(dead?.elite);
-  const gain = Math.round(m.xp * B.XP_RATE * B.roomHp(dead?.lvl ?? 1) * (elite ? B.MINIBOSS_FACTOR : 1) * Influence.xpFactor(dead));
+  const { raw, final: gain } = experienceFor(s, m, dead); // M24.1: Tibia global
   if (elite) s.session.minibosses = (s.session.minibosses ?? 0) + 1;
   p.xp += gain;
   s.session.xp += gain;
+  s.session.rawXp = (s.session.rawXp ?? 0) + raw;
   s.session.kills++;
   if (m.boss) {
     s.session.bosses++;
@@ -1599,6 +1601,7 @@ export function view(state) {
     monster: mon,
     hunt: state.huntId ? huntById(state.huntId) : null,
     hunts: huntList(state),
+    lowLevelBonus: lowLevelBonus(p.level), // Bônus de level baixo (M24.1)
     skills: SKILL_ORDER.filter((id) => p.skills[id]).map((id) => [id, p.skills[id]]).map(([id, sk]) => {
       const need = B.skillTriesFor(voc, id, sk.value);
       return { id, value: sk.value, progress: sk.tries / need, tries: sk.tries, need };
@@ -1606,6 +1609,7 @@ export function view(state) {
     session: {
       ...state.session,
       xpPerHour: hours > 0 ? state.session.xp / hours : 0,
+      rawXpPerHour: hours > 0 ? (state.session.rawXp ?? 0) / hours : 0, // XP bruta (M24.1)
       killsPerHour: hours > 0 ? state.session.kills / hours : 0,
       goldPerHour: hours > 0 ? state.session.gold / hours : 0,
       profitPerHour: hours > 0 ? (state.session.gold - state.session.spent) / hours : 0,

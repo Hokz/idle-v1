@@ -712,7 +712,8 @@ function draw() {
 
   const s = vw.session;
   ui.session.replaceChildren(
-    ...[[fmt(s.xpPerHour), 'XP/h'], [fmt(s.profitPerHour), 'lucro/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
+    // XP = what the character got; XP bruta = the creatures' base XP, like the client's Analyser (M24.1)
+    ...[[fmt(s.xp), 'XP'], [fmt(s.xpPerHour), 'XP/h'], [fmt(s.rawXp ?? 0), 'XP bruta'], [fmt(s.rawXpPerHour ?? 0), 'XP bruta/h'], [fmt(s.profitPerHour), 'lucro/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
       .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))),
     // what the loot list left in the corpses (M23.3)
     s.ignored?.items ? el('small', { class: 'ignored', name: 'analyser-ignored' }, `ignorado: ${fmt(s.ignored.items)} ${s.ignored.items === 1 ? 'item' : 'itens'}, valor ${fmt(s.ignored.value)}`) : '');
@@ -754,7 +755,7 @@ function drawOne(force, vw) {
   else if (tab === 'tuning') key = `t${JSON.stringify([snap.tuning?.values, snap.speed, state.account, snap.audit?.length])}|${ui.tuneMsg ?? ''}`;
   else if (tab === 'gm') key = `x${JSON.stringify([snap.worldRates, snap.audit?.length, state.huntId])}|${ui.gmMsg ?? ''}|${ui.inspect ? JSON.stringify(ui.inspect) : ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}|${JSON.stringify(state.prefs)}`;
-  else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
+  else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}|${vw.lowLevelBonus}`;
   else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot, state.session.ignored, state.settings.lootBlacklist, ui.sel])}`;
   else if (tab === 'battle') key = `b${JSON.stringify(vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking]))}`;
   else if (tab === 'spells') key = `m${JSON.stringify([snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]), state.hotbar?.slots, ui.wins.spells?.root.className])}`;
@@ -789,7 +790,8 @@ function drawOne(force, vw) {
   } else if (tab === 'battle') {
     drawBattle(vw);
   } else if (tab === 'skills') {
-    ui.tabBody.replaceChildren(el('div', { class: 'skills' }, vw.skills.map((sk) =>
+    const bonus = vw.lowLevelBonus ? el('p', { class: 'note low-level', name: 'low-level-bonus' }, `Bônus de level baixo: +${Math.round(vw.lowLevelBonus * 100)}% de experiência (até o level 50)`) : null; // M24.1
+    ui.tabBody.replaceChildren(bonus ?? '', el('div', { class: 'skills' }, vw.skills.map((sk) =>
       el('div', { class: 'skill' },
         el('b', {}, SKILL_NAMES[sk.id]), el('b', {}, String(sk.value)),
         el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(sk.progress)}` })),
