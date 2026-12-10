@@ -249,6 +249,7 @@ export function playerMitigation(shielding, prof, weapon, twoHanded, shield, mod
     else if (twoHanded) { def = (weapon.defense ?? 0) + (weapon.extraDefense ?? 0); shieldF = prof.secondaryShield; }
     else { def += weapon.extraDefense ?? 0; shieldF = prof.primaryShield; }
   }
+  if (!shield) shielding = 0; // user 2026-12-10: shielding counts only with a shield (Canary counts it always)
   return Math.ceil(((shielding * prof.skillFactor + shieldF * def) / 100) * mitigationFactor(mode) * distF * 100) / 100;
 }
 

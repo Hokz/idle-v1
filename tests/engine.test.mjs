@@ -6,6 +6,7 @@ import * as B from '../src/data/balance.js';
 import { VOCATIONS } from '../src/data/vocations.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { HUNTS } from '../src/data/hunts.js';
+import { ITEMS } from '../src/data/items.js';
 import { createCharacter, selectHunt, step, view } from '../src/engine/engine.js';
 import { resolve } from '../src/assets/catalog.mjs';
 import { loadCatalog } from './helpers.mjs';
@@ -131,13 +132,15 @@ test('any hunt opens at any level; the hunt list shows the recommended level (M2
   assert.equal(l20.find((h) => h.recommended).id, 'rotworms');
 });
 
-test('skills train with use: attack skill on attacking, shielding on taking damage', () => {
+test('skills train with use: attack skill on attacking, shielding on taking damage only with a shield', () => {
   for (const voc of Object.keys(VOCATIONS)) {
     const start = hunting(voc, 'rats', 9);
     const s = step(start, 30 * MIN);
     const sk = VOCATIONS[voc].skill;
     assert.ok(s.player.skills[sk].value > start.player.skills[sk].value, `${voc} ${sk}`);
-    assert.ok(s.player.skills.shielding.value > start.player.skills.shielding.value || s.player.skills.shielding.tries > 0, `${voc} shielding`);
+    const shield = Boolean(start.equipment.shield) && !ITEMS[start.equipment.weapon]?.twoHanded;
+    const trained = s.player.skills.shielding.value > start.player.skills.shielding.value || s.player.skills.shielding.tries > 0;
+    assert.equal(trained, shield, `${voc} shielding (shield: ${shield})`);
   }
 });
 
