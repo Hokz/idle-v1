@@ -28,6 +28,7 @@ import { containerGrid, containerColumns } from './container-view.js';
 import { equipView } from './equip-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
 import { zeroHitEffect, xpSpread, floatFor } from './fx.js';
+import { sellAllView } from './sell-all-view.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen } from '../data/layout.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
@@ -140,7 +141,7 @@ const ui = {};
 // Phone: one tab open at a time, chosen in the tab grid (the phone layout of
 // before M20.1). Desktop: windows in the side bars (M20.3), see below.
 const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', sellall: 'Vender tudo', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
 // A tab or window that edits game data needs its capability; without it, it is not shown (M20.2).
 const tabAllowed = (t) => windowAllowed(t, sceneNow(), can, desktop.matches);
 let mobileTab = 'hunts';
@@ -303,7 +304,7 @@ function closeMenu(e) {
 function drawMenu() {
   const lay = ui.layouts[sceneNow()];
   const dustFull = snap.forge.dustFull;
-  ui.menuList.replaceChildren(...WINDOW_IDS.filter((id) => id !== 'game' && tabAllowed(id)).map((id) =>
+  ui.menuList.replaceChildren(...WINDOW_IDS.filter((id) => id !== 'game' && WINDOWS[id].menu !== false && tabAllowed(id)).map((id) =>
     el('button', { type: 'button', role: 'menuitemcheckbox', 'aria-checked': String(isOpen(lay, id)), class: `${isOpen(lay, id) ? 'on' : ''}${id === 'forge' && dustFull ? ' alert' : ''}`,
       onclick: () => { changeLayout((l) => toggleWindow(l, id)); drawMenu(); } },
     el('span', { class: 'check' }, isOpen(lay, id) ? '✓' : ''), WINDOWS[id].name)),
@@ -751,6 +752,7 @@ function drawOne(force, vw) {
   else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
+  else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
   if (!force && key === ui.lastKey) return;
@@ -792,6 +794,8 @@ function drawOne(force, vw) {
     drawBag(vw);
   } else if (tab === 'shop') {
     drawShop(vw);
+  } else if (tab === 'sellall') {
+    drawSellAll(() => changeLayout((l) => openWindow(l, 'shop')));
   } else if (tab === 'settings') {
     drawSettings();
   } else {
@@ -1378,7 +1382,18 @@ function drawShop() {
   // in the big panel Comprar and Vender sit side by side: half the width each (M22.6)
   const wide = desktop.matches && ui.wins.shop?.root.classList.contains('center');
   const cols = wide ? containerColumns(Math.floor(((ui.tabBody?.clientWidth || 900) - 40) / 2)) : bodyCols();
-  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true), cols, view: ui.shopView }));
+  // Vender tudo (M23.2): the big panel on desktop; on the phone inside the Loja tab
+  if (ui.shopView.sellAll) { drawSellAll(() => { ui.shopView.sellAll = false; drawTab(true); }); return; }
+  const openSellAll = () => {
+    if (desktop.matches) changeLayout((l) => openWindow(l, 'sellall'));
+    else { ui.shopView.sellAll = true; drawTab(true); }
+  };
+  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true), cols, view: ui.shopView, openSellAll }));
+}
+
+function drawSellAll(close) {
+  ui.sellAllView ??= {};
+  show(...sellAllView({ state, act, sprite: spriteCanvas, itemName, view: ui.sellAllView, redraw: () => drawTab(true), close }));
 }
 
 // Ajustes (M21.1): potions, refill and automation, a window of its own.

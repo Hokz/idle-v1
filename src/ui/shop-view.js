@@ -11,11 +11,10 @@ import { SHOP_SELLS } from '../data/shop.js';
 import { ITEMS } from '../data/items.js';
 import { containerGrid } from './container-view.js';
 
-export function shopView({ state, act, cmd, sprite, fact, statText, itemName, redraw, cols = 4, view = {} }) {
+export function shopView({ state, act, cmd, sprite, fact, statText, itemName, redraw, cols = 4, view = {}, openSellAll }) {
   // items for other vocations are hidden
   const buyList = SHOP_SELLS.filter(({ id }) => !ITEMS[id].vocations || ITEMS[id].vocations.includes(state.player.vocation)).map(({ id, price }) => ({ id, count: 1, tier: 0, price }));
   const sellList = state.inventory.filter((e) => ITEMS[e.id].value > 0);
-  const lootIds = sellList.filter((e) => ITEMS[e.id].kind === 'loot');
   const sel = view.sel;
   const pick = (side) => (e) => {
     const same = sel && sel.side === side && sel.id === e.id && sel.tier === (e.tier ?? 0);
@@ -60,6 +59,6 @@ export function shopView({ state, act, cmd, sprite, fact, statText, itemName, re
       el('div', {}, el('h3', {}, 'Vender'),
         sellList.length ? containerGrid(sellList, { cols, sprite, isSelected: isSel('sell'), onpick: pick('sell') }) : el('p', { class: 'note' }, 'Nada para vender. Poções e o que você está usando não entram aqui.'),
         selling ? action : null,
-        lootIds.length > 1 ? el('button', { type: 'button', onclick: async () => { for (const e of lootIds) await cmd('sell', { id: e.id, count: Infinity, tier: e.tier ?? 0 }); redraw(); } }, 'Vender todo o loot de criatura') : null)),
+        sellList.length && openSellAll ? el('button', { type: 'button', name: 'open-sell-all', title: 'Escolher o que vender de uma vez', onclick: openSellAll }, 'Vender tudo') : null)),
   ].filter(Boolean);
 }

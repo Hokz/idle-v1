@@ -29,12 +29,14 @@ export const SCENE_NAMES = { lobby: 'Lobby', hunt: 'Hunt' };
 // window and its menu entry do not appear. `scenes`: where it can be open.
 // `mode: 'center'` (M22.6): opens as the big panel in the middle of the screen,
 // never in a side bar (it can be popped out to float).
+// `menu: false` (M23.2): not listed in the menu; another window opens it.
 export const WINDOWS = {
   character: { name: 'Personagem', fit: true },
   skills: { name: 'Skills' },
   equip: { name: 'Equipamento', fit: true }, // M21.4: the panel takes its own height
   bag: { name: 'Mochila', icon: 'ui.icon_bag' },
   shop: { name: 'Loja', icon: 'ui.icon_shop', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
+  sellall: { name: 'Vender tudo', icon: 'ui.icon_shop', scenes: ['lobby'], mode: 'center', menu: false }, // opened by the Loja button (M23.2)
   forge: { name: 'Forja', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
   spells: { name: 'Magias', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu

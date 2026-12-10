@@ -227,6 +227,11 @@ const MIGRATIONS = {
       delete c.blocks;
     }
   },
+  // M23.1 -> M23.2: the "Nunca vender" list
+  25: (s) => {
+    s.settings ??= {};
+    s.settings.neverSell ??= [];
+  },
 };
 
 export function migrate(state, ids = {}) {

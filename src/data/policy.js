@@ -12,17 +12,18 @@ export const DEV_FLAG_HOSTS = ['localhost', '127.0.0.1', 'hokz.github.io'];
 // Code only, for the same reason.
 export const IMPORT_SAVE_MIN_TYPE = 3;
 
-// Automatic refill of hotbar potions and automatic sale of creature loot keep
-// working during a hunt (1). With 0 they only happen back in the lobby.
-// Also on Ferramentas de Dev > Política.
-export let AUTO_REFILL_IN_HUNT = 1;
+// Automatic sale of creature loot keeps working during a hunt (1); with 0 it
+// only happens back in the lobby (Ferramentas de Dev > Política).
+// Refill (M23.2): supplies are bought only in the lobby, fixed at 0: the list of
+// Ajustes is bought when the character comes back to the lobby and before it
+// leaves for a hunt.
+export const AUTO_REFILL_IN_HUNT = 0;
 export let AUTO_SELL_IN_HUNT = 1;
 
 defineTuningLeaves({
   id: 'politica',
   title: 'Política: o que pode acontecer durante a hunt',
   items: [
-    { key: 'AUTO_REFILL_IN_HUNT', field: { label: 'Reabastecer sozinho (lista de Ajustes) durante a hunt (1 = sim, 0 = só no lobby)', unit: '', min: 0, max: 1, step: 1 }, get: () => AUTO_REFILL_IN_HUNT, set: (x) => { AUTO_REFILL_IN_HUNT = x; } },
     { key: 'AUTO_SELL_IN_HUNT', field: { label: 'Vender loot sozinho durante a hunt (1 = sim, 0 = só no lobby)', unit: '', min: 0, max: 1, step: 1 }, get: () => AUTO_SELL_IN_HUNT, set: (x) => { AUTO_SELL_IN_HUNT = x; } },
   ],
 });

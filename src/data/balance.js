@@ -216,6 +216,7 @@ export let DEATH_GOLD_LOSS = 0.1; // of the gold carried
 // Default player settings (adjustable on screen)
 // (the refill list is settings.refillList, src/data/supplies.js; M21.2 removed the single number 'refill')
 export const DEFAULT_SETTINGS = { autoEquip: true, autoSell: true, potionHp: 0.5, potionMana: 0.4, minibossChance: 0.2 };
+// settings.neverSell = [ids] (M23.2): kept apart, set with the setNeverSell command
 export const SETTING_LIMITS = { potionHp: [0, 0.95], potionMana: [0, 0.95], minibossChance: [0, 1] };
 
 // --- Offline (M4) -------------------------------------------------------------
