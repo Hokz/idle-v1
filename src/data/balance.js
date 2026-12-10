@@ -27,7 +27,12 @@ export let JOIN_FIRST_ATTACK_MS = 2000; // a creature that joins a fight already
 // creatures tougher (roomHp, which also raises their XP) and hit harder (roomHit).
 export let ROOM_CREATURES_BASE = 1;
 export let ROOM_CREATURES_STEP = 2;
-export const roomCreatures = (n) => ROOM_CREATURES_BASE + ROOM_CREATURES_STEP * n; // all in the room when the character comes in: 3, 5, 7 ... 21
+// all in the room when the character comes in: 3, 5, 7 ... 21; a hunt with
+// maxPerRoom (> 0) never puts more than that in a room (M16.3)
+export const roomCreatures = (n, hunt = null) => {
+  const all = ROOM_CREATURES_BASE + ROOM_CREATURES_STEP * n;
+  return hunt?.maxPerRoom > 0 ? Math.min(all, hunt.maxPerRoom) : all;
+};
 // Mini boss (M9.4): random event when a room fills up. One of its creatures
 // gets MINIBOSS_FACTOR times the HP, hit, armor and XP, and rolls its loot
 // MINIBOSS_LOOT_ROLLS times. The chance per room is a player setting (0-100%).

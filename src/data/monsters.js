@@ -41,7 +41,7 @@ export const MONSTERS = {
 // dmgFactor: melee damage; defFactor: armor and defense.
 export const BALANCE = { // [hpFactor, dmgFactor, defFactor], tuned with tools/progress-report.mjs (M16.2)
   rat: [0.5, 0.25, 0.3], cave_rat: [0.5, 0.25, 0.3],
-  rotworm: [0.7, 0.1, 0.4], carrion_worm: [0.6, 0.1, 0.4],
+  rotworm: [0.7, 0.1, 0.2], carrion_worm: [0.6, 0.1, 0.2], // 4 per room (M16.3): less armor so knights still hurt the mini boss
   cyclops: [0.7, 0.1, 0.4], cyclops_drone: [0.6, 0.1, 0.4],
   dragon_hatchling: [0.7, 0.1, 0.3], dragon: [0.7, 0.1, 0.3], dragon_lord: [0.6, 0.1, 0.3],
   poison_spider: [0.7, 0.1, 0.25], giant_spider: [0.6, 0.1, 0.25],
