@@ -20,6 +20,7 @@ import { resolve } from '../assets/catalog.mjs';
 import { createMapView } from './map-view.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
+import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, windowAllowed, normalizeLayout, defaultLayout, findWindow, isOpen, toggleWindow, closeWindow, moveWindow, setWindow, setBars } from '../data/layout.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
 
@@ -28,7 +29,7 @@ let cat = null; // sprite catalog (loaded in startGame)
 let transport = null;
 let snap = null; // the last snapshot of the game (read only)
 let state = null; // snap.state: the character as the game last sent it (read only)
-let tab = 'hunts';
+let tab = 'hunts'; // the tab or window being drawn (drawTab)
 let animFrame = 0;
 
 // ---------------------------------------------------------------------------
@@ -106,6 +107,8 @@ function clock(ms) {
 
 function showCreate() {
   app.className = '';
+  document.documentElement.classList.remove('framed');
+  if (credits) { credits.hidden = false; document.body.append(credits); }
   let chosen = 'knight';
   const name = el('input', { maxlength: 20, placeholder: 'Nome do personagem', autocomplete: 'off' });
   const cards = Object.values(VOCATIONS).map((v) => {
@@ -138,12 +141,15 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'spells', 'log', 'game', 'gm', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', spells: 'Magias', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
-// A tab that edits game data needs its capability; without it the tab is not shown (M20.2).
-const GM_CAPS = ['character.inspect', 'gm.teleport', 'gm.broadcast', 'world.rates', 'staff.give', 'audit.view'];
-const TAB_NEEDS = { gm: () => GM_CAPS.some(can), tuning: () => can('dev.balance') };
-const tabAllowed = (t) => !TAB_NEEDS[t] || TAB_NEEDS[t]();
+// Phone: one tab open at a time, chosen in the tab grid (the phone layout of
+// before M20.1). Desktop: windows in the side bars (M20.3), see below.
+const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'spells', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', spells: 'Magias', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
+// A tab or window that edits game data needs its capability; without it, it is not shown (M20.2).
+const tabAllowed = (t) => windowAllowed(t, sceneNow(), can);
+let mobileTab = 'hunts';
+// the scene on screen: the lobby, or a hunt (death included)
+const sceneNow = () => (state?.huntId ? 'hunt' : 'lobby');
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -155,6 +161,7 @@ function bar(kind, iconKey, label) {
 
 function showGame() {
   app.className = 'playing';
+  if (credits) credits.hidden = true; // in Opções > Sobre while playing (M20.3)
   const v = VOCATIONS[state.player.vocation];
   ui.hp = bar('hp', 'ui.icon_hp');
   ui.mana = bar('mana', 'ui.icon_mana');
@@ -174,48 +181,50 @@ function showGame() {
   ui.hotbarMsg = el('div', { class: 'hotbar-msg' });
   ui.hotbarEdit = el('div', { class: 'hotbar-edit hidden' });
   ui.hotbarKey = '';
-  // lobby (M19): where the character stands before choosing a hunt; the map
-  // shows only during a hunt
+  // the map shows only during a hunt; the lobby is its own scene (M19, M20.5)
   ui.world = el('div', { class: 'world' }, ui.map.canvas);
   ui.lobby = el('div', { class: 'lobby hidden' });
   ui.lobbyKey = '';
+  // "Voltar ao lobby" exists once: top bar on desktop, status row on the phone
   ui.toLobby = el('button', { type: 'button', class: 'to-lobby hidden', onclick: () => act('leaveHunt') }, 'Voltar ao lobby');
   const arena = el('section', { class: 'panel arena' }, el('div', { class: 'status-row' }, ui.status, ui.toLobby), ui.noticeEl, ui.world, ui.lobby, ui.death,
     ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
 
   ui.session = el('div', { class: 'session' });
-  // speed 5x/20x and "zerar" moved to Ferramentas de Dev (M20.2)
   const sess = el('section', { class: 'panel' }, ui.session);
 
-  ui.tabBtns = TABS.map((t) => el('button', { type: 'button', onclick: () => { tab = t; ui.sel = null; drawTab(true); } }, TAB_NAMES[t]));
+  ui.tabBtns = TABS.map((t) => el('button', { type: 'button', onclick: () => { mobileTab = t; ui.sel = null; drawTab(true); } }, TAB_NAMES[t]));
   ui.tabBtns.forEach((b, i) => (b.dataset.tab = TABS[i]));
-  ui.tabBody = el('div');
+  ui.mobileBody = ui.tabBody = el('div');
   ui.tabsRow = el('div', { class: 'tabs' }, ui.tabBtns);
-  const side = el('section', { class: 'panel side' }, ui.tabsRow, ui.tabBody);
+  ui.mobileHolder = { key: '' };
+  const side = el('section', { class: 'panel side' }, ui.tabsRow, ui.mobileBody);
 
   ui.parts = { top, arena, sess, side, statusRow: arena.firstChild };
+  ui.wins = {};
+  ui.layouts = normalizeLayout(state.prefs?.layout);
+  ui.layoutPending = 0;
   arrange();
   ui.lastFx = state.fxSeq;
-  ui.lastKey = '';
   ui.shownTabs = null;
   drawTab(true);
   draw();
 }
 
 // ---------------------------------------------------------------------------
-// M20.1: the frame. Desktop (>= 1024 px wide) puts the same panels in a
-// full-screen grid: side bars of 176 px, the scene with a thin top bar and the
-// scaled viewport, the hotkey row and the console row under it. Narrower
-// screens keep the phone layout exactly as before.
+// M20.1: the frame. Desktop (>= 1024 px wide) is a full-screen grid: side bars
+// of 176 px, the scene with a thin top bar and the scaled viewport, the hotkey
+// row and the console row under it. Narrower screens keep the phone layout.
+//
+// M20.3: the side bars hold windows (title, minimize, close, height, internal
+// scroll; drag by the title to reorder or move to another bar). Each scene has
+// its own layout, kept in the save (state.prefs.layout, src/data/layout.js).
+// Windows never float over the viewport.
 
 const desktop = matchMedia('(min-width: 1024px)');
-desktop.addEventListener('change', () => { if (ui.parts) arrange(); });
+desktop.addEventListener('change', () => { if (ui.parts) { arrange(); drawTab(true); } });
 const scaleMode = () => (state?.prefs?.scale === 'integer' ? 'integer' : 'fill'); // Opções > Tela (state.prefs, M20.2)
 const credits = document.querySelector('.credits');
-
-function sidebar(side, wide, ...children) {
-  return el('aside', { class: 'sidebar', 'data-side': side }, el('div', { class: `sbar${wide ? ' wide' : ''}` }, ...children));
-}
 
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
@@ -224,45 +233,226 @@ function toggleFullscreen() {
 
 function arrange() {
   const { top, arena, sess, side, statusRow } = ui.parts;
-  const optionsBtn = ui.tabBtns[TABS.indexOf('game')];
   ui.viewport?.stop();
   ui.viewport = null;
+  ui.barsKey = '';
   if (desktop.matches) {
     document.documentElement.classList.add('framed');
     ui.sceneName ??= el('span', { class: 'scene-name' });
     ui.fullBtn ??= el('button', { type: 'button', class: 'icon', title: 'Tela cheia', onclick: toggleFullscreen }, '⛶');
     ui.fullBtn.hidden = !document.fullscreenEnabled;
-    optionsBtn.textContent = 'Opções';
-    const menu = el('nav', { class: 'menu' }, ui.tabBtns.filter((b) => b !== optionsBtn));
-    const topbar = el('div', { class: 'topbar' }, ui.sceneName, menu, el('span', { class: 'grow' }), ui.toLobby, ui.fullBtn, optionsBtn);
+    ui.menuBtn ??= el('button', { type: 'button', class: 'menu-btn', 'aria-haspopup': 'true', onclick: (e) => { e.stopPropagation(); toggleMenu(); } }, 'Janelas ▾');
+    ui.menuList ??= el('div', { class: 'menu-list hidden', role: 'menu' });
+    ui.optionsBtn ??= el('button', { type: 'button', class: 'options-btn', onclick: () => changeLayout((l) => toggleWindow(l, 'game')) }, 'Opções');
+    const topbar = el('div', { class: 'topbar' }, ui.sceneName, el('div', { class: 'menu' }, ui.menuBtn, ui.menuList), el('span', { class: 'grow' }), ui.toLobby, ui.fullBtn, ui.optionsBtn);
     const box = el('div', { class: 'viewport' }, ui.world, ui.lobby, ui.death);
     const area = el('div', { class: 'viewport-area' }, box);
     const scene = el('section', { class: 'scene' }, topbar, area);
     const shortcuts = el('section', { class: 'shortcuts' }, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
-    const consoleRow = el('section', { class: 'console' }, el('div', {}, ui.status, ui.noticeEl), sess);
-    side.replaceChildren(ui.tabBody);
-    const left = sidebar('left', false, top);
-    // two bars side by side: Loja and Forja need the width until the windows of M20.3
-    const right = sidebar('right', true, side, credits ?? '');
+    const consoleRow = el('section', { class: 'console' }, ui.status, ui.noticeEl);
+    // fixed content of two windows: Personagem (bars, food) and Hunt Analyser (session)
+    windowEl('character').body.replaceChildren(top);
+    windowEl('analyser').body.replaceChildren(ui.session);
+    ui.sides = { left: el('aside', { class: 'sidebar', 'data-side': 'left' }), right: el('aside', { class: 'sidebar', 'data-side': 'right' }) };
     app.className = 'playing frame';
-    app.replaceChildren(left, scene, shortcuts, consoleRow, right);
+    app.replaceChildren(ui.sides.left, scene, shortcuts, consoleRow, ui.sides.right);
+    renderBars();
     ui.viewport = createViewport(area, box, { mode: scaleMode, onScale: (sc) => ui.map.resize(sc * (devicePixelRatio || 1)) });
   } else {
     document.documentElement.classList.remove('framed');
-    optionsBtn.textContent = TAB_NAMES.game;
     ui.tabsRow.replaceChildren(...ui.tabBtns);
-    side.replaceChildren(ui.tabsRow, ui.tabBody);
+    side.replaceChildren(ui.tabsRow, ui.mobileBody);
     statusRow.replaceChildren(ui.status, ui.toLobby);
     arena.replaceChildren(statusRow, ui.noticeEl, ui.world, ui.lobby, ui.death, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
-    sess.style.removeProperty('display');
+    sess.replaceChildren(ui.session);
+    top.remove();
     app.className = 'playing';
     app.replaceChildren(top, arena, sess, side);
-    if (credits) document.body.insertBefore(credits, app.nextSibling);
+    ui.mobileHolder.key = '';
     ui.map.resize();
   }
 }
 
-// A hunt to choose (lobby and Hunts tab): level range, creatures, boss (M19).
+// --- the window menu (top bar) -------------------------------------------------
+
+function toggleMenu(open = ui.menuList.classList.contains('hidden')) {
+  ui.menuList.classList.toggle('hidden', !open);
+  ui.menuBtn.classList.toggle('on', open);
+  if (open) { drawMenu(); setTimeout(() => document.addEventListener('click', closeMenu, { once: true })); }
+}
+function closeMenu(e) {
+  if (ui.menuList.contains(e?.target)) { setTimeout(() => document.addEventListener('click', closeMenu, { once: true })); return; }
+  toggleMenu(false);
+}
+// every window this account may open in this scene; Opções has its own button
+function drawMenu() {
+  const lay = ui.layouts[sceneNow()];
+  const dustFull = snap.forge.dustFull;
+  ui.menuList.replaceChildren(...WINDOW_IDS.filter((id) => id !== 'game' && tabAllowed(id)).map((id) =>
+    el('button', { type: 'button', role: 'menuitemcheckbox', 'aria-checked': String(isOpen(lay, id)), class: `${isOpen(lay, id) ? 'on' : ''}${id === 'forge' && dustFull ? ' alert' : ''}`,
+      onclick: () => { changeLayout((l) => toggleWindow(l, id)); drawMenu(); } },
+    el('span', { class: 'check' }, isOpen(lay, id) ? '✓' : ''), WINDOWS[id].name)));
+}
+
+// --- windows and bars -----------------------------------------------------------
+
+// The layout of the scene with only the windows this account can see.
+function visibleLayout(sc = sceneNow()) {
+  const lay = ui.layouts[sc];
+  const out = {};
+  for (const s of ['left', 'right']) out[s] = lay[s].map((col) => col.filter((w) => tabAllowed(w.id)));
+  return out;
+}
+
+// Changes the layout of the scene on screen, shows it at once and keeps it in
+// the save (the game checks it: setPreference 'layout').
+function changeLayout(fn) {
+  const sc = sceneNow();
+  const next = structuredClone(ui.layouts);
+  next[sc] = fn(next[sc]);
+  ui.layouts = next;
+  renderBars();
+  drawTab(true);
+  ui.layoutPending++;
+  cmd('setPreference', { key: 'layout', value: next }).then((r) => {
+    ui.layoutPending--;
+    if (!r.ok) notify(r.error);
+  });
+}
+
+function windowEl(id) {
+  if (ui.wins[id]) return ui.wins[id];
+  const body = el('div', { class: 'win-body' });
+  const name = el('span', { class: 'win-name' }, WINDOWS[id].name);
+  const entry = () => { const at = findWindow(ui.layouts[sceneNow()], id); return at && ui.layouts[sceneNow()][at.side][at.col][at.index]; };
+  const minBtn = el('button', { type: 'button', class: 'win-btn', title: 'Minimizar', onclick: () => changeLayout((l) => setWindow(l, id, { min: !entry()?.min })) }, '–');
+  const closeBtn = el('button', { type: 'button', class: 'win-btn', title: 'Fechar', onclick: () => changeLayout((l) => closeWindow(l, id)) }, '×');
+  const head = el('header', { class: 'win-head', draggable: 'true', title: 'Arraste para mover' }, name, minBtn, closeBtn);
+  const grip = el('div', { class: 'win-grip', title: 'Arraste para mudar a altura' });
+  const root = el('section', { class: `win${WINDOWS[id].fit ? ' fit' : ''}`, 'data-win': id }, head, body, grip);
+  head.addEventListener('dragstart', (e) => {
+    e.dataTransfer.setData('text/plain', id);
+    e.dataTransfer.effectAllowed = 'move';
+    ui.dragging = id;
+    root.classList.add('dragging');
+    app.classList.add('dragging-win');
+  });
+  head.addEventListener('dragend', () => {
+    ui.dragging = null;
+    root.classList.remove('dragging');
+    app.classList.remove('dragging-win');
+    clearDropMarks();
+  });
+  // height: drag the grip at the bottom edge
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    const y0 = e.clientY;
+    const h0 = body.getBoundingClientRect().height;
+    root.classList.add('sized');
+    const move = (ev) => { body.style.height = `${Math.max(MIN_HEIGHT, h0 + ev.clientY - y0)}px`; };
+    const up = (ev) => {
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', up);
+      grip.removeEventListener('pointercancel', up);
+      changeLayout((l) => setWindow(l, id, { h: Math.max(MIN_HEIGHT, h0 + ev.clientY - y0) }));
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up);
+    grip.addEventListener('pointercancel', up);
+  });
+  // double click on the title: back to sharing the free height
+  head.addEventListener('dblclick', () => changeLayout((l) => setWindow(l, id, { h: null })));
+  ui.wins[id] = { id, root, body, name, key: '' };
+  return ui.wins[id];
+}
+
+function clearDropMarks() {
+  app.querySelectorAll('.drop-before, .drop-end').forEach((x) => x.classList.remove('drop-before', 'drop-end'));
+}
+
+// A bar (column) of windows; windows dropped on it go where the pointer is.
+function barEl(side, col, wins) {
+  const box = el('div', { class: 'sbar', 'data-col': col });
+  box.append(...wins);
+  const indexAt = (y) => {
+    const list = [...box.querySelectorAll(':scope > .win:not(.dragging)')];
+    const i = list.findIndex((w) => { const r = w.getBoundingClientRect(); return y < r.top + r.height / 2; });
+    return { list, i };
+  };
+  box.addEventListener('dragover', (e) => {
+    if (!ui.dragging) return;
+    e.preventDefault();
+    clearDropMarks();
+    const { list, i } = indexAt(e.clientY);
+    if (i >= 0) list[i].classList.add('drop-before'); else box.classList.add('drop-end');
+  });
+  box.addEventListener('dragleave', (e) => { if (!box.contains(e.relatedTarget)) clearDropMarks(); });
+  box.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const id = ui.dragging;
+    if (!id) return;
+    const { list, i } = indexAt(e.clientY);
+    // index among all windows of the bar in the layout (hidden ones included)
+    const lay = ui.layouts[sceneNow()];
+    const ids = (lay[side][col] ?? []).map((w) => w.id);
+    const before = i >= 0 ? list[i].dataset.win : null;
+    const at = before ? ids.indexOf(before) : Infinity;
+    clearDropMarks();
+    changeLayout((l) => moveWindow(l, id, side, col, at));
+  });
+  return box;
+}
+
+// Draws the side bars of the scene when the layout or what can be seen changed.
+function renderBars() {
+  if (!ui.sides) return;
+  const sc = sceneNow();
+  const lay = visibleLayout(sc);
+  const key = `${sc}|${JSON.stringify(lay)}`;
+  if (key === ui.barsKey) return;
+  ui.barsKey = key;
+  for (const s of ['left', 'right']) {
+    const cols = lay[s].map((col, ci) => barEl(s, ci, col.map((w) => {
+      const x = windowEl(w.id);
+      x.root.classList.toggle('min', w.min);
+      x.root.classList.toggle('sized', w.h !== null);
+      x.body.style.height = w.h !== null ? `${w.h}px` : '';
+      x.key = ''; // draw its content again
+      return x.root;
+    })));
+    // while a window is dragged, a side with room for another bar shows where to drop it
+    if (cols.length < MAX_BARS) {
+      const add = el('div', { class: 'new-bar', title: 'Solte aqui para criar uma barra' }, '+');
+      add.addEventListener('dragover', (e) => { if (ui.dragging) { e.preventDefault(); add.classList.add('drop-end'); } });
+      add.addEventListener('dragleave', () => add.classList.remove('drop-end'));
+      add.addEventListener('drop', (e) => { e.preventDefault(); const id = ui.dragging; if (id) changeLayout((l) => moveWindow(l, id, s, l[s].length)); });
+      if (s === 'left') cols.unshift(add); else cols.push(add);
+    }
+    if (s === 'left') cols.reverse(); // bar 0 is the one next to the scene
+    ui.sides[s].replaceChildren(...cols);
+    ui.sides[s].classList.toggle('empty', !lay[s].length);
+  }
+  if (!ui.menuList?.classList.contains('hidden')) drawMenu();
+}
+
+// Opções > Janelas (desktop): bars per side and Restaurar padrão, for the scene on screen.
+function layoutOptions() {
+  if (!desktop.matches) return null;
+  const sc = sceneNow();
+  const lay = ui.layouts[sc];
+  const bars = (s, label) => el('div', { class: 'row' }, el('span', { class: 'grow' }, label),
+    [0, 1, 2].map((n) => el('button', { type: 'button', class: lay[s].length === n ? 'on' : '', onclick: () => changeLayout((l) => setBars(l, s, n)) }, String(n))));
+  return [
+    el('h3', {}, `Janelas (${SCENE_NAMES[sc]})`),
+    el('p', { class: 'note' }, 'Cada cena guarda a sua arrumação. Arraste uma janela pelo título para mudar a ordem ou a barra; puxe a borda de baixo para mudar a altura (duplo clique no título volta ao tamanho automático).'),
+    bars('left', 'Barras à esquerda'),
+    bars('right', 'Barras à direita'),
+    el('button', { type: 'button', onclick: () => changeLayout(() => defaultLayout(sc)) }, 'Restaurar padrão'),
+  ];
+}
+
+// A hunt to choose (Hunts window): level range, creatures, boss (M19).
 function huntCard(h) {
   const range = !h.maxLevel ? `level ${h.minLevel}+` : h.maxLevel > h.minLevel ? `level ${h.minLevel} a ${h.maxLevel}` : `level ${h.minLevel}`;
   return el('button', {
@@ -276,29 +466,14 @@ function huntCard(h) {
   el('div', { class: 'icons' }, h.monsters.map((m) => spriteCanvas(m.assetKey, 2)), h.boss ? spriteCanvas(h.boss.assetKey, 2) : null));
 }
 
-const LOBBY_TABS = [['equip', 'Equipamento'], ['bag', 'Mochila'], ['shop', 'Loja'], ['forge', 'Forja'], ['spells', 'Magias']];
+// The lobby scene until the walkable lobby (M20.5): the character waiting.
+// What used to be here (hunt list, shortcuts, gold) lives in the windows.
 function drawLobby(vw) {
-  const p = state.player;
-  const key = `${p.level}|${state.gold}|${state.inventory.length}|${JSON.stringify(state.equipment)}|${tab}`;
+  const key = `${vw.vocation.assetKey}|${desktop.matches}`;
   if (key === ui.lobbyKey) return;
   ui.lobbyKey = key;
-  const hunts = vw.hunts;
-  const best = hunts.find((h) => h.recommended);
-  const open = hunts.filter((h) => h.unlocked);
-  const next = hunts.find((h) => !h.unlocked);
-  const gear = SLOTS.map((slot) => state.equipment[slot]).filter(Boolean);
-  ui.lobby.replaceChildren(
-    el('div', { class: 'lobby-head' },
-      spriteCanvas(vw.vocation.assetKey, 4),
-      el('div', {}, el('h2', {}, 'Lobby'),
-        el('small', {}, `${p.name}, level ${p.level} ${vw.vocation.name} · ${fmt(state.gold)} gold`),
-        el('small', {}, best ? `Hunt recomendada para o seu level: ${best.name}.` : ''),
-        next ? el('small', {}, `Próxima hunt: ${next.name} no level ${next.minLevel}.`) : null),
-      el('div', { class: 'lobby-gear' }, gear.map((id) => spriteCanvas(ITEMS[id].assetKey, 2)))),
-    el('div', { class: 'lobby-links' }, LOBBY_TABS.map(([t, label]) =>
-      el('button', { type: 'button', class: tab === t ? 'on' : '', onclick: () => { tab = t; ui.sel = null; drawTab(true); ui.lobbyKey = ''; draw(); if (!desktop.matches) ui.tabBody.closest('.side')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, label))),
-    el('h3', {}, 'Escolha a hunt'),
-    el('div', { class: 'hunts' }, [...open].reverse().map(huntCard), next ? huntCard(next) : null));
+  ui.lobby.replaceChildren(el('div', { class: 'lobby-idle' }, spriteCanvas(vw.vocation.assetKey, 4),
+    el('small', {}, desktop.matches ? 'Escolha a hunt na janela Hunts.' : 'Escolha a hunt na aba Hunts.')));
 }
 
 // "Alimentado 12:34 (máx 60:00) · Cheese: +5 vida +5 mana a cada 2 s" (M17)
@@ -336,8 +511,11 @@ function draw() {
   if (shownTabs !== ui.shownTabs) {
     ui.shownTabs = shownTabs;
     ui.tabBtns.forEach((b) => { b.hidden = !tabAllowed(b.dataset.tab); });
-    if (!tabAllowed(tab)) { tab = 'hunts'; drawTab(true); }
+    if (!tabAllowed(mobileTab)) { mobileTab = 'hunts'; drawTab(true); }
   }
+  // the layout kept in the save wins once no change of ours is on the way
+  if (!ui.layoutPending && state.prefs?.layout && JSON.stringify(state.prefs.layout) !== JSON.stringify(ui.layouts)) ui.layouts = normalizeLayout(state.prefs.layout);
+  renderBars();
   if (ui.scaleShown !== scaleMode()) { ui.scaleShown = scaleMode(); ui.viewport?.fit(); }
   if (ui.sceneName) {
     const hunt = vw.hunts.find((h) => h.current);
@@ -395,17 +573,34 @@ function draw() {
   drawTab(false, vw);
 }
 
-// Redraws the open tab only when what it shows has changed.
+// Redraws the open tab (phone) or every open window (desktop), each only when
+// what it shows has changed.
 function drawTab(force, vw = snap.view) {
-  ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === mobileTab));
   const dustFull = snap.forge.dustFull;
   ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'forge' && dustFull));
+  ui.wins.forge?.root.classList.toggle('alert', dustFull);
+  const targets = desktop.matches
+    ? Object.values(visibleLayout()).flat(2).filter((w) => !w.min && !WINDOWS[w.id].fit && ui.wins[w.id]).map((w) => ({ id: w.id, body: ui.wins[w.id].body, holder: ui.wins[w.id] }))
+    : [{ id: mobileTab, body: ui.mobileBody, holder: ui.mobileHolder }];
+  for (const t of targets) {
+    tab = t.id;
+    ui.tabBody = t.body;
+    ui.lastKey = t.holder.key;
+    drawOne(force, vw);
+    t.holder.key = ui.lastKey;
+  }
+}
+
+function drawOne(force, vw) {
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
   else if (tab === 'tuning') key = `t${JSON.stringify([snap.tuning?.values, snap.speed, state.account, snap.audit?.length])}|${ui.tuneMsg ?? ''}`;
   else if (tab === 'gm') key = `x${JSON.stringify([snap.worldRates, snap.audit?.length, state.huntId])}|${ui.gmMsg ?? ''}|${ui.inspect ? JSON.stringify(ui.inspect) : ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}|${JSON.stringify(state.prefs)}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
+  else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot])}`;
+  else if (tab === 'battle') key = `b${JSON.stringify(vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking]))}`;
   else if (tab === 'spells') key = `m${JSON.stringify(snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
@@ -426,9 +621,13 @@ function drawTab(force, vw = snap.view) {
     const bossCard = b ? el('div', { class: 'boss-card' }, spriteCanvas(b.assetKey, 3),
       el('div', {}, el('b', {}, `Chefe: ${b.name}`), el('small', {}, b.fighting ? 'lutando agora' : `aparece depois da sala ${r?.of ?? 10}`, ` · derrotado ${b.kills}x`)),
       r ? el('div', { class: 'room-pill' }, `Sala ${r.n}/${r.of}`) : null) : null;
-    const back = state.huntId ? el('button', { type: 'button', class: 'to-lobby', onclick: () => act('leaveHunt') }, 'Voltar ao lobby') : null;
-    show(bossCard, back, el('div', { class: 'hunts' }, vw.hunts.map(huntCard)));
+    // during a hunt only the hunt in progress; the list is for the lobby (M20.3)
+    show(bossCard, state.huntId ? null : el('div', { class: 'hunts' }, vw.hunts.map(huntCard)));
     return;
+  } else if (tab === 'loot') {
+    drawLoot(vw);
+  } else if (tab === 'battle') {
+    drawBattle(vw);
   } else if (tab === 'skills') {
     ui.tabBody.replaceChildren(el('div', { class: 'skills' }, vw.skills.map((sk) =>
       el('div', { class: 'skill' },
@@ -1163,6 +1362,7 @@ function drawGameTab() {
     desktop.matches ? el('div', { class: 'row' }, Object.entries(SCALE_MODES).map(([k, label]) =>
       el('button', { type: 'button', class: scaleMode() === k ? 'on' : '', title: k === 'integer' ? 'Pixels sempre inteiros; pode sobrar borda preta' : 'Usa todo o espaço disponível',
         onclick: () => pref('scale', k) }, label))) : null,
+    ...(layoutOptions() ?? []),
     el('h3', {}, 'Som'),
     el('p', { class: 'note' }, 'O jogo ainda não tem som.'),
     el('h3', {}, 'Idioma'),
@@ -1177,7 +1377,33 @@ function drawGameTab() {
     can('character.create') ? el('button', { type: 'button', class: 'danger', onclick: () => {
       if (!confirm('Criar outro personagem? O atual será substituído quando você confirmar a criação. Isto não tem volta.')) return;
       showCreate();
-    } }, 'Novo personagem') : null);
+    } }, 'Novo personagem') : null,
+    // credits and version (M20.3: no footer while playing)
+    el('h3', {}, 'Sobre'),
+    el('p', { class: 'note about' }, `Versão ${VERSION}. Arte provisória: `,
+      el('a', { href: 'https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181', target: '_blank', rel: 'noopener' }, 'DawnLike'),
+      ' por DragonDePlatino, paleta de DawnBringer (CC-BY-SA 3.0). ',
+      el('a', { href: 'gallery.html' }, 'Galeria de sprites (M0)'), '.'));
+}
+
+// ---------------------------------------------------------------------------
+// Loot da sessão and Battle List (M20.3)
+
+function drawLoot(vw) {
+  const list = state.session.loot ?? [];
+  show(el('div', { class: 'loot-total' }, spriteCanvas('item.gold_coin', 1), el('b', {}, `${fmt(vw.session.gold)} gold`), el('small', {}, ' na sessão')),
+    list.length ? el('ul', { class: 'loot-list' }, list.map((e) => el('li', {},
+      spriteCanvas(ITEMS[e.id].assetKey, 2), el('span', { class: 'n' }, `${fmt(e.count)}x`), el('span', { class: 'name' }, ITEMS[e.id].name), el('small', {}, `${fmt(e.value)} gp`))))
+      : el('p', { class: 'note' }, 'Nada saqueado nesta sessão ainda.'));
+}
+
+function drawBattle(vw) {
+  const list = vw.map.creatures;
+  show(list.length ? el('ul', { class: 'battle' }, list.map((c) => el('li', { class: `${c.fighting ? 'target' : ''}${c.attacking ? ' attacking' : ''}` },
+    spriteCanvas(c.assetKey, 1),
+    el('div', {}, el('span', {}, c.name, c.elite ? ' (mini boss)' : '', c.fiendish ? ' (fiendish)' : ''),
+      el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(c.hp / c.maxHp)}` }))))))
+    : el('p', { class: 'note' }, 'Nenhuma criatura à vista.'));
 }
 
 // ---------------------------------------------------------------------------

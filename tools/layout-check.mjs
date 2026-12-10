@@ -19,6 +19,7 @@ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const shotsOnly = args.includes('--shots-only');
 const query = opt('--query', ''); // extra URL parameters, e.g. dev=1&latency=200
 const openTab = opt('--tab', ''); // a tab to open before the screenshot, e.g. tuning
+const layout = opt('--layout', ''); // windows of both scenes, e.g. {"left":[["shop"]],"right":[["forge"]]}
 const scale = opt('--scale', 'fill'); // fill | integer (Opções > Tela)
 const outDir = resolve(root, opt('--out', 'tests/out/layout'));
 mkdirSync(outDir, { recursive: true });
@@ -45,6 +46,7 @@ function findBrowser() {
 function fixtures() {
   const lobby = createCharacter({ name: 'Teste', vocation: 'knight', seed: 7, level: 8 });
   lobby.prefs.scale = scale; // Opções > Tela, kept in the save since M20.2
+  if (layout) lobby.prefs.layout = { lobby: JSON.parse(layout), hunt: JSON.parse(layout) };
   let hunt = selectHunt(lobby, 'rats');
   for (let i = 0; i < 900; i++) hunt = step(hunt, 100);
   return { lobby: serialize(lobby, Date.now()), hunt: serialize(hunt, Date.now()) };
