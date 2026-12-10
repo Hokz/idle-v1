@@ -34,13 +34,15 @@ export const WINDOWS = {
   game: { name: 'Opções' },
   gm: { name: 'Ferramentas de GM', needsAny: ['character.inspect', 'gm.teleport', 'gm.broadcast', 'world.rates', 'staff.give', 'audit.view'] },
   tuning: { name: 'Ferramentas de Dev', needs: 'dev.balance' },
+  // reserved for the online game (M20.5): listed in the menu, turned off
+  players: { name: 'Jogadores no lobby', scenes: ['lobby'], reserved: true },
 };
 export const WINDOW_IDS = Object.keys(WINDOWS);
 
 // Can this account see this window in this scene? `can` = (capability) => bool.
 export function windowAllowed(id, scene, can, desktop = false) {
   const w = WINDOWS[id];
-  if (!w) return false;
+  if (!w || w.reserved) return false;
   if (w.scenes && !w.scenes.includes(scene)) return false;
   if (w.phone && desktop) return false;
   if (w.needs && !can(w.needs)) return false;

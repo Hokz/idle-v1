@@ -30,10 +30,11 @@ import { HOTBAR_SIZE, HOTBAR_KEYS } from '../data/hotbar.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
 import * as P from '../data/policy.js';
 import { defaultPrefs } from '../data/prefs.js';
+import * as Lobby from './lobby.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 19;
+export const STATE_VERSION = 20;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -97,7 +98,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     food: Food.newFood(), // foods eaten and the regeneration while fed (M17)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
-    prefs: defaultPrefs(), // personal preferences (M20.2): scale, layout...
+    prefs: defaultPrefs(),
+    lobby: Lobby.newLobby(), // where the character stands in the lobby (M20.5) // personal preferences (M20.2): scale, layout...
     audit: [], // what GM/CM/Dev accounts did (M20.2)
     potionMs: 0,
     lastDeath: null, // { t, by, xpLost, goldLost }
@@ -358,8 +360,15 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
     log(s, 'info', 'Você volta para o lobby.');
     if (!P.AUTO_SELL_IN_HUNT && s.settings.autoSell) sellLoot(s);
     if (!P.AUTO_REFILL_IN_HUNT) refill(s);
+    Lobby.resetLobby(s);
     return s;
   }
+  goHunt(s, huntId, { ignoreLevel });
+  return s;
+}
+
+// Enters a hunt, changing `s` (selectHunt, and the portals of the lobby).
+function goHunt(s, huntId, { ignoreLevel = false } = {}) {
   const hunt = huntById(huntId);
   if (!hunt) throw new Error(`unknown hunt: ${huntId}`);
   if (!ignoreLevel && !isUnlocked(s, hunt)) throw new Error(`hunt ${huntId} needs level ${hunt.minLevel}`);
@@ -369,7 +378,20 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
   refill(s);
   if (s.phase !== 'dead') s.phase = 'walking';
   log(s, 'info', `Indo para a hunt ${hunt.name}.`);
-  return s;
+}
+
+// A station or portal of the lobby reached (M20.5). A station only opens its
+// window (the interface sees lobby.used change); a portal enters its hunt, or
+// says what it needs.
+function useLobby(s, e) {
+  if (e.kind !== 'portal') return;
+  const hunt = huntById(e.huntId);
+  if (!isUnlocked(s, hunt)) {
+    s.lobby.used.locked = true;
+    log(s, 'info', `Portal de ${hunt.name}: precisa de level ${hunt.minLevel}.`);
+    return;
+  }
+  goHunt(s, hunt.id);
 }
 
 export function resetSession(state) {
@@ -405,9 +427,12 @@ function tick(s) {
   }
 
   switch (s.phase) {
-    case 'city':
+    case 'city': {
       regen(s, voc);
+      const used = Lobby.lobbyTick(s, B.TICK_MS);
+      if (used) useLobby(s, used);
       break;
+    }
     case 'dead':
       s.timerMs -= B.TICK_MS;
       if (s.timerMs <= 0) {

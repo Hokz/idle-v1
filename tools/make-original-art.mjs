@@ -115,6 +115,99 @@ function door(open) {
   return img;
 }
 
+
+// Lobby (M20.5): stations and people, 16x16, light from the top-left.
+// Drawn from small character maps: each letter is a colour of the key.
+function fromRows(rows, key) {
+  const img = blank(16, 16);
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (key[ch]) set(img, x, y, key[ch]); }));
+  return img;
+}
+const GOLD = { dark: hex('#8a5a12'), mid: hex('#d39b2a'), light: hex('#f4d36b') };
+function chest() {
+  return fromRows([
+    '................',
+    '................',
+    '................',
+    '..oooooooooooo..',
+    '.oLLLLLLLLLLLLo.',
+    '.oLMMMMMMMMMMDo.',
+    '.oMMMMMMMMMMMDo.',
+    '.ooooooyyoooooo.',
+    '.oIMMMMyYMMMMIo.',
+    '.oIMMMMyyMMMMIo.',
+    '.oIMMMMMMMMMMIo.',
+    '.oIMMMMMMMMMMIo.',
+    '.oIDDDDDDDDDDIo.',
+    '.oooooooooooooo.',
+    '................',
+    '................',
+  ], { o: PAL.outline, L: WOOD.light, M: WOOD.mid, D: WOOD.dark, I: WOOD.iron, y: GOLD.mid, Y: GOLD.light });
+}
+function anvil() {
+  return fromRows([
+    '................',
+    '................',
+    '................',
+    '................',
+    '.oooooooooooo...',
+    'oSLLLLLLLLLLLoo.',
+    '.oLMMMMMMMMMMMSo',
+    '..ooMMMMMMMMoo..',
+    '....oDMMMMDo....',
+    '....oDMMMMDo....',
+    '...oDMMMMMMDo...',
+    '..oDDDDDDDDDDo..',
+    '..oWWWWWWWWWWo..',
+    '..oWwwwwwwwwWo..',
+    '..oooooooooooo..',
+    '................',
+  ], { o: PAL.outline, S: PAL.shine, L: PAL.light, M: PAL.mid, D: PAL.dark, W: WOOD.mid, w: WOOD.dark });
+}
+const MAGIC = { dark: hex('#3a1f6e'), mid: hex('#6b3fc4'), light: hex('#a98bff'), glow: hex('#e2d6ff') };
+function portal() {
+  return fromRows([
+    '.....oooooo.....',
+    '...ooSSLLSSoo...',
+    '..oSLdddddLSSo..',
+    '.oSLdmmmmmdLSo..',
+    '.oLdmlllllmdLo..',
+    'oSLdmlggglmdLSo.',
+    'oSLdmlgGglmdLSo.',
+    'oSLdmlggglmdLSo.',
+    'oSLdmlllllmdLSo.',
+    'oSLddmmmmmddLSo.',
+    'oSLdddddddddLSo.',
+    'oSLdddddddddLSo.',
+    'oSLdddddddddLSo.',
+    'oDDDDDDDDDDDDDo.',
+    'oDDDDDDDDDDDDDo.',
+    'ooooooooooooooo.',
+  ], { o: PAL.outline, S: PAL.light, L: PAL.mid, D: PAL.dark, d: MAGIC.dark, m: MAGIC.mid, l: MAGIC.light, g: MAGIC.glow, G: hex('#ffffff') });
+}
+const SKIN = hex('#e0a878'), SKIN_D = hex('#b77b52'), HAIR = hex('#5a3a22');
+function person(coat, coatDark, hat, hatDark, { pointy = false, apron = null } = {}) {
+  const rows = [
+    pointy ? '.......o........' : '................',
+    pointy ? '......oHo.......' : '.....oooooo.....',
+    pointy ? '.....oHHho......' : '....oHHHHHHo....',
+    pointy ? '....oHHHHho.....' : '..ooHHHHHHHHoo..',
+    '...ooooooooo....',
+    '....oSSSSSso....',
+    '....oSoSSoso....',
+    '....oSSSSSso....',
+    '.....osssso.....',
+    '...oCCCCCCCCo...',
+    '..oCCCCaaCCCcCo.',
+    '..oSoCCaaCCcoSo.',
+    '....oCCaaCCco...',
+    '....oCCaaCCco...',
+    '....oCCCoCCco...',
+    '....oooo.oooo...',
+  ];
+  return fromRows(rows, { o: PAL.outline, H: hat, h: hatDark, S: SKIN, s: SKIN_D, C: coat, c: coatDark, a: apron ?? coat });
+}
+
 const sprites = {};
 const b = boulder();
 writeFileSync(join(outDir, 'boulder.png'), encodePng(b));
@@ -125,6 +218,15 @@ sprites.boulder = { file: 'boulder.png', width: 32, height: 32, frames: 1, origi
 for (const [name, img] of [['wall', wallBlock()], ['door_closed', door(false)], ['door_open', door(true)]]) {
   writeFileSync(join(outDir, `${name}.png`), encodePng(img));
   sprites[name] = { file: `${name}.png`, width: 16, height: 24, frames: 1, origin: { x: 0, y: 8 } };
+}
+
+for (const [name, img] of [
+  ['chest', chest()], ['anvil', anvil()], ['portal', portal()],
+  ['merchant', person(hex('#3f7a3a'), hex('#2a5527'), hex('#7a4b2a'), hex('#4a2f1c'), { apron: hex('#d8c8a0') })],
+  ['spell_teacher', person(hex('#2f4fa8'), hex('#1f3373'), hex('#2f4fa8'), hex('#1f3373'), { pointy: true })],
+]) {
+  writeFileSync(join(outDir, `${name}.png`), encodePng(img));
+  sprites[name] = { file: `${name}.png`, width: 16, height: 16, frames: 1, origin: { x: 0, y: 0 } };
 }
 
 const pack = {

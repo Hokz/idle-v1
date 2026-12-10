@@ -65,3 +65,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - M19: as metas "2 hunts acima matam em < 1 min" do simulate ficam "fora" para as hunts novas, porque elas estão a 1-2 levels de distância uma da outra (informativo).
 - Reorganização (M20): vários personagens por conta (hoje "Novo personagem" substitui o atual).
 - Reorganização (M20): cada equipamento ocupar um espaço próprio na mochila, como no Tibia (hoje itens iguais do mesmo tier empilham); muda a regra dos 40 espaços.
+- Reorganização (M20.3): janelas também no celular (hoje o celular continua com abas, como combinado); arrastar janela por toque.
+- Reorganização (M20.5): lobby com andar na diagonal, caminho desenhado ao clicar, destaque da célula sob o mouse e nomes maiores na tela do celular.
+- Reorganização (M20.5): "Jogadores no lobby" e a aba "Local" do console ficam reservadas e desligadas até o jogo online; outros jogadores andando no lobby entram aí.
+- Reorganização (M20.5): editor de mapas abrir assets/maps/lobby.json (gi.map 1.1 com camada collision) e o jogo ler o lobby do arquivo em vez de src/data/lobby.js.

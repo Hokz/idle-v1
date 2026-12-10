@@ -50,6 +50,56 @@
     "x": 0,
     "y": 8
    }
+  },
+  "chest": {
+   "file": "chest.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "anvil": {
+   "file": "anvil.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "portal": {
+   "file": "portal.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "merchant": {
+   "file": "merchant.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "spell_teacher": {
+   "file": "spell_teacher.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
   }
  }
 }
