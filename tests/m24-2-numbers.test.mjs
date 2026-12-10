@@ -29,7 +29,7 @@ test('colour by element and by race; heal #FF6666, mana #6699FF, manadrain blue'
   assert.equal(floatFor({ on: 'heal', amount: 9 }).color, '#FF6666');
   assert.equal(floatFor({ on: 'mana', amount: 9 }).color, '#6699FF');
   assert.equal(floatFor({ on: 'player', amount: 9, element: 'manadrain' }).color, '#0000FF');
-  for (const on of ['monster', 'spellhit', 'player', 'heal', 'mana', 'xp', 'loot']) {
+  for (const on of ['monster', 'spellhit', 'player', 'heal', 'mana', 'xp']) {
     const fl = floatFor({ on, amount: 5, element: 'fire' });
     assert.ok(!/^[+-]/.test(fl.text), fl.text);
   }

@@ -49,5 +49,4 @@ test('an old save with fractional HP, mana, XP and gold is made whole', () => {
 
 test('the floating number on the map is always whole', () => {
   assert.equal(floatText('num', 300.9999999999977), '301');
-  assert.equal(floatText('gold', 12.4), '12 gold');
 });

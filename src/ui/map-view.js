@@ -5,7 +5,8 @@
 import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { createClientFont } from './client-font.js';
-import { floatPos, addFloat, FLOAT_MS } from './fx.js';
+import { DAMAGE_COLORS } from '../data/colors.js';
+import { floatPos, addFloat, FLOAT_MS, LOOT_MS, lootPos, lootRows, lootText, addLoot, stackPattern } from './fx.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
@@ -22,7 +23,8 @@ const INFLUENCED_COLOR = '#b48cff'; // badge with the number of stacks (M10.2)
 const FIENDISH_COLOR = '#ff8a1f'; // "!" badge and orange glow on the name (M10.2)
 const FLASH_MS = 450; // how long a spell area stays lit (M12)
 const BLOCK_MS = 500; // puff (defense) and spark (armor), M14
-const SHOT_MS = 220; // flight time of an arrow, spear or wand bolt (M13)
+const SHOT_MS = 220;
+const LOOT_ICON = 16; // px of an item icon in the loot rising from a corpse (half a SQM) // flight time of an arrow, spear or wand bolt (M13)
 const ELEMENT_COLORS = { physical: '#d9d9d9', fire: '#ff7a1a', energy: '#b06bff', earth: '#4fc94f', ice: '#7fd6ff', holy: '#ffe36b', death: '#8a1f2e', heal: '#62e862' };
 
 export function createMapView(cat) {
@@ -33,6 +35,7 @@ export function createMapView(cat) {
   const ctx = canvas.getContext('2d');
   const images = new Map(); // url -> HTMLImageElement | null (loading)
   const floats = []; // { amount, kind, text, color, crit, x, y, t0 } (M24.2)
+  const loots = []; // { entries: [{ key, count, gold }], x, y, t0 }: loot rising from the corpse
   const font = createClientFont(); // the client's font when the player has it locally, else Verdana 11 (M24.2)
   if (typeof fetch === 'function' && typeof Image === 'function') font.load();
   const flashes = []; // spell areas (M12): { cells, color, t0 }
@@ -283,7 +286,53 @@ export function createMapView(cat) {
       font.draw(ctx, f.text, at.x, at.y, f.color);
       ctx.globalAlpha = 1;
     }
+    // loot rising from the corpse: coin + gold, then the items picked up
+    for (let i = loots.length - 1; i >= 0; i--) {
+      const f = loots[i];
+      const t = now - f.t0;
+      if (t >= LOOT_MS) { loots.splice(i, 1); continue; }
+      lootPile(f, t, px(f.x), py(f.y));
+    }
     hudLayer(hud, now);
+  }
+
+  // One loot pile: rows of [icon][count], each row centred on the SQM, the
+  // first row where a number would be, the next ones under it.
+  function lootPile(f, t, sx, sy) {
+    const GAP = 3;
+    lootRows(f.entries).forEach((row, ri) => {
+      const parts = row.map((e) => { const text = lootText(e); return { e, text, w: LOOT_ICON + (text ? font.measure(ctx, text) : 0) }; });
+      const w = parts.reduce((a, p) => a + p.w, 0) + GAP * (parts.length - 1);
+      const at = lootPos(t, sx, sy + ri * (LOOT_ICON + 1) - 4, SQM_PX, w);
+      ctx.globalAlpha = at.alpha;
+      let x = at.x;
+      for (const p of parts) {
+        icon(p.e.key, x, at.y, LOOT_ICON, p.e.gold ? p.e.count : 0);
+        if (p.text) font.draw(ctx, p.text, x + LOOT_ICON, at.y + 3, p.e.gold ? DAMAGE_COLORS.gold : '#FFFFFF');
+        x += p.w + GAP;
+      }
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  // An item's sprite fitted in a size x size box at (x, y). A coin pile with
+  // `stacks` in the local pack shows the picture for `count` coins (Tibia's
+  // gold changes with the amount); the repository art has one picture.
+  function icon(key, x, y, size, count) {
+    let r = resolve(cat, key);
+    if (r.status !== 'ok') return;
+    const stack = count && r.sprite.stacks && cat.packManifests[r.visual.pack]?.sprites?.[r.sprite.stacks];
+    if (stack) r = { ...r, visual: { ...r.visual, sprite: r.sprite.stacks }, sprite: stack };
+    const img = image(r);
+    if (!img) return;
+    const s = r.sprite;
+    const k = size / Math.max(s.width, s.height);
+    const w = Math.round(s.width * k), h = Math.round(s.height * k);
+    const frame = stack ? stackPattern(count, s.frames ?? 1) % (s.frames ?? 1) : 0;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, frame * s.width, 0, s.width, s.height, Math.round(x + (size - w) / 2), Math.round(y + size - h), w, h);
+    ctx.restore();
   }
 
   // Room counter in the corner and the big message in the middle.
@@ -313,6 +362,11 @@ export function createMapView(cat) {
   // fl: floatFor(effect); joins a number of the same colour on the same SQM (M24.2)
   function float(fl, at, now) {
     addFloat(floats, fl, at, now);
+  }
+
+  // fl: lootFloat(effect); two corpses on one SQM at once join
+  function loot(fl, at, now) {
+    addLoot(loots, fl, at, now);
   }
 
   // Critical hit (M24.2): the catalog has no client effect for it, so a short
@@ -369,5 +423,5 @@ export function createMapView(cat) {
     return hit.at(-1) ?? null;
   }
 
-  return { canvas, draw, creatureAt, float, flash, shot, block, resize, get view() { return { scale, viewW, viewH, cols: viewW / SQM_PX, rows: viewH / SQM_PX }; } };
+  return { canvas, draw, creatureAt, float, loot, flash, shot, block, resize, get view() { return { scale, viewW, viewH, cols: viewW / SQM_PX, rows: viewH / SQM_PX }; } };
 }
