@@ -5,7 +5,8 @@
 //
 // The engine calls, on every combat tick:
 //   pickHeal(s)            healing spell to cast now, or null
-//   pickAttack(s, foes)    { spell, hits } attack spell to cast now, or null
+//   pickAttack(s, foes)    { spell, hits, cells, facing } attack spell to cast now, or null
+//   aim(s, sp, foes)       best of the 4 facings for a 'direction' spell (M21.5)
 //   startCooldowns(s, sp)  after a cast
 //   momentum(s, ms)        Momentum (forge): ms off every spell and secondary group
 import * as D from '../data/spells.js';
@@ -109,9 +110,17 @@ export function areaOffsets(name, facing = 'north') {
 
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
+export const FACINGS = ['north', 'east', 'south', 'west'];
+// The facing that points at (dx, dy) (same rule as the engine's facingOf).
+export function facingTowards(dx, dy) {
+  if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) return dx > 0 ? 'east' : 'west';
+  return dy > 0 ? 'south' : 'north';
+}
+
 // SQM the spell reaches and the foes on them. `foes` = [{ x, y, ... }], the
-// target first. Returns { cells: [{x,y}], hits: [foe] }.
-export function spellTargets(s, sp, foes) {
+// target first. `facing`: for 'direction' spells (default: where the character
+// looks). Returns { cells: [{x,y}], hits: [foe] }.
+export function spellTargets(s, sp, foes, facingOverride = null) {
   const target = foes[0];
   if (sp.target === 'target') return target ? { cells: [{ x: target.x, y: target.y }], hits: [target] } : { cells: [], hits: [] };
   if (sp.target === 'chain') {
@@ -132,11 +141,40 @@ export function spellTargets(s, sp, foes) {
     skipCentre = false;
   } else {
     centre = s.pos;
-    if (sp.target === 'direction') facing = s.facing ?? 'east';
+    if (sp.target === 'direction') facing = facingOverride ?? s.facing ?? 'east';
   }
   const cells = areaOffsets(sp.area, facing).filter((o) => !(o.centre && skipCentre)).map((o) => ({ x: centre.x + o.dx, y: centre.y + o.dy }));
   const hits = foes.filter((f) => cells.some((c) => c.x === f.x && c.y === f.y));
   return { cells, hits };
+}
+
+// Expected damage of a spell on the foes it hits (beyond a creature's HP is wasted).
+function expectedTotal(sp, hits, avg, expected) {
+  let total = 0;
+  for (const f of hits) total += Math.min(expected(f, avg, sp) + (sp.echo ? expected(f, avg * sp.echo, sp) : 0), f.hp);
+  return total;
+}
+
+// A 'direction' spell (waves, beams, Front Sweep): the character only looks to
+// 4 sides, so the 4 facings are tried and the one with the most expected damage
+// wins; a tie goes to the facing that points at the target (foes[0]). Other
+// spells: their targets as they are. Returns { facing, cells, hits, total }.
+export function aim(s, sp, foes, expected = (f, dmg) => dmg) {
+  const [a, b] = spellRange(s, sp);
+  const avg = (a + b) / 2;
+  if (sp.target !== 'direction') {
+    const pick = spellTargets(s, sp, foes);
+    return { facing: s.facing ?? null, ...pick, total: expectedTotal(sp, pick.hits, avg, expected) };
+  }
+  const t = foes[0];
+  const towards = t ? facingTowards(t.x - s.pos.x, t.y - s.pos.y) : s.facing ?? 'east';
+  let best = null;
+  for (const facing of [towards, ...FACINGS.filter((f) => f !== towards)]) {
+    const pick = spellTargets(s, sp, foes, facing);
+    const total = expectedTotal(sp, pick.hits, avg, expected);
+    if (!best || total > best.total || (total === best.total && pick.hits.length > best.hits.length)) best = { facing, ...pick, total };
+  }
+  return best;
 }
 
 // --- Choosing what to cast ----------------------------------------------------
@@ -168,27 +206,45 @@ export function pickAttack(s, foes, expected = (f, dmg) => dmg) {
   for (const sp of D.spellsOf(s.player.vocation)) {
     if (sp.group !== 'attack' || !usable(s, sp)) continue;
     if (s.player.mana - sp.mana < keep) continue;
-    const { hits, cells } = spellTargets(s, sp, foes);
+    // expected(f, dmg, sp): what is left after armor, mitigation and element (M14.2);
+    // 'direction' spells turn to their best side first (aim)
+    const { hits, cells, facing, total } = aim(s, sp, foes, expected);
     if (!hits.length) continue;
-    const [a, b] = spellRange(s, sp, x);
-    const avg = (a + b) / 2;
-    let total = 0;
-    for (const f of hits) {
-      // expected(f, dmg, sp): what is left after armor, mitigation and element (M14.2)
-      const dealt = expected(f, avg, sp) + (sp.echo ? expected(f, avg * sp.echo, sp) : 0);
-      total += Math.min(dealt, f.hp); // damage beyond the creature's HP is wasted
-    }
-    if (total > bestDmg || (total === bestDmg && best && sp.mana < best.spell.mana)) { best = { spell: sp, hits, cells }; bestDmg = total; }
+    if (total > bestDmg || (total === bestDmg && best && sp.mana < best.spell.mana)) { best = { spell: sp, hits, cells, facing }; bestDmg = total; }
   }
   return best;
 }
 
+// After a cast (Tibia, TibiaWiki "Cooldown"): the spell's own cooldown, its
+// primary group for the spell's group time and its secondary group (if any)
+// for the spell's secondary time. `span` keeps how long each group was blocked
+// for, for the cooldown bar of the screen. A cooldownMs of 0 (runes) only
+// blocks the groups.
 export function startCooldowns(s, sp) {
   s.spells ??= newSpellState();
+  s.spells.span ??= {};
   const t = s.timeMs;
-  s.spells.cd[sp.id] = t + sp.cooldownMs;
-  s.spells.groups[sp.group] = Math.max(s.spells.groups[sp.group] ?? 0, t + sp.groupMs);
-  if (sp.secondary) s.spells.groups[sp.secondary] = Math.max(s.spells.groups[sp.secondary] ?? 0, t + sp.secondaryMs);
+  if (sp.cooldownMs > 0) s.spells.cd[sp.id] = t + sp.cooldownMs;
+  const block = (g, ms) => {
+    if (!(ms > 0)) return;
+    if (t + ms >= (s.spells.groups[g] ?? 0)) { s.spells.groups[g] = t + ms; s.spells.span[g] = ms; }
+  };
+  block(sp.group, sp.groupMs);
+  if (sp.secondary) block(sp.secondary, sp.secondaryMs);
+}
+
+// For the cooldown bar (M21.5): every group blocked now, primary first.
+// [{ group, leftMs, totalMs, primary }]
+export function groupCooldowns(s) {
+  const st = s.spells ?? newSpellState();
+  const out = [];
+  for (const g of [...D.PRIMARY_GROUPS, ...D.SECONDARY_GROUPS]) {
+    const left = Math.max(0, (st.groups[g] ?? 0) - s.timeMs);
+    const primary = D.PRIMARY_GROUPS.includes(g);
+    if (!primary && !left) continue;
+    out.push({ group: g, leftMs: left, totalMs: left ? Math.max(left, st.span?.[g] ?? left) : 0, primary });
+  }
+  return out;
 }
 
 // Momentum: `ms` off the cooldown of every spell and of the secondary groups;

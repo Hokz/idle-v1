@@ -881,9 +881,10 @@ function autoHotbar(s, voc) {
     } else {
       if (attacked || !foes.length) continue;
       if (c.manaAbove == null && p.mana - sp.mana < Spells.manaReserve(s)) continue;
-      const pick = Spells.spellTargets(s, sp, Hotbar.aimed(sp) ? Hotbar.orderFoes(foes, c.target, s.pos) : foes);
+      const pick = aimSpell(s, sp, Hotbar.aimed(sp) ? Hotbar.orderFoes(foes, c.target, s.pos) : foes);
       if (pick.hits.length < (c.minCreatures ?? 1)) continue;
       attacked = true;
+      if (pick.facing) s.facing = pick.facing; // waves and Front Sweep: turn to the best side first (M21.5)
       if (castAttack(s, voc, sp, pick)) return true;
     }
   }
@@ -901,6 +902,13 @@ function castHeal(s, voc, heal) {
   log(s, 'heal', `Você usa ${heal.name} (${heal.words}) e recupera ${Math.round(p.hp - before)} de vida.`);
   s.session.heals = (s.session.heals ?? 0) + 1;
   train(s, voc, 'magic', heal.mana);
+}
+
+// Where an attack spell lands: a 'direction' spell tries the 4 facings and takes
+// the one with the most expected damage (tie: towards the target). { cells, hits, facing }
+function aimSpell(s, sp, foes) {
+  const a = Spells.aim(s, sp, foes, expectedDamage);
+  return sp.target === 'direction' ? a : { cells: a.cells, hits: a.hits, facing: null };
 }
 
 // `pick` = { cells, hits } (Spells.spellTargets). Returns true if the creature
@@ -967,8 +975,9 @@ export function useHotkey(state, i) {
     return s;
   }
   const foes = s.phase === 'fighting' ? [s.monster, ...s.creatures].filter(Boolean) : [];
-  const pick = foes.length ? Spells.spellTargets(s, sp, Hotbar.aimed(sp) ? Hotbar.orderFoes(foes, e.cond?.target, s.pos) : foes) : { hits: [] };
+  const pick = foes.length ? aimSpell(s, sp, Hotbar.aimed(sp) ? Hotbar.orderFoes(foes, e.cond?.target, s.pos) : foes) : { hits: [] };
   if (!pick.hits.length) return say(`${name}: nenhuma criatura ${foes.length ? 'na área' : 'para atacar'}.`);
+  if (pick.facing) s.facing = pick.facing;
   castAttack(s, voc, sp, pick);
   return s;
 }
@@ -999,7 +1008,7 @@ export function hotbarView(state) {
     const sp = SPELLS[e.id];
     return { ...base, name: sp.name, words: sp.words, mana: sp.mana, group: sp.group, element: sp.element, target: sp.target, area: sp.area ?? null, level: sp.level, cond: { ...(e.cond ?? {}) }, aimed: Hotbar.aimed(sp) };
   });
-  return { custom: Boolean(s.hotbar?.custom), slots, msg: s.hotbar?.msg && s.timeMs - s.hotbar.msg.t < 4000 ? s.hotbar.msg.text : null, choices: Hotbar.choices(s) };
+  return { custom: Boolean(s.hotbar?.custom), slots, groups: Spells.groupCooldowns(s), msg: s.hotbar?.msg && s.timeMs - s.hotbar.msg.t < 4000 ? s.hotbar.msg.text : null, choices: Hotbar.choices(s) };
 }
 
 // One creature's attack timer; returns true if the character died.

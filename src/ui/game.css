@@ -404,3 +404,12 @@ button.cslot { cursor: pointer; }
 .ebtns { display: grid; grid-template-columns: 32px; gap: 3px; }
 .ebtns .ebtn { width: 32px; height: 21px; padding: 0; font-size: 10px !important; line-height: 1; border-radius: 2px; }
 .ebtns .ebtn:disabled { opacity: .45; cursor: default; }
+
+/* M21.5: cooldown bar of the spell groups, above the hotkey bar */
+.cd-bar { display: flex; gap: 4px; align-items: center; min-height: 14px; margin: 2px 0; }
+.cd-group { display: inline-flex; align-items: center; gap: 2px; opacity: .55; }
+.cd-group.busy { opacity: 1; }
+.cd-icon { width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; font: 700 9px/1 monospace; background: #2a2834; border: 1px solid #ffffff22; }
+.cd-group.secondary .cd-icon { background: #3a2f22; color: #ffcf6b; }
+.cd-track { width: 34px; height: 4px; background: #00000066; border: 1px solid #ffffff1a; overflow: hidden; }
+.cd-fill { display: block; height: 100%; width: 0; background: #e0c050; }

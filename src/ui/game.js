@@ -173,6 +173,7 @@ function showGame() {
   ui.map = createMapView(cat);
   ui.lastTarget = null;
   ui.hotbar = el('div', { class: 'hotbar' });
+  ui.cdBar = el('div', { class: 'cd-bar', title: 'Cooldown dos grupos de magia' }); // M21.5
   ui.hotbarMsg = el('div', { class: 'hotbar-msg' });
   ui.hotbarEdit = el('div', { class: 'hotbar-edit hidden' });
   ui.hotbarKey = '';
@@ -187,7 +188,7 @@ function showGame() {
   // "Voltar ao lobby" exists once: top bar on desktop, status row on the phone
   ui.toLobby = el('button', { type: 'button', class: 'to-lobby hidden', onclick: () => act('leaveHunt') }, 'Voltar ao lobby');
   const arena = el('section', { class: 'panel arena' }, el('div', { class: 'status-row' }, ui.status, ui.toLobby), ui.noticeEl, ui.world, ui.lobby, ui.death,
-    ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    ui.cdBar, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
 
   ui.session = el('div', { class: 'session' });
   const sess = el('section', { class: 'panel' }, ui.session);
@@ -249,7 +250,7 @@ function arrange() {
     const box = el('div', { class: 'viewport' }, ui.world, ui.lobby, ui.death);
     const area = el('div', { class: 'viewport-area' }, box);
     const scene = el('section', { class: 'scene' }, topbar, area);
-    const shortcuts = el('section', { class: 'shortcuts' }, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    const shortcuts = el('section', { class: 'shortcuts' }, ui.cdBar, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
     ui.consoleTabs ??= el('div', { class: 'console-tabs', role: 'tablist' });
     ui.consoleLines ??= el('ul', { class: 'log console-lines' });
     ui.consoleKey = '';
@@ -267,7 +268,7 @@ function arrange() {
     ui.tabsRow.replaceChildren(...ui.tabBtns);
     side.replaceChildren(ui.tabsRow, ui.mobileBody);
     statusRow.replaceChildren(ui.status, ui.toLobby);
-    arena.replaceChildren(statusRow, ui.noticeEl, ui.world, ui.lobby, ui.death, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    arena.replaceChildren(statusRow, ui.noticeEl, ui.world, ui.lobby, ui.death, ui.cdBar, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
     sess.replaceChildren(ui.session);
     top.remove();
     app.className = 'playing';
@@ -788,8 +789,35 @@ function strategyBox(x) {
 }
 
 
+// The cooldown bar (M21.5), like the Tibia client's: the 3 primary groups always,
+// a secondary group while it is blocked, each with the time left.
+const GROUP_ICONS = { attack: '⚔', healing: '✚', support: '✦', special: 'Sp', crippling: 'Cr', focus: 'Fo', ultimatestrikes: 'US', greatbeams: 'GB', burstsofnature: 'BN', virtue: 'Vi', stance: 'St' };
+function drawCooldownBar(groups) {
+  const key = groups.map((g) => g.group).join();
+  if (ui.cdBar.dataset.key !== key) {
+    ui.cdBar.dataset.key = key;
+    ui.cdItems = groups.map((g) => {
+      const fill = el('span', { class: 'cd-fill' });
+      const item = el('span', { class: `cd-group ${g.primary ? 'primary' : 'secondary'}`, 'data-group': g.group, title: GROUP_NAMES[g.group] ?? g.group }, el('span', { class: 'cd-icon' }, GROUP_ICONS[g.group] ?? g.group.slice(0, 2)), el('span', { class: 'cd-track' }, fill));
+      return { item, fill, last: '' };
+    });
+    ui.cdBar.replaceChildren(...ui.cdItems.map((x) => x.item));
+  }
+  groups.forEach((g, i) => {
+    const x = ui.cdItems[i];
+    const frac = g.totalMs > 0 ? g.leftMs / g.totalMs : 0;
+    const k = frac.toFixed(3);
+    if (k === x.last) return;
+    x.last = k;
+    x.fill.style.width = `${(frac * 100).toFixed(1)}%`;
+    x.item.classList.toggle('busy', frac > 0);
+    x.item.title = `${GROUP_NAMES[g.group] ?? g.group}${g.leftMs > 0 ? `: ${(g.leftMs / 1000).toFixed(1)} s` : ': livre'}`;
+  });
+}
+
 function drawHotbar() {
   const hv = snap.hotbar;
+  drawCooldownBar(hv.groups ?? []);
   const editing = ui.hotbarSel !== undefined && ui.hotbarSel !== null;
   const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), ui.hotbarSel, hv.custom]);
   if (key !== ui.hotbarKey) {
