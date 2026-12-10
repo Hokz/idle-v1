@@ -218,6 +218,26 @@ continuam sendo o padrão. Nomes, stats de criaturas e itens e a tabela de exper
   Exaltation Overload (`EXALTATION_OVERLOAD_ACTIVE`, desligado): Onslaught +4% e Transcendence +1% para
   todos, o dobro de influenced e de fiendish por sala, e XP de 50% por stack.
 
+## Contas, permissões e comandos (M20.2)
+
+A interface não mexe no estado do jogo: ela manda comandos (`{id, type, accountId, args}`) por um
+transporte (`send`/`on`) e desenha o snapshot que volta. Hoje o transporte é local
+(`src/net/transport.js`); o servidor local (`src/server/local.js`) roda o loop, o save e o
+progresso offline. Toda validação fica no motor (`src/engine/commands.js`).
+
+- Tipos de conta: 0 Player, 1 GM, 2 CM, 3 Dev (hierárquico). A tabela de capacidades está em
+  `src/data/capabilities.js` e é lida por `can(conta, capacidade)` (`src/engine/access.js`).
+- Ações de GM, CM e Dev (e recusas delas) entram no log de auditoria do save: quem, o quê,
+  quando, antes e depois (últimas 500 linhas).
+- Offline o tipo fica no save e começa em 0. **Dev só com `?dev=1`** na URL, e só nos hosts de
+  `DEV_FLAG_HOSTS` em `src/data/policy.js` (localhost, 127.0.0.1 e o GitHub Pages). Sem a flag o
+  tipo máximo é 2. **Isso não é segurança**: no jogo offline o jogador controla o navegador e o
+  save. A segurança de verdade virá do servidor online, que vai receber os mesmos comandos.
+- Para travar depois: tire `hokz.github.io` de `DEV_FLAG_HOSTS`; `IMPORT_SAVE_MIN_TYPE` define quem
+  importa save; `AUTO_REFILL_IN_HUNT` e `AUTO_SELL_IN_HUNT` (Ferramentas de Dev > Política) ligam ou
+  desligam a reposição e a venda automáticas durante a hunt.
+- `?latency=200` simula um transporte com 200 ms de atraso, para testar o jogo como se fosse online.
+
 ## Sprites locais (opcional)
 
 Quem tem arte própria pode jogar com ela só no próprio PC: crie `local-sprites/pack.json` (formato `gi.pack`, com

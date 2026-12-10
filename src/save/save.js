@@ -5,7 +5,8 @@
 import { STATE_VERSION } from '../engine/engine.js';
 import { newSpellState } from '../engine/spells.js';
 import { STARTER_WEAPON } from '../data/weapons.js';
-import { emptyEquipment, emptyEquipmentTier } from '../engine/items.js';
+import { emptyEquipment, emptyEquipmentTier, emptyEquipmentUid, newItemUid } from '../engine/items.js';
+import { DEFAULT_PREFS } from '../data/prefs.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar } from '../engine/hotbar.js';
@@ -20,7 +21,9 @@ export function serialize(state, savedAt) {
 }
 
 // Returns { state, savedAt } or throws with a readable message.
-export function deserialize(text) {
+// ids.newId() makes the account and character ids of an old save (UUIDs in the
+// browser); without it they get fixed local names.
+export function deserialize(text, ids = {}) {
   let doc;
   try {
     doc = JSON.parse(text);
@@ -29,7 +32,7 @@ export function deserialize(text) {
   }
   if (!doc || doc.format !== SAVE_FORMAT || typeof doc.state !== 'object') throw new Error('isto não é um save do Idle V1');
   if (doc.state.version > STATE_VERSION) throw new Error(`save de uma versão mais nova do jogo (${doc.state.version})`);
-  return { state: migrate(doc.state), savedAt: Number(doc.savedAt) || null };
+  return { state: migrate(doc.state, ids), savedAt: Number(doc.savedAt) || null };
 }
 
 // Brings an old state up to STATE_VERSION, one version at a time.
@@ -145,12 +148,24 @@ const MIGRATIONS = {
     for (const e of s.hotbar?.slots ?? []) if (e?.kind === 'potion') e.kind = 'item';
     if (s.hotbar && !s.hotbar.custom) s.hotbar.level = 0;
   },
+  // M19.1 -> M20.2: account (type 0, Player) and stable ids for the account, the
+  // character and every item; personal preferences; empty audit log.
+  17: (s, ids) => {
+    s.account = { id: ids.newId?.() ?? 'local-account', type: 0 };
+    s.player.id = ids.newId?.() ?? 'local-character';
+    s.itemSeq = 0;
+    for (const e of s.inventory) e.uid = newItemUid(s);
+    s.equipmentUid = emptyEquipmentUid();
+    for (const slot of Object.keys(s.equipment)) if (s.equipment[slot]) s.equipmentUid[slot] = newItemUid(s);
+    s.prefs = { ...DEFAULT_PREFS };
+    s.audit = [];
+  },
 };
 
-export function migrate(state) {
+export function migrate(state, ids = {}) {
   const s = structuredClone(state);
   while (s.version < STATE_VERSION) {
-    MIGRATIONS[s.version](s);
+    MIGRATIONS[s.version](s, ids);
     s.version++;
   }
   return s;

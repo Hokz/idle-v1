@@ -200,7 +200,7 @@ test('save: a pre-forge save migrates with everything at tier 0 and empty dust',
   assert.equal(m.version, STATE_VERSION);
   assert.deepEqual(dl(m.forge), { dust: 0, dustLimit: 100 });
   assert.equal(m.equipmentTier.weapon, 0);
-  assert.deepEqual(m.inventory, [{ id: 'sword', count: 2, tier: 0 }, { id: 'cheese', count: 3 }]);
+  assert.deepEqual(m.inventory.map(({ uid, ...e }) => e), [{ id: 'sword', count: 2, tier: 0 }, { id: 'cheese', count: 3 }]);
   // round trip keeps tiers and dust
   addItem(s, 'sword', 1, 1);
   s.forge.dust = 42;

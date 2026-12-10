@@ -28,10 +28,12 @@ import * as Food from './food.js';
 import * as F from '../data/food.js';
 import { HOTBAR_SIZE, HOTBAR_KEYS } from '../data/hotbar.js';
 import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
+import * as P from '../data/policy.js';
+import { DEFAULT_PREFS } from '../data/prefs.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 17;
+export const STATE_VERSION = 18;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -45,7 +47,9 @@ export const offlineMaxMs = () => B.OFFLINE_MAX_MS;
 // ---------------------------------------------------------------------------
 // Creation and actions
 
-export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVEL }) {
+// ids (M20.2): stable ids of the account and the character, given by the host
+// (UUIDs in the browser); the engine never makes them up from a clock.
+export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVEL, characterId = 'local-character', accountId = 'local-account', accountType = 0 }) {
   const voc = VOCATIONS[vocation];
   if (!voc) throw new Error(`unknown vocation: ${vocation}`);
   const skills = {};
@@ -56,7 +60,9 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     rng: seedToRng(seed),
     timeMs: 0,
     accMs: 0,
+    account: { id: accountId, type: accountType }, // type 0..2 offline; Dev (3) only with the dev flag (src/data/policy.js)
     player: {
+      id: characterId,
       name: String(name).trim() || 'Sem nome',
       vocation,
       level,
@@ -82,6 +88,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     inventory: [], // [{ id, count }], equipment also { tier } (M10)
     equipment: { ...Items.emptyEquipment(), ...W.STARTER_ARMOR, ...W.STARTER_KIT[vocation] }, // Dawnport kit + leather set (M16)
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
+    equipmentUid: Items.emptyEquipmentUid(), // id of each item worn (M20.2)
+    itemSeq: 0, // counter of item ids (M20.2)
     forge: newForge(), // { dust, dustLimit } (M10)
     avatarUntil: 0, // Transcendence avatar ends at this timeMs (M10.4)
     spells: Spells.newSpellState(), // cooldowns of spells and groups (M12)
@@ -89,6 +97,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     food: Food.newFood(), // foods eaten and the regeneration while fed (M17)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
     settings: { ...B.DEFAULT_SETTINGS },
+    prefs: { ...DEFAULT_PREFS }, // personal preferences (M20.2): scale, layout...
+    audit: [], // what GM/CM/Dev accounts did (M20.2)
     potionMs: 0,
     lastDeath: null, // { t, by, xpLost, goldLost }
     bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
@@ -98,6 +108,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     fx: [],
     fxSeq: 0,
   };
+  for (const slot of Object.keys(s.equipment)) if (s.equipment[slot]) s.equipmentUid[slot] = Items.newItemUid(s);
   Hotbar.refreshDefault(s, spendsMana(voc));
   return s;
 }
@@ -268,6 +279,7 @@ export function spendsMana(voc) {
 function refill(s) {
   const n = s.settings.refill;
   if (!n) return;
+  if (!P.AUTO_REFILL_IN_HUNT && s.huntId) return; // locked to the lobby (src/data/policy.js)
   const voc = VOCATIONS[s.player.vocation];
   Hotbar.refreshDefault(s, spendsMana(voc));
   const ids = [...new Set(s.hotbar.slots.filter((e) => e?.kind === 'item' && ITEMS[e.id]?.kind === 'potion').map((e) => e.id))];
@@ -282,6 +294,21 @@ function refill(s) {
     s.gold -= price * k;
     log(s, 'shop', `Reabastecido: ${k}x ${ITEMS[id].name} por ${price * k} gold.`);
   }
+}
+
+// Sells every creature product in the bag (automatic sale done in the lobby,
+// when src/data/policy.js keeps it out of the hunt).
+function sellLoot(s) {
+  let gold = 0;
+  for (const e of [...s.inventory]) {
+    const it = ITEMS[e.id];
+    if (it?.kind !== 'loot') continue;
+    gold += it.value * e.count;
+    Items.removeItem(s, e.id, e.count, e.tier ?? 0);
+  }
+  if (!gold) return;
+  s.gold += gold;
+  log(s, 'shop', `Loot vendido no lobby por ${gold} gold.`);
 }
 
 function autoEquip(s) {
@@ -317,6 +344,8 @@ export function selectHunt(state, huntId, { ignoreLevel = false } = {}) {
     s.creatures = [];
     if (s.phase !== 'dead') s.phase = 'city';
     log(s, 'info', 'Você volta para o lobby.');
+    if (!P.AUTO_SELL_IN_HUNT && s.settings.autoSell) sellLoot(s);
+    if (!P.AUTO_REFILL_IN_HUNT) refill(s);
     return s;
   }
   const hunt = huntById(huntId);
@@ -715,23 +744,8 @@ export function challengeBoss(state) {
   return s;
 }
 
-// Time away from the game, simulated with the same rules (capped).
-// Returns the new state and what changed.
-export function offline(state, elapsedMs) {
-  const ms = Math.max(0, Math.min(elapsedMs, B.OFFLINE_MAX_MS));
-  const before = state;
-  const s = step(state, ms);
-  const d = (k) => s.session[k] - before.session[k];
-  return {
-    state: s,
-    summary: {
-      elapsedMs, simulatedMs: ms, capped: elapsedMs > B.OFFLINE_MAX_MS,
-      levelFrom: before.player.level, levelTo: s.player.level,
-      xp: s.player.xp - before.player.xp, kills: d('kills'), deaths: d('deaths'), bosses: d('bosses'),
-      gold: s.gold - before.gold, items: d('items'), potions: d('potions'),
-    },
-  };
-}
+// Offline progress lives in its own module (M20.2): ./offline.js
+export { offline } from './offline.js';
 
 function fight(s, voc) {
   const p = s.player;
@@ -1166,7 +1180,7 @@ function takeLoot(s, m, rolls = 1) {
       goldGain += it.coinValue * count;
       continue;
     }
-    if (it.kind === 'loot' && s.settings.autoSell) {
+    if (it.kind === 'loot' && s.settings.autoSell && (P.AUTO_SELL_IN_HUNT || !s.huntId)) {
       goldGain += it.value * count;
       s.gold += it.value * count;
       kept.push({ id, count, sold: true });
@@ -1219,6 +1233,13 @@ function train(s, voc, skill, amount) {
 const SKILL_LABEL = { fist: 'fist fighting', club: 'club fighting', sword: 'sword fighting', axe: 'axe fighting', distance: 'distance fighting', shielding: 'shielding', magic: 'magic level' };
 function skillLabel(skill) {
   return SKILL_LABEL[skill] ?? skill;
+}
+
+// A line on the log, from a command of the host (GM broadcast, items given...).
+export function addLog(state, kind, text) {
+  const s = structuredClone(state);
+  log(s, kind, text);
+  return s;
 }
 
 function log(s, kind, text) {

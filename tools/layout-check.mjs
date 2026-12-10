@@ -17,6 +17,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const shotsOnly = args.includes('--shots-only');
+const query = opt('--query', ''); // extra URL parameters, e.g. dev=1&latency=200
+const openTab = opt('--tab', ''); // a tab to open before the screenshot, e.g. tuning
 const scale = opt('--scale', 'fill'); // fill | integer (Opções > Tela)
 const outDir = resolve(root, opt('--out', 'tests/out/layout'));
 mkdirSync(outDir, { recursive: true });
@@ -42,6 +44,7 @@ function findBrowser() {
 // A level-8 knight standing in the lobby, and the same knight 90 s into Rats.
 function fixtures() {
   const lobby = createCharacter({ name: 'Teste', vocation: 'knight', seed: 7, level: 8 });
+  lobby.prefs.scale = scale; // Opções > Tela, kept in the save since M20.2
   let hunt = selectHunt(lobby, 'rats');
   for (let i = 0; i < 900; i++) hunt = step(hunt, 100);
   return { lobby: serialize(lobby, Date.now()), hunt: serialize(hunt, Date.now()) };
@@ -65,6 +68,7 @@ function cdp(wsUrl) {
   return {
     open: new Promise((ok) => (ws.onopen = ok)),
     send: (method, params = {}) => new Promise((ok, fail) => { const id = ++n; waiting.set(id, { ok, fail }); ws.send(JSON.stringify({ id, method, params })); }),
+    listen: (fn) => listeners.push(fn),
     once: (method) => new Promise((ok) => { const l = (m) => { if (m.method === method) { listeners.splice(listeners.indexOf(l), 1); ok(m.params); } }; listeners.push(l); }),
     close: () => ws.close(),
   };
@@ -108,15 +112,20 @@ async function run() {
     await c.open;
     await c.send('Page.enable');
     await c.send('Runtime.enable');
+    const errors = [];
+    c.listen((m) => {
+      if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description ?? m.params.exceptionDetails?.text);
+      if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+    });
     const base = `http://localhost:${port}/`;
     const evaluate = async (expression) => (await c.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
     for (const scene of ['lobby', 'hunt']) {
       for (const [w, h] of SIZES) {
         await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 1024 });
         let loaded = c.once('Page.loadEventFired');
-        await c.send('Page.navigate', { url: `${base}index.html?layoutcheck=1` });
+        await c.send('Page.navigate', { url: `${base}index.html?layoutcheck=1${query ? `&${query}` : ''}` });
         await loaded;
-        await evaluate(`localStorage.clear(); localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(fx[scene])}); localStorage.setItem('idle-v1.prefs', ${JSON.stringify(JSON.stringify({ scale }))}); true`);
+        await evaluate(`localStorage.clear(); localStorage.setItem(${JSON.stringify(SAVE_KEY)}, ${JSON.stringify(fx[scene])}); true`);
         loaded = c.once('Page.loadEventFired');
         await c.send('Page.reload', { ignoreCache: true });
         await loaded;
@@ -124,11 +133,12 @@ async function run() {
         // close the offline summary if one opened
         await evaluate(`document.querySelector('.modal button')?.click(); true`);
         await sleep(300);
+        if (openTab) { await evaluate(`document.querySelector('[data-tab=${JSON.stringify(openTab)}]')?.click(); true`); await sleep(500); }
         const m = await evaluate(MEASURE);
         const shot = await c.send('Page.captureScreenshot', { format: 'png' });
         const file = `${scene}-${w}x${h}.png`;
         writeFileSync(join(outDir, file), Buffer.from(shot.data, 'base64'));
-        results.push({ scene, w, h, file, ...m });
+        results.push({ scene, w, h, file, errors: errors.splice(0), ...m });
       }
     }
     c.close();
@@ -157,6 +167,7 @@ export function check(results) {
   }
   for (const r of results) {
     const tag = `${r.scene} ${r.w}x${r.h}`;
+    for (const e of r.errors ?? []) fails.push(`${tag}: page error: ${String(e).split('\n')[0]}`);
     if (r.scroll.h > r.inner.h || r.scroll.w > r.inner.w) {
       if (r.w >= 1024) fails.push(`${tag}: page scrolls (${r.scroll.w}x${r.scroll.h} > ${r.inner.w}x${r.inner.h})`);
     }
