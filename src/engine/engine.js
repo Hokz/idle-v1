@@ -145,8 +145,15 @@ function noteLoot(s, id, count) {
 function newSession() {
   // gold: earned (coins + sales); spent: potions drunk (at shop price) + equipment bought
   // loot: items looted this session, one entry per item, the newest first (Loot da sessão, M20.3)
-  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, rawXp: 0, loot: [], ignored: { items: 0, value: 0 } };
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, rawXp: 0, lootValue: 0, dealt: {}, taken: {}, loot: [], ignored: { items: 0, value: 0 } };
   // ignored: what fell and was left in the corpse by the loot list (M23.3)
+  // lootValue: gold + value of the items picked up; dealt/taken: { source: { element: damage } } (Hunt Analyser)
+}
+
+function noteDamage(s, side, source, element, n) {
+  if (n <= 0) return;
+  const by = ((s.session[side] ??= {})[source] ??= {});
+  by[element] = (by[element] ?? 0) + n;
 }
 
 // Reset button of the Hunt Analyser and of Loot da sessão (M23.5): only the
@@ -1049,6 +1056,7 @@ function castAttack(s, voc, sp, pick) {
       if (!r.dmg) block = r.block;
     }
     f.hp -= dmg;
+    noteDamage(s, 'dealt', sp.name, sp.element, dmg);
     hits.push(`${m.name} ${dmg}`);
     fx(s, f === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: f.x, y: f.y, block: dmg ? 'none' : block, crit: crit.crit && dmg > 0, element: sp.element, race: m.race ?? 'blood' });
   }
@@ -1221,12 +1229,14 @@ function creatureCast(s, voc, c, m, at, d) {
     const lost = Math.min(Math.floor(p.mana), dmg);
     p.mana -= lost;
     // without mana there is nothing to drain: no number and no puff (the hit was not blocked)
+    noteDamage(s, 'taken', m.name, el, lost);
     if (lost || block !== 'none') fx(s, 'player', lost, undefined, { block: lost ? 'none' : block, element: el });
     log(s, 'hurt', lost ? `${m.name} drena ${lost} de mana.` : `O ataque de ${m.name} não drena mana.`);
     return false;
   }
   p.hp -= dmg;
   s.session.damageTaken = (s.session.damageTaken ?? 0) + dmg;
+  noteDamage(s, 'taken', m.name, el, dmg);
   if (el === 'lifedrain' && dmg > 0) c.hp = Math.min(c.maxHp, c.hp + dmg); // [CANARY game.cpp combatChangeHealth] the drain heals it
   fx(s, 'player', dmg, undefined, { block, element: el });
   const what = melee ? 'ataque' : `ataque de ${ELEMENT_NAMES[el] ?? el}`;
@@ -1305,6 +1315,7 @@ function basicAttack(s, voc, f) {
   }
   if (!parts?.length) parts = [[dmg, w.type === 'wand' ? w.element ?? 'physical' : 'physical']];
   f.hp -= dmg;
+  for (const [d, element] of parts) noteDamage(s, 'dealt', 'Ataque básico', element, d);
   if (ranged) fx(s, 'shot', dmg, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: w.element ?? 'physical' });
   for (const [d, element] of parts) fx(s, f === s.monster ? 'monster' : 'spellhit', d, undefined, { x: f.x, y: f.y, block, crit: crit.crit && dmg > 0, element, race: m.race ?? 'blood' }); // physical colour = target's blood (M24.2)
   const extra = (crit.crit && dmg > 0 ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') && dmg > 0 ? ' (Onslaught!)' : '');
@@ -1512,6 +1523,7 @@ function takeLoot(s, m, rolls = 1) {
     } else log(s, 'info', `Mochila cheia: ${it.name} ficou no chão.`);
   }
   s.session.gold += goldGain;
+  s.session.lootValue = (s.session.lootValue ?? 0) + goldGain + kept.reduce((v, k) => v + (k.sold ? 0 : (ITEMS[k.id].value ?? 0) * k.count), 0);
   for (const { id, count } of kept) noteLoot(s, id, count);
   if (!goldGain && !kept.length && !left.length) return;
   const named = ({ id, count }) => (count > 1 ? `${count}x ${ITEMS[id].name}` : ITEMS[id].name);
@@ -1582,6 +1594,18 @@ function fx(s, on, amount, items, extra) {
 // ---------------------------------------------------------------------------
 // Read-only numbers for the UI (no rules there).
 
+// Totals of one side of the Hunt Analyser damage: by element and by source, biggest first.
+function damageSums(bySource = {}, hours) {
+  const els = {}, srcs = {};
+  for (const [src, by] of Object.entries(bySource)) for (const [el, n] of Object.entries(by)) {
+    els[el] = (els[el] ?? 0) + n;
+    srcs[src] = (srcs[src] ?? 0) + n;
+  }
+  const sorted = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]);
+  const total = Object.values(els).reduce((a, b) => a + b, 0);
+  return { total, perHour: hours > 0 ? total / hours : 0, byElement: sorted(els), bySource: sorted(srcs) };
+}
+
 export function view(state) {
   const p = state.player;
   const voc = VOCATIONS[p.vocation];
@@ -1621,6 +1645,8 @@ export function view(state) {
       killsPerHour: hours > 0 ? state.session.kills / hours : 0,
       goldPerHour: hours > 0 ? state.session.gold / hours : 0,
       profitPerHour: hours > 0 ? (state.session.gold - state.session.spent) / hours : 0,
+      lootPerHour: hours > 0 ? (state.session.lootValue ?? 0) / hours : 0,
+      damage: { dealt: damageSums(state.session.dealt, hours), taken: damageSums(state.session.taken, hours) },
     },
     boss: boss && {
       id: boss.id, name: boss.name, assetKey: boss.assetKey, kills: state.bossKills[boss.id] ?? 0,
