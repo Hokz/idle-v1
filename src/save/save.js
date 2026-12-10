@@ -305,6 +305,12 @@ const MIGRATIONS = {
   34: (s) => {
     s.charms ??= newCharms();
   },
+  // C4 -> C5: Minor Charms. The echoes the majors already bought would have given
+  // [CANARY iobestiary.cpp: 25t² + 25t + 50 per major stage]
+  35: (s) => {
+    s.charms.minor ??= {};
+    s.charms.echoes ??= Object.values(s.charms.unlocked ?? {}).reduce((sum, stage) => sum + [0, 50, 150, 350][stage], 0);
+  },
 };
 
 export function migrate(state, ids = {}) {

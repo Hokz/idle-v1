@@ -160,3 +160,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Magias de área: o charm ofensivo dispara uma vez por magia, só no alvo principal (a criatura atacada, ou a primeira atingida), como pede a especificação do C4. No Canary cada criatura atingida rola a sua chance (game.cpp applyCharmRune é chamado por criatura); a 15.25 só limitou a munição de área do auto-ataque, que o jogo não tem.
 - Chances de Dodge, Parry e Carnage: rolagem uniforme com a chance da wiki (5/10/11%). O Canary usa normal_random(1, 10000), que concentra no meio e deixa a chance real bem menor que a publicada.
 - Wound, Enflame e os outros elementais usam o limite do Canary (2x o level do personagem, antes da resistência). Overpower e Overflux: 8% da vida da criatura. Carnage: 6x o level. Parry reflete o dano que o personagem tomou (depois da defesa e armadura dele), neutro, sem armadura da criatura (o Canary passa checkArmor = false; a wiki diz que a armadura reduz).
+
+## Minor Charms (C5)
+- Personagem promovido ganha 100 Minor Charm Echoes [WIKI Minor_Charms]: o jogo não tem promoção, então ninguém recebe.
+- Os 11 minor charms já são comprados com echoes e atribuídos (estágio 2 do Bestiary, um minor + um major por criatura), mas nenhum tem efeito ainda: veja em "Charms (C4)" o sistema de que cada um depende.
+- Saves do C4 recebem na migração os echoes dos estágios de major já comprados (50/100/200 por estágio).

@@ -43,7 +43,7 @@ import * as Corpses from '../data/corpses.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 35;
+export const STATE_VERSION = 36;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -122,7 +122,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     bossKills: {}, // bossId -> count
     world: newWorld(), // day of the world and its boosted creature, set by serverSave (C3)
     bestiary: Hunting.newBestiary(), // kills per creature, stages, charm points (C1/C2)
-    charms: Charms.newCharms(), // unlocked stages and the charm on each creature (C4)
+    charms: Charms.newCharms(), // unlocked stages, the major and minor on each creature, echoes (C4/C5)
     session: newSession(),
     log: [],
     fx: [],
