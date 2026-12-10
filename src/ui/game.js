@@ -17,7 +17,7 @@ import { ACCOUNT_TYPES, CAPABILITY_NAMES } from '../data/capabilities.js';
 import { SCALE_MODES, LANGUAGES } from '../data/prefs.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
-import { createMapView } from './map-view.js';
+import { createMapView, MINIBOSS_COLOR } from './map-view.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
 import { createLobbyView } from './lobby-view.js';
@@ -27,7 +27,7 @@ import { shopView } from './shop-view.js';
 import { containerGrid, containerColumns } from './container-view.js';
 import { equipView } from './equip-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
-import { zeroHitEffect, xpSpread } from './fx.js';
+import { zeroHitEffect, xpSpread, floatFor } from './fx.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, windowAllowed, normalizeLayout, defaultLayout, findWindow, isOpen, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars } from '../data/layout.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
@@ -597,20 +597,20 @@ function draw() {
       continue;
     }
     if (f.on === 'xp') { // XP of a kill: white, over the character, no sign (M22.2)
-      ui.map.float(String(f.amount), '#ffffff', m.player.sqm, now, 1000, xpSpread(f, state.fx));
+      const fl = floatFor(f);
+      if (fl) ui.map.float(fl.text, fl.color, m.player.sqm, now, fl.ms, xpSpread(f, state.fx));
       continue;
     }
     const at = f.x !== undefined ? { x: f.x, y: f.y } : f.on === 'loot' || f.on === 'monster' ? ui.lastTarget ?? m.player.sqm : m.player.sqm;
     if (f.on === 'loot') {
-      if (f.amount) ui.map.float(`+${f.amount} gold`, '#ffd34d', at, now, 1600, 0);
+      const fl = floatFor(f); // "N gold", no sign (M22.5)
+      if (fl) ui.map.float(fl.text, fl.color, at, now, fl.ms, 0);
       continue;
     }
     const zero = zeroHitEffect(f); // no damage: spark (armor) or puff, never a "0" (M22.2)
     if (zero) { ui.map.block(at, zero, now); continue; }
-    const heal = f.on === 'heal' || f.on === 'mana';
-    const color = f.on === 'monster' || f.on === 'spellhit' ? '#ff4d4d' : f.on === 'player' ? '#ff8a3d' : f.on === 'mana' ? '#5aa8ff' : '#62e862';
-    if (!f.amount) continue; // nothing to show: never a "0" (M22.2)
-    ui.map.float(heal ? `+${f.amount}` : `-${f.amount}${f.crit ? '!' : ''}`, f.crit ? '#ffb020' : color, at, now, f.crit ? 1300 : 1000, ((f.id * 37) % 16) - 8); // critical: orange with '!' (M14.3)
+    const fl = floatFor(f); // no sign, no '!', colour by type, crit bigger (M22.5)
+    if (fl) ui.map.float(fl.text, fl.color, at, now, fl.ms, ((f.id * 37) % 16) - 8, fl.big);
   }
   ui.lastFx = state.fxSeq;
   ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey }, Math.floor(now / 160), now, { room: vw.room, banner: vw.banner });
@@ -1487,7 +1487,7 @@ function drawBattle(vw) {
   const list = vw.map.creatures;
   show(list.length ? el('ul', { class: 'battle' }, list.map((c) => el('li', { class: `${c.fighting ? 'target' : ''}${c.attacking ? ' attacking' : ''}` },
     spriteCanvas(c.assetKey, 1),
-    el('div', {}, el('span', {}, c.name, c.elite ? ' (mini boss)' : '', c.fiendish ? ' (fiendish)' : ''),
+    el('div', {}, el('span', c.elite ? { style: `color:${MINIBOSS_COLOR}` } : {}, c.name, c.fiendish ? ' (fiendish)' : ''), // mini boss: name only, in pink (M22.5)
       el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(c.hp / c.maxHp)}` }))))))
     : el('p', { class: 'note' }, 'Nenhuma criatura à vista.'));
 }
