@@ -8,7 +8,7 @@
 
 export const FORMAT = 'gi.game-assets';
 export const SUPPORTED_MAJOR = 1;
-export const KEY_RE = /^(creature|boss|item|tile|object|outfit|effect|ui)\.[a-z0-9_]+$/;
+export const KEY_RE = /^(creature|boss|item|tile|object|outfit|effect|ui|spell)\.[a-z0-9_]+$/;
 
 export class IncompatibleVersionError extends Error {
   constructor(found, expected) {

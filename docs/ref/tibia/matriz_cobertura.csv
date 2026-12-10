@@ -104,7 +104,7 @@ SYS-10.08,"Anti-bot, banimentos, regras e moderação",Social e servidor,ausente
 SYS-10.09,Highscores e estatísticas,Social e servidor,ausente,,F3,2,2,4,0,P,M36,SYS-10.01,
 SYS-11.01,"Janelas, sidebars e layout do cliente",Interface e UX do cliente,parcial,"layout.js, game.js",F1,3,3,9,0.4,M,M35,,
 SYS-11.02,"Battle list, alvo e seguir",Interface e UX do cliente,parcial,game.js,F1,4,3,12,0.4,P,M35,SYS-04.03,
-SYS-11.03,Hotkeys / action bars,Interface e UX do cliente,parcial,hotbar.js,F1,4,3,12,0.4,M,M35,SYS-03.01 SYS-05.10,
+SYS-11.03,Hotkeys / action bars,Interface e UX do cliente,parcial,"hotbar.js, spell-icons.js (D1: ícone do cliente via local-sprites, chave spell.<id>)",F1,4,3,12,0.4,M,M35,SYS-03.01 SYS-05.10,
 SYS-11.04,"Textos flutuantes, efeitos e mensagens",Interface e UX do cliente,parcial,M24.2,F1,3,3,9,0.4,P,M35,SYS-02.05,
 SYS-11.05,Minimapa e marcadores,Interface e UX do cliente,ausente,,F1,2,3,6,0,M,M35,SYS-08.01,
 SYS-11.06,"Tooltips, inspeção e Look",Interface e UX do cliente,parcial,M23.4,F1,2,3,6,0.4,P,M35,SYS-05.02,

@@ -17,6 +17,17 @@ O jogo tem duas formas de rodar com visuais diferentes:
 4. Sprites locais podem ter qualquer tamanho (32x32, 64x64...): o pack declara `"fit": true` e o jogo as encaixa
    na célula (`fitPlacement`).
 
+## Chaves de interface do cliente (D1–D2)
+
+| Chave | Arte no repositório | Arte no PC do jogador | Ferramenta |
+|---|---|---|---|
+| `spell.<id>` (uma por magia de `src/data/spells.js`) | SVG próprio (`assets/packs/gi-spells/`, gerado por `tools/make-spell-icons.mjs` a partir de `src/ui/spell-icons.js`) | ícone 32x32 do cliente, `local-sprites/spell_<id>.png` | `rubinot-tools/extract_spell_icons.py --otclient <pasta do OTClient> --game <pasta do jogo>` |
+
+A ferramenta recorta `data/images/game/spells/spell-icons-32x32.png` do OTClient (ícone em x = clientId * 32,
+clientId de `modules/gamelib/spells.lua`, tabela `SpellInfo.Default`), casa pelo nome da magia e imprime as que não
+acharam par: essas ficam com o SVG. Com o OTClient do GitHub (opentibiabr/otclient, dezembro de 2026) casam 51 das
+60; as 9 restantes são magias mais novas que essa versão do cliente.
+
 ## O que nunca vai para o GitHub
 
 `local-sprites/` está no `.gitignore`. A arte de lá, a tabela que diz de onde cada sprite vem e as ferramentas que
