@@ -3,3 +3,6 @@ node_modules/
 Thumbs.db
 # Sprites the player owns, kept only on their own machine. Never commit them.
 local-sprites/
+
+# screenshots of tools/layout-check.mjs
+tests/out/layout/

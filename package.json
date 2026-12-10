@@ -9,6 +9,7 @@
     "sprites": "node tools/export-sprites.mjs",
     "art": "node tools/make-original-art.mjs",
     "render-check": "node tools/render-check.mjs",
+    "layout-check": "node tools/layout-check.mjs",
     "simulate": "node tools/simulate.mjs"
   }
 }

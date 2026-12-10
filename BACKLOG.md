@@ -63,3 +63,5 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - M16.5 (usuário, 2026-12-10): HP também usa o ganho da vocação desde o level 2 (knight 15, paladin 10, mages 5), a partir de 150 no level 1. Level 8: knight 255, paladin 220, mages 185.
 - M19 (hunts de level baixo): druid com Snakebite Rod (terra) não fere Wasps nem Tarantulas (terra 100% no global) e fica preso na sala até trocar de arma; o equipar automático escolhe pelo ataque, não pelo elemento. Decidir junto com a análise das armas elementais.
 - M19: as metas "2 hunts acima matam em < 1 min" do simulate ficam "fora" para as hunts novas, porque elas estão a 1-2 levels de distância uma da outra (informativo).
+- Reorganização (M20): vários personagens por conta (hoje "Novo personagem" substitui o atual).
+- Reorganização (M20): cada equipamento ocupar um espaço próprio na mochila, como no Tibia (hoje itens iguais do mesmo tier empilham); muda a regra dos 40 espaços.
