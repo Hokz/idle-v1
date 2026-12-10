@@ -40,6 +40,7 @@ export const WINDOWS = {
   forge: { name: 'Forja', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
   spells: { name: 'Magias', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
   hotkeys: { name: 'Hotkeys', mode: 'center' }, // editor of the hotkey bar (M23.6), also during a hunt; Ctrl+K
+  bestiary: { name: 'Bestiary', mode: 'center' }, // C2: read only, lobby and hunt
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu
   hunts: { name: 'Hunts', scenes: ['lobby'], mode: 'center' }, // another hunt only from the lobby (M22.1)
   loot: { name: 'Loot da sessão', icon: 'ui.icon_bag', scenes: ['hunt'] },

@@ -139,3 +139,6 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - O texto do canto (sala) e o aviso do meio continuam em Verdana do navegador.
 - Bestiary (C1): saves anteriores à versão 29 começam com 0 kills por criatura; as mortes de antes nunca foram registradas e não há como reconstruí-las.
 - Bestiary (C1): o crédito da kill no global exige dano nos últimos 5 minutos [WIKI Cyclopedia]; no jogo single player toda morte conta para o personagem. Summons (que não contam) não existem ainda.
+- Bestiary (C2): nenhuma criatura do jogo é Very Rare hoje. Se entrar uma, `tools/import-bestiary.mjs` lê as contagens do script do Canary (`CANARY_DIR=...`); sem o Canary usa 2/3/5 kills provisórias [INFERIDO], com aviso.
+- Bestiary (C2): conferido com o Canary (Hokz/canary 666a60f, `monster.Bestiary`): as 30 criaturas do jogo batem com a tabela da wiki em kills, charm points, raceId e classe. Nenhuma divergência.
+- Bestiary (C2): charm points acumulam, mas os Charms em si são o C4.

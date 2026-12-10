@@ -68,7 +68,7 @@ SYS-06.08,"Casas: aluguel, leilão, decoração",Loot e economia,ausente,,F3,2,2
 SYS-06.09,Hirelings,Loot e economia,ausente,,F1,2,1,2,0,M,M34,SYS-06.08,
 SYS-06.10,Fontes e sumidouros de gold (modelo econômico),Loot e economia,ausente,,F2,4,3,12,0,M,M31,SYS-06.01 SYS-06.03,
 SYS-06.11,Reward chest e loot de bosses,Loot e economia,ausente,,F1,3,2,6,0,M,M33,SYS-09.03,
-SYS-07.01,"Bestiary (kills, estágios, dificuldade)","Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,4,3,12,0,M,M32,SYS-04.01,
+SYS-07.01,"Bestiary (kills, estágios, dificuldade)","Sistemas de caça (bestiary, prey, tasks)",completo,"src/engine/hunting.js + bestiary.js, src/data/bestiary.js (C1/C2); regra dos 5 min de dano sem efeito no single player",F1,4,3,12,1,M,M32,SYS-04.01,
 SYS-07.02,Charms e charm points,"Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,4,3,12,0,M,M32,SYS-07.01,
 SYS-07.03,Bosstiary e boss points,"Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,3,2,6,0,M,M33,SYS-09.03,OR-043 OR-044 OR-045 OR-046 OR-047
 SYS-07.04,"Prey (slots, bônus, reroll, wildcards)","Sistemas de caça (bestiary, prey, tasks)",ausente,,F1,4,3,12,0,M,M32,SYS-07.01,OR-036 OR-037 OR-038 OR-039 OR-040

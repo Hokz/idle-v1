@@ -5,13 +5,14 @@
 // Credit [WIKI Cyclopedia#Bestiary]: the kill counts for whoever damaged the
 // creature; in this single player game every death that reaches reward() does.
 // Offline progress runs step(), so it goes through here once (no double count).
+import * as Bestiary from './bestiary.js';
 
 export function newBestiary() {
   return { kills: {}, charmPoints: 0, charmPointsEarned: 0, completed: {}, seenLoot: {} };
 }
 
 // s: engine state (mutable, inside step); monster: MONSTERS/BOSSES entry;
-// ctx: { dead, elite }. Returns the events of this kill ([] for now).
+// ctx: { dead, elite }. Returns the events of this kill (bestiaryStage...).
 export function onCreatureKilled(s, monster, ctx = {}) { // eslint-disable-line no-unused-vars
   const events = [];
   // bosses stay out of the bestiary: they count in s.bossKills (Bosstiary, C9) [WIKI Cyclopedia#Bosstiary]
@@ -19,5 +20,6 @@ export function onCreatureKilled(s, monster, ctx = {}) { // eslint-disable-line 
   const b = (s.bestiary ??= newBestiary());
   // a mini boss is one kill of its base creature [REGRA DO JOGO]
   b.kills[monster.id] = (b.kills[monster.id] ?? 0) + 1;
+  Bestiary.onKill(s, monster.id, events); // C2: stages and charm points
   return events;
 }
