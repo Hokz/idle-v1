@@ -590,5 +590,8 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .boosted-card > div { display: grid; line-height: 1.15; }
 .boosted-card small { font-size: 11px; color: var(--muted); }
 .boosted-card.hidden { display: none; }
+.lobby-notice { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2; max-width: min(90%, 520px); padding: 6px 10px; background: #2a1a1ae6; border: 1px solid #d0653f; border-radius: 4px; color: #f3d9c9; font-size: 13px; text-align: center; pointer-events: none; }
+.lobby-notice.hidden { display: none; }
+@media (max-width: 600px) { .lobby-notice { font-size: 11px; bottom: 6px; max-width: 94%; } }
 .tag.boosted { background: #c9b35b; color: #1f1d27; }
 .boosted-xp { color: #e7c86a; }

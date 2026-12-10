@@ -194,7 +194,8 @@ function showGame() {
   ui.lobbyView = createLobbyView(cat);
   ui.lobbyView.canvas.addEventListener('click', (e) => lobbyClick(e.clientX, e.clientY));
   ui.boostedCard = el('div', { class: 'boosted-card hidden', name: 'boosted-card' }); // C3: Criatura do dia
-  ui.lobby = el('div', { class: 'lobby hidden' }, ui.lobbyView.canvas, ui.boostedCard);
+  ui.notice = el('div', { class: 'lobby-notice hidden', name: 'lobby-notice', role: 'alert' }); // Q3: why it came back from the hunt
+  ui.lobby = el('div', { class: 'lobby hidden' }, ui.lobbyView.canvas, ui.boostedCard, ui.notice);
   if (new URLSearchParams(location.search).has('layoutcheck') || location.hostname === 'localhost') window.__lobbyCam = () => ui.lobbyView.camera; // for tools/ tests
   ui.lobbyAnim = { key: '', t0: 0, ms: 0 };
   ui.lobbyUsed = state.lobby?.used?.n ?? 0;
@@ -595,6 +596,8 @@ function drawBoostedCard(b) {
 
 function drawLobby(vw) {
   const l = state.lobby;
+  ui.notice.classList.toggle('hidden', !vw.notice); // Q3
+  if (ui.notice.textContent !== (vw.notice ?? '')) ui.notice.textContent = vw.notice ?? '';
   if (!l) return;
   // the step in progress counts down here between two updates of the game
   const key = `${l.x},${l.y},${l.move?.ms}`;

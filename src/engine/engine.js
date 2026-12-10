@@ -42,7 +42,7 @@ import * as Corpses from '../data/corpses.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 33;
+export const STATE_VERSION = 34;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -92,12 +92,14 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     uidSeq: 0,
     room: newRoom(1), // room of the hunt the character is in (M9)
     banner: null, // { t, text }: big message on the map for a few seconds
+    notice: null, // { t, text }: why the character is stuck in the lobby (Q3)
     timerMs: 0,
     playerAttackMs: 0,
     monster: null,
     gold: 0,
     inventory: [], // [{ id, count }], equipment also { tier } (M10)
     quiver: [], // [{ id, count }]: arrows and bolts, in the quiver worn (Q1)
+    weaponCount: 1, // spears/stars stacked in the hand (Q3); 1 for any other weapon
     equipment: { ...Items.emptyEquipment(), ...W.STARTER_ARMOR, ...W.STARTER_KIT[vocation] }, // Dawnport kit + leather set (M16)
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
     equipmentUid: Items.emptyEquipmentUid(), // id of each item worn (M20.2)
@@ -130,7 +132,8 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
   s.settings.refillList = Supplies.defaultRefillList(); // M21.2
   if (s.equipment.weapon === 'spear') { // spares for when it breaks (Q2)
     s.settings.refillList.unshift({ id: 'spear', qty: Supplies.SPARE_SPEARS });
-    Items.addItem(s, 'spear', Supplies.SPARE_SPEARS);
+    Items.addItem(s, 'spear', Supplies.SPARE_SPEARS - 1);
+    Items.stackHand(s); // 10 spears in the hand (Q3)
   }
   return s;
 }
@@ -457,7 +460,7 @@ function refill(s) {
     if (!Supplies.vocationUses(s.player.vocation, id)) continue;
     if (ITEMS[id].kind === 'potion' && Items.potionProblem(s, id)) continue;
     if (ITEMS[id].kind === 'equipment' && Items.equipProblem(s, id)) continue; // spare spears/stars: only once usable (Q2)
-    const have = Items.countOf(s, id);
+    const have = Items.countOf(s, id) + (s.equipment.weapon === id ? Items.handCount(s) : 0); // spears in the hand count (Q3)
     if (have >= qty) continue;
     const want = Math.min(qty - have, Math.floor(s.gold / price));
     const k = want < 1 ? 0 : Items.addItem(s, id, want); // ammunition: what the quiver takes (Q1)
@@ -465,6 +468,7 @@ function refill(s) {
     s.gold -= price * k;
     log(s, 'shop', `Reabastecido: ${k}x ${ITEMS[id].name} por ${price * k} gold.`);
   }
+  Items.stackHand(s); // bought spears go into the hand (Q3)
 }
 
 // Sells every creature product in the bag (automatic sale done in the lobby,
@@ -559,6 +563,7 @@ function goHunt(s, huntId) {
   const hunt = huntById(huntId);
   if (!hunt) throw new Error(`unknown hunt: ${huntId}`);
   if (!s.huntId) refill(s); // still in the lobby: the last refill before leaving (M23.2)
+  s.notice = null;
   s.huntId = huntId;
   s.monster = null;
   enterMap(s);
@@ -1377,12 +1382,18 @@ function useAmmo(s) {
 // A spear or star breaks [CANARY breakChance] (Q2): gone with its tier; a spare
 // from the bag goes to the hand, else the character goes to refill (tick).
 function breakWeapon(s, id) {
+  const left = Items.handCount(s) - 1;
+  s.session.spent += shopPrice(id) ?? 0; // a supply, like ammunition
+  if (left > 0) { // the stack in the hand gets one smaller (Q3)
+    s.weaponCount = left;
+    if (left === LOW_SPEARS) warn(s, `Restam ${left} ${ITEMS[id].name} na mão.`);
+    return;
+  }
+  s.weaponCount = 0;
   s.equipment.weapon = null;
   s.equipmentTier.weapon = 0;
   if (s.equipmentUid) s.equipmentUid.weapon = null;
-  s.session.spent += shopPrice(id) ?? 0; // a supply, like ammunition
-  if (Items.countOf(s, id) > 0 && !Items.equipItem(s, id)) return log(s, 'info', `Sua ${ITEMS[id].name} quebrou: pegou outra da mochila (${Items.countOf(s, id)} de reserva).`);
-  log(s, 'info', `Sua ${ITEMS[id].name} quebrou e não há outra na mochila.`);
+  if (Items.countOf(s, id) > 0 && !Items.equipItem(s, id)) return log(s, 'info', `Sua última ${ITEMS[id].name} quebrou: pegou ${Items.handCount(s)} da mochila.`);
   s.brokeWeapon = id;
   s.ammoOut = true;
 }
@@ -1397,12 +1408,25 @@ function ammoTrip(s) {
   const huntId = s.huntId;
   if (!huntId || s.phase === 'dead') return;
   const name = ITEMS[broke ?? Items.ammoNeeded(s)]?.name ?? 'munição';
-  log(s, 'info', broke ? `Sem ${name} de reserva: voltando ao lobby para reabastecer.` : `Acabou a munição (${name}) no quiver: voltando ao lobby para reabastecer.`);
+  const why = broke ? `Acabaram as ${name}s (a última quebrou)` : `Acabou a munição (${name}) no quiver`;
+  log(s, 'info', `${why}: voltando ao lobby para reabastecer.`);
   goLobby(s);
   if (broke && !s.equipment.weapon && Items.countOf(s, broke) > 0) Items.equipItem(s, broke);
-  if (broke ? s.equipment.weapon === broke : Items.canShoot(s)) goHunt(s, huntId);
-  else if (broke) log(s, 'info', `Sem ${name}: coloque ${name} na lista de reabastecimento (e tenha gold) para voltar a caçar.`);
-  else log(s, 'info', `Sem ${name} no quiver: coloque ${name} na lista de reabastecimento (e tenha gold e um quiver) para voltar a caçar.`);
+  if (broke ? s.equipment.weapon === broke : Items.canShoot(s)) {
+    goHunt(s, huntId);
+    warn(s, `${why}: reabastecido no lobby, de volta à sala 1.`); // after the room banner, so it is the one shown (Q3)
+    return;
+  }
+  const text = `${why} e não deu para comprar mais: ${broke ? `coloque ${name} na lista de reabastecimento e tenha gold` : `tenha um quiver, ${name} na lista de reabastecimento e gold`} para voltar a caçar.`;
+  log(s, 'info', text);
+  s.notice = { t: s.timeMs, text }; // stays on the lobby until the next hunt (Q3)
+}
+
+// A warning the player must see (Q3): the big text on the map and a log line.
+const LOW_SPEARS = 5; // [INFERIDO] the stack in the hand is almost gone
+function warn(s, text) {
+  banner(s, text);
+  log(s, 'info', text);
 }
 
 // Distance weapons and wands: with a creature in range the character stops and
@@ -1746,6 +1770,7 @@ export function view(state) {
     },
     room: state.huntId && state.room ? { n: state.room.n, of: ROOMS, killed: state.room.killed, total: B.roomCreatures(state.room.n, huntById(state.huntId)), cleared: state.room.cleared, boss: state.room.boss } : null,
     banner: state.banner && state.timeMs - state.banner.t < B.BANNER_MS ? state.banner.text : null,
+    notice: !state.huntId ? state.notice?.text ?? null : null, // why it is stuck in the lobby (Q3)
     map: mapView(state),
     status: statusText(state),
   };

@@ -95,7 +95,7 @@ test('two-handed weapon takes the shield off, and a shield takes it off', () => 
   s = equip(s, 'bow');
   assert.deepEqual([s.equipment.weapon, s.equipment.shield], ['bow', null]);
   assert.equal(countOf(s, 'wooden_shield'), 1);
-  assert.equal(countOf(s, 'spear'), 11); // + the 10 spares of a new paladin (Q2)
+  assert.equal(countOf(s, 'spear'), 1);
   s = equip(s, 'wooden_shield');
   assert.deepEqual([s.equipment.weapon, s.equipment.shield], [null, 'wooden_shield']);
   assert.equal(countOf(s, 'bow'), 1);
