@@ -60,9 +60,9 @@ export let REST_UNTIL = 0.9; // resume at 90%
 // Player.changeVocation: 150 / 55 + 7 levels of 5 / 5 + vocation gains after 8].
 export let START_LEVEL = 1;
 export let START_HP = 150;
-export let START_MANA = 55;
+export let START_MANA = 0; // the user's rule (2026-12-10): 0 at level 1, then the vocation's gain from level 2 (the global has 55 and +5 up to 8)
 export let NO_VOCATION_HP = 5; // [CANARY vocations.xml id 0 gainhp]
-export let NO_VOCATION_MANA = 5; // [CANARY vocations.xml id 0 gainmana]
+export let NO_VOCATION_MANA = 5; // [CANARY vocations.xml id 0 gainmana]; not used since M16.4 (mana follows the vocation from level 1)
 export const VOCATION_LEVEL = 8; // vocation gains start here (Dawnport/Rookgaard)
 export const SKILL_REF_LEVEL = 8; // typicalSkill counts from here (tests/tools only)
 export const START_SKILL = { fist: 10, club: 10, sword: 10, axe: 10, distance: 10, shielding: 10, magic: 0 };
@@ -92,8 +92,7 @@ export function maxHp(voc, level) {
 }
 
 export function maxMana(voc, level) {
-  const early = Math.min(level, VOCATION_LEVEL) - 1;
-  return START_MANA + early * NO_VOCATION_MANA + Math.max(0, level - VOCATION_LEVEL) * voc.manaPerLevel;
+  return START_MANA + (level - 1) * voc.manaPerLevel; // knight 5, paladin 15, mages 30 per level
 }
 
 // XP lost on death: 5% of what the current level needs, never below the level start.

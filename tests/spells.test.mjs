@@ -120,7 +120,7 @@ test('in a hunt every vocation casts spells, trains magic level and stays determ
       if (voc === 'knight') s.equipment.weapon = 'battle_axe'; // knight attack spells need a weapon
       return selectHunt(s, 'cyclops', { ignoreLevel: true });
     };
-    const run = () => step(start(), 5 * 60000);
+    const run = () => step(start(), 10 * 60000);
     const a = run();
     assert.ok((a.session.spells ?? 0) > 0, `${voc} cast attack spells`);
     assert.ok((a.session.heals ?? 0) > 0, `${voc} cast healing spells`);
