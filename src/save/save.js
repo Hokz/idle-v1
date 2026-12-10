@@ -204,6 +204,16 @@ const MIGRATIONS = {
     for (const c of s.creatures ?? []) fix(c);
     fix(s.monster);
   },
+  // M22.4 -> M22.6: the scene is always drawn at a whole scale; the old scale
+  // mode (Preencher / Escala inteira) becomes zoom 'auto'. Layouts: the big
+  // windows (Loja, Forja, Magias, Hunts) leave the side bars (they open in the
+  // middle now), every other window stays docked where it was; nothing floats.
+  23: (s) => {
+    s.prefs ??= {};
+    delete s.prefs.scale;
+    s.prefs.zoom = 'auto';
+    s.prefs.layout = normalizeLayout(s.prefs.layout);
+  },
 };
 
 export function migrate(state, ids = {}) {

@@ -5,7 +5,7 @@
 import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS } from '../data/map.js';
-import { LOBBY_MAP, LOBBY_STEP_MS } from '../data/lobby.js';
+import { LOBBY_MAP, LOBBY_STEP_MS, lobbyBorderAt } from '../data/lobby.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone, for crisp text
 const LOGICAL_W = VIEW_COLS * SQM_PX; // 480
@@ -20,6 +20,7 @@ export function createLobbyView(cat) {
   const images = new Map();
   let ground = null; // the ground layer drawn once, when all its images are in
   let k = RES;
+  let viewW = LOGICAL_W, viewH = LOGICAL_H; // logical px seen (M22.6: more on a big screen)
 
   function image(r) {
     const key = `${r.visual.pack}/${r.visual.sprite}`;
@@ -96,20 +97,31 @@ export function createLobbyView(cat) {
   function draw(lobby, me, hunts, msLeft, anim) {
     if (!ground) ground = drawGround();
     const pos = playerAt(lobby, msLeft);
-    // camera on the character, kept inside the map
+    // camera on the character (M22.6: always in the middle; around the map the
+    // scenery of lobbyBorderAt, never black), whole pixels at a whole scale
     cam = {
-      x: Math.max(0, Math.min(MAP_W - LOGICAL_W, (pos.x + 0.5) * SQM_PX - LOGICAL_W / 2)),
-      y: Math.max(0, Math.min(MAP_H - LOGICAL_H, (pos.y + 0.5) * SQM_PX - LOGICAL_H / 2)),
+      x: Math.round(pos.x * SQM_PX - Math.floor((viewW - SQM_PX) / 2)),
+      y: Math.round(pos.y * SQM_PX - Math.floor((viewH - SQM_PX) / 2)),
     };
-    ctx.setTransform(canvas.width / LOGICAL_W, 0, 0, canvas.height / LOGICAL_H, 0, 0);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    ctx.fillRect(0, 0, viewW, viewH);
     ctx.save();
-    ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+    ctx.translate(-cam.x, -cam.y);
+    const cx0 = Math.floor(cam.x / SQM_PX) - 1, cx1 = Math.ceil((cam.x + viewW) / SQM_PX) + 1;
+    const cy0 = Math.floor(cam.y / SQM_PX) - 1, cy1 = Math.ceil((cam.y + viewH) / SQM_PX) + 1;
+    const border = [];
+    for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) {
+      if (x >= 0 && y >= 0 && x < LOBBY_MAP.width && y < LOBBY_MAP.height) continue;
+      sprite(ctx, { key: 'tile.floor', variant: 'grass' }, (x + 1) * SQM_PX, (y + 1) * SQM_PX);
+      const obj = lobbyBorderAt(x, y);
+      if (obj) border.push({ y, x, ref: { key: obj } });
+    }
     if (ground) ctx.drawImage(ground, 0, 0);
     // objects, people and the character, row by row (lower rows in front)
     const things = LOBBY_MAP.placements.filter((p) => p.layer === 'objects' || p.layer === 'creatures').map((p) => ({ y: p.y, x: p.x, ref: p }));
+    things.push(...border);
     things.push({ y: pos.y, x: pos.x, ref: { key: me.assetKey, facing: lobby.facing, moving: Boolean(lobby.move), anim }, me: true });
     things.sort((a, b) => a.y - b.y || a.x - b.x);
     for (const t of things) sprite(ctx, t.ref, (t.x + 1) * SQM_PX, (t.y + 1) * SQM_PX);
@@ -132,15 +144,19 @@ export function createLobbyView(cat) {
   function cellAt(clientX, clientY) {
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return null;
-    const lx = ((clientX - r.left) / r.width) * LOGICAL_W + cam.x;
-    const ly = ((clientY - r.top) / r.height) * LOGICAL_H + cam.y;
+    const lx = ((clientX - r.left) / r.width) * viewW + cam.x;
+    const ly = ((clientY - r.top) / r.height) * viewH + cam.y;
     return { x: Math.floor(lx / SQM_PX), y: Math.floor(ly / SQM_PX) };
   }
 
-  function resize(scale = RES) {
+  // Phone: resize(k) = 480 x 352 logical px. Desktop (M22.6): resize(k, { devW,
+  // devH }) = the whole scene area in device px at the whole scale k.
+  function resize(scale = RES, dev = null) {
     k = scale;
-    canvas.width = Math.max(1, Math.round(LOGICAL_W * k));
-    canvas.height = Math.max(1, Math.round(LOGICAL_H * k));
+    canvas.width = Math.max(1, Math.round(dev ? dev.devW : LOGICAL_W * k));
+    canvas.height = Math.max(1, Math.round(dev ? dev.devH : LOGICAL_H * k));
+    viewW = canvas.width / k;
+    viewH = canvas.height / k;
   }
   resize();
 

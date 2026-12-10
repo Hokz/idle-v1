@@ -412,3 +412,41 @@ button.cslot { cursor: pointer; }
 .cd-group.secondary .cd-icon { background: #3a2f22; color: #ffcf6b; }
 .cd-track { width: 34px; height: 4px; background: #00000066; border: 1px solid #ffffff1a; overflow: hidden; }
 .cd-fill { display: block; height: 100%; width: 0; background: #e0c050; }
+
+/* M22.6: the scene fills its area (canvas at device size, whole scale), windows
+   can float over it, the big windows open in the middle, Ctrl+H hides it all. */
+@media (min-width: 1024px) {
+  #app.frame .viewport-area { display: block; background: #10131a; }
+  #app.frame .viewport { width: 100%; height: 100%; }
+  #app.frame .float-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+  #app.frame .win.floating { position: absolute; pointer-events: auto; flex: none; min-height: 0; box-shadow: 0 6px 24px #000a; border-color: #ffffff33; }
+  #app.frame .win.floating .win-body { flex: none; }
+  #app.frame .win-resize { display: none; }
+  #app.frame .win.floating:not(.min) .win-resize { display: block; position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 50%, #ffffff55 50%, #ffffff55 60%, transparent 60%, transparent 72%, #ffffff55 72%, #ffffff55 82%, transparent 82%); }
+  #app.frame .win.floating .win-grip, #app.frame .win.center .win-grip, #app.frame .win.center .win-min { display: none; }
+  #app.frame .center-layer { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; pointer-events: none; }
+  #app.frame .center-layer.open { display: flex; }
+  #app.frame .win.center { pointer-events: auto; flex: none; width: min(960px, 80vw); height: min(640px, 85vh); box-shadow: 0 0 0 1px #ffffff22, 0 0 48px 24px #0007; }
+  #app.frame .win.center .win-head { font-size: 13px; padding: 3px 4px 3px 10px; }
+  #app.frame .win.center .win-btn { width: 22px; height: 22px; font-size: 14px; }
+  #app.frame .win.center .win-body { padding: 8px 12px; font-size: 13px; }
+  #app.frame .win-btn.win-pop[hidden] { display: none; }
+  #app.frame .drag-ghost { position: fixed; z-index: 50; pointer-events: none; border: 2px dashed #ffcf6b; background: #ffcf6b14; border-radius: 4px; }
+  #app.frame .drag-ghost.docking { border-style: solid; background: #ffcf6b22; }
+  #app.frame .drag-ghost.hidden { display: none; }
+  #app.frame.hide-ui .sidebar, #app.frame.hide-ui .float-layer, #app.frame.hide-ui .center-layer { display: none !important; }
+  /* the big windows use the width */
+  #app.frame .win.center .hunts { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  #app.frame .win.center .hunt { grid-template-columns: 1fr auto; padding: .5rem .6rem; }
+  #app.frame .win.center .hunt .icons { justify-content: flex-end; }
+  #app.frame .win.center .shop-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  #app.frame .win.center .subtabs { gap: 4px; }
+  .spells-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .spells-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 2px 6px; border-bottom: 1px solid #ffffff22; position: sticky; top: -8px; background: var(--panel); }
+  .spells-table td { padding: 2px 6px; border-bottom: 1px solid #ffffff0d; vertical-align: middle; }
+  .spells-table .words { font-style: italic; color: var(--muted); }
+  .spells-table .status { color: #9ed0ff; }
+  .spells-table tr.locked { opacity: .55; }
+  .spells-table .spell-icon { display: block; }
+}

@@ -35,7 +35,7 @@ import * as Lobby from './lobby.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 23;
+export const STATE_VERSION = 24;
 
 // Monster or boss by id.
 export function creature(id) {

@@ -1,10 +1,13 @@
 // Opens the game (index.html) in headless Chrome/Edge at several screen sizes,
 // with a test character already in the lobby or in a hunt, and checks the
-// frame of M20.1: no page scrolling, viewport always 15:11 (error <= 1 px),
-// viewport >= 1100 px wide at 1920x1080, and the phone layout unchanged.
+// frame: no page scrolling, the phone layout unchanged (M20.1), and since M22.6
+// the scene canvas fills its whole area (no black bands) at device size, with a
+// whole scale k that shows at least 15 x 11 SQM. --smoke also opens and closes
+// each big window (Esc) and hides/shows everything with Ctrl+H.
 // Also saves a screenshot per size and scene.
 // Zero dependencies: Chrome DevTools Protocol over Node's built-in WebSocket.
 // Usage: node tools/layout-check.mjs [--out tests/out/layout] [--browser PATH] [--shots-only]
+//   [--dpr 1.25] [--zoom auto|1|2|3] [--sizes 1366x768,1920x1080] [--smoke] [--hide-bars]
 import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -20,11 +23,14 @@ const shotsOnly = args.includes('--shots-only');
 const query = opt('--query', ''); // extra URL parameters, e.g. dev=1&latency=200
 const openTab = opt('--tab', ''); // a tab to open before the screenshot, e.g. tuning
 const layout = opt('--layout', ''); // windows of both scenes, e.g. {"left":[["shop"]],"right":[["forge"]]}
-const scale = opt('--scale', 'fill'); // fill | integer (Opções > Tela)
+const zoom = opt('--zoom', 'auto'); // Opções > Tela (M22.6)
+const dpr = Number(opt('--dpr', '1'));
+const smoke = args.includes('--smoke');
+const hideBars = args.includes('--hide-bars'); // Ctrl+H before the screenshot
 const outDir = resolve(root, opt('--out', 'tests/out/layout'));
 mkdirSync(outDir, { recursive: true });
 
-export const SIZES = [[1280, 720], [1920, 1080], [2560, 1440], [390, 844]];
+export const SIZES = opt('--sizes', '') ? opt('--sizes').split(',').map((s) => s.split('x').map(Number)) : [[1280, 720], [1366, 768], [1920, 1080], [2560, 1440], [390, 844]];
 
 function findBrowser() {
   const given = opt('--browser', process.env.CHROME);
@@ -45,7 +51,7 @@ function findBrowser() {
 // A level-8 knight standing in the lobby, and the same knight 90 s into Rats.
 function fixtures() {
   const lobby = createCharacter({ name: 'Teste', vocation: 'knight', seed: 7, level: 8 });
-  lobby.prefs.scale = scale; // Opções > Tela, kept in the save since M20.2
+  lobby.prefs.zoom = zoom; // Opções > Tela, kept in the save (M22.6)
   if (layout) lobby.prefs.layout = { lobby: JSON.parse(layout), hunt: JSON.parse(layout) };
   let hunt = selectHunt(lobby, 'rats');
   for (let i = 0; i < 900; i++) hunt = step(hunt, 100);
@@ -81,16 +87,47 @@ const MEASURE = `(() => {
   const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: b.width, h: b.height }; };
   const de = document.documentElement;
   const vp = document.querySelector('.viewport');
-  const canvas = document.querySelector('.viewport canvas.mapview');
+  const area = document.querySelector('.viewport-area');
+  const canvas = [...document.querySelectorAll('.viewport canvas.mapview')].find((c) => c.offsetParent) ?? document.querySelector('.viewport canvas.mapview');
   const panels = [...document.querySelectorAll('#app > *')].filter((e) => e.offsetParent || e.getClientRects().length).map((e) => ({ cls: e.className, ...r(e) }));
   return {
     inner: { w: innerWidth, h: innerHeight },
     scroll: { w: de.scrollWidth, h: de.scrollHeight, bodyW: document.body.scrollWidth, bodyH: document.body.scrollHeight },
-    viewport: r(vp), canvas: canvas ? { ...r(canvas), pxW: canvas.width, pxH: canvas.height, visible: !!canvas.offsetParent } : null,
+    viewport: r(vp), area: r(area), dpr: devicePixelRatio, k: vp ? Number(getComputedStyle(vp).getPropertyValue('--k')) : null,
+    canvas: canvas ? { ...r(canvas), pxW: canvas.width, pxH: canvas.height, visible: !!canvas.offsetParent } : null,
     bars: [...document.querySelectorAll('.sidebar')].map((e) => ({ side: e.dataset.side, ...r(e) })),
     frame: !!document.querySelector('#app.frame'),
     panels,
   };
+})()`;
+
+// M22.6 smoke (runs in the browser): each big window opens in the middle from
+// the window menu and Esc closes it; Ctrl+H hides every bar and shows them back.
+const SMOKE = `(async () => {
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const out = { center: {}, hide: null };
+  for (const name of ['Loja', 'Forja', 'Magias', 'Hunts']) {
+    document.querySelector('.menu-btn').click();
+    await wait(50);
+    const item = [...document.querySelectorAll('.menu-list button')].find((b) => b.textContent.includes(name));
+    item?.click();
+    await wait(250);
+    document.body.click();
+    const open = document.querySelector('.center-layer.open .win.center');
+    const r = open?.getBoundingClientRect();
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await wait(250);
+    out.center[name] = { opened: Boolean(open), w: r?.width ?? 0, h: r?.height ?? 0, closed: !document.querySelector('.center-layer.open .win.center') };
+  }
+  const shown = () => [...document.querySelectorAll('.sidebar')].some((s) => s.getClientRects().length && s.getBoundingClientRect().width > 0);
+  const before = shown();
+  dispatchEvent(new KeyboardEvent('keydown', { key: 'h', ctrlKey: true }));
+  await wait(200);
+  const hidden = !shown();
+  dispatchEvent(new KeyboardEvent('keydown', { key: 'h', ctrlKey: true }));
+  await wait(200);
+  out.hide = { before, hidden, after: shown() };
+  return out;
 })()`;
 
 async function run() {
@@ -123,7 +160,7 @@ async function run() {
     const evaluate = async (expression) => (await c.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
     for (const scene of ['lobby', 'hunt']) {
       for (const [w, h] of SIZES) {
-        await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 1024 });
+        await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: w < 1024 ? 1 : dpr, mobile: w < 1024 });
         let loaded = c.once('Page.loadEventFired');
         await c.send('Page.navigate', { url: `${base}index.html?layoutcheck=1${query ? `&${query}` : ''}` });
         await loaded;
@@ -136,7 +173,9 @@ async function run() {
         await evaluate(`document.querySelector('.modal button')?.click(); true`);
         await sleep(300);
         if (openTab) { await evaluate(`document.querySelector('[data-tab=${JSON.stringify(openTab)}]')?.click(); true`); await sleep(500); }
+        if (hideBars && w >= 1024) { await evaluate(`dispatchEvent(new KeyboardEvent('keydown', { key: 'h', ctrlKey: true })); true`); await sleep(400); }
         const m = await evaluate(MEASURE);
+        if (smoke && scene === 'lobby' && w >= 1024) m.smoke = await evaluate(SMOKE);
         const shot = await c.send('Page.captureScreenshot', { format: 'png' });
         const file = `${scene}-${w}x${h}.png`;
         writeFileSync(join(outDir, file), Buffer.from(shot.data, 'base64'));
@@ -175,12 +214,19 @@ export function check(results) {
     }
     if (r.w < 1024) continue;
     if (!r.frame) { fails.push(`${tag}: no #app.frame`); continue; }
-    const v = r.viewport;
+    const v = r.viewport, a = r.area, cv = r.canvas;
     if (!v || !v.w) { fails.push(`${tag}: no viewport`); continue; }
-    const want = (v.w * 11) / 15;
-    if (Math.abs(v.h - want) > 1) fails.push(`${tag}: viewport ${v.w.toFixed(1)}x${v.h.toFixed(1)} is not 15:11 (height should be ${want.toFixed(1)})`);
-    if (scale === 'fill' && r.w === 1920 && r.h === 1080 && v.w < 1100) fails.push(`${tag}: viewport only ${v.w.toFixed(1)} px wide (< 1100)`);
+    // M22.6: the scene fills its area (no black bands), canvas at device size, whole k
+    if (Math.abs(v.w - a.w) > 1 || Math.abs(v.h - a.h) > 1) fails.push(`${tag}: viewport ${v.w}x${v.h} does not fill its area ${a.w}x${a.h}`);
+    if (!cv || Math.abs(cv.w - a.w) > 1 || Math.abs(cv.h - a.h) > 1) fails.push(`${tag}: canvas ${cv?.w}x${cv?.h} does not fill the area ${a.w}x${a.h}`);
+    else if (Math.abs(cv.pxW - Math.round(a.w * r.dpr)) > 1 || Math.abs(cv.pxH - Math.round(a.h * r.dpr)) > 1) fails.push(`${tag}: canvas ${cv.pxW}x${cv.pxH} px is not the device size of its area`);
+    if (!Number.isInteger(r.k) || r.k < 1) fails.push(`${tag}: scale k=${r.k} is not a whole number >= 1`);
+    else if (a.w * r.dpr >= 480 && a.h * r.dpr >= 352 && (cv.pxW / (32 * r.k) < 15 - 0.01 || cv.pxH / (32 * r.k) < 11 - 0.01)) fails.push(`${tag}: k=${r.k} shows less than 15x11 SQM`);
     if (v.y < 0 || v.x < 0 || v.y + v.h > r.inner.h + 0.5 || v.x + v.w > r.inner.w + 0.5) fails.push(`${tag}: viewport outside the screen`);
+    if (r.smoke) {
+      for (const [n, s] of Object.entries(r.smoke.center)) if (!s.opened || !s.closed) fails.push(`${tag}: ${n} ${s.opened ? 'did not close with Esc' : 'did not open in the middle'}`);
+      if (!r.smoke.hide.before || !r.smoke.hide.hidden || !r.smoke.hide.after) fails.push(`${tag}: Ctrl+H ${JSON.stringify(r.smoke.hide)}`);
+    }
   }
   return fails;
 }
@@ -190,7 +236,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(join(outDir, 'layout-check.json'), JSON.stringify(results, null, 1) + '\n');
   for (const r of results) {
     const v = r.viewport;
-    console.log(`${r.scene.padEnd(5)} ${`${r.w}x${r.h}`.padEnd(10)} scroll ${r.scroll.w}x${r.scroll.h}  viewport ${v ? `${v.w.toFixed(1)}x${v.h.toFixed(1)} at ${v.x},${v.y}` : '-'}  bars ${r.bars.map((b) => `${b.side}:${b.w}`).join(' ') || '-'}`);
+    console.log(`${r.scene.padEnd(5)} ${`${r.w}x${r.h}`.padEnd(10)} scroll ${r.scroll.w}x${r.scroll.h}  viewport ${v ? `${v.w.toFixed(1)}x${v.h.toFixed(1)} at ${v.x},${v.y}` : '-'}  k ${r.k ?? '-'} canvas ${r.canvas ? `${r.canvas.pxW}x${r.canvas.pxH}` : '-'}  bars ${r.bars.map((b) => `${b.side}:${b.w}`).join(' ') || '-'}${r.smoke ? `  smoke ${JSON.stringify(r.smoke)}` : ''}`);
   }
   if (args.includes('--save-phone-baseline')) {
     writeFileSync(BASELINE, JSON.stringify(results.filter((r) => r.w < 1024).map(({ scene, w, h, scroll, panels }) => ({ scene, w, h, scroll, panels })), null, 1) + '\n');

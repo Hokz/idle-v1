@@ -51,3 +51,15 @@ export function isTree(x, y) {
 export function walkable(x, y) {
   return inside(x, y) && !isTree(x, y) && (!isWallColumn(x) || isDoor(x, y));
 }
+
+// M22.6: the scenery around the strip, so a big screen never shows black. Not
+// walkable and never seen by the engine (creatures stay inside the rooms): a
+// wall along the top and the bottom of the strip, then rocky ground with
+// boulders, from the same fixed hash, as far as any screen can see.
+// Returns the object standing there ('object.wall', 'object.boulder' or null);
+// the ground under it is always 'tile.floor'.
+export function borderAt(x, y) {
+  if (inside(x, y)) return null;
+  if (y === -1 || y === MAP_ROWS) return 'object.wall';
+  return hash(x, y) % 4 === 0 ? 'object.boulder' : null;
+}

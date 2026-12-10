@@ -15,7 +15,6 @@ import { buildSnapshot } from './readmodel.js';
 import { DEV } from '../data/capabilities.js';
 import { ITEMS } from '../data/items.js';
 import { VOCATIONS } from '../data/vocations.js';
-import { SCALE_MODES } from '../data/prefs.js';
 
 export const TUNING_KEY = 'idle-v1.tuning';
 export const SAVE_EVERY_MS = 10000;
@@ -155,12 +154,9 @@ export function createLocalServer({ storage, now = () => Date.now(), newId = () 
         emit({ type: 'notice', text: `O save deste navegador não pôde ser lido (${error}). Comece um novo personagem.` });
       }
     }
-    // M20.1 kept the screen scale in its own key; since M20.2 it lives in the save
-    const oldPrefs = read('idle-v1.prefs');
-    if (oldPrefs !== null) {
-      try { const scale = JSON.parse(oldPrefs).scale; if (state && scale in SCALE_MODES) state.prefs.scale = scale; } catch { /* ignore */ }
-      storage.removeItem?.('idle-v1.prefs');
-    }
+    // M20.1 kept the screen scale in its own key; the scale modes are gone
+    // since M22.6 (always a whole scale, zoom in the save): drop the key
+    if (read('idle-v1.prefs') !== null) storage.removeItem?.('idle-v1.prefs');
     booted = true;
     publish();
     return { error };

@@ -4,7 +4,7 @@
 // health bars on top. Only draws: positions come from the engine (mapView).
 import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
-import { SQM_PX, VIEW_COLS, VIEW_ROWS, MAP_ROWS, ROOM_W, isTree, isWallColumn, isDoor } from '../data/map.js';
+import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
 const LOGICAL_W = VIEW_COLS * SQM_PX; // 480 (M20.1: the logical resolution of every scene)
@@ -35,6 +35,9 @@ export function createMapView(cat) {
   const flashes = []; // spell areas (M12): { cells, color, t0 }
   const shots = []; // projectiles (M13): { from, to, color, t0, miss }
   const blocks = []; // blocked hits (M14): { x, y, kind, t0 }
+  // M22.6: canvas pixels per logical pixel (a whole number on the desktop) and
+  // the logical size seen: 480 x 352 on the phone, more map on a big screen.
+  let scale = RES, viewW = LOGICAL_W, viewH = LOGICAL_H;
 
   function image(r) {
     const key = `${r.visual.pack}/${r.visual.sprite}`;
@@ -153,23 +156,27 @@ export function createMapView(cat) {
   // m: engine mapView(); player: { name, hpFrac }; anim: animation counter;
   // hud: { room, banner } from view().
   function draw(m, player, anim, now, hud = {}) {
-    // everything below is in logical pixels; text, names and damage grow with the scale
-    ctx.setTransform(canvas.width / LOGICAL_W, 0, 0, canvas.height / LOGICAL_H, 0, 0);
+    // everything below is in logical pixels, times a whole scale (M22.6): text,
+    // names and damage grow with it, and every position is a whole pixel
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#10131a';
-    ctx.fillRect(0, 0, VIEW_COLS * SQM_PX, VIEW_ROWS * SQM_PX);
-    const half = Math.floor(VIEW_COLS / 2);
-    const camX = m.player.x - half; // the character stays in the middle column
-    const px = (x) => Math.round((x - camX) * SQM_PX);
-    const py = (y) => Math.round(y * SQM_PX);
-    const x0 = Math.floor(camX) - 1, x1 = Math.ceil(camX + VIEW_COLS) + 2;
+    ctx.fillRect(0, 0, viewW, viewH);
+    // the camera follows the character: its SQM in the middle of what is seen
+    const offX = Math.floor((viewW - SQM_PX) / 2), offY = Math.floor((viewH - SQM_PX) / 2);
+    const px = (x) => Math.round((x - m.player.x) * SQM_PX) + offX;
+    const py = (y) => Math.round((y - m.player.y) * SQM_PX) + offY;
+    const x0 = Math.floor(m.player.x - offX / SQM_PX) - 2, x1 = Math.ceil(m.player.x + (viewW - offX) / SQM_PX) + 2;
+    const y0 = Math.floor(m.player.y - offY / SQM_PX) - 1, y1 = Math.ceil(m.player.y + (viewH - offY) / SQM_PX) + 2;
 
-    for (let x = x0; x <= x1; x++) for (let y = 0; y < MAP_ROWS; y++) sprite('tile.floor', px(x) + SQM_PX, py(y) + SQM_PX);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) sprite('tile.floor', px(x) + SQM_PX, py(y) + SQM_PX);
 
-    // everything standing on the map, in drawing order: by row, then column
+    // everything standing on the map, in drawing order: by row, then column;
+    // outside the strip, the scenery of borderAt (never walkable)
     const things = [];
-    for (let x = x0; x <= x1 + 1; x++) for (let y = 0; y < MAP_ROWS; y++) {
-      if (isTree(x, y)) things.push({ kind: 'tree', x, y, oy: y });
+    for (let x = x0; x <= x1 + 1; x++) for (let y = y0; y <= y1; y++) {
+      if (!inside(x, y)) { const key = borderAt(x, y); if (key) things.push({ kind: 'wall', key, x, y, oy: y }); }
+      else if (isTree(x, y)) things.push({ kind: 'tree', x, y, oy: y });
       else if (isWallColumn(x)) {
         // a door is open once its room is cleared (and every door behind the character)
         const key = !isDoor(x, y) ? 'object.wall' : Math.floor(x / ROOM_W) + 1 <= m.openThrough ? 'object.door_open' : 'object.door_closed';
@@ -301,10 +308,10 @@ export function createMapView(cat) {
     if (banner) {
       ctx.font = 'bold 15px Verdana, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      const y = VIEW_ROWS * SQM_PX * 0.28;
-      ctx.strokeText(banner, VIEW_COLS * SQM_PX / 2, y);
+      const y = Math.round(viewH * 0.28);
+      ctx.strokeText(banner, Math.round(viewW / 2), y);
       ctx.fillStyle = '#ffd34d';
-      ctx.fillText(banner, VIEW_COLS * SQM_PX / 2, y);
+      ctx.fillText(banner, Math.round(viewW / 2), y);
     }
     ctx.textBaseline = 'alphabetic';
   }
@@ -325,13 +332,19 @@ export function createMapView(cat) {
     blocks.push({ x: at.x, y: at.y, kind, t0: now });
   }
 
-  // M20.1: canvas pixels per logical pixel (scale s times devicePixelRatio).
-  function resize(k = RES) {
-    const w = Math.max(1, Math.round(LOGICAL_W * k));
-    const h = Math.max(1, Math.round(LOGICAL_H * k));
+  // Phone: resize(k) = 480 x 352 logical px at k canvas px each (the page scales
+  // the canvas). Desktop (M22.6): resize(k, { devW, devH }) = the canvas takes the
+  // device size of the whole scene area, k a whole number, and shows
+  // devW/k x devH/k logical px: more map on a bigger screen, never a fraction.
+  function resize(k = RES, dev = null) {
+    scale = k;
+    const w = Math.max(1, Math.round(dev ? dev.devW : LOGICAL_W * k));
+    const h = Math.max(1, Math.round(dev ? dev.devH : LOGICAL_H * k));
+    viewW = w / k;
+    viewH = h / k;
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
   }
 
-  return { canvas, draw, float, flash, shot, block, resize };
+  return { canvas, draw, float, flash, shot, block, resize, get view() { return { scale, viewW, viewH, cols: viewW / SQM_PX, rows: viewH / SQM_PX }; } };
 }

@@ -14,7 +14,7 @@ import { ITEMS } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
 import { HUNTS } from '../data/hunts.js';
 import { ACCOUNT_TYPES, CAPABILITY_NAMES } from '../data/capabilities.js';
-import { SCALE_MODES, LANGUAGES } from '../data/prefs.js';
+import { ZOOM_MODES, LANGUAGES } from '../data/prefs.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView, MINIBOSS_COLOR } from './map-view.js';
@@ -28,7 +28,7 @@ import { containerGrid, containerColumns } from './container-view.js';
 import { equipView } from './equip-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
 import { zeroHitEffect, xpSpread, floatFor } from './fx.js';
-import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, windowAllowed, normalizeLayout, defaultLayout, findWindow, isOpen, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars } from '../data/layout.js';
+import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen } from '../data/layout.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
 
@@ -220,13 +220,17 @@ function showGame() {
 // M20.3: the side bars hold windows (title, minimize, close, height, internal
 // scroll; drag by the title to reorder or move to another bar). Each scene has
 // its own layout, kept in the save (state.prefs.layout, src/data/layout.js).
-// Windows never float over the viewport.
+// M22.6: the scene fills its whole area at a whole scale (more map on a bigger
+// screen); a window dragged out of the bars floats over the scene; Loja, Forja,
+// Magias and Hunts open as one big panel in the middle (Esc closes it); Ctrl+H
+// hides every bar and window to see only the game. Drag = pointer events
+// (mouse and touch).
 
 // windows whose content is built once (arrange) instead of drawn by drawTab
 const FIXED_WINDOWS = new Set(['character', 'analyser']);
 const desktop = matchMedia('(min-width: 1024px)');
 desktop.addEventListener('change', () => { if (ui.parts) { arrange(); drawTab(true); } });
-const scaleMode = () => (state?.prefs?.scale === 'integer' ? 'integer' : 'fill'); // Opções > Tela (state.prefs, M20.2)
+const zoomMode = () => (String(state?.prefs?.zoom ?? 'auto') in ZOOM_MODES ? String(state?.prefs?.zoom ?? 'auto') : 'auto'); // Opções > Tela (M22.6)
 const credits = document.querySelector('.credits');
 
 function toggleFullscreen() {
@@ -260,10 +264,14 @@ function arrange() {
     windowEl('character').body.replaceChildren(top);
     windowEl('analyser').body.replaceChildren(ui.session);
     ui.sides = { left: el('aside', { class: 'sidebar', 'data-side': 'left' }), right: el('aside', { class: 'sidebar', 'data-side': 'right' }) };
-    app.className = 'playing frame';
-    app.replaceChildren(ui.sides.left, scene, shortcuts, consoleRow, ui.sides.right);
+    ui.floatLayer = el('div', { class: 'float-layer' });
+    ui.centerLayer = el('div', { class: 'center-layer' });
+    ui.dragGhost = el('div', { class: 'drag-ghost hidden' });
+    app.className = `playing frame${ui.hideAll ? ' hide-ui' : ''}`;
+    app.replaceChildren(ui.sides.left, scene, shortcuts, consoleRow, ui.sides.right, ui.floatLayer, ui.centerLayer, ui.dragGhost);
     renderBars();
-    ui.viewport = createViewport(area, box, { mode: scaleMode, onScale: (sc) => { ui.map.resize(sc * (devicePixelRatio || 1)); ui.lobbyView.resize(sc * (devicePixelRatio || 1)); } });
+    // the canvases take the device size of the whole area at a whole scale (M22.6)
+    ui.viewport = createViewport(area, box, { zoom: zoomMode, onResize: (v) => { ui.view = v; ui.map.resize(v.k, v); ui.lobbyView.resize(v.k, v); } });
   } else {
     document.documentElement.classList.remove('framed');
     ui.tabsRow.replaceChildren(...ui.tabBtns);
@@ -310,8 +318,12 @@ function visibleLayout(sc = sceneNow()) {
   const lay = ui.layouts[sc];
   const out = {};
   for (const s of ['left', 'right']) out[s] = lay[s].map((col) => col.filter((w) => tabAllowed(w.id)));
+  out.floating = (lay.floating ?? []).filter((w) => tabAllowed(w.id));
+  out.center = lay.center && tabAllowed(lay.center) ? lay.center : null;
   return out;
 }
+// Every open window of a layout, docked, floating or in the middle: [{ id, min }].
+const openEntries = (lay) => [...lay.left.flat(), ...lay.right.flat(), ...lay.floating, ...(lay.center ? [{ id: lay.center, min: false }] : [])];
 
 // Changes the layout of the scene on screen, shows it at once and keeps it in
 // the save (the game checks it: setPreference 'layout').
@@ -333,27 +345,24 @@ function windowEl(id) {
   if (ui.wins[id]) return ui.wins[id];
   const body = el('div', { class: 'win-body' });
   const name = el('span', { class: 'win-name' }, WINDOWS[id].name);
-  const entry = () => { const at = findWindow(ui.layouts[sceneNow()], id); return at && ui.layouts[sceneNow()][at.side][at.col][at.index]; };
-  const minBtn = el('button', { type: 'button', class: 'win-btn', title: 'Minimizar', onclick: () => changeLayout((l) => setWindow(l, id, { min: !entry()?.min })) }, '–');
-  const closeBtn = el('button', { type: 'button', class: 'win-btn', title: 'Fechar', onclick: () => changeLayout((l) => closeWindow(l, id)) }, '×');
+  const entry = () => windowEntry(ui.layouts[sceneNow()], id);
+  const minBtn = el('button', { type: 'button', class: 'win-btn win-min', title: 'Minimizar', onclick: () => changeLayout((l) => setWindow(l, id, { min: !entry()?.min })) }, '–');
+  // big windows (M22.6): pop out of the middle to float, or back to the middle
+  const popBtn = el('button', { type: 'button', class: 'win-btn win-pop', onclick: () => {
+    const at = findWindow(ui.layouts[sceneNow()], id);
+    if (at?.side === 'center') {
+      const r = root.getBoundingClientRect();
+      changeLayout((l) => floatWindow(l, id, clampToScreen({ x: r.left + 40, y: r.top + 40, w: Math.min(r.width, 520), h: Math.min(r.height - 30, 480) }, innerWidth, innerHeight)));
+    } else changeLayout((l) => centerWindow(l, id));
+  } }, '⇱');
+  const closeBtn = el('button', { type: 'button', class: 'win-btn', title: 'Fechar (Esc no painel do meio)', onclick: () => changeLayout((l) => closeWindow(l, id)) }, '×');
   const icon = WINDOWS[id].icon ? Object.assign(spriteCanvas(WINDOWS[id].icon, 1), { className: 'sprite win-icon' }) : null;
-  const head = el('header', { class: 'win-head', draggable: 'true', title: 'Arraste para mover' }, icon, name, minBtn, closeBtn);
+  const head = el('header', { class: 'win-head', title: 'Arraste para mover' }, icon, name, popBtn, minBtn, closeBtn);
   const grip = el('div', { class: 'win-grip', title: 'Arraste para mudar a altura' });
-  const root = el('section', { class: `win${WINDOWS[id].fit ? ' fit' : ''}`, 'data-win': id }, head, body, grip);
-  head.addEventListener('dragstart', (e) => {
-    e.dataTransfer.setData('text/plain', id);
-    e.dataTransfer.effectAllowed = 'move';
-    ui.dragging = id;
-    root.classList.add('dragging');
-    app.classList.add('dragging-win');
-  });
-  head.addEventListener('dragend', () => {
-    ui.dragging = null;
-    root.classList.remove('dragging');
-    app.classList.remove('dragging-win');
-    clearDropMarks();
-  });
-  // height: drag the grip at the bottom edge
+  const corner = el('div', { class: 'win-resize', title: 'Arraste para mudar o tamanho' });
+  const root = el('section', { class: `win${WINDOWS[id].fit ? ' fit' : ''}`, 'data-win': id }, head, body, grip, corner);
+  head.addEventListener('pointerdown', (e) => startDrag(e, id, root, head));
+  // height (docked): drag the grip at the bottom edge
   grip.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     grip.setPointerCapture(e.pointerId);
@@ -371,9 +380,29 @@ function windowEl(id) {
     grip.addEventListener('pointerup', up);
     grip.addEventListener('pointercancel', up);
   });
+  // size (floating): drag the bottom-right corner
+  corner.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    corner.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, y0 = e.clientY;
+    const w0 = root.getBoundingClientRect().width, h0 = body.getBoundingClientRect().height;
+    const size = (ev) => ({ w: Math.max(FLOAT_MIN_W, w0 + ev.clientX - x0), h: Math.max(MIN_HEIGHT, h0 + ev.clientY - y0) });
+    const move = (ev) => { const s = size(ev); root.style.width = `${s.w}px`; body.style.height = `${s.h}px`; };
+    const up = (ev) => {
+      corner.removeEventListener('pointermove', move);
+      corner.removeEventListener('pointerup', up);
+      corner.removeEventListener('pointercancel', up);
+      const e0 = entry();
+      changeLayout((l) => setWindow(l, id, clampToScreen({ ...e0, ...size(ev) }, innerWidth, innerHeight)));
+    };
+    corner.addEventListener('pointermove', move);
+    corner.addEventListener('pointerup', up);
+    corner.addEventListener('pointercancel', up);
+  });
   // double click on the title: back to sharing the free height
   head.addEventListener('dblclick', () => changeLayout((l) => setWindow(l, id, { h: null })));
-  ui.wins[id] = { id, root, body, name, key: '' };
+  ui.wins[id] = { id, root, body, name, popBtn, key: '' };
   return ui.wins[id];
 }
 
@@ -381,68 +410,126 @@ function clearDropMarks() {
   app.querySelectorAll('.drop-before, .drop-end').forEach((x) => x.classList.remove('drop-before', 'drop-end'));
 }
 
-// A bar (column) of windows; windows dropped on it go where the pointer is.
-function barEl(side, col, wins) {
-  const box = el('div', { class: 'sbar', 'data-col': col });
-  box.append(...wins);
-  const indexAt = (y) => {
-    const list = [...box.querySelectorAll(':scope > .win:not(.dragging)')];
-    const i = list.findIndex((w) => { const r = w.getBoundingClientRect(); return y < r.top + r.height / 2; });
-    return { list, i };
+// Where a window dragged to (x, y) would go: a bar (side, col, before which
+// window), a new bar, or nowhere (it floats there). Big windows never dock.
+function dropTarget(id, x, y) {
+  const under = document.elementFromPoint(x, y);
+  if (isCenter(id) || !under) return null;
+  const add = under.closest?.('.new-bar');
+  if (add) return { add, side: add.dataset.side };
+  const box = under.closest?.('.sbar');
+  if (!box) return null;
+  const list = [...box.querySelectorAll(':scope > .win:not(.dragging)')];
+  const i = list.findIndex((w) => { const r = w.getBoundingClientRect(); return y < r.top + r.height / 2; });
+  return { box, side: box.dataset.side, col: Number(box.dataset.col), before: i >= 0 ? list[i] : null };
+}
+
+// M22.6: drag a window by its title with pointer events (mouse and touch). A
+// short move is still a click; past 4 px a ghost follows the pointer; dropped on
+// a bar it docks there (before the window under the pointer), on "+" it makes a
+// new bar, anywhere else it floats where it was let go.
+function startDrag(e, id, root, head) {
+  if (e.button !== 0 || e.target.closest('button')) return;
+  const x0 = e.clientX, y0 = e.clientY;
+  const r0 = root.getBoundingClientRect();
+  let on = false, target = null;
+  head.setPointerCapture(e.pointerId);
+  const ghost = ui.dragGhost;
+  const move = (ev) => {
+    if (!on && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;
+    if (!on) {
+      on = true;
+      root.classList.add('dragging');
+      app.classList.add('dragging-win');
+      ghost.classList.remove('hidden');
+      ghost.style.width = `${Math.max(FLOAT_MIN_W, r0.width)}px`;
+      ghost.style.height = `${Math.min(r0.height, 320)}px`;
+    }
+    ghost.style.left = `${r0.left + ev.clientX - x0}px`;
+    ghost.style.top = `${r0.top + ev.clientY - y0}px`;
+    clearDropMarks();
+    target = dropTarget(id, ev.clientX, ev.clientY);
+    if (target?.add) target.add.classList.add('drop-end');
+    else if (target?.before) target.before.classList.add('drop-before');
+    else if (target?.box) target.box.classList.add('drop-end');
+    ghost.classList.toggle('docking', Boolean(target));
   };
-  box.addEventListener('dragover', (e) => {
-    if (!ui.dragging) return;
-    e.preventDefault();
+  const up = (ev) => {
+    head.removeEventListener('pointermove', move);
+    head.removeEventListener('pointerup', up);
+    head.removeEventListener('pointercancel', up);
+    if (!on) return;
+    root.classList.remove('dragging');
+    app.classList.remove('dragging-win');
+    ghost.classList.add('hidden');
     clearDropMarks();
-    const { list, i } = indexAt(e.clientY);
-    if (i >= 0) list[i].classList.add('drop-before'); else box.classList.add('drop-end');
-  });
-  box.addEventListener('dragleave', (e) => { if (!box.contains(e.relatedTarget)) clearDropMarks(); });
-  box.addEventListener('drop', (e) => {
-    e.preventDefault();
-    const id = ui.dragging;
-    if (!id) return;
-    const { list, i } = indexAt(e.clientY);
-    // index among all windows of the bar in the layout (hidden ones included)
+    if (ev.type === 'pointercancel') return;
     const lay = ui.layouts[sceneNow()];
-    const ids = (lay[side][col] ?? []).map((w) => w.id);
-    const before = i >= 0 ? list[i].dataset.win : null;
-    const at = before ? ids.indexOf(before) : Infinity;
-    clearDropMarks();
-    changeLayout((l) => moveWindow(l, id, side, col, at));
-  });
+    if (target?.add) { changeLayout((l) => moveWindow(l, id, target.side, l[target.side].length)); return; }
+    if (target?.box) {
+      const ids = (lay[target.side][target.col] ?? []).map((w) => w.id);
+      const at = target.before ? ids.indexOf(target.before.dataset.win) : Infinity;
+      changeLayout((l) => moveWindow(l, id, target.side, target.col, at));
+      return;
+    }
+    const old = windowEntry(lay, id);
+    const box = { x: r0.left + ev.clientX - x0, y: r0.top + ev.clientY - y0, w: findWindow(lay, id)?.side === 'floating' ? old.w : Math.max(FLOAT_MIN_W, Math.min(r0.width, 520)),
+      h: findWindow(lay, id)?.side === 'floating' ? old.h : Math.max(MIN_HEIGHT, Math.min(root.querySelector('.win-body').getBoundingClientRect().height || 240, 480)) };
+    changeLayout((l) => (findWindow(l, id)?.side === 'floating' ? setWindow(l, id, clampToScreen({ ...old, x: box.x, y: box.y }, innerWidth, innerHeight)) : floatWindow(l, id, clampToScreen(box, innerWidth, innerHeight))));
+  };
+  head.addEventListener('pointermove', move);
+  head.addEventListener('pointerup', up);
+  head.addEventListener('pointercancel', up);
+}
+
+// A bar (column) of windows; a window dragged over it goes where the pointer is.
+function barEl(side, col, wins) {
+  const box = el('div', { class: 'sbar', 'data-col': col, 'data-side': side });
+  box.append(...wins);
   return box;
 }
 
-// Draws the side bars of the scene when the layout or what can be seen changed.
+// The classes and size of a window for where it is now.
+function placeWindow(x, w, where) {
+  x.root.classList.toggle('floating', where === 'floating');
+  x.root.classList.toggle('center', where === 'center');
+  x.root.classList.toggle('min', Boolean(w.min) && where !== 'center');
+  x.root.classList.toggle('sized', where === 'floating' || (where === 'bar' && w.h !== null));
+  x.root.style.left = where === 'floating' ? `${w.x}px` : '';
+  x.root.style.top = where === 'floating' ? `${w.y}px` : '';
+  x.root.style.width = where === 'floating' ? `${w.w}px` : '';
+  x.body.style.height = where === 'floating' ? `${w.h}px` : where === 'bar' && w.h !== null ? `${w.h}px` : '';
+  x.popBtn.hidden = !isCenter(x.id) || where === 'bar';
+  x.popBtn.textContent = where === 'center' ? '⇱' : '▣';
+  x.popBtn.title = where === 'center' ? 'Soltar (janela flutuante)' : 'Voltar para o meio da tela';
+  x.key = ''; // draw its content again
+  return x.root;
+}
+
+// Draws the side bars, the floating windows and the panel in the middle of the
+// scene when the layout or what can be seen changed.
 function renderBars() {
   if (!ui.sides) return;
   const sc = sceneNow();
   const lay = visibleLayout(sc);
-  const key = `${sc}|${JSON.stringify(lay)}`;
+  const key = `${sc}|${JSON.stringify(lay)}|${innerWidth}x${innerHeight}`;
   if (key === ui.barsKey) return;
   ui.barsKey = key;
   for (const s of ['left', 'right']) {
-    const cols = lay[s].map((col, ci) => barEl(s, ci, col.map((w) => {
-      const x = windowEl(w.id);
-      x.root.classList.toggle('min', w.min);
-      x.root.classList.toggle('sized', w.h !== null);
-      x.body.style.height = w.h !== null ? `${w.h}px` : '';
-      x.key = ''; // draw its content again
-      return x.root;
-    })));
+    const cols = lay[s].map((col, ci) => barEl(s, ci, col.map((w) => placeWindow(windowEl(w.id), w, 'bar'))));
     // while a window is dragged, a side with room for another bar shows where to drop it
     if (cols.length < MAX_BARS) {
-      const add = el('div', { class: 'new-bar', title: 'Solte aqui para criar uma barra' }, '+');
-      add.addEventListener('dragover', (e) => { if (ui.dragging) { e.preventDefault(); add.classList.add('drop-end'); } });
-      add.addEventListener('dragleave', () => add.classList.remove('drop-end'));
-      add.addEventListener('drop', (e) => { e.preventDefault(); const id = ui.dragging; if (id) changeLayout((l) => moveWindow(l, id, s, l[s].length)); });
+      const add = el('div', { class: 'new-bar', 'data-side': s, title: 'Solte aqui para criar uma barra' }, '+');
       if (s === 'left') cols.unshift(add); else cols.push(add);
     }
     if (s === 'left') cols.reverse(); // bar 0 is the one next to the scene
     ui.sides[s].replaceChildren(...cols);
     ui.sides[s].classList.toggle('empty', !lay[s].length);
   }
+  // floating windows stay on the screen (a smaller window moves them in)
+  ui.floatLayer.replaceChildren(...lay.floating.map((w) => placeWindow(windowEl(w.id), clampToScreen(w, innerWidth, innerHeight), 'floating')));
+  ui.centerLayer.replaceChildren(...(lay.center ? [placeWindow(windowEl(lay.center), { id: lay.center }, 'center')] : []));
+  ui.centerLayer.classList.toggle('open', Boolean(lay.center));
   if (!ui.menuList?.classList.contains('hidden')) drawMenu();
 }
 
@@ -455,10 +542,10 @@ function layoutOptions() {
     [0, 1, 2].map((n) => el('button', { type: 'button', class: lay[s].length === n ? 'on' : '', onclick: () => changeLayout((l) => setBars(l, s, n)) }, String(n))));
   return [
     el('h3', {}, `Janelas (${SCENE_NAMES[sc]})`),
-    el('p', { class: 'note' }, 'Cada cena guarda a sua arrumação. Arraste uma janela pelo título para mudar a ordem ou a barra; puxe a borda de baixo para mudar a altura (duplo clique no título volta ao tamanho automático).'),
+    el('p', { class: 'note' }, 'Cada cena guarda a sua arrumação. Arraste uma janela pelo título para mudar a ordem ou a barra, ou solte fora das barras para deixá-la flutuando sobre o jogo (o canto de baixo muda o tamanho). Loja, Forja, Magias e Hunts abrem no meio da tela (Esc fecha). Ctrl+H esconde e mostra todas as barras e janelas.'),
     bars('left', 'Barras à esquerda'),
     bars('right', 'Barras à direita'),
-    el('button', { type: 'button', onclick: () => changeLayout(() => defaultLayout(sc)) }, 'Restaurar padrão'),
+    el('button', { type: 'button', onclick: () => changeLayout(() => defaultLayout(sc)) }, `Restaurar layout padrão (${SCENE_NAMES[sc]})`),
   ];
 }
 
@@ -563,7 +650,7 @@ function draw() {
   // the layout kept in the save wins once no change of ours is on the way
   if (!ui.layoutPending && state.prefs?.layout && JSON.stringify(state.prefs.layout) !== JSON.stringify(ui.layouts)) ui.layouts = normalizeLayout(state.prefs.layout);
   renderBars();
-  if (ui.scaleShown !== scaleMode()) { ui.scaleShown = scaleMode(); ui.viewport?.fit(); }
+  if (ui.zoomShown !== zoomMode()) { ui.zoomShown = zoomMode(); ui.viewport?.fit(); }
   if (ui.sceneName) {
     const hunt = vw.hunts.find((h) => h.current);
     const name = inLobby ? 'Lobby' : `Hunt: ${hunt?.name ?? ''}`;
@@ -630,7 +717,7 @@ function drawTab(force, vw = snap.view) {
   ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'forge' && dustFull));
   ui.wins.forge?.root.classList.toggle('alert', dustFull);
   const targets = desktop.matches
-    ? Object.values(visibleLayout()).flat(2).filter((w) => !w.min && !FIXED_WINDOWS.has(w.id) && ui.wins[w.id]).map((w) => ({ id: w.id, body: ui.wins[w.id].body, holder: ui.wins[w.id] }))
+    ? openEntries(visibleLayout()).filter((w) => !w.min && !FIXED_WINDOWS.has(w.id) && ui.wins[w.id]).map((w) => ({ id: w.id, body: ui.wins[w.id].body, holder: ui.wins[w.id] }))
     : [{ id: mobileTab, body: ui.mobileBody, holder: ui.mobileHolder }];
   for (const t of targets) {
     tab = t.id;
@@ -660,7 +747,7 @@ function drawOne(force, vw) {
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
   else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot])}`;
   else if (tab === 'battle') key = `b${JSON.stringify(vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking]))}`;
-  else if (tab === 'spells') key = `m${JSON.stringify(snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
+  else if (tab === 'spells') key = `m${JSON.stringify([snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]), state.hotbar?.slots, ui.wins.spells?.root.className])}`;
   else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
@@ -719,6 +806,7 @@ function drawOne(force, vw) {
 function drawSpells() {
   const list = snap.spells;
   const rule = el('p', { class: 'note' }, `Uso automático pela barra de atalhos: o personagem percorre a barra do primeiro ao último atalho e usa o que estiver pronto. Cura abaixo de ${pct(SPELL_HEAL_BELOW)} de vida; ataque só com criatura na área e guardando ${pct(SPELL_MANA_RESERVE)} da mana para cura. Magia fora da barra não é usada sozinha. Limites em Ferramentas de Dev.`);
+  if (desktop.matches && ui.wins.spells?.root.classList.contains('center')) { ui.tabBody.replaceChildren(rule, spellsTable(list)); return; }
   ui.tabBody.replaceChildren(rule, el('div', { class: 'spells' }, list.map((x) => {
     const status = !x.on ? 'desligada em Ferramentas de Dev' : x.problem ? x.problem : x.waitMs > 0 ? `pronta em ${Math.ceil(x.waitMs / 1000)} s` : 'pronta';
     const groups = [GROUP_NAMES[x.group], x.secondary ? GROUP_NAMES[x.secondary] : null].filter(Boolean).join(' + ');
@@ -729,6 +817,31 @@ function drawSpells() {
       el('small', {}, `level ${x.level} · ${x.mana} mana · ${x.group === 'healing' ? 'cura' : 'dano'} ${fmt(x.min)}–${fmt(x.max)} (${ELEMENT_NAMES[x.element]}) · ${x.cooldownMs / 1000} s · ${groups}`),
       el('small', { class: 'status' }, status));
   })));
+}
+
+// Magias in the big panel (M22.6): one row per spell. "Barra" turns a spell on
+// (puts it on the first free slot of the hotkey bar, automatic use on) or off
+// (takes it off the bar): spells off the bar are never cast on their own.
+function spellsTable(list) {
+  const slots = state.hotbar?.slots ?? [];
+  const head = ['', 'Magia', 'Palavras', 'Level', 'Mana', 'Cooldown', 'Grupo', 'Dano / cura', 'Estado', 'Barra'];
+  return el('table', { class: 'spells-table' },
+    el('thead', {}, el('tr', {}, head.map((h) => el('th', {}, h)))),
+    el('tbody', {}, list.map((x) => {
+      const status = !x.on ? 'desligada (Dev)' : x.problem ? x.problem : x.waitMs > 0 ? `pronta em ${Math.ceil(x.waitMs / 1000)} s` : 'pronta';
+      const groups = [GROUP_NAMES[x.group], x.secondary ? GROUP_NAMES[x.secondary] : null].filter(Boolean).join(' + ');
+      const onBar = slots.findIndex((e) => e?.kind === 'spell' && e.id === x.id);
+      const free = slots.findIndex((e) => !e);
+      const toggle = onBar >= 0
+        ? el('button', { type: 'button', class: 'on', title: 'Tirar da barra de atalhos', onclick: () => act('setHotkey', { i: onBar, entry: null }) }, `${HOTBAR_KEYS[onBar]} ✓`)
+        : el('button', { type: 'button', disabled: free < 0 || Boolean(x.problem), title: free < 0 ? 'A barra está cheia' : x.problem ?? 'Pôr no primeiro atalho livre', onclick: () => act('setHotkey', { i: free, entry: { kind: 'spell', id: x.id } }) }, 'Ligar');
+      return el('tr', { class: x.problem || !x.on ? 'locked' : '' },
+        el('td', {}, el('img', { class: 'spell-icon', src: spellIconUrl(x.id), alt: '', width: 32, height: 32 })),
+        el('td', {}, el('b', {}, x.name)), el('td', { class: 'words' }, x.words), el('td', {}, String(x.level)), el('td', {}, String(x.mana)),
+        el('td', {}, `${x.cooldownMs / 1000} s`), el('td', {}, groups),
+        el('td', {}, `${x.group === 'healing' ? 'cura' : 'dano'} ${fmt(x.min)}–${fmt(x.max)} (${ELEMENT_NAMES[x.element]})`),
+        el('td', { class: 'status' }, status), el('td', {}, toggle));
+    })));
 }
 
 // ---------------------------------------------------------------------------
@@ -903,6 +1016,23 @@ function drawHotbarEditor(hv) {
     el('h4', {}, 'Poções'), el('div', { class: 'hk-picks' }, potions),
     el('h4', {}, 'Comida'), el('small', { class: 'note' }, 'No automático, come quando a comida anterior acaba.'), el('div', { class: 'hk-picks' }, foods));
 }
+
+// M22.6: Ctrl+H hides/shows every side bar and window (only the game on
+// screen); Esc closes the big panel in the middle.
+addEventListener('keydown', (e) => {
+  if (!ui.sides || !desktop.matches) return;
+  if (e.ctrlKey && !e.altKey && !e.metaKey && (e.key === 'h' || e.key === 'H')) {
+    e.preventDefault();
+    ui.hideAll = !ui.hideAll;
+    app.classList.toggle('hide-ui', ui.hideAll);
+    return;
+  }
+  if (e.key === 'Escape' && ui.layouts[sceneNow()]?.center) {
+    e.preventDefault();
+    const id = ui.layouts[sceneNow()].center;
+    changeLayout((l) => closeWindow(l, id));
+  }
+});
 
 // arrows and WASD walk in the lobby (M20.5), one request per step at most
 const WALK_KEYS = { ArrowUp: 'north', ArrowRight: 'east', ArrowDown: 'south', ArrowLeft: 'west', w: 'north', d: 'east', s: 'south', a: 'west', W: 'north', D: 'east', S: 'south', A: 'west' };
@@ -1245,7 +1375,10 @@ function forgeConvert(fv) {
 
 function drawShop() {
   ui.shopView ??= {};
-  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true), cols: bodyCols(), view: ui.shopView }));
+  // in the big panel Comprar and Vender sit side by side: half the width each (M22.6)
+  const wide = desktop.matches && ui.wins.shop?.root.classList.contains('center');
+  const cols = wide ? containerColumns(Math.floor(((ui.tabBody?.clientWidth || 900) - 40) / 2)) : bodyCols();
+  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true), cols, view: ui.shopView }));
 }
 
 // Ajustes (M21.1): potions, refill and automation, a window of its own.
@@ -1413,9 +1546,10 @@ function drawGameTab() {
     el('h3', {}, 'Opções'),
     el('p', { class: 'note' }, `Conta ${ACCOUNT_TYPES[snap.account.accountType]} · personagem ${state.player.name}.`),
     desktop.matches ? el('h3', {}, 'Tela') : null,
-    desktop.matches ? el('div', { class: 'row' }, Object.entries(SCALE_MODES).map(([k, label]) =>
-      el('button', { type: 'button', class: scaleMode() === k ? 'on' : '', title: k === 'integer' ? 'Pixels sempre inteiros; pode sobrar borda preta' : 'Usa todo o espaço disponível',
-        onclick: () => pref('scale', k) }, label))) : null,
+    desktop.matches ? el('div', { class: 'row' }, el('span', { class: 'grow' }, 'Zoom'), Object.entries(ZOOM_MODES).map(([k, label]) =>
+      el('button', { type: 'button', class: zoomMode() === k ? 'on' : '', title: k === 'auto' ? 'O maior zoom inteiro que ainda mostra 15×11 SQM; o resto da tela mostra mais mapa' : 'Zoom fixo (limitado ao que mostra pelo menos 15×11 SQM)',
+        onclick: () => pref('zoom', k) }, label))) : null,
+    desktop.matches && ui.view ? el('p', { class: 'note' }, `Escala ${ui.view.k}× · ${Math.floor(ui.view.devW / (32 * ui.view.k))}×${Math.floor(ui.view.devH / (32 * ui.view.k))} SQM visíveis. Pixels sempre inteiros, sem faixas pretas.`) : null,
     ...(layoutOptions() ?? []),
     el('h3', {}, 'Som'),
     el('p', { class: 'note' }, 'O jogo ainda não tem som.'),

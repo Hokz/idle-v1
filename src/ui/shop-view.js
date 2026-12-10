@@ -51,12 +51,15 @@ export function shopView({ state, act, cmd, sprite, fact, statText, itemName, re
   }
   return [
     el('div', { class: 'container-head' }, el('b', {}, `${fmt(state.gold)} gold`)),
-    el('h3', {}, 'Comprar'),
-    containerGrid(buyList, { cols, sprite, isSelected: isSel('buy'), onpick: pick('buy'), title: (e) => `${ITEMS[e.id].name} · ${fmt(e.price)} gold${problemOf(e.id) ? ` · ${problemOf(e.id)}` : ''}` }),
-    buying ? action : null,
-    el('h3', {}, 'Vender'),
-    sellList.length ? containerGrid(sellList, { cols, sprite, isSelected: isSel('sell'), onpick: pick('sell') }) : el('p', { class: 'note' }, 'Nada para vender. Poções e o que você está usando não entram aqui.'),
-    selling ? action : null,
-    lootIds.length > 1 ? el('button', { type: 'button', onclick: async () => { for (const e of lootIds) await cmd('sell', { id: e.id, count: Infinity, tier: e.tier ?? 0 }); redraw(); } }, 'Vender todo o loot de criatura') : null,
+    // Comprar and Vender: one under the other in a bar, side by side in the big
+    // panel in the middle (M22.6, CSS .shop-cols)
+    el('div', { class: 'shop-cols' },
+      el('div', {}, el('h3', {}, 'Comprar'),
+        containerGrid(buyList, { cols, sprite, isSelected: isSel('buy'), onpick: pick('buy'), title: (e) => `${ITEMS[e.id].name} · ${fmt(e.price)} gold${problemOf(e.id) ? ` · ${problemOf(e.id)}` : ''}` }),
+        buying ? action : null),
+      el('div', {}, el('h3', {}, 'Vender'),
+        sellList.length ? containerGrid(sellList, { cols, sprite, isSelected: isSel('sell'), onpick: pick('sell') }) : el('p', { class: 'note' }, 'Nada para vender. Poções e o que você está usando não entram aqui.'),
+        selling ? action : null,
+        lootIds.length > 1 ? el('button', { type: 'button', onclick: async () => { for (const e of lootIds) await cmd('sell', { id: e.id, count: Infinity, tier: e.tier ?? 0 }); redraw(); } }, 'Vender todo o loot de criatura') : null)),
   ].filter(Boolean);
 }
