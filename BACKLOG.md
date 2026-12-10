@@ -165,3 +165,10 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Personagem promovido ganha 100 Minor Charm Echoes [WIKI Minor_Charms]: o jogo não tem promoção, então ninguém recebe.
 - Os 11 minor charms já são comprados com echoes e atribuídos (estágio 2 do Bestiary, um minor + um major por criatura), mas nenhum tem efeito ainda: veja em "Charms (C4)" o sistema de que cada um depende.
 - Saves do C4 recebem na migração os echoes dos estágios de major já comprados (50/100/200 por estágio).
+
+## Prey (C6)
+- Premium e Store não existem: `PREY_SLOTS_TEST` (Ajustes > Prey) abre os 3 slots; com 0 fica só o slot free.
+- Prey Wildcards não existem (Store e recompensa diária): sem troca de bônus, sem escolher a criatura fora da lista, sem reroll automático nem trava do bônus. O bônus de um slot é sorteado como no Canary (tipo qualquer dos 4, valor 2 a 10) e fica até o fim das 2 horas.
+- Lista grátis: a wiki diz 20 horas por slot; aqui é uma por dia de server save em cada slot (`PREY_FREE_REROLL_DAYS`), porque o motor não lê relógio. Paga: 150 gold por level (a wiki; o Canary usa 200).
+- Faixas de level baixo, médio e alto da lista: as criaturas elegíveis (as do boosted) por XP em 3 terços. A wiki não publica o critério; o Canary usa as estrelas do Bestiary e o level do personagem.
+- Prey Hunting Tasks antigas e os pontos de hunting task foram substituídos pelo Task Board (C7).

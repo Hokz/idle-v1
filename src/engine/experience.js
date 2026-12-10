@@ -10,7 +10,8 @@
 //   miniBoss = MINIBOSS_FACTOR (10)                                          [REGRA DO JOGO]
 //   boosted  = 2 for the boosted creature of the day, after forge, before the bonuses (C3)
 //              [CANARY player.lua onGainExperience: exp = exp * 2] [WIKI Boosted_Creature]
-//   bonus    = lowLevelBonus + xpBoost (0: no XP boost in the game yet)
+//   bonus    = lowLevelBonus + xpBoost (0: no XP boost in the game yet) + prey (C6)
+//              [RELATORIO SYS-01.03: (1 + xpBoost% + lowLevelBonus% + prey%)]
 //   stamina  = 1 (no stamina yet, BACKLOG)
 //   rate     = XP_RATE (1 = global)
 //   final    = round(base * forge * miniBoss * boosted * (1 + bonus) * stamina * rate)
@@ -18,6 +19,7 @@
 import * as B from '../data/balance.js';
 import * as Influence from './influence.js';
 import { isBoosted, BOOSTED_XP } from './boosted.js';
+import { xpPart } from './prey.js';
 
 export const LOW_LEVEL_BONUS = 0.5; // [CANARY config.lua.dist lowLevelBonusExp = 50]
 export const LOW_LEVEL_MAX = 50; // [CANARY Player.getFinalLowLevelBonus: level > 0 and level <= 50]
@@ -34,10 +36,11 @@ export function experienceFor(s, monster, dead = null) {
     boosted: !monster.boss && isBoosted(s, monster.id) ? BOOSTED_XP : 1,
     lowLevel: lowLevelBonus(s.player.level),
     boost: XP_BOOST,
+    prey: monster.boss ? 0 : xpPart(s, monster.id),
     stamina: STAMINA_FACTOR,
     rate: B.XP_RATE,
   };
   const raw = monster.xp;
-  const final = Math.round(raw * parts.forge * parts.miniBoss * parts.boosted * (1 + parts.lowLevel + parts.boost) * parts.stamina * parts.rate);
+  const final = Math.round(raw * parts.forge * parts.miniBoss * parts.boosted * (1 + parts.lowLevel + parts.boost + parts.prey) * parts.stamina * parts.rate);
   return { raw, final, parts };
 }

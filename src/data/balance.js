@@ -371,3 +371,19 @@ defineTuning({
   get: () => ({ CHARM_EXPANSION_TEST, CHARM_SLOTS_FREE, CHARM_REMOVE_FEE_PER_LEVEL }),
   set: (v) => { ({ CHARM_EXPANSION_TEST, CHARM_SLOTS_FREE, CHARM_REMOVE_FEE_PER_LEVEL } = v); },
 });
+
+// --- Prey (C6) [WIKI Prey_System] ---------------------------------------------
+export let PREY_SLOTS_TEST = 1; // [INFERIDO sem Premium nem Store no jogo] 1 = os 3 slots abertos; 0 = só o slot free
+export let PREY_REROLL_GOLD_PER_LEVEL = 150; // [WIKI Prey_System] 150 gold por level desde 17/12/2019 (o Canary usa 200)
+export let PREY_FREE_REROLL_DAYS = 1; // [INFERIDO 20 h ~ 1 server save] dias entre listas grátis de um slot
+defineTuning({
+  id: 'prey',
+  title: 'Prey (C6)',
+  fields: {
+    PREY_SLOTS_TEST: { label: 'Os 3 slots de prey sem Premium/Store (1 = sim)', unit: '', min: 0, max: 1, step: 1 },
+    PREY_REROLL_GOLD_PER_LEVEL: { label: 'Gold por level para uma lista nova', unit: 'gp', min: 0, max: 10000, step: 10 },
+    PREY_FREE_REROLL_DAYS: { label: 'Dias (server saves) entre listas grátis', unit: '', min: 0, max: 30, step: 1 },
+  },
+  get: () => ({ PREY_SLOTS_TEST, PREY_REROLL_GOLD_PER_LEVEL, PREY_FREE_REROLL_DAYS }),
+  set: (v) => { ({ PREY_SLOTS_TEST, PREY_REROLL_GOLD_PER_LEVEL, PREY_FREE_REROLL_DAYS } = v); },
+});

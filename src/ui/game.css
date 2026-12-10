@@ -599,3 +599,10 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .charm-row.locked b { opacity: .6; }
 .charm-row.on { outline: 1px solid #c9a227; }
 .cy-glyph { font-size: 18px; line-height: 24px; }
+/* Prey window (C6) */
+.prey-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.prey-slot { display: grid; gap: 4px; align-content: start; justify-items: center; padding: 4px; border: 1px solid #ffffff22; }
+.prey-slot.locked { opacity: .55; }
+.prey-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 100%; }
+.prey-pick { display: grid; justify-items: center; padding: 2px; }
+.prey-stars { color: #ffd34d; font-size: 10px; letter-spacing: -1px; }
