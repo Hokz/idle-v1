@@ -331,3 +331,24 @@ defineTuning({
   get: () => ({ POTION_COOLDOWN_MS, DEATH_RETURN_MS, DEATH_XP_LOSS, DEATH_GOLD_LOSS, BAG_SLOTS, OFFLINE_MAX_MS }),
   set: (v) => { ({ POTION_COOLDOWN_MS, DEATH_RETURN_MS, DEATH_XP_LOSS, DEATH_GOLD_LOSS, BAG_SLOTS, OFFLINE_MAX_MS } = v); },
 });
+
+// --- Light (E3) [OTCLIENT src/client/lightview.cpp] -------------------------
+// The scene is drawn, then a light map multiplies it: the ambient light fills
+// it, every light source adds a round glow. 255 = full day (the scene exactly
+// as without light). Later the day/night cycle (SYS-08.07) moves AMBIENT_LIGHT.
+export let AMBIENT_LIGHT = 140; // 0 (black) .. 255 (day); a hunt is a dim cave
+export const AMBIENT_LIGHT_COLOR = 215; // 8-bit colour of the ambient light, white [OTCLIENT Color::from8bit]
+export let LIGHT_SCALE = 1; // radius of a source = brightness x SQM x this
+export let LIGHT_ON = 1; // 0 = no light map (speed, accessibility)
+export const PLAYER_LIGHT = { brightness: 2, color: 215 }; // the character always sees around itself
+defineTuning({
+  id: 'luz',
+  title: 'Luz (E3)',
+  fields: {
+    LIGHT_ON: { label: 'Luz ligada (1) ou desligada (0)', unit: '', min: 0, max: 1, step: 1 },
+    AMBIENT_LIGHT: { label: 'Luz do ambiente (0 escuro, 255 dia claro)', unit: '', min: 0, max: 255, step: 5 },
+    LIGHT_SCALE: { label: 'Alcance das fontes de luz', unit: 'x', min: 0.25, max: 4, step: 0.25 },
+  },
+  get: () => ({ LIGHT_ON, AMBIENT_LIGHT, LIGHT_SCALE }),
+  set: (v) => { ({ LIGHT_ON, AMBIENT_LIGHT, LIGHT_SCALE } = v); },
+});
