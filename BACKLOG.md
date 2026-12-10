@@ -198,3 +198,10 @@ Outras lacunas e decisões:
 - Basic Imbuement Scroll e os catalysts entram sem uso e sem ocupar a mochila: o jogo ainda não tem imbuements (SYS-05.06) nem weapon proficiency (SYS-01.14). Usam por enquanto sprites de outros itens no pack próprio; o pack local mostra os do cliente pelo tibiaId (o scroll ainda sem tibiaId).
 - Conquistas Echo Initiate, Echo Hunter, Echo Conqueror e Echo Walker: o jogo não tem conquistas.
 - Party: a wiki dá o primeiro Warden a todo jogador que causou dano; aqui é single player.
+## Bosstiary e boss do dia (C8, 2026-12-10)
+- Categoria do boss [PROPOSTA]: a regra fiel é pelo cooldown do boss (Bane cai mais de uma vez em 20 h, Archfoe uma vez a cada 20 a 48 h, Nemesis mais raro) [WIKI Bosstiary_Categories]. O jogo tem um cooldown só (20 min), então a categoria vem do tier da hunt: 0-1 Bane, 2-3 Archfoe, 4-5 Nemesis (`BOSSTIARY_ARCHFOE_TIER`, `BOSSTIARY_NEMESIS_TIER` em Ajustes > Bosstiary).
+- Boss do dia sem espera para repetir [INFERIDO]: a wiki não cita um cooldown como os 30 dias da criatura. `BOOSTED_BOSS_COOLDOWN_DAYS` = 0 (Ajustes > Bosstiary) liga uma espera se quiser.
+- Boss slots não existem: no global o bônus de loot dos pontos só vale para os 2 bosses dos slots; aqui vale para todos os chefes (como pede o C8). O boss do dia usa +250% no lugar do bônus dos pontos, e o boss com os 3 estágios ganha +25 [CANARY reward_chest.lua, getBossBonus].
+- Como o bônus entra [CANARY reward_chest.lua]: 1 + bônus/100 rolagens; a fração é a chance de mais uma; as rolagens extras só pegam equipamento (o ouro não muda).
+- Saves antigos: o Bosstiary começa vazio; as mortes que já estavam em `bossKills` pagam os estágios na próxima morte daquele boss.
+- Sem troca de boss points por nada (remoção de slot, Boss Bonus da loja): o jogo não tem slots.

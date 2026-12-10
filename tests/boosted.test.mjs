@@ -141,7 +141,7 @@ test('a save of the previous version gets an empty world', () => {
   s.version = 29;
   const m = migrate(s);
   assert.equal(m.version, STATE_VERSION);
-  assert.deepEqual(m.world, { day: null, boosted: null });
+  assert.deepEqual(m.world, { day: null, boosted: null, boostedBoss: null });
 });
 
 test('the local server runs the server save on boot and when 10:00 Berlin passes', async () => {

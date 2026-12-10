@@ -446,3 +446,22 @@ defineTuningLeaves({
     ...leaves('ECHO_CATALYST_WEIGHTS', ECHO_CATALYST_WEIGHTS, ([k]) => ({ label: `Peso do catalyst ${{ lesser: 'Lesser', normal: 'comum', greater: 'Greater' }[k]}`, unit: '', min: 0, max: 1000, step: 1 })),
   ],
 });
+
+// --- Bosstiary (C8) --------------------------------------------------------------
+// The global sets the category by the boss cooldown [WIKI Bosstiary_Categories]; the
+// game has one cooldown for all (20 min), so the hunt tier decides it [PROPOSTA]:
+// tier < ARCHFOE Bane, tier < NEMESIS Archfoe, else Nemesis.
+export let BOSSTIARY_ARCHFOE_TIER = 2; // [PROPOSTA] tiers 0-1 Bane
+export let BOSSTIARY_NEMESIS_TIER = 4; // [PROPOSTA] tiers 2-3 Archfoe, 4-5 Nemesis
+export let BOOSTED_BOSS_COOLDOWN_DAYS = 0; // [INFERIDO] the wiki has no cooldown for the boosted boss (the creature has 30 days)
+defineTuning({
+  id: 'bosstiary',
+  title: 'Bosstiary (C8)',
+  fields: {
+    BOSSTIARY_ARCHFOE_TIER: { label: 'Tier da hunt a partir do qual o boss é Archfoe', unit: '', min: 0, max: 10, step: 1 },
+    BOSSTIARY_NEMESIS_TIER: { label: 'Tier da hunt a partir do qual o boss é Nemesis', unit: '', min: 0, max: 10, step: 1 },
+    BOOSTED_BOSS_COOLDOWN_DAYS: { label: 'Dias até o boss do dia poder repetir (0 = sem espera)', unit: 'dias', min: 0, max: 13, step: 1 },
+  },
+  get: () => ({ BOSSTIARY_ARCHFOE_TIER, BOSSTIARY_NEMESIS_TIER, BOOSTED_BOSS_COOLDOWN_DAYS }),
+  set: (v) => { ({ BOSSTIARY_ARCHFOE_TIER, BOSSTIARY_NEMESIS_TIER, BOOSTED_BOSS_COOLDOWN_DAYS } = v); },
+});

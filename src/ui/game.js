@@ -36,6 +36,7 @@ import { resetControl } from './reset-control.js';
 import { hotkeyEditorView } from './hotkey-editor.js';
 import { bestiaryWindowView } from './bestiary-view.js';
 import { cyclopediaView, magicArchiveView } from './cyclopedia-view.js';
+import { bosstiaryTabView } from './bosstiary-view.js';
 import { charmsTabView } from './charms-view.js';
 import { preyWindowView, clockHM } from './prey-view.js';
 import { taskBoardView } from './tasks-view.js';
@@ -580,7 +581,7 @@ function huntCard(h) {
     type: 'button', class: `hunt${h.current ? ' on' : ''}${h.recommended ? ' best' : ''}`,
     onclick: () => act('enterHunt', { huntId: h.id }),
   }, el('div', {},
-    el('b', {}, h.name, h.recommended ? el('span', { class: 'tag' }, 'recomendada') : null, h.boosted ? el('span', { class: 'tag boosted', title: 'Tem a criatura do dia: XP ×2 · Loot ×2 · Respawn ×2' }, '★ boosted') : null),
+    el('b', {}, h.name, h.recommended ? el('span', { class: 'tag' }, 'recomendada') : null, h.boosted ? el('span', { class: 'tag boosted', title: 'Tem a criatura do dia: XP ×2 · Loot ×2 · Respawn ×2' }, '★ boosted') : null, h.boss?.boosted ? el('span', { class: 'tag boosted', title: 'Boss do dia: kill conta 3x no Bosstiary · Loot +250%' }, '★ boss do dia') : null),
     el('small', {}, recommendedRange(h)),
     el('small', {}, h.monsters.map((m) => m.name).join(', '), h.boss ? ` · chefe ${h.boss.name}` : '')),
   el('div', { class: 'icons' }, h.monsters.map((m) => spriteCanvas(m.assetKey, 2)), h.boss ? spriteCanvas(h.boss.assetKey, 2) : null));
@@ -590,12 +591,15 @@ function huntCard(h) {
 // click on a station or portal walks there and uses it (the game checks the
 // distance and tells when it was used: state.lobby.used).
 // C3: the boosted creature of the day (the client shows it on the login screen; here in the lobby)
-function drawBoostedCard(b) {
-  const key = b ? `${b.id}|${b.day}` : '';
+// C8: and the boosted boss of the day under it
+function drawBoostedCard(b, bb) {
+  const key = `${b ? `${b.id}|${b.day}` : ''}/${bb ? `${bb.id}|${bb.day}` : ''}`;
   if (key === ui.boostedKey) return;
   ui.boostedKey = key;
-  ui.boostedCard.classList.toggle('hidden', !b);
-  if (b) ui.boostedCard.replaceChildren(spriteCanvas(b.assetKey, 2), el('div', {}, el('small', {}, 'Criatura do dia'), el('b', {}, b.name), el('small', {}, 'XP ×2 · Loot ×2 · Respawn ×2')));
+  ui.boostedCard.classList.toggle('hidden', !b && !bb);
+  ui.boostedCard.replaceChildren(
+    b ? el('div', { class: 'boosted-row' }, spriteCanvas(b.assetKey, 2), el('div', {}, el('small', {}, 'Criatura do dia'), el('b', {}, b.name), el('small', {}, 'XP ×2 · Loot ×2 · Respawn ×2'))) : '',
+    bb ? el('div', { class: 'boosted-row', name: 'boosted-boss' }, spriteCanvas(bb.assetKey, 2), el('div', {}, el('small', {}, 'Boss do dia'), el('b', {}, bb.name), el('small', {}, `Kill conta ${bb.killBonus}x · Loot +${bb.lootBonus}%`))) : '');
 }
 
 function drawLobby(vw) {
@@ -609,7 +613,7 @@ function drawLobby(vw) {
   if (key !== ui.lobbyAnim.key) ui.lobbyAnim = { key, t0: now, ms: l.move?.ms ?? 0 };
   const left = ui.lobbyAnim.ms - (now - ui.lobbyAnim.t0) * (snap.speed ?? 1);
   ui.lobbyView.draw(l, { name: state.player.name, assetKey: vw.vocation.assetKey }, vw.hunts, left, Math.floor(now / 160), vw.light);
-  drawBoostedCard(vw.boosted);
+  drawBoostedCard(vw.boosted, vw.boostedBoss);
   if (l.used && l.used.n !== ui.lobbyUsed) {
     ui.lobbyUsed = l.used.n;
     const e = LOBBY_MAP.entities.find((x) => x.id === l.used.id);
@@ -816,7 +820,7 @@ function drawOne(force, vw) {
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
   else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
   else if (tab === 'bestiary') key = `y${JSON.stringify([state.bestiary, ui.bestiaryView])}`;
-  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'charms' ? [ui.charmsView, snap.charms, state.gold] : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
+  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'charms' ? [ui.charmsView, snap.charms, state.gold] : null, ui.cyclo.tab === 'bosstiary' ? snap.bosstiary : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
   else if (tab === 'tasks') key = `q${JSON.stringify([snap.tasks, ui.taskView])}`;
   else if (tab === 'prey') key = `p${JSON.stringify([snap.prey.slots.map((x) => [x.list, x.monsterId, x.bonus, x.value, Math.ceil(x.msLeft / 60000), x.freeReroll]), state.gold >= snap.prey.rerollPrice])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
@@ -850,6 +854,7 @@ function drawOne(force, vw) {
   } else if (tab === 'cyclopedia') {
     show(...cyclopediaView({ view: ui.cyclo, icon: cyclopediaIcon, redraw: () => drawTab(true), pane: (id) => (
       id === 'bestiary' ? bestiaryWindowView({ data: snap.bestiary, sprite: spriteCanvas, itemName, view: (ui.bestiaryView ??= {}), redraw: () => drawTab(true) })
+        : id === 'bosstiary' ? bosstiaryTabView({ data: snap.bosstiary, sprite: spriteCanvas })
         : id === 'charms' ? charmsTabView({ data: snap.charms, names: Object.fromEntries(Object.entries(MONSTERS).map(([k, m]) => [k, m.name])), act, view: (ui.charmsView ??= {}), redraw: () => drawTab(true) })
         : id === 'character' ? skillsNodes(vw)
           : magicArchiveView({ view: (ui.magicView ??= {}), me: { vocation: state.player.vocation, level: state.player.level }, mine: snap.spells, slots: state.hotbar?.slots ?? [], keys: HOTBAR_KEYS, icon: spellIconUrl, act, openHotkeys: () => changeLayout((l) => openWindow(l, 'hotkeys')), close: () => changeLayout((l) => closeWindow(l, 'cyclopedia')), redraw: () => drawTab(true) })) }));
@@ -896,6 +901,7 @@ function skillsNodes(vw) {
 function cyclopediaIcon(id) {
   if (id === 'magic') return el('img', { src: spellIconUrl('fire_wave'), alt: '', width: 24, height: 24 });
   if (id === 'charms') return el('span', { class: 'cy-glyph', 'aria-hidden': 'true' }, '✦');
+  if (id === 'bosstiary') return Object.assign(spriteCanvas('boss.rat_king', 1.5), { className: 'sprite' });
   const key = id === 'bestiary' ? 'creature.rat' : VOCATIONS[state.player.vocation]?.assetKey;
   return Object.assign(spriteCanvas(key, 1.5), { className: 'sprite' });
 }
