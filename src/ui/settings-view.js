@@ -9,6 +9,7 @@ import { el, numberInput, fmt } from './dom.js';
 import { ITEMS } from '../data/items.js';
 import { REFILL_KINDS, REFILL_KIND_NAMES, REFILL_MAX, REFILL_ADD_QTY, refillOptions } from '../data/supplies.js';
 import { shopPrice } from '../data/shop.js';
+import { canBlacklist } from '../data/loot-list.js';
 
 const countOf = (state, id) => state.inventory.filter((e) => e.id === id).reduce((n, e) => n + e.count, 0);
 
@@ -55,6 +56,43 @@ function refillSection({ state, act, sprite, view }) {
   ];
 }
 
+// Loot (M23.3): mode "Pegar tudo, menos a lista negra"; the list with sprites
+// and a search by name to add. Typing only redraws the results (keeps focus).
+export const LOOT_RESULTS_MAX = 12;
+export function lootSearch(state, query) {
+  const q = String(query ?? '').trim().toLowerCase();
+  if (q.length < 2) return [];
+  const on = new Set(state.settings.lootBlacklist ?? []);
+  return Object.values(ITEMS).filter((it) => canBlacklist(it.id) && !on.has(it.id) && it.name.toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name)).slice(0, LOOT_RESULTS_MAX).map((it) => it.id);
+}
+
+function lootSection({ state, act, sprite, view }) {
+  const list = state.settings.lootBlacklist ?? [];
+  const results = el('div', { class: 'refill-add loot-results' });
+  const fill = () => {
+    const ids = lootSearch(state, view.lootQuery);
+    results.replaceChildren(...(ids.length ? ids.map((id) =>
+      el('button', { type: 'button', class: 'refill-pick', name: `loot-add-${id}`, title: 'Não pegar este item', onclick: () => { act('setLootBlacklist', { id, on: true }); } },
+        sprite(ITEMS[id].assetKey, 1.5), el('span', {}, ITEMS[id].name), el('small', { class: 'price' }, ITEMS[id].value ? `${fmt(ITEMS[id].value)} gp` : '')))
+      : [el('p', { class: 'note' }, (view.lootQuery ?? '').trim().length < 2 ? 'Digite parte do nome (2 letras ou mais).' : 'Nenhum item com esse nome.')]));
+  };
+  const search = el('input', { type: 'search', name: 'loot-search', placeholder: 'Buscar item pelo nome', oninput: (e) => { view.lootQuery = e.target.value; fill(); } });
+  search.value = view.lootQuery ?? '';
+  fill();
+  const mode = el('select', { name: 'loot-mode', title: 'Outros modos chegam depois' }, el('option', { value: 'blacklist' }, 'Pegar tudo, menos a lista negra'));
+  return [
+    el('div', { class: 'settings' }, el('label', {}, 'Modo ', mode)),
+    el('small', { class: 'note' }, 'Item da lista fica no corpo: não ocupa a mochila e não é vendido. Gold e platinum são sempre pegos.'),
+    list.length ? el('div', { class: 'refill-list loot-list' }, list.map((id) => el('div', { class: 'refill-row', 'data-id': id },
+      ITEMS[id] ? sprite(ITEMS[id].assetKey, 2) : null,
+      el('span', { class: 'name' }, ITEMS[id]?.name ?? id),
+      el('button', { type: 'button', class: 'mini', name: `loot-remove-${id}`, title: 'Voltar a pegar', onclick: () => act('setLootBlacklist', { id, on: false }) }, '×'))))
+      : el('p', { class: 'note' }, 'Lista negra vazia: o personagem pega tudo.'),
+    el('h4', { class: 'sub' }, 'Adicionar'), search, results,
+  ];
+}
+
 export function settingsView({ state, act, sprite = () => null, view = {} }) {
   const st = state.settings;
   const set = (key, value) => act('setSetting', { key, value });
@@ -70,6 +108,8 @@ export function settingsView({ state, act, sprite = () => null, view = {} }) {
       el('label', {}, 'Poção de mana abaixo de (% da mana) ', numberInput(Math.round(st.potionMana * 100), { name: 'potionMana', min: 0, max: 95, stepBy: 5, onchange: (v) => set('potionMana', v / 100) }))),
     el('h4', { class: 'sec' }, 'Reabastecer'),
     ...refillSection({ state, act, sprite, view }),
+    el('h4', { class: 'sec' }, 'Loot'),
+    ...lootSection({ state, act, sprite, view }),
     el('h4', { class: 'sec' }, 'Automação'),
     el('div', { class: 'settings' }, toggle('autoSell', 'Vender loot de criatura e gemas automaticamente'), toggle('autoEquip', 'Equipar automaticamente o que for melhor')),
   ];

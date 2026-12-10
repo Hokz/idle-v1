@@ -109,3 +109,9 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - "Nunca vender" é por item (id), vale para qualquer tier. Lista por tier fica para quando pedir.
 - O botão antigo "Vender todo o loot de criatura" saiu: a janela faz o mesmo com Marcar tudo.
 - O refill agora acontece ao sair do lobby para a hunt (e na volta ao lobby). Durante a hunt não compra (AUTO_REFILL_IN_HUNT = 0 fixo no código).
+
+## M23.3 (lista de loot)
+- Só existe o modo "Pegar tudo, menos a lista negra". Outros modos (lista branca, por valor mínimo) ficam para depois; a escolha já está no seletor de Ajustes.
+- Capacidade (peso) ainda não existe: quando entrar, a checagem vai em `shouldLoot` (src/engine/loot.js).
+- "Não pegar este item" pelo tooltip chega com o M23.4 (tooltip). Hoje: Ajustes, botão no item selecionado da Mochila e da janela Loot da sessão, e clique direito no Loot da sessão.
+- O item ignorado não aparece no chão/corpo na tela (o jogo não desenha corpos com loot).

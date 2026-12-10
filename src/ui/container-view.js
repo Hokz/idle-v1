@@ -32,10 +32,11 @@ export function slotTooltip(id, { tier = 0, count = 1, value } = {}) {
 }
 
 // One cell. entry: { id, count, tier, value? } or null (empty cell).
-export function containerCell(entry, { sprite, selected = false, onclick = null, title = null } = {}) {
+// oncontext(entry): right click on the item (M23.3: Loot da sessão -> loot list).
+export function containerCell(entry, { sprite, selected = false, onclick = null, title = null, oncontext = null } = {}) {
   if (!entry) return el('div', { class: 'cslot empty' });
   const it = ITEMS[entry.id];
-  const cell = el('button', { type: 'button', class: `cslot${selected ? ' on' : ''}`, title: title ?? slotTooltip(entry.id, entry), 'data-id': entry.id, onclick });
+  const cell = el('button', { type: 'button', class: `cslot${selected ? ' on' : ''}`, title: title ?? slotTooltip(entry.id, entry), 'data-id': entry.id, onclick, oncontextmenu: oncontext ? (ev) => { ev.preventDefault(); oncontext(entry); } : null });
   if (it) cell.append(Object.assign(sprite(it.assetKey, 2), { className: 'sprite item' }));
   if ((entry.tier ?? 0) > 0) cell.append(el('span', { class: 'ctier' }, `T${entry.tier}`));
   if ((entry.count ?? 1) > 1) cell.append(el('span', { class: 'cnt' }, entry.count >= 10000 ? `${Math.floor(entry.count / 1000)}k` : String(entry.count)));
@@ -43,12 +44,12 @@ export function containerCell(entry, { sprite, selected = false, onclick = null,
 }
 
 // The grid. entries: [{ id, count, tier }]; isSelected(e), onpick(e), title(e) optional.
-export function containerGrid(entries, { cols, sprite, capacity = null, fillRow = false, isSelected = () => false, onpick = null, title = null }) {
+export function containerGrid(entries, { cols, sprite, capacity = null, fillRow = false, isSelected = () => false, onpick = null, title = null, oncontext = null }) {
   const total = cellCount(entries.length, cols, { capacity, fillRow });
   const cells = [];
   for (let i = 0; i < total; i++) {
     const e = entries[i] ?? null;
-    cells.push(containerCell(e, { sprite, selected: Boolean(e && isSelected(e)), onclick: e && onpick ? () => onpick(e) : null, title: e && title ? title(e) : null }));
+    cells.push(containerCell(e, { sprite, selected: Boolean(e && isSelected(e)), onclick: e && onpick ? () => onpick(e) : null, title: e && title ? title(e) : null, oncontext: e ? oncontext : null }));
   }
   const grid = el('div', { class: 'cgrid', 'data-cols': cols }, cells);
   grid.style.gridTemplateColumns = `repeat(${cols}, ${CELL}px)`;

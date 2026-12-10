@@ -15,6 +15,7 @@ import { SHOP_SELLS, shopPrice } from '../data/shop.js';
 import { BOSSES, bossOfHunt, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
 import { nextFloat } from './rng.js';
 import * as Items from './items.js';
+import * as Loot from './loot.js';
 import { newForge } from './forge.js';
 import * as Influence from './influence.js';
 import * as TierFx from './tier-effects.js';
@@ -35,7 +36,7 @@ import * as Lobby from './lobby.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 26;
+export const STATE_VERSION = 27;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -100,7 +101,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     hotbar: null, // hotkey bar (M15), built below
     food: Food.newFood(), // foods eaten and the regeneration while fed (M17)
     premium: false, // no Premium in the game yet (dust needs it; see forge.js FREE_DUST_TEST)
-    settings: { ...B.DEFAULT_SETTINGS, neverSell: [] },
+    settings: { ...B.DEFAULT_SETTINGS, neverSell: [], lootBlacklist: [] },
     prefs: defaultPrefs(),
     lobby: Lobby.newLobby(), // where the character stands in the lobby (M20.5) // personal preferences (M20.2): scale, layout...
     audit: [], // what GM/CM/Dev accounts did (M20.2)
@@ -137,7 +138,8 @@ function noteLoot(s, id, count) {
 function newSession() {
   // gold: earned (coins + sales); spent: potions drunk (at shop price) + equipment bought
   // loot: items looted this session, one entry per item, the newest first (Loot da sessão, M20.3)
-  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, loot: [] };
+  return { timeMs: 0, xp: 0, kills: 0, deaths: 0, attacks: 0, gold: 0, items: 0, spent: 0, potions: 0, bosses: 0, damageTaken: 0, loot: [], ignored: { items: 0, value: 0 } };
+  // ignored: what fell and was left in the corpse by the loot list (M23.3)
 }
 
 // --- Bag and equipment actions (each returns a new state; problems go to the log)
@@ -263,6 +265,17 @@ export function setNeverSell(state, id, on) {
   const list = new Set(s.settings.neverSell ?? []);
   if (on) list.add(id); else list.delete(id);
   s.settings.neverSell = [...list];
+  return s;
+}
+// Loot list (M23.3): `on` puts the item on the list (left in the corpse).
+export function setLootBlacklist(state, id, on) {
+  if (!ITEMS[id]) throw new Error('item desconhecido');
+  if (!Loot.canBlacklist(id)) throw new Error('Gold e platinum são sempre pegos.');
+  const s = structuredClone(state);
+  const list = new Set(s.settings.lootBlacklist ?? []);
+  if (on) list.add(id); else list.delete(id);
+  s.settings.lootBlacklist = [...list];
+  log(s, 'info', on ? `${ITEMS[id].name} não será mais pego.` : `${ITEMS[id].name} volta a ser pego.`);
   return s;
 }
 export const neverSells = (s, id) => (s.settings.neverSell ?? []).includes(id);
@@ -1436,8 +1449,16 @@ function takeLoot(s, m, rolls = 1) {
   }
   const kept = [];
   let goldGain = 0;
+  const left = [];
   for (const { id, count } of got) {
     const it = ITEMS[id];
+    if (!Loot.shouldLoot(s, id, count)) { // on the loot list: stays in the corpse (M23.3)
+      const ig = (s.session.ignored ??= { items: 0, value: 0 });
+      ig.items += count;
+      ig.value += (it.value ?? 0) * count;
+      left.push({ id, count });
+      continue;
+    }
     if (it.kind === 'coin') {
       Items.addItem(s, id, count);
       goldGain += it.coinValue * count;
@@ -1457,9 +1478,11 @@ function takeLoot(s, m, rolls = 1) {
   }
   s.session.gold += goldGain;
   for (const { id, count } of kept) noteLoot(s, id, count);
-  if (!goldGain && !kept.length) return;
-  const parts = [...(goldGain ? [`${goldGain} gold`] : []), ...kept.map(({ id, count, sold }) => (count > 1 ? `${count}x ${ITEMS[id].name}` : ITEMS[id].name) + (sold ? ' (vendido)' : ''))];
+  if (!goldGain && !kept.length && !left.length) return;
+  const named = ({ id, count }) => (count > 1 ? `${count}x ${ITEMS[id].name}` : ITEMS[id].name);
+  const parts = [...(goldGain ? [`${goldGain} gold`] : []), ...kept.map((k) => named(k) + (k.sold ? ' (vendido)' : '')), ...left.map((k) => `${named(k)} (ignorado)`)];
   log(s, 'loot', `Loot de ${m.name}: ${parts.join(', ')}.`);
+  if (!goldGain && !kept.length) return;
   fx(s, 'loot', goldGain, kept);
   if (kept.some(({ id }) => ITEMS[id].kind === 'equipment') && s.settings.autoEquip) autoEquip(s);
 }

@@ -465,3 +465,8 @@ button.cslot { cursor: pointer; }
 .sell-head, .sell-foot { gap: 8px; align-items: center; flex-wrap: wrap; }
 .sell-foot { justify-content: flex-end; margin-top: 8px; }
 .sell-foot b { font-size: 14px; }
+
+/* loot list (M23.3) */
+.session .ignored { grid-column: 1 / -1; color: var(--muted); text-align: center; }
+input[name=loot-search] { width: 100%; margin: 4px 0; }
+select[name=loot-mode] { max-width: 100%; }

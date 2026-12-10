@@ -29,6 +29,7 @@ import { equipView } from './equip-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
 import { zeroHitEffect, xpSpread, floatFor } from './fx.js';
 import { sellAllView } from './sell-all-view.js';
+import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen } from '../data/layout.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
@@ -706,7 +707,9 @@ function draw() {
   const s = vw.session;
   ui.session.replaceChildren(
     ...[[fmt(s.xpPerHour), 'XP/h'], [fmt(s.profitPerHour), 'lucro/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
-      .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))));
+      .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))),
+    // what the loot list left in the corpses (M23.3)
+    s.ignored?.items ? el('small', { class: 'ignored', name: 'analyser-ignored' }, `ignorado: ${fmt(s.ignored.items)} ${s.ignored.items === 1 ? 'item' : 'itens'}, valor ${fmt(s.ignored.value)}`) : '');
   drawTab(false, vw);
 }
 
@@ -746,7 +749,7 @@ function drawOne(force, vw) {
   else if (tab === 'gm') key = `x${JSON.stringify([snap.worldRates, snap.audit?.length, state.huntId])}|${ui.gmMsg ?? ''}|${ui.inspect ? JSON.stringify(ui.inspect) : ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}|${JSON.stringify(state.prefs)}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
-  else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot])}`;
+  else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot, state.session.ignored, state.settings.lootBlacklist, ui.sel])}`;
   else if (tab === 'battle') key = `b${JSON.stringify(vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking]))}`;
   else if (tab === 'spells') key = `m${JSON.stringify([snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]), state.hotbar?.slots, ui.wins.spells?.root.className])}`;
   else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
@@ -1178,6 +1181,7 @@ function drawBag(vw) {
     it.kind === 'equipment' ? el('button', { type: 'button', disabled: Boolean(fact(id, tier).equipProblem), onclick: () => { ui.sel = null; act('equip', { id, tier }); } }, 'Equipar') : null,
     fact(id, tier).usable ? el('button', { type: 'button', title: fact(id, tier).useProblem ?? '', onclick: () => act('useItem', { id }) }, it.kind === 'food' ? 'Comer' : 'Usar') : null,
     fact(id, tier).usable ? el('button', { type: 'button', onclick: () => act(onBar ? 'removeItemFromHotbar' : 'addItemToHotbar', { id }) }, onBar ? 'Tirar da barra' : 'Pôr na barra') : null,
+    lootListButton(id),
     el('button', { type: 'button', onclick: () => { ui.sel = null; act('discard', { id, count: Infinity, tier }); } }, 'Jogar fora'),
   ] : [];
   const fv = snap.forge;
@@ -1625,10 +1629,24 @@ function drawConsole() {
 // ---------------------------------------------------------------------------
 // Loot da sessão and Battle List (M20.3)
 
+// "Não pegar este item" / "Voltar a pegar" (loot list, M23.3); null for gold.
+function lootListButton(id) {
+  if (!canBlacklist(id)) return null;
+  const on = isBlacklisted(state, id);
+  return el('button', { type: 'button', name: 'loot-list', title: on ? 'Está na lista negra de loot (Ajustes)' : 'Fica no corpo: não vai para a mochila', onclick: () => act('setLootBlacklist', { id, on: !on }) }, on ? 'Voltar a pegar' : 'Não pegar este item');
+}
+
 function drawLoot(vw) {
   const list = state.session.loot ?? [];
+  const ig = vw.session.ignored;
+  const sel = ui.sel?.from === 'loot' && list.some((e) => e.id === ui.sel.id) ? ui.sel : null;
+  const pick = (e) => { ui.sel = sel?.id === e.id ? null : { from: 'loot', id: e.id }; drawTab(true); };
+  const toggle = (e) => { if (canBlacklist(e.id)) act('setLootBlacklist', { id: e.id, on: !isBlacklisted(state, e.id) }); };
   show(el('div', { class: 'container-head' }, el('b', {}, `${fmt(vw.session.gold)} gold`), el('small', {}, 'na sessão')),
-    containerGrid(list, { cols: bodyCols(), sprite: spriteCanvas, fillRow: true, title: (e) => `${fmt(e.count)}x ${ITEMS[e.id].name} · ${fmt(e.value)} gold no total` }),
+    containerGrid(list, { cols: bodyCols(), sprite: spriteCanvas, fillRow: true, isSelected: (e) => sel?.id === e.id, onpick: pick, oncontext: toggle,
+      title: (e) => `${fmt(e.count)}x ${ITEMS[e.id].name} · ${fmt(e.value)} gold no total${isBlacklisted(state, e.id) ? ' · na lista negra' : ''} · clique direito: ${isBlacklisted(state, e.id) ? 'voltar a pegar' : 'não pegar'}` }),
+    sel ? el('div', { class: 'row' }, el('b', {}, ITEMS[sel.id].name), lootListButton(sel.id)) : null,
+    ig?.items ? el('p', { class: 'note', name: 'loot-ignored' }, `Ignorado: ${fmt(ig.items)} ${ig.items === 1 ? 'item' : 'itens'}, valor ${fmt(ig.value)} gold`) : null,
     list.length ? null : el('p', { class: 'note' }, 'Nada saqueado nesta sessão ainda.'));
 }
 
