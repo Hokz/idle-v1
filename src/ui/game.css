@@ -13,6 +13,7 @@ button.on { background: #5a4f2a; border-color: #ffcf6b88; }
 .create input { font: inherit; padding: .5rem; border-radius: 6px; border: 1px solid #fff3; background: #1b1a22; color: var(--text); }
 .vocs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin-bottom: .75rem; }
 .voc { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .6rem; }
+.voc-about { margin: 0 0 .75rem; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .voc small { color: var(--muted); font-size: 11px; text-align: center; }
 .create .go { width: 100%; padding: .7rem; font-weight: 600; }
 

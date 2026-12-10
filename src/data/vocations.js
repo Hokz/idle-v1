@@ -10,6 +10,7 @@ import { SKILL_BASE } from './balance.js';
 export const VOCATIONS = {
   knight: {
     id: 'knight', name: 'Knight', assetKey: 'outfit.knight',
+    description: 'Extremamente difícil no early game e muito dependente dos seus equipamentos. Tempo de progressão geral muito lento, mas no late game fica extremamente poderoso. Ótimo para tankar e aguentar hordas e grupos de criaturas.', // shown on character creation; qualitative on purpose (balance still moving)
     mitigation: { skillFactor: 1.3, primaryShield: 2.05, secondaryShield: 1.25 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 15, manaPerLevel: 5,
     skill: 'sword', usesMana: false, // the skill of the weapon worn (sword/axe/club)
@@ -20,6 +21,7 @@ export const VOCATIONS = {
   },
   paladin: {
     id: 'paladin', name: 'Paladin', assetKey: 'outfit.paladin',
+    description: 'Começo lento: o dano à distância cresce junto com o skill de distance, que sobe devagar. Meio-termo entre vida e mana, depende de boas armas à distância. Ganha força no mid game e vira um dos mais fortes no late game. Bom para quem tem paciência e quer um personagem equilibrado.', // shown on character creation; qualitative on purpose (balance still moving)
     mitigation: { skillFactor: 1.28, primaryShield: 2.08, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 10, manaPerLevel: 15,
     skill: 'distance', usesMana: false,
@@ -30,6 +32,7 @@ export const VOCATIONS = {
   },
   sorcerer: {
     id: 'sorcerer', name: 'Sorcerer', assetKey: 'outfit.sorcerer',
+    description: 'O mais rápido no early game: mata em poucos golpes e sobe de level depressa. Muito frágil, com pouca vida, depende de mana e de poções. O dano é de fogo e energia, então sofre muito contra criaturas resistentes ou imunes a esses elementos no late game. Ótimo para quem quer evoluir rápido no começo.', // shown on character creation; qualitative on purpose (balance still moving)
     mitigation: { skillFactor: 1.26, primaryShield: 2.0, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 5, manaPerLevel: 30,
     skill: 'magic', usesMana: true,
@@ -40,6 +43,7 @@ export const VOCATIONS = {
   },
   druid: {
     id: 'druid', name: 'Druid', assetKey: 'outfit.druid',
+    description: 'Rápido e seguro no early game, quase tanto quanto o sorcerer. Frágil e dependente de mana, mas tem as melhores magias de cura. O dano é de gelo e terra: criaturas imunes a terra travam o progresso com a rod errada. Mantém um bom ritmo até o late game. Ótimo para quem quer uma progressão estável.', // shown on character creation; qualitative on purpose (balance still moving)
     mitigation: { skillFactor: 1.26, primaryShield: 2.0, secondaryShield: 1.2 }, // [CANARY data/XML/vocations.xml <mitigation>]
     hpPerLevel: 5, manaPerLevel: 30,
     skill: 'magic', usesMana: true,

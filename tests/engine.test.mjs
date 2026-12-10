@@ -181,3 +181,7 @@ test('engine has no DOM, no clock, no Math.random; UI has no game rules imports'
     assert.ok(!/data\/balance\.js/.test(src), `${f} imports balance.js: rules belong to the engine`);
   }
 });
+
+test('every vocation has a description for character creation', () => {
+  for (const v of Object.values(VOCATIONS)) assert.ok(v.description?.length > 40, v.id);
+});
