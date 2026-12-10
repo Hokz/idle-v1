@@ -6,7 +6,7 @@ import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { createClientFont } from './client-font.js';
 import { DAMAGE_COLORS } from '../data/colors.js';
-import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, lootText, addLoot, stackPattern } from './fx.js';
+import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, lootText, addLoot, stackPattern, addSay, sayTick, SAY_COLOR, effectFrame, EFFECT_FRAME_MS } from './fx.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
@@ -42,6 +42,8 @@ export function createMapView(cat) {
   const flashes = []; // spell areas (M12): { cells, color, t0 }
   const shots = []; // projectiles (M13): { from, to, color, t0, miss }
   const blocks = []; // blocked hits (M14): { x, y, kind, t0 }
+  const says = []; // words over the character: { x, y, lines: [{ text, until }] }
+  const magics = []; // magic effects (CONST_ME_*): { key, x, y, t0 }
   // M22.6: canvas pixels per logical pixel (a whole number on the desktop) and
   // the logical size seen: 480 x 352 on the phone, more map on a big screen.
   let scale = RES, viewW = LOGICAL_W, viewH = LOGICAL_H;
@@ -222,7 +224,15 @@ export function createMapView(cat) {
         labels.push(() => label(player.name, player.hpFrac, bx - SQM_PX / 2, by - SQM_PX, { you: true }));
       }
     }
+    // magic effects over their SQM, frame by frame (e.g. the blue sparkles of a potion)
+    for (let i = magics.length - 1; i >= 0; i--) {
+      const e = magics[i];
+      if (!magicEffect(e, now - e.t0, px(e.x) + SQM_PX, py(e.y) + SQM_PX)) magics.splice(i, 1);
+    }
     for (const l of labels) l();
+    // what the character says, above its name; the numbers are drawn on top of it
+    sayTick(says, now);
+    for (const b of says) sayBlock(b, px(b.x) + SQM_PX / 2, py(b.y) - 21);
 
     // projectiles: a short streak flying from the character to the creature
     for (let i = shots.length - 1; i >= 0; i--) {
@@ -376,6 +386,44 @@ export function createMapView(cat) {
     addFloat(floats, fl, at, now);
   }
 
+  // Lines of one block centred on cx, the last one with its bottom at `bottom`,
+  // kept inside the map like the client's (rect.bind).
+  const SAY_LINE = 14;
+  function sayBlock(b, cx, bottom) {
+    const top0 = Math.max(0, bottom - b.lines.length * SAY_LINE);
+    b.lines.forEach((l, i) => {
+      const w = font.measure(ctx, l.text);
+      const x = Math.min(Math.max(0, cx - w / 2), viewW - w);
+      font.draw(ctx, l.text, x, top0 + i * SAY_LINE, SAY_COLOR);
+    });
+  }
+
+  // One frame of a magic effect, bottom-right on (bx, by). false = it ended
+  // (or has no picture: nothing is drawn).
+  function magicEffect(e, t, bx, by) {
+    const r = resolve(cat, e.key);
+    if (r.status !== 'ok') return false;
+    const s = r.sprite, frames = s.frames ?? 1;
+    const frame = effectFrame(t, frames);
+    if (frame === null) return false;
+    const img = image(r);
+    if (!img) return t < frames * EFFECT_FRAME_MS;
+    const k = SQM_PX / (r.tile ?? 16);
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, frame * s.width, 0, s.width, s.height, bx - s.width * k, by - s.height * k, s.width * k, s.height * k);
+    ctx.restore();
+    return true;
+  }
+
+  function say(text, at, now) {
+    addSay(says, text, at, now);
+  }
+
+  function magic(effect, at, now) {
+    magics.push({ key: `effect.${effect}`, x: at.x, y: at.y, t0: now });
+  }
+
   // fl: lootFloat(effect); two corpses on one SQM at once join
   function loot(fl, at, now) {
     addLoot(loots, fl, at, now);
@@ -435,5 +483,5 @@ export function createMapView(cat) {
     return hit.at(-1) ?? null;
   }
 
-  return { canvas, draw, creatureAt, float, loot, flash, shot, block, resize, get view() { return { scale, viewW, viewH, cols: viewW / SQM_PX, rows: viewH / SQM_PX }; } };
+  return { canvas, draw, creatureAt, float, loot, say, magic, flash, shot, block, resize, get view() { return { scale, viewW, viewH, cols: viewW / SQM_PX, rows: viewH / SQM_PX }; } };
 }

@@ -4076,6 +4076,24 @@
     "rulesSource": null
    },
    "note": "Arte provisória. Canary item 6365 (cadeia 6363 > 6364 > 6365 > 6366)."
+  },
+  "effect.magic_blue": {
+   "kind": "effect",
+   "name": "Magic Blue",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "magic_blue"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Tibia CONST_ME_MAGIC_BLUE (efeito 13 do cliente): poção bebida e magias de cura."
   }
  }
 }
