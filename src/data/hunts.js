@@ -18,7 +18,8 @@ export const HUNTS = [
   { id: 'rotworms', name: 'Rotworms', minLevel: 15, tier: 1, maxPerRoom: 4, monsters: [{ id: 'rotworm', weight: 65 }, { id: 'carrion_worm', weight: 35 }] },
   { id: 'cyclops', name: 'Cyclops', minLevel: 30, tier: 2, monsters: [{ id: 'cyclops', weight: 60 }, { id: 'cyclops_drone', weight: 40 }] },
   { id: 'dragons', name: 'Dragons', minLevel: 60, tier: 3, monsters: [{ id: 'dragon_hatchling', weight: 40 }, { id: 'dragon', weight: 45 }, { id: 'dragon_lord', weight: 15 }] },
-  { id: 'spiders', name: 'Spiders', minLevel: 90, tier: 4, monsters: [{ id: 'poison_spider', weight: 50 }, { id: 'giant_spider', weight: 50 }] },
+  // shown as "Giant Spiders" (user, 2026-12-10); the id stays 'spiders' so saves keep working
+  { id: 'spiders', name: 'Giant Spiders', minLevel: 90, tier: 4, monsters: [{ id: 'poison_spider', weight: 50 }, { id: 'giant_spider', weight: 50 }] },
   { id: 'demons', name: 'Demons', minLevel: 130, tier: 5, monsters: [{ id: 'fire_imp', weight: 60 }, { id: 'demon', weight: 40 }] },
 ];
 
