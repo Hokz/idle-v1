@@ -96,8 +96,9 @@ export function monsterMeleeMax(skill, attack) {
 
 // [min, max] of a creature's melee: explicit min/max, else skill and attack.
 export function monsterMeleeRange(m) {
-  if (m.meleeSkill && m.meleeAttack) return [0, monsterMeleeMax(m.meleeSkill, m.meleeAttack)];
-  return [m.minHit ?? 0, m.maxHit ?? 0];
+  const k = m.dmgFactor ?? 1; // balance factor (M16)
+  if (m.meleeSkill && m.meleeAttack) return [0, Math.round(monsterMeleeMax(m.meleeSkill, m.meleeAttack) * k)];
+  return [Math.round((m.minHit ?? 0) * k), Math.round((m.maxHit ?? 0) * k)];
 }
 
 // --- Defense (M14.2) ----------------------------------------------------------
@@ -163,8 +164,8 @@ export function creatureDefense(m, c, elite = 1, fiendishStacks = 15) {
   const stacks = c?.fiendish ? fiendishStacks : c?.stacks ?? 0;
   const k = 1 + B_.FORGE_STACK_DEFENSE * stacks;
   return {
-    defense: (m.defense ?? 0) * k, // the mini boss factor is for HP, damage and armor (user's rule)
-    armor: (m.armor ?? 0) * k * elite,
+    defense: (m.defense ?? 0) * k * (m.defFactor ?? 1), // the mini boss factor is for HP, damage and armor (user's rule)
+    armor: (m.armor ?? 0) * k * elite * (m.defFactor ?? 1), // defFactor: balance (M16)
     mitigation: Math.min(B_.MONSTER_MITIGATION_CAP, (m.mitigation ?? 0) * k * B_.MONSTER_MITIGATION_MULTIPLIER),
     elements: m.elements ?? {},
   };

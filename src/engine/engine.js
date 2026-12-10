@@ -396,11 +396,11 @@ function populate(s) {
   if (!hunt) return;
   const spots = [];
   for (let x = roomStart(r.n) + B.ROOM_SAFE_SQM; x < doorX(r.n); x++) for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) spots.push([x, y]);
-  const total = B.roomCreatures(r.n);
+  const total = B.roomCreatures(r.n, hunt);
   for (let i = 0; i < total && spots.length; i++) {
     const [x, y] = spots.splice(Math.floor(nextFloat(s) * spots.length), 1)[0];
     const m = MONSTERS[pickWeighted(s, hunt.monsters).id];
-    const hp = Math.round(m.hp * B.roomHp(r.n));
+    const hp = Math.round(m.hp * (m.hpFactor ?? 1) * B.roomHp(r.n));
     s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: r.n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: true });
   }
   r.spawned = s.creatures.length;
@@ -627,7 +627,7 @@ function spawnCreature(s, m, { chase = false, lvl = 1 } = {}) {
     for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) rows.push(y);
     if (!rows.length) continue;
     const y = rows[Math.floor(nextFloat(s) * rows.length)];
-    const hp = Math.round(m.hp * B.roomHp(lvl));
+    const hp = Math.round(m.hp * (m.hpFactor ?? 1) * B.roomHp(lvl));
     s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl, x, y, move: null, facing: 'west', wanderMs: 0, chase });
     log(s, m.boss ? 'boss' : 'info', m.boss ? `O chefe ${m.name} apareceu!` : `${m.name} aparece.`);
     return true;
@@ -1072,7 +1072,7 @@ function roomKill(s, m) {
   }
   if (r.cleared) return;
   r.killed++;
-  if (r.killed < B.roomCreatures(r.n)) return;
+  if (r.killed < B.roomCreatures(r.n, huntById(s.huntId))) return;
   r.cleared = true;
   if (r.n < ROOMS) {
     log(s, 'info', `Sala ${r.n} limpa! A porta se abre.`);
@@ -1213,7 +1213,7 @@ export function view(state) {
       fighting: state.monster?.id === boss.id || (state.creatures ?? []).some((c) => c.id === boss.id),
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
-    room: state.huntId && state.room ? { n: state.room.n, of: ROOMS, killed: state.room.killed, total: B.roomCreatures(state.room.n), cleared: state.room.cleared, boss: state.room.boss } : null,
+    room: state.huntId && state.room ? { n: state.room.n, of: ROOMS, killed: state.room.killed, total: B.roomCreatures(state.room.n, huntById(state.huntId)), cleared: state.room.cleared, boss: state.room.boss } : null,
     banner: state.banner && state.timeMs - state.banner.t < B.BANNER_MS ? state.banner.text : null,
     map: mapView(state),
     status: statusText(state),

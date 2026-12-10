@@ -64,8 +64,8 @@ test('potions heal their share of the max, respect the cooldown and the level', 
 test('in combat the best allowed potion is drunk below the HP setting', () => {
   let s = rich(char('knight', 15));
   s = buy(buy(s, 'health_potion', 5), 'strong_health_potion', 5);
-  s = setSetting(setSetting(s, 'potionHp', 0.95), 'refill', 0);
-  s = step(selectHunt(s, 'rotworms'), 30000);
+  s = setSetting(setSetting(s, 'potionHp', 0.999), 'refill', 0); // creature damage is low after the M16 balance
+  s = step(selectHunt(s, 'cyclops', { ignoreLevel: true }), 60000); // rotworms barely scratch a level 15 knight after the M16 balance
   assert.ok(countOf(s, 'health_potion') < 5, 'used health potions');
   assert.equal(countOf(s, 'strong_health_potion'), 5, 'strong needs level 50');
   assert.ok(s.session.potions > 0);

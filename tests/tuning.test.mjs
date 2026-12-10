@@ -24,7 +24,7 @@ test('a change is live in the data and in the engine, and goes back to the defau
   applyTuning({ salas: { ROOM_CREATURES_BASE: 5 }, combate: { XP_RATE: 2 } });
   assert.equal(B.XP_RATE, 2);
   assert.equal(B.roomCreatures(1), 7);
-  const s = selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 1, level: 60 }), 'rats', { ignoreLevel: true });
+  const s = selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 1, level: 60 }), 'cyclops', { ignoreLevel: true });
   assert.equal(s.creatures.length, 7);
   applyTuning({});
   assert.equal(B.XP_RATE, 1);

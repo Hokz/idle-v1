@@ -14,7 +14,9 @@ function boss(id, name, huntId, extra = {}) {
   const h = HUNTS.find((x) => x.id === huntId);
   const tier = HUNTS.indexOf(h);
   const tot = h.monsters.reduce((a, m) => a + m.weight, 0);
-  const avg = (k) => h.monsters.reduce((a, m) => a + MONSTERS[m.id][k] * m.weight, 0) / tot;
+  // the creatures' balance factors (M16) count: hp x hpFactor, maxHit x dmgFactor, armor/defense x defFactor
+  const FACTOR = { hp: 'hpFactor', maxHit: 'dmgFactor', armor: 'defFactor', defense: 'defFactor' };
+  const avg = (k) => h.monsters.reduce((a, m) => a + MONSTERS[m.id][k] * (MONSTERS[m.id][FACTOR[k]] ?? 1) * m.weight, 0) / tot;
   return {
     id, name, assetKey: `boss.${id}`, boss: true, hunt: huntId,
     hp: Math.round(avg('hp') * F.hp), maxHit: Math.round(avg('maxHit') * F.maxHit),
