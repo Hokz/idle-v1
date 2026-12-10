@@ -4,14 +4,14 @@
 //   { format: 'idle-v1.save', version: STATE_VERSION, savedAt: <ms since epoch>, state: <engine state> }
 import { STATE_VERSION } from '../engine/engine.js';
 import { newSpellState } from '../engine/spells.js';
-import { STARTER_WEAPON } from '../data/weapons.js';
+import { STARTER_WEAPON, WEAPONS } from '../data/weapons.js';
 import { emptyEquipment, emptyEquipmentTier, emptyEquipmentUid, newItemUid } from '../engine/items.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
 import { newLobby } from '../engine/lobby.js';
 import { newBestiary } from '../engine/hunting.js';
 import { newWorld } from '../engine/world.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, AMMO_STACK } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
 import { newHotbar, refreshDefault } from '../engine/hotbar.js';
 import { renamedItem } from '../data/item-renames.js';
@@ -260,6 +260,33 @@ const MIGRATIONS = {
     if (typeof s.gold === 'number') s.gold = Math.floor(s.gold);
     for (const k of ['xp', 'rawXp', 'gold', 'spent', 'damageTaken']) if (typeof s.session?.[k] === 'number') s.session[k] = Math.floor(s.session[k]);
     s.regenAcc = { hp: 0, mana: 0 };
+  },
+  // integer numbers -> Q1: arrows and bolts are items kept in a quiver (the 'ammo' slot).
+  // Ammunition in the bag (looted bolts) moves into the quiver. A character
+  // wearing a bow or crossbow had endless ammunition: it gets a plain quiver
+  // full of it (600) and that ammunition on the refill list, so it keeps shooting.
+  31: (s) => {
+    s.quiver ??= [];
+    s.equipment.ammo ??= null;
+    if (s.equipmentTier) s.equipmentTier.ammo ??= 0;
+    if (s.equipmentUid) s.equipmentUid.ammo ??= null;
+    for (const e of [...(s.inventory ?? [])]) {
+      if (ITEMS[e.id]?.kind !== 'ammo') continue;
+      s.inventory.splice(s.inventory.indexOf(e), 1);
+      const q = s.quiver.find((x) => x.id === e.id);
+      if (q) q.count += e.count; else s.quiver.push({ id: e.id, count: e.count });
+    }
+    const ammo = WEAPONS[s.equipment.weapon]?.ammo;
+    if (!ammo) return;
+    if (!s.equipment.ammo) {
+      s.equipment.ammo = 'quiver';
+      if (s.equipmentUid) s.equipmentUid.ammo = newItemUid(s);
+    }
+    const full = ITEMS[s.equipment.ammo].quiverSlots * AMMO_STACK;
+    const q = s.quiver.find((x) => x.id === ammo);
+    if (q) q.count = Math.max(q.count, full); else s.quiver.push({ id: ammo, count: full });
+    const list = (s.settings.refillList ??= []);
+    if (!list.some((x) => x.id === ammo)) list.push({ id: ammo, qty: full });
   },
 };
 

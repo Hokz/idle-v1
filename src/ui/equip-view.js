@@ -8,7 +8,6 @@
 //          details(id, buttons, opts) -> node: the item box of the screen (with the 'Tirar' button) }
 import { el } from './dom.js';
 import { ITEMS, SLOT_NAMES } from '../data/items.js';
-import { AMMO, AMMO_ASSETS, weaponOf } from '../data/weapons.js';
 import { containerCell } from './container-view.js';
 import { silhouetteUrl } from './slot-silhouettes.js';
 
@@ -19,16 +18,11 @@ export const EQUIP_GRID = [
   ['ring', 'legs', 'ammo'],
   ['soul', 'boots', 'cap'],
 ];
-const EXTRA_NAMES = { backpack: 'Mochila', ammo: 'Munição' };
+
 const SOON = 'Em breve';
 
-// The ammunition the distance weapon worn gives (the game has no ammo slot): its key, or null.
-export function ammoOf(state) {
-  const id = state.equipment.weapon;
-  if (!id) return null;
-  const w = weaponOf(id);
-  return w?.type === 'distance' && w.ammo && AMMO[w.ammo] ? w.ammo : null;
-}
+// What the quiver worn holds (Q1): its ammunition with the count, for the cell's badge.
+export const quiverText = (state) => (state.quiver ?? []).map((e) => `${e.count} ${ITEMS[e.id].name}`).join(', ');
 
 function emptyCell(slot, title) {
   const cell = el('div', { class: 'cslot eslot empty', title, 'data-slot': slot });
@@ -46,17 +40,12 @@ function slotNode(slot, { state, sprite, selected, onSlot, onBackpack }) {
     b.append(el('img', { class: 'silhouette lit', src: silhouetteUrl('backpack'), alt: '', width: 32, height: 32, draggable: 'false' }));
     return b;
   }
-  if (slot === 'ammo') {
-    const a = ammoOf(state);
-    if (!a) return emptyCell('ammo', EXTRA_NAMES.ammo);
-    const cell = el('div', { class: 'cslot eslot ammo', title: `Munição fornecida pela arma (${AMMO[a].name})`, 'data-slot': slot });
-    cell.append(Object.assign(sprite(AMMO_ASSETS[a], 2), { className: 'sprite item' }));
-    return cell;
-  }
   const id = state.equipment[slot];
   if (!id) return emptyCell(slot, SLOT_NAMES[slot]);
   const tier = state.equipmentTier?.[slot] ?? 0;
-  const c = containerCell({ id, count: 1, tier }, { sprite, selected: selected === slot, onclick: () => onSlot(slot), title: `${SLOT_NAMES[slot]}: ${ITEMS[id].name}${tier ? ` (tier ${tier})` : ''}` });
+  // the quiver shows how much ammunition it holds (Q1)
+  const ammo = slot === 'ammo' ? (state.quiver ?? []).reduce((a, e) => a + e.count, 0) : 1;
+  const c = containerCell({ id, count: ammo, tier }, { sprite, selected: selected === slot, onclick: () => onSlot(slot), title: `${SLOT_NAMES[slot]}: ${ITEMS[id].name}${tier ? ` (tier ${tier})` : ''}${slot === 'ammo' ? ` · ${quiverText(state) || 'vazio'} (cabe ${ITEMS[id].quiverSlots * 100})` : ''}` });
   c.className += ' eslot';
   c.setAttribute('data-slot', slot);
   return c;

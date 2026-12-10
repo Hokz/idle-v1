@@ -1128,7 +1128,9 @@ function statText(it) {
   const f = FOODS[it.id];
   if (f) return `comida · +${f.hp} vida, +${f.mana} mana a cada 2 s por ${mmss(f.durationMs)}`;
   if (it.kind === 'potion') return `poção · ${it.restores === 'hp' ? 'vida' : 'mana'} +${it.min}-${it.max}${it.level ? ` · level ${it.level}` : ''}`;
+  if (it.kind === 'ammo') return `munição de ${it.ammoType === 'arrow' ? 'bow' : 'crossbow'} · vai para o quiver`; // Q1
   return [
+    it.quiverSlots ? `quiver · guarda ${it.quiverSlots * 100}` : null, // Q1
     weaponText(it),
     it.armor ? `armadura ${it.armor}` : null,
     it.defense ? `defesa ${it.defense}` : null,

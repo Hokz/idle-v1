@@ -14,17 +14,17 @@ const char = (vocation = 'knight', level = 8) => {
   return s;
 };
 const dl = (f) => ({ dust: f.dust, dustLimit: f.dustLimit });
-const EQUIPMENT = Object.values(ITEMS).filter((i) => i.kind === 'equipment');
+const EQUIPMENT = Object.values(ITEMS).filter((i) => i.kind === 'equipment' && i.slot !== 'ammo'); // quivers are not forged (Q1)
 
 test('every equipment has a class 1-4 and the class maximum tier from the table', () => {
-  assert.equal(EQUIPMENT.length, 116); // 60 of the game + 56 real items that only the creatures' loot brings (M22.4)
+  assert.equal(EQUIPMENT.length, 117); // 61 of the game (Q1: dwarven shield) + 56 real items that only the creatures' loot brings (M22.4)
   for (const it of EQUIPMENT) {
     assert.ok([1, 2, 3, 4].includes(it.forgeClass), it.id);
     assert.equal(maxTier(it.id), F.MAX_TIER[it.forgeClass], it.id);
   }
   assert.deepEqual(F.MAX_TIER, { 1: 1, 2: 2, 3: 3, 4: 10 });
   const byClass = EQUIPMENT.reduce((a, i) => ({ ...a, [i.forgeClass]: (a[i.forgeClass] ?? 0) + 1 }), {});
-  assert.deepEqual(byClass, { 1: 47, 2: 11, 3: 24, 4: 34 });
+  assert.deepEqual(byClass, { 1: 48, 2: 11, 3: 24, 4: 34 });
   assert.equal(ITEMS.sword.forgeClass, 1);
   assert.equal(ITEMS.longsword.forgeClass, 2);
   assert.equal(ITEMS.morning_star.forgeClass, 3);

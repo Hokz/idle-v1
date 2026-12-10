@@ -42,7 +42,7 @@ import * as Corpses from '../data/corpses.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 31;
+export const STATE_VERSION = 32;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -97,6 +97,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     monster: null,
     gold: 0,
     inventory: [], // [{ id, count }], equipment also { tier } (M10)
+    quiver: [], // [{ id, count }]: arrows and bolts, in the quiver worn (Q1)
     equipment: { ...Items.emptyEquipment(), ...W.STARTER_ARMOR, ...W.STARTER_KIT[vocation] }, // Dawnport kit + leather set (M16)
     equipmentTier: Items.emptyEquipmentTier(), // tier of what is worn, per slot (M10)
     equipmentUid: Items.emptyEquipmentUid(), // id of each item worn (M20.2)
@@ -234,13 +235,14 @@ export function buy(state, itemId, count = 1) {
     log(s, 'info', `Gold insuficiente para ${n}x ${it.name}.`);
     return s;
   }
-  if (!Items.addItem(s, itemId, n)) {
-    log(s, 'info', 'Mochila cheia.');
+  const got = Items.addItem(s, itemId, n); // ammunition: only what the quiver takes (Q1)
+  if (!got) {
+    log(s, 'info', it.kind === 'ammo' ? (s.equipment.ammo ? 'Quiver cheio.' : 'Equipe um quiver para guardar munição.') : 'Mochila cheia.');
     return s;
   }
-  s.gold -= price * n;
-  if (it.kind !== 'potion') s.session.spent += price * n;
-  log(s, 'shop', `Você comprou ${n}x ${it.name} por ${price * n} gold.`);
+  s.gold -= price * got;
+  if (it.kind !== 'potion' && it.kind !== 'ammo') s.session.spent += price * got;
+  log(s, 'shop', `Você comprou ${got}x ${it.name} por ${price * got} gold.`);
   if (it.kind === 'equipment' && s.settings.autoEquip) autoEquip(s);
   return s;
 }
@@ -449,8 +451,9 @@ function refill(s) {
     if (ITEMS[id].kind === 'potion' && Items.potionProblem(s, id)) continue;
     const have = Items.countOf(s, id);
     if (have >= qty) continue;
-    const k = Math.min(qty - have, Math.floor(s.gold / price));
-    if (k < 1 || !Items.addItem(s, id, k)) continue;
+    const want = Math.min(qty - have, Math.floor(s.gold / price));
+    const k = want < 1 ? 0 : Items.addItem(s, id, want); // ammunition: what the quiver takes (Q1)
+    if (k < 1) continue;
     s.gold -= price * k;
     log(s, 'shop', `Reabastecido: ${k}x ${ITEMS[id].name} por ${price * k} gold.`);
   }
@@ -623,6 +626,7 @@ function tick(s) {
       fight(s, voc);
       break;
   }
+  if (s.ammoOut) ammoTrip(s);
 }
 
 // --- Map (grid of SQM)
@@ -1290,6 +1294,7 @@ function basicAttack(s, voc, f) {
   const m = creature(f.id);
   const { w, min, max, physicalShare } = basicAttackRange(s);
   s.playerAttackMs = B.ATTACK_INTERVAL_MS;
+  if (!useAmmo(s)) return false; // a bow with no arrows in the quiver does not shoot (Q1)
   s.session.attacks++;
   const ranged = w.type !== 'melee';
   // hit chance [WIKI] by distance and skill, + the bow's modifier; hit if
@@ -1338,6 +1343,35 @@ function basicAttack(s, voc, f) {
     : block === 'immune' ? `${m.name} não sofre dano desse elemento.` : `Seu ataque não causa dano em ${m.name}.`);
   if (w.type !== 'wand') train(s, voc, W.weaponSkill(w), dmg > 0 ? B.SKILL_TRIES_HIT : B.SKILL_TRIES_MISS); // the weapon's skill; fists train fist (M14.4); blocked = miss
   return f.hp <= 0;
+}
+
+// Bows and crossbows spend one of their ammunition per shot, hit or miss
+// [CANARY weapons.cpp onUsedWeapon, removeWeaponAmmunition = true]. With none
+// left the shot does not happen and the character goes to refill (tick).
+function useAmmo(s) {
+  const a = Items.ammoNeeded(s);
+  if (!a) return true;
+  if (!Items.canShoot(s)) {
+    s.ammoOut = true;
+    return false;
+  }
+  Items.removeItem(s, a, 1);
+  s.session.spent += shopPrice(a) ?? 0; // supplies of the Analyser, like potions
+  return true;
+}
+
+// Out of ammunition in a hunt (Q1): back to the lobby (sells, refills by the
+// list), and straight back to room 1 of the same hunt if the quiver got its
+// ammunition; otherwise it stays in the lobby. Offline does the same.
+function ammoTrip(s) {
+  s.ammoOut = false;
+  const huntId = s.huntId;
+  if (!huntId || s.phase === 'dead') return;
+  const name = ITEMS[Items.ammoNeeded(s)]?.name ?? 'munição';
+  log(s, 'info', `Acabou a munição (${name}) no quiver: voltando ao lobby para reabastecer.`);
+  goLobby(s);
+  if (Items.canShoot(s)) goHunt(s, huntId);
+  else log(s, 'info', `Sem ${name} no quiver: coloque ${name} na lista de reabastecimento (e tenha gold e um quiver) para voltar a caçar.`);
 }
 
 // Distance weapons and wands: with a creature in range the character stops and

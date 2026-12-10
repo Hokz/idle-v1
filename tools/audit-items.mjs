@@ -17,7 +17,13 @@ export const WIKI_FILE = join(root, 'docs/ref/tibiawiki_weapons_2026-12-09.json'
 export const CANARY_FILE = join(root, 'docs/ref/canary_items_equipment.json');
 
 // Differences accepted on purpose: `${id}.${field}` -> reason.
-export const ALLOWED = {};
+export const ALLOWED = {
+  // Q1: the game has no character without vocation, so the plain quiver is only for paladins
+  'quiver.vocações': 'o jogo não tem personagem sem vocação (Q1)',
+  // Q1: Canary items.xml absorbpercentfire / absorbpercentice = 2 (the wiki file has no protection field for quivers)
+  'candy_coated_quiver.proteção': 'Canary items.xml 45644 absorbpercentfire 2 (Q1)',
+  'naga_quiver.proteção': 'Canary items.xml 39160 absorbpercentice 2 (Q1)',
+};
 
 // Weapons follow the class rule of the game (user, 2026-12-09): knights melee,
 // paladins distance, sorcerers wands, druids rods. Their own vocation in Tibia

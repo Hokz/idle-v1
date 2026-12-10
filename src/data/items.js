@@ -19,8 +19,11 @@
 // value: gold price, kept for the M3 shop.
 //   forgeClass  forge classification 1-4 (M10), from the item level tier (forge.js)
 
-export const SLOTS = ['head', 'amulet', 'armor', 'weapon', 'shield', 'legs', 'boots', 'ring'];
-export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadura', weapon: 'Arma', shield: 'Escudo', legs: 'Calça', boots: 'Bota', ring: 'Anel' };
+// 'ammo' = the quiver (Q1): the cell of the equipment panel where the arrow was.
+// (In Tibia the quiver is worn in the shield hand or the extra slot [WIKI Ammunition];
+// bows are two-handed, so it never competes with a shield here.)
+export const SLOTS = ['head', 'amulet', 'armor', 'weapon', 'shield', 'legs', 'boots', 'ring', 'ammo'];
+export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadura', weapon: 'Arma', shield: 'Escudo', legs: 'Calça', boots: 'Bota', ring: 'Anel', ammo: 'Quiver' };
 
 const TIER_VALUE = [20, 80, 300, 1200, 4000, 12000];
 import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID, NAMES as FORGE_NAMES } from './forge.js';
@@ -72,6 +75,8 @@ const LIST = [
   gear('jungle_rod', 'Jungle Rod', 'weapon', 5, 35521, { skills: { magic: 1 }, protection: { earth: 3 } }, D, 'rod_thorn'),
   // --- shields and spellbooks: defense of the wiki (post 15.25)
   gear('wooden_shield', 'Wooden Shield', 'shield', 0, 3412, { defense: 19 }),
+  // the paladin's first shield (Q1) [CANARY send_first_items.lua]; defense [WIKI Dwarven Shield]
+  gear('dwarven_shield', 'Dwarven Shield', 'shield', 1, 3425, { defense: 34, noTier: true }, null, 'round_shield'),
   gear('spellbook_novice', 'Spellbook of the Novice', 'shield', 0, 21400, { defense: 13 }, MAGES, 'leaf_shield'),
   gear('studded_shield', 'Studded Shield', 'shield', 1, 3426, { defense: 20 }, null, 'round_shield'),
   gear('brass_shield', 'Brass Shield', 'shield', 2, 3411, { defense: 21 }),
@@ -140,17 +145,42 @@ const LIST = [
   // --- forge resources (M10): no bag slot, not sold
   { id: SLIVER_ID, name: FORGE_NAMES.sliver, assetKey: 'item.small_diamond', kind: 'forge', value: 0, free: true },
   { id: CORE_ID, name: FORGE_NAMES.core, assetKey: 'item.small_ruby', kind: 'forge', value: 0, free: true },
+  // --- quivers (Q1): worn in the 'ammo' slot, hold the arrows and bolts.
+  // quiverSlots = containersize [CANARY items.xml]; each slot holds a stack of
+  // AMMO_STACK, so the plain quiver holds 600. Level and vocation [CANARY items.xml],
+  // protections [CANARY items.xml absorbpercent*]. Perfect Shot is not modelled.
+  // Not forgeable (forgeClass null). Only the plain quiver is sold [CANARY shops.lua];
+  // the bigger ones have no source in the game yet.
+  ...[
+    ['quiver', 'Quiver', 35562, 6, 0, {}],
+    ['jungle_quiver', 'Jungle Quiver', 35524, 8, 150, {}],
+    ['candy_coated_quiver', 'Candy-Coated Quiver', 45644, 8, 200, { protection: { fire: 2 } }],
+    ['naga_quiver', 'Naga Quiver', 39160, 8, 250, { protection: { ice: 2 } }],
+    ['eldritch_quiver', 'Eldritch Quiver', 36666, 8, 250, {}],
+    ['alicorn_quiver', 'Alicorn Quiver', 39150, 12, 400, { skills: { magic: 1 } }],
+  ].map(([id, name, tibiaId, quiverSlots, level, stats]) => ({ ...gear(id, name, 'ammo', 0, tibiaId, { ...stats, level, quiverSlots, noTier: true }, P, 'arrow'), forgeClass: null })),
+];
+
+// Ammunition (Q1): lives in the quiver (s.quiver), never in the bag. ammoType =
+// what weapon fires it [CANARY items.xml ammotype]; attack in weapons.js AMMO.
+// Listed after the loot so the looted Bolt is this item too.
+export const AMMO_STACK = 100; // one container slot holds 100 [WIKI Ammunition: stack]
+const AMMO_ITEMS = [
+  { id: 'arrow', name: 'Arrow', assetKey: 'item.arrow', kind: 'ammo', ammoType: 'arrow', tibiaId: 3447, value: 0, vocations: P },
+  { id: 'bolt', name: 'Bolt', assetKey: 'item.bolt', kind: 'ammo', ammoType: 'bolt', tibiaId: 3446, value: 0, vocations: P },
 ];
 
 // Items the real loot of the creatures brings (M22.4), made by tools/build-creatures.mjs
 // from the TibiaWiki (equipment with the same rules as above; prices: docs/ref/precos_loot.json).
-for (const it of LOOT_ITEMS) LIST.push({ ...it, generated: true, ...(it.kind === 'equipment' ? { forgeClass: CLASS_BY_ITEM_TIER[it.tier] } : {}), ...(FOODS[it.id] ? { kind: 'food' } : {}) });
+for (const it of LOOT_ITEMS) if (!AMMO_ITEMS.some((a) => a.id === it.id)) LIST.push({ ...it, generated: true, ...(it.kind === 'equipment' ? { forgeClass: CLASS_BY_ITEM_TIER[it.tier] } : {}), ...(FOODS[it.id] ? { kind: 'food' } : {}) });
+
+LIST.push(...AMMO_ITEMS);
 
 export const ITEMS = Object.fromEntries(LIST.map((i) => [i.id, i]));
 
 // Equipment that a hunt of this tier drops (used by monsters.js).
-// Only the items listed above (not the loot-only ones), so the shop and the
-// bosses keep their lists (M22.4).
+// Only the items listed above (not the loot-only ones, nor the quivers and the
+// paladin's first shield, Q1), so the shop and the bosses keep their lists (M22.4).
 export function tierGear(tier) {
-  return LIST.filter((i) => i.kind === 'equipment' && i.tier === tier && !i.generated).map((i) => i.id);
+  return LIST.filter((i) => i.kind === 'equipment' && i.tier === tier && !i.generated && !i.noTier).map((i) => i.id);
 }

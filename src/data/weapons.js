@@ -27,7 +27,8 @@ import * as B from './balance.js';
 
 export const WEAPON_SOURCE = 'Canary (Hokz/canary f6b81a8): weapons.cpp, items.xml';
 
-// Ammunition the game gives bows and crossbows (the game has no ammo slot).
+// Attack of each ammunition (Q1: the arrows and bolts are items carried in the
+// quiver, src/data/items.js; a bow without its ammunition there does not shoot).
 // sprite of each ammunition, shown (faded) in the equipment panel (M21.4)
 export const AMMO_ASSETS = { arrow: 'item.arrow', bolt: 'item.bolt' };
 export const AMMO = {
@@ -78,12 +79,13 @@ export const WEAPONS = {
 export const STARTER_WEAPON = { knight: 'short_sword', paladin: 'spear', sorcerer: 'wand_vortex', druid: 'snakebite_rod' };
 
 // What a new character (level 1) wears (M16), from Dawnport [CANARY
-// dawnport_vocation_trial.lua]: the trial weapon and off-hand of the vocation,
+// dawnport_vocation_trial.lua]: the trial weapon and off-hand of the vocation
+// (the paladin: spear and dwarven shield, user 2026-12-10 [CANARY send_first_items.lua]),
 // plus a leather set (the global gives leather helmet, coat, leather legs and
 // leather boots; the user asked for a leather set, so leather armor instead of coat).
 export const STARTER_KIT = {
   knight: { weapon: 'dagger', shield: 'wooden_shield' },
-  paladin: { weapon: 'bow' },
+  paladin: { weapon: 'spear', shield: 'dwarven_shield' },
   sorcerer: { weapon: 'scorcher', shield: 'spellbook_novice' },
   druid: { weapon: 'chiller', shield: 'spellbook_novice' },
 };
