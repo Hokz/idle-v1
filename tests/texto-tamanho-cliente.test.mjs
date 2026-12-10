@@ -13,6 +13,7 @@ function fakeCanvas() {
       : k === 'setTransform' ? (...a) => { tf = a; }
       : k === 'save' ? () => stack.push(tf) : k === 'restore' ? () => { tf = stack.pop() ?? tf; }
       : k === 'fillRect' ? (...a) => rects.push({ a, scale: tf[0], fill: o.fillStyle })
+      : k === 'fillText' ? (t, x, y) => rects.push({ text: String(t), x, y, scale: tf[0] })
       : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {},
     set: (o, k, v) => { o[k] = v; return true; },
   });
@@ -39,4 +40,30 @@ test('desktop zoom: the map grows, names and health bars keep the size of the cl
   const phone = createMapView(cat);
   phone.resize(2);
   assert.equal(bar(phone).scale, 2, 'the phone canvas is scaled by the page: text keeps growing with it');
+});
+
+test('desktop zoom: the spell words stay over the character (not pushed to the left edge)', async () => {
+  const { ctx, rects } = fakeCanvas();
+  globalThis.document = { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx }) };
+  const { createMapView } = await import('../src/ui/map-view.js');
+  const cat = await loadCatalog();
+  const view = createMapView(cat);
+  view.resize(4, { devW: 1920, devH: 1080 }); // big zoom: 480 logical px wide, 1920 text px
+  const m = { player: { x: 7, y: 5, sqm: { x: 7, y: 5 }, facing: 'east', moving: false }, creatures: [], openThrough: 0 };
+  view.say('exura', m.player.sqm, 0);
+  rects.length = 0;
+  view.draw(m, { name: 'T', hpFrac: 1, assetKey: 'outfit.knight' }, 0, 10);
+  const say = rects.find((r) => r.text === 'exura');
+  assert.ok(say, 'drawn');
+  assert.ok(Math.abs(say.x + 15 - 960) < 40, `centred on the character (x=${say.x})`);
+});
+
+test('lobby: ground with the hunt terrains and borders; names in screen px', async () => {
+  const { lobbyGround, lobbyTerrainAt } = await import('../src/ui/lobby-view.js');
+  const { LOBBY_MAP } = await import('../src/data/lobby.js');
+  const sand = LOBBY_MAP.placements.find((p) => p.layer === 'ground' && p.variant === 'sand');
+  assert.equal(lobbyTerrainAt(sand.x, sand.y), 'dirt');
+  assert.match(lobbyGround(sand.x, sand.y)[0], /^tile\.dirt_[1-4]$/);
+  assert.ok(lobbyGround(sand.x, sand.y).some((k) => k.startsWith('tile.grass_border_')), 'grass lays its border on the road');
+  assert.equal(lobbyTerrainAt(-5, -5), 'grass');
 });

@@ -1725,6 +1725,7 @@ export function view(state) {
   const boss = state.huntId ? bossOfHunt(state.huntId) : null;
   return {
     vocation: voc,
+    light: lightView(),
     maxHp: Items.maxHpOf(state),
     maxMana: Items.maxManaOf(state),
     combat: combatStats(state),
@@ -1820,6 +1821,9 @@ function statusText(state) {
 
 // Where everything is on the map, in SQM, with steps in progress interpolated
 // (the leftover accMs too) so the screen moves smoothly at any frame rate.
+// E3: how the map is lit (Ajustes > Luz), for the hunt and the lobby; only the screen uses it
+const lightView = () => ({ on: B.LIGHT_ON, ambient: B.AMBIENT_LIGHT, color: B.AMBIENT_LIGHT_COLOR, scale: B.LIGHT_SCALE, player: B.PLAYER_LIGHT });
+
 export function mapView(state) {
   const t = state.accMs ?? 0;
   const at = (x, y, mv) => {
@@ -1840,8 +1844,7 @@ export function mapView(state) {
   const corpses = (state.corpses ?? []).map((c) => ({ x: c.x, y: c.y, assetKey: Corpses.corpseKey(c.id, Corpses.corpseStage(state.timeMs - c.t)) }));
   return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, corpses, walking: state.phase === 'walking',
     openThrough: state.room ? openThrough(state.room) : 0,
-    // E3: how the map is lit (Ajustes > Luz); only the screen uses it
-    light: { on: B.LIGHT_ON, ambient: B.AMBIENT_LIGHT, color: B.AMBIENT_LIGHT_COLOR, scale: B.LIGHT_SCALE, player: B.PLAYER_LIGHT } };
+    light: lightView() };
 }
 
 function pick(o, keys) {

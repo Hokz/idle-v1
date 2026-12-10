@@ -604,7 +604,7 @@ function drawLobby(vw) {
   const now = performance.now();
   if (key !== ui.lobbyAnim.key) ui.lobbyAnim = { key, t0: now, ms: l.move?.ms ?? 0 };
   const left = ui.lobbyAnim.ms - (now - ui.lobbyAnim.t0) * (snap.speed ?? 1);
-  ui.lobbyView.draw(l, { name: state.player.name, assetKey: vw.vocation.assetKey }, vw.hunts, left, Math.floor(now / 160));
+  ui.lobbyView.draw(l, { name: state.player.name, assetKey: vw.vocation.assetKey }, vw.hunts, left, Math.floor(now / 160), vw.light);
   drawBoostedCard(vw.boosted);
   if (l.used && l.used.n !== ui.lobbyUsed) {
     ui.lobbyUsed = l.used.n;
