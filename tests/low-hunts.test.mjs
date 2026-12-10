@@ -25,6 +25,7 @@ test('the 8 low level hunts sit between Rats and Rotworms, 4 creatures per room,
     assert.equal(h.tier, 0);
   }
   assert.equal(HUNTS.find((h) => h.id === 'spiders').minLevel, 90, 'the high Spiders hunt stays');
+  assert.equal(HUNTS.find((h) => h.id === 'spiders').name, 'Giant Spiders');
 });
 
 test('creatures keep the Tibia global values (Canary) and have a sprite', () => {
