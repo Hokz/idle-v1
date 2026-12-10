@@ -15,20 +15,21 @@ export const MAX_HEIGHT = 2000;
 export const SCENES = ['lobby', 'hunt'];
 export const SCENE_NAMES = { lobby: 'Lobby', hunt: 'Hunt' };
 
-// Every window of the game. `fit`: takes the height of its content.
+// Every window of the game. `fit`: takes the height of its content. `icon`:
+// 16x16 assetKey in the title (containers, M21.3).
 // `needs`: capability to see it (src/data/capabilities.js); without it the
 // window and its menu entry do not appear. `scenes`: where it can be open.
 export const WINDOWS = {
   character: { name: 'Personagem', fit: true },
   skills: { name: 'Skills' },
   equip: { name: 'Equipamento' },
-  bag: { name: 'Mochila' },
-  shop: { name: 'Loja', scenes: ['lobby'] }, // not during a hunt (M20.4)
+  bag: { name: 'Mochila', icon: 'ui.icon_bag' },
+  shop: { name: 'Loja', icon: 'ui.icon_shop', scenes: ['lobby'] }, // not during a hunt (M20.4)
   forge: { name: 'Forja', scenes: ['lobby'] }, // not during a hunt (M20.4)
   spells: { name: 'Magias', scenes: ['lobby'] }, // not during a hunt (M20.4)
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu
   hunts: { name: 'Hunts' },
-  loot: { name: 'Loot da sessão', scenes: ['hunt'] },
+  loot: { name: 'Loot da sessão', icon: 'ui.icon_bag', scenes: ['hunt'] },
   analyser: { name: 'Hunt Analyser', fit: true, scenes: ['hunt'] },
   battle: { name: 'Battle List', scenes: ['hunt'] },
   log: { name: 'Log', phone: true }, // desktop: the console under the scene (M20.4)
