@@ -18,6 +18,7 @@ import { ZOOM_MODES, LANGUAGES } from '../data/prefs.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView, MINIBOSS_COLOR } from './map-view.js';
+import { TARGET_ORDERS, DEFAULT_TARGETING } from '../data/targeting.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
 import { createLobbyView } from './lobby-view.js';
@@ -186,6 +187,7 @@ function showGame() {
   ui.hotbarKey = '';
   // the map shows only during a hunt; the lobby is its own scene (M19, M20.5)
   ui.world = el('div', { class: 'world' }, ui.map.canvas);
+  ui.map.canvas.addEventListener('click', (e) => { const c = ui.map.creatureAt(e.clientX, e.clientY); if (c && state?.huntId) act('attackCreature', { uid: c.uid }); });
   ui.lobbyView = createLobbyView(cat);
   ui.lobbyView.canvas.addEventListener('click', (e) => lobbyClick(e.clientX, e.clientY));
   ui.boostedCard = el('div', { class: 'boosted-card hidden', name: 'boosted-card' }); // C3: Criatura do dia
@@ -770,7 +772,7 @@ function drawOne(force, vw) {
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}|${JSON.stringify(state.prefs)}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}|${vw.lowLevelBonus}`;
   else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot, state.session.ignored, state.settings.lootBlacklist, ui.sel])}`;
-  else if (tab === 'battle') key = `b${JSON.stringify(vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking]))}`;
+  else if (tab === 'battle') key = `b${JSON.stringify([vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking, c.locked]), state.settings.targeting])}`;
   else if (tab === 'spells') key = `m${JSON.stringify([snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]), state.hotbar?.slots, ui.wins.spells?.root.className])}`;
   else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
@@ -1675,13 +1677,28 @@ function drawLoot(vw) {
     list.length ? null : el('p', { class: 'note' }, 'Nada saqueado nesta sessão ainda.'));
 }
 
+// Target priority (saved) on top; a click on a creature attacks it, a second
+// click goes back to the priority.
 function drawBattle(vw) {
   const list = vw.map.creatures;
-  show(list.length ? el('ul', { class: 'battle' }, list.map((c) => el('li', { class: `${c.fighting ? 'target' : ''}${c.attacking ? ' attacking' : ''}` },
+  const t = { ...DEFAULT_TARGETING, ...state.settings.targeting };
+  // the head is built once and kept: redrawn on every hit, an open list would close
+  if (!ui.battleHead) {
+    ui.battleOrder = el('select', { name: 'target-order', title: 'Qual criatura atacar primeiro', onchange: (e) => act('setTargeting', { order: e.target.value }) },
+      Object.entries(TARGET_ORDERS).map(([k, name]) => el('option', { value: k }, name)));
+    ui.battleSpecial = el('input', { type: 'checkbox', name: 'target-special', onchange: (e) => act('setTargeting', { special: e.target.checked }) });
+    ui.battleHead = el('div', { class: 'battle-prio' }, ui.battleOrder,
+      el('label', { title: 'Mini boss e boss, depois fiendish, depois influenciadas (mais stacks primeiro)' }, ui.battleSpecial, ' Especiais primeiro'));
+  }
+  ui.battleOrder.value = t.order;
+  ui.battleSpecial.checked = t.special;
+  const body = list.length ? el('ul', { class: 'battle' }, list.map((c) => el('li', { class: `${c.fighting ? 'target' : ''}${c.attacking ? ' attacking' : ''}${c.locked ? ' locked' : ''}`, title: c.locked ? 'Clique para voltar à prioridade' : 'Clique para atacar', onclick: () => act('attackCreature', { uid: c.locked ? null : c.uid }) },
     spriteCanvas(c.assetKey, 1),
-    el('div', {}, el('span', c.elite ? { style: `color:${MINIBOSS_COLOR}` } : {}, c.name, c.fiendish ? ' (fiendish)' : ''), // mini boss: name only, in pink (M22.5)
+    el('div', {}, el('span', c.elite ? { style: `color:${MINIBOSS_COLOR}` } : {}, c.name, c.fiendish ? ' (fiendish)' : c.stacks ? ` (influenciada ${c.stacks})` : ''), // mini boss: name only, in pink (M22.5)
       el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(c.hp / c.maxHp)}` }))))))
-    : el('p', { class: 'note' }, 'Nenhuma criatura à vista.'));
+    : el('p', { class: 'note' }, 'Nenhuma criatura à vista.');
+  if (ui.tabBody.firstChild === ui.battleHead && ui.tabBody.children.length === 2) ui.tabBody.lastChild.replaceWith(body);
+  else show(ui.battleHead, body);
 }
 
 // ---------------------------------------------------------------------------

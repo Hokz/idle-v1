@@ -41,6 +41,7 @@ export function createMapView(cat) {
   // M22.6: canvas pixels per logical pixel (a whole number on the desktop) and
   // the logical size seen: 480 x 352 on the phone, more map on a big screen.
   let scale = RES, viewW = LOGICAL_W, viewH = LOGICAL_H;
+  let last = null; // what the last draw showed, for creatureAt
 
   function image(r) {
     const key = `${r.visual.pack}/${r.visual.sprite}`;
@@ -193,7 +194,8 @@ export function createMapView(cat) {
       for (const c of f.cells) ctx.fillRect(px(c.x) + 2, py(c.y) + 2, SQM_PX - 4, SQM_PX - 4);
       ctx.globalAlpha = 1;
     }
-    const target = m.creatures.find((c) => c.fighting);
+    last = { m, offX, offY };
+    const target = m.creatures.find((c) => c.fighting) ?? m.creatures.find((c) => c.locked); // the clicked one while walking to it
     if (target) { // red square on the target, like the client
       ctx.strokeStyle = '#ff2b2b';
       ctx.lineWidth = 1;
@@ -357,5 +359,15 @@ export function createMapView(cat) {
     if (canvas.height !== h) canvas.height = h;
   }
 
-  return { canvas, draw, float, flash, shot, block, resize, get view() { return { scale, viewW, viewH, cols: viewW / SQM_PX, rows: viewH / SQM_PX }; } };
+  // The creature under a click (client coordinates), or null.
+  function creatureAt(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    if (!last || !r.width || !r.height) return null;
+    const gx = last.m.player.x + (((clientX - r.left) / r.width) * viewW - last.offX) / SQM_PX;
+    const gy = last.m.player.y + (((clientY - r.top) / r.height) * viewH - last.offY) / SQM_PX;
+    const hit = last.m.creatures.filter((c) => gx >= c.x && gx < c.x + 1 && gy >= c.y && gy < c.y + 1);
+    return hit.at(-1) ?? null;
+  }
+
+  return { canvas, draw, creatureAt, float, flash, shot, block, resize, get view() { return { scale, viewW, viewH, cols: viewW / SQM_PX, rows: viewH / SQM_PX }; } };
 }

@@ -37,6 +37,7 @@ import * as Lobby from './lobby.js';
 import * as Hunting from './hunting.js';
 import { newWorld } from './world.js';
 import * as Boosted from './boosted.js';
+import * as Targeting from './targeting.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
@@ -743,6 +744,10 @@ function walk(s) {
   const near = nearest(s);
   if (near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1 && !near.move) return engage(s, near);
   let st = near ? pathStep(s, s.pos, near.x, near.y, null) : null;
+  if (near && !st) { // the chosen one can't be reached: fight the best one next to the character
+    const adj = Targeting.pick(s, s.creatures.filter((c) => cheb(c.x, c.y, s.pos.x, s.pos.y) <= 1 && !c.move));
+    if (adj) return engage(s, adj);
+  }
   // with nobody to fight: wait in the middle of the room (the creatures come in
   // from its right side), and go through the door once it opens
   const tx = s.room.cleared && s.room.n < ROOMS ? s.pos.x + 3 : Math.min(s.pos.x + 3, roomStart(s.room.n) + B.ROOM_WAIT_SQM);
@@ -773,13 +778,10 @@ function banner(s, text) {
   s.banner = { t: s.timeMs, text };
 }
 
+// The creature to go for: the clicked one, else the Battle List priority
+// (src/engine/targeting.js; default: the nearest, as before).
 function nearest(s) {
-  let best = null, bd = Infinity;
-  for (const c of s.creatures) {
-    const d = cheb(c.x, c.y, s.pos.x, s.pos.y) + (c.contact ? -0.5 : 0);
-    if (d < bd || (d === bd && c.uid < best.uid)) { best = c; bd = d; }
-  }
-  return best;
+  return Targeting.pick(s, s.creatures);
 }
 
 function engage(s, c) {
@@ -1307,14 +1309,14 @@ function shootFromRange(s, voc) {
   if (s.move) return false;
   const w = W.weaponOf(s.equipment?.weapon);
   if (w.type === 'melee' || (w.range ?? 1) <= 1) return false;
-  // a creature already standing next to the character: fight it (it hits back)
-  if (s.creatures.some((c) => cheb(c.x, c.y, s.pos.x, s.pos.y) <= 1 && !c.move)) return false;
-  let best = null, bd = Infinity;
-  for (const c of s.creatures) {
-    const d = cheb(c.x, c.y, s.pos.x, s.pos.y);
-    if (d > w.range || d <= 1 && !c.move) continue; // adjacent and standing: engage it instead
-    if (d < bd || (d === bd && c.uid < best.uid)) { best = c; bd = d; }
-  }
+  // a creature already standing next to the character: fight it (it hits back),
+  // unless the player clicked one still in range
+  const lock = Targeting.locked(s);
+  const ld = lock ? cheb(lock.x, lock.y, s.pos.x, s.pos.y) : Infinity;
+  const lockIn = ld <= w.range && !(ld <= 1 && !lock.move);
+  if (!lockIn && s.creatures.some((c) => cheb(c.x, c.y, s.pos.x, s.pos.y) <= 1 && !c.move)) return false;
+  // adjacent and standing: engage it instead; the rest in range, by priority
+  const best = Targeting.pick(s, s.creatures.filter((c) => { const d = cheb(c.x, c.y, s.pos.x, s.pos.y); return d <= w.range && !(d <= 1 && !c.move); }));
   if (!best) return false;
   s.facing = facingOf(best.x - s.pos.x, best.y - s.pos.y);
   s.shotUid = best.uid;
@@ -1398,8 +1400,8 @@ function reward(s, voc, dead, m, isTarget) {
   else s.creatures = s.creatures.filter((c) => c !== dead);
   roomKill(s, m);
   if (isTarget) {
-    const next = s.creatures.find((c) => c.contact);
-    if (next) engage(s, next);
+    const next = Targeting.pick(s, s.creatures); // by priority: a far one means walking to it
+    if (next?.contact) engage(s, next);
     else s.phase = 'walking'; // straight to the next creature, no rest (M24.4)
   }
   const kind = m.boss || elite ? 'boss' : 'kill';
@@ -1675,11 +1677,11 @@ export function mapView(state) {
   const me = at(pos.x, pos.y, state.move);
   const info = (c) => pick(creature(c.id), ['name', 'assetKey', 'boss']);
   const creatures = (state.creatures ?? []).map((c) => ({
-    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), stacks: c.stacks ?? 0, fiendish: Boolean(c.fiendish), fighting: c.uid === state.shotUid && state.phase === 'walking', attacking: Boolean(c.contact),
+    uid: c.uid, id: c.id, hp: c.hp, maxHp: c.maxHp, ...info(c), elite: Boolean(c.elite), stacks: c.stacks ?? 0, fiendish: Boolean(c.fiendish), fighting: c.uid === state.shotUid && state.phase === 'walking', attacking: Boolean(c.contact), locked: c.uid === state.targetUid,
     ...at(c.x, c.y, c.move), sqm: { x: c.x, y: c.y }, facing: c.facing ?? 'west', moving: Boolean(c.move),
   }));
   const m = state.monster;
-  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), elite: Boolean(m.elite), stacks: m.stacks ?? 0, fiendish: Boolean(m.fiendish), fighting: true, attacking: true,
+  if (m) creatures.push({ uid: m.uid ?? 0, id: m.id, hp: m.hp, maxHp: m.maxHp, ...info(m), elite: Boolean(m.elite), stacks: m.stacks ?? 0, fiendish: Boolean(m.fiendish), fighting: true, attacking: true, locked: m.uid === state.targetUid,
     x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
   return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, walking: state.phase === 'walking',
     openThrough: state.room ? openThrough(state.room) : 0 };
