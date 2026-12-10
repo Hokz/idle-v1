@@ -17,7 +17,7 @@ function memoryStorage(init = {}) {
 }
 
 test('default layouts of the spec', () => {
-  assert.deepEqual(ids(DEFAULT_LAYOUT.lobby), [[['character', 'equip']], [['bag', 'hunts']]]);
+  assert.deepEqual(ids(DEFAULT_LAYOUT.lobby), [[['character', 'equip']], [['bag']]], 'M22.6: Hunts opens in the middle');
   assert.deepEqual(ids(DEFAULT_LAYOUT.hunt), [[['character', 'skills']], [['loot', 'battle', 'analyser']]]);
 });
 
@@ -29,32 +29,32 @@ test('every window of the spec exists', () => {
 
 test('normalize: junk, duplicates, unknown windows, too many bars, heights', () => {
   assert.deepEqual(normalizeScene(null, 'lobby'), DEFAULT_LAYOUT.lobby);
-  const l = normalizeScene({ left: [['bag', 'bag', 'nope'], [{ id: 'shop', h: 5 }], [['forge']]], right: 'x' }, 'lobby');
-  assert.deepEqual(ids(l), [[['bag'], ['shop']], []]);
+  const l = normalizeScene({ left: [['bag', 'bag', 'nope'], [{ id: 'skills', h: 5 }], [['equip']]], right: 'x' }, 'lobby');
+  assert.deepEqual(ids(l), [[['bag'], ['skills']], []]);
   assert.equal(l.left[1][0].h, 48);
   assert.deepEqual(ids(normalizeScene({ left: [['loot', 'battle']], right: [] }, 'lobby')), [[[]], []], 'hunt-only windows leave the lobby');
 });
 
 test('open, close, move between bars, minimize, height, bars per side', () => {
   let l = structuredClone(DEFAULT_LAYOUT.lobby);
-  l = openWindow(l, 'shop');
-  assert.deepEqual(findWindow(l, 'shop'), { side: 'right', col: 0, index: 2 });
-  assert.equal(openWindow(l, 'shop'), l, 'already open');
-  l = moveWindow(l, 'shop', 'left', 0, 0);
-  assert.deepEqual(ids(l)[0], [['shop', 'character', 'equip']]);
-  l = moveWindow(l, 'shop', 'left', 1); // a new bar
-  assert.deepEqual(ids(l)[0], [['character', 'equip'], ['shop']]);
+  l = openWindow(l, 'skills');
+  assert.deepEqual(findWindow(l, 'skills'), { side: 'right', col: 0, index: 1 });
+  assert.equal(openWindow(l, 'skills'), l, 'already open');
+  l = moveWindow(l, 'skills', 'left', 0, 0);
+  assert.deepEqual(ids(l)[0], [['skills', 'character', 'equip']]);
+  l = moveWindow(l, 'skills', 'left', 1); // a new bar
+  assert.deepEqual(ids(l)[0], [['character', 'equip'], ['skills']]);
   l = moveWindow(l, 'character', 'left', 0, 2); // reorder down in the same bar
   assert.deepEqual(ids(l)[0][0], ['equip', 'character']);
   l = setWindow(l, 'equip', { min: true, h: 120 });
   assert.deepEqual(l.left[0][0], { id: 'equip', h: 120, min: true });
   l = setBars(l, 'left', 1);
-  assert.deepEqual(ids(l)[0], [['equip', 'character', 'shop']], 'windows of a removed bar move over');
+  assert.deepEqual(ids(l)[0], [['equip', 'character', 'skills']], 'windows of a removed bar move over');
   l = setBars(l, 'right', 0);
-  assert.ok(!isOpen(l, 'bag') && !isOpen(l, 'hunts'));
-  l = closeWindow(l, 'shop');
-  assert.ok(!isOpen(l, 'shop'));
-  assert.deepEqual(ids(DEFAULT_LAYOUT.lobby), [[['character', 'equip']], [['bag', 'hunts']]], 'the default is never changed');
+  assert.ok(!isOpen(l, 'bag'));
+  l = closeWindow(l, 'skills');
+  assert.ok(!isOpen(l, 'skills'));
+  assert.deepEqual(ids(DEFAULT_LAYOUT.lobby), [[['character', 'equip']], [['bag']]], 'the default is never changed');
 });
 
 test('windows without permission are not allowed; hunt windows only in the hunt', () => {
@@ -106,12 +106,14 @@ test('the layout survives a reload', () => {
 test('an old save (v18) gets the default layout of each scene', () => {
   const s = char();
   s.version = 18;
-  s.prefs = { scale: 'integer', sound: false, language: 'pt-BR', layout: null };
+  s.prefs = { scale: 'integer', sound: true, language: 'pt-BR', layout: null };
   const r = deserialize(serialize(s, 1));
   assert.equal(r.state.version, STATE_VERSION);
   assert.deepEqual(r.state.prefs.layout, normalizeLayout(null));
   assert.deepEqual(r.state.prefs.layout, DEFAULT_LAYOUT);
-  assert.equal(r.state.prefs.scale, 'integer', 'other preferences kept');
+  assert.equal(r.state.prefs.sound, true, 'other preferences kept');
+  assert.equal(r.state.prefs.zoom, 'auto', 'M22.6: the old scale mode becomes zoom auto');
+  assert.ok(!('scale' in r.state.prefs));
 });
 
 test('Loot da sessão: one line per item, newest first, with its value', async () => {

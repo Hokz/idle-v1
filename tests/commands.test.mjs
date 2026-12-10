@@ -26,7 +26,7 @@ const run = (state, type, cmdType, args = {}) => execute({ state, account: acc(t
 const SAMPLES = {
   play: ['buy', { id: 'health_potion', count: 1 }],
   'play.automation': ['setSetting', { key: 'potionHp', value: 0.4 }],
-  options: ['setPreference', { key: 'scale', value: 'integer' }],
+  options: ['setPreference', { key: 'zoom', value: '2' }],
   'save.export': ['exportSave', {}],
   'character.create': ['newCharacter', { name: 'Outro', vocation: 'druid' }],
   'character.inspect': ['inspectCharacter', { text: 'x' }],

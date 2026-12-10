@@ -3,32 +3,42 @@
 // the interface changes it with the helpers below. No DOM here.
 //
 // A layout is kept per scene (lobby, hunt) in state.prefs.layout:
-//   { lobby: { left: [col, col?], right: [col, col?] }, hunt: {...} }
+//   { lobby: { left: [col, col?], right: [col, col?], floating: [...], center }, hunt: {...} }
 // Each side has 0 to 2 bars (columns) of 176 px; each column is a list of
 // windows from top to bottom: { id, h, min }. h = body height in px (null: the
 // window shares the free height of its bar), min = minimized (title only).
+// M22.6: a window can also float over the scene, { id, x, y, w, h, min } in CSS
+// px from the top-left of the screen; and the big windows (mode 'center':
+// Forja, Magias, Hunts, Loja) open as one panel in the middle, `center` = its
+// id or null (one at a time). So every window has a dock: 'left' | 'right'
+// (bar `col`, position `index`), 'floating' (x, y, w, h) or 'center'.
 
 export const BAR_WIDTH = 176;
 export const MAX_BARS = 2;
 export const MIN_HEIGHT = 48;
 export const MAX_HEIGHT = 2000;
 export const SCENES = ['lobby', 'hunt'];
+export const FLOAT_MIN_W = 140;
+export const FLOAT_MAX_W = 1600;
+export const FLOAT_DEFAULT = { w: 240, h: 260 };
 export const SCENE_NAMES = { lobby: 'Lobby', hunt: 'Hunt' };
 
 // Every window of the game. `fit`: takes the height of its content. `icon`:
 // 16x16 assetKey in the title (containers, M21.3).
 // `needs`: capability to see it (src/data/capabilities.js); without it the
 // window and its menu entry do not appear. `scenes`: where it can be open.
+// `mode: 'center'` (M22.6): opens as the big panel in the middle of the screen,
+// never in a side bar (it can be popped out to float).
 export const WINDOWS = {
   character: { name: 'Personagem', fit: true },
   skills: { name: 'Skills' },
   equip: { name: 'Equipamento', fit: true }, // M21.4: the panel takes its own height
   bag: { name: 'Mochila', icon: 'ui.icon_bag' },
-  shop: { name: 'Loja', icon: 'ui.icon_shop', scenes: ['lobby'] }, // not during a hunt (M20.4)
-  forge: { name: 'Forja', scenes: ['lobby'] }, // not during a hunt (M20.4)
-  spells: { name: 'Magias', scenes: ['lobby'] }, // not during a hunt (M20.4)
+  shop: { name: 'Loja', icon: 'ui.icon_shop', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
+  forge: { name: 'Forja', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
+  spells: { name: 'Magias', scenes: ['lobby'], mode: 'center' }, // not during a hunt (M20.4)
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu
-  hunts: { name: 'Hunts', scenes: ['lobby'] }, // another hunt only from the lobby (M22.1)
+  hunts: { name: 'Hunts', scenes: ['lobby'], mode: 'center' }, // another hunt only from the lobby (M22.1)
   loot: { name: 'Loot da sessão', icon: 'ui.icon_bag', scenes: ['hunt'] },
   analyser: { name: 'Hunt Analyser', fit: true, scenes: ['hunt'] },
   battle: { name: 'Battle List', scenes: ['hunt'] },
@@ -52,36 +62,72 @@ export function windowAllowed(id, scene, can, desktop = false) {
   return true;
 }
 
+export const isCenter = (id) => WINDOWS[id]?.mode === 'center';
+
 const win = (id, h = null, min = false) => ({ id, h, min });
 
-// "Restaurar padrão". Lobby: Personagem + Equipamento | Mochila + Hunts.
-// Hunt: Personagem + Skills | Loot da sessão + Battle List + Hunt Analyser.
+// "Restaurar layout padrão". Lobby: Personagem + Equipamento | Mochila (Hunts
+// opens in the middle since M22.6). Hunt: Personagem + Skills | Loot da sessão
+// + Battle List + Hunt Analyser. Nothing floats, no panel in the middle.
 export const DEFAULT_LAYOUT = {
-  lobby: { left: [[win('character'), win('equip')]], right: [[win('bag'), win('hunts')]] },
-  hunt: { left: [[win('character'), win('skills')]], right: [[win('loot'), win('battle'), win('analyser')]] },
+  lobby: { left: [[win('character'), win('equip')]], right: [[win('bag')]], floating: [], center: null },
+  hunt: { left: [[win('character'), win('skills')]], right: [[win('loot'), win('battle'), win('analyser')]], floating: [], center: null },
 };
 
 export const defaultLayout = (scene) => structuredClone(DEFAULT_LAYOUT[scene]);
 export const defaultLayouts = () => structuredClone(DEFAULT_LAYOUT);
 
+const clampNum = (v, lo, hi, d) => (Number.isFinite(v) ? Math.round(Math.min(hi, Math.max(lo, v))) : d);
+
+// A floating window's box, valid numbers (the screen limits are applied by
+// clampToScreen when it is drawn and when it is moved).
+function floatEntry(id, w) {
+  return {
+    id,
+    x: clampNum(w?.x, -10000, 10000, 40),
+    y: clampNum(w?.y, -10000, 10000, 60),
+    w: clampNum(w?.w, FLOAT_MIN_W, FLOAT_MAX_W, FLOAT_DEFAULT.w),
+    h: clampNum(w?.h, MIN_HEIGHT, MAX_HEIGHT, FLOAT_DEFAULT.h),
+    min: Boolean(w?.min),
+  };
+}
+
 // Any value -> a valid layout for one scene: known windows only, each window
-// once, 0 to 2 bars per side, heights clamped. Null/invalid -> the default.
+// once, 0 to 2 bars per side, heights clamped; the big windows (mode 'center')
+// never in a bar (M22.6: a layout saved before leaves them out). Null/invalid
+// -> the default.
 export function normalizeScene(layout, scene) {
   if (!layout || typeof layout !== 'object') return defaultLayout(scene);
   const seen = new Set();
+  const ok = (id) => WINDOWS[id] && !seen.has(id) && (!WINDOWS[id].scenes || WINDOWS[id].scenes.includes(scene));
   const out = {};
   for (const side of ['left', 'right']) {
     const cols = Array.isArray(layout[side]) ? layout[side].slice(0, MAX_BARS) : [];
     out[side] = cols.map((col) => (Array.isArray(col) ? col : []).flatMap((w) => {
       const id = typeof w === 'string' ? w : w?.id;
-      if (!WINDOWS[id] || seen.has(id)) return [];
-      if (WINDOWS[id].scenes && !WINDOWS[id].scenes.includes(scene)) return [];
+      if (!ok(id) || isCenter(id)) return [];
       seen.add(id);
       const h = Number.isFinite(w?.h) ? Math.round(Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, w.h))) : null;
       return [win(id, h, Boolean(w?.min))];
     }));
   }
+  out.floating = (Array.isArray(layout.floating) ? layout.floating : []).flatMap((w) => {
+    if (!ok(w?.id)) return [];
+    seen.add(w.id);
+    return [floatEntry(w.id, w)];
+  });
+  out.center = typeof layout.center === 'string' && ok(layout.center) && isCenter(layout.center) ? layout.center : null;
   return out;
+}
+
+// A floating box kept inside a screen of sw x sh px: at least its title (and
+// most of its width) stays reachable, and it is never wider/taller than the screen.
+export function clampToScreen(box, sw, sh, title = 24) {
+  const w = Math.max(FLOAT_MIN_W, Math.min(box.w, sw));
+  const h = Math.max(MIN_HEIGHT, Math.min(box.h, Math.max(MIN_HEIGHT, sh - title)));
+  const x = Math.round(Math.min(Math.max(0, box.x), Math.max(0, sw - w)));
+  const y = Math.round(Math.min(Math.max(0, box.y), Math.max(0, sh - title)));
+  return { ...box, x, y, w: Math.round(w), h: Math.round(h) };
 }
 
 export function normalizeLayout(layouts) {
@@ -90,7 +136,8 @@ export function normalizeLayout(layouts) {
   return out;
 }
 
-// Where a window is: { side, col, index } or null.
+// Where a window is: { side, col, index } in a bar, { side: 'floating', index }
+// floating, { side: 'center' } as the panel in the middle, or null (closed).
 export function findWindow(layout, id) {
   for (const side of ['left', 'right']) {
     for (let col = 0; col < layout[side].length; col++) {
@@ -98,27 +145,65 @@ export function findWindow(layout, id) {
       if (index >= 0) return { side, col, index };
     }
   }
+  const f = (layout.floating ?? []).findIndex((w) => w.id === id);
+  if (f >= 0) return { side: 'floating', index: f };
+  if (layout.center === id) return { side: 'center' };
   return null;
 }
+
+// The entry of a window in the layout ({ id, h, min } or the floating box).
+export function windowEntry(layout, id) {
+  const at = findWindow(layout, id);
+  if (!at || at.side === 'center') return at ? { id, h: null, min: false } : null;
+  return at.side === 'floating' ? layout.floating[at.index] : layout[at.side][at.col][at.index];
+}
+
+// Takes a window out of wherever it is (in a copy).
+function detach(l, id) {
+  const at = findWindow(l, id);
+  if (!at) return null;
+  if (at.side === 'center') { l.center = null; return { id, h: null, min: false }; }
+  if (at.side === 'floating') return l.floating.splice(at.index, 1)[0];
+  return l[at.side][at.col].splice(at.index, 1)[0];
+}
+const withShape = (layout) => { const l = structuredClone(layout); l.floating ??= []; l.center ??= null; return l; };
 
 export const isOpen = (layout, id) => Boolean(findWindow(layout, id));
 
 // The helpers below return a new layout and never change the one given.
 
 export function closeWindow(layout, id) {
-  const l = structuredClone(layout);
-  const at = findWindow(l, id);
-  if (at) l[at.side][at.col].splice(at.index, 1);
+  const l = withShape(layout);
+  detach(l, id);
   return l;
 }
 
 // Opens a window at the end of the last right bar (one is added if the right
-// side has none); an open window is left where it is.
+// side has none); a big window (mode 'center') opens as the panel in the middle,
+// in place of the one there; an open window is left where it is.
 export function openWindow(layout, id, side = 'right') {
   if (isOpen(layout, id)) return layout;
-  const l = structuredClone(layout);
+  const l = withShape(layout);
+  if (isCenter(id)) { l.center = id; return l; }
   if (!l[side].length) l[side].push([]);
   l[side][l[side].length - 1].push(win(id));
+  return l;
+}
+
+// Lets a window float at box { x, y, w, h } (from a bar or the middle).
+export function floatWindow(layout, id, box = {}) {
+  const l = withShape(layout);
+  const old = detach(l, id);
+  l.floating.push(floatEntry(id, { ...FLOAT_DEFAULT, min: old?.min ?? false, ...box }));
+  return l;
+}
+
+// A floating big window goes back to the middle of the screen.
+export function centerWindow(layout, id) {
+  if (!isCenter(id)) return layout;
+  const l = withShape(layout);
+  detach(l, id);
+  l.center = id;
   return l;
 }
 
@@ -126,11 +211,14 @@ export const toggleWindow = (layout, id) => (isOpen(layout, id) ? closeWindow(la
 
 // Moves a window to bar `col` of `side`, before position `index` (end if
 // omitted). A bar that does not exist yet is added (up to 2 per side).
+// A floating window dropped on a bar docks there again; a big window (mode
+// 'center') never goes into a bar.
 export function moveWindow(layout, id, side, col, index = Infinity) {
   const from = findWindow(layout, id);
-  if (!from) return layout;
-  const l = structuredClone(layout);
-  const [w] = l[from.side][from.col].splice(from.index, 1);
+  if (!from || isCenter(id)) return layout;
+  const l = withShape(layout);
+  const old = detach(l, id);
+  const w = win(id, from.side === 'floating' ? null : old.h, old.min);
   if (from.side === side && from.col === col && index > from.index) index -= 1;
   col = Math.min(col, MAX_BARS - 1);
   while (l[side].length <= col) l[side].push([]);
@@ -141,8 +229,9 @@ export function moveWindow(layout, id, side, col, index = Infinity) {
 
 export function setWindow(layout, id, patch) {
   const at = findWindow(layout, id);
-  if (!at) return layout;
-  const l = structuredClone(layout);
+  if (!at || at.side === 'center') return layout;
+  const l = withShape(layout);
+  if (at.side === 'floating') { l.floating[at.index] = floatEntry(id, { ...l.floating[at.index], ...patch }); return l; }
   Object.assign(l[at.side][at.col][at.index], patch);
   return normalizeSceneShape(l);
 }
@@ -157,7 +246,7 @@ const normalizeSceneShape = (l) => {
 // that side; with no bar left they are closed.
 export function setBars(layout, side, n) {
   n = Math.max(0, Math.min(MAX_BARS, Math.floor(n)));
-  const l = structuredClone(layout);
+  const l = withShape(layout);
   while (l[side].length < n) l[side].push([]);
   while (l[side].length > n) {
     const gone = l[side].pop();

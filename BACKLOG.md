@@ -89,3 +89,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - M22.4: Ice Rapier tem 1 carga no Tibia; aqui não quebra.
 - M22.4: drops de evento ("Anniversary Calendar Bonus") do wiki ficaram de fora do loot normal.
 - M22.4: equipamentos que só vêm do loot usam a arte provisória do tipo (espada, escudo, capacete...) até ter sprite; a loja e os chefes continuam com a lista antiga de equipamentos por tier (tierGear sem os itens do loot).
+
+## M22.6 (tela inteira e janelas)
+- Tema de borda por hunt (água, terreno próprio): hoje a borda decorativa usa parede + chão com pedras para todas as hunts e grama com pedras no lobby, porque o catálogo só tem tile.floor, object.wall e object.boulder. Trocar por arte de tema quando houver.
+- Recolher o console (o spec permite): hoje ele fica sempre visível embaixo; Ctrl+H esconde barras, janelas soltas e o painel central.

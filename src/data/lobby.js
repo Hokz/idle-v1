@@ -86,3 +86,14 @@ export function buildLobbyMap(rows = LOBBY_ROWS, hunts = HUNTS) {
 export const LOBBY_MAP = buildLobbyMap();
 export const LOBBY_START = LOBBY_MAP.start;
 export const entityById = (id) => LOBBY_MAP.entities.find((e) => e.id === id) ?? null;
+
+// M22.6: the scenery around the lobby, so a big screen never shows black:
+// grass with a boulder here and there, from a fixed hash, as far as any screen
+// can see. Never walkable (the engine only knows LOBBY_MAP). Returns the object
+// standing on a cell outside the map ('object.boulder' or null); the ground is grass.
+export function lobbyBorderAt(x, y) {
+  if (x >= 0 && y >= 0 && x < LOBBY_MAP.width && y < LOBBY_MAP.height) return null;
+  let h = (Math.imul(x, 2654435761) ^ Math.imul(y, 40503)) | 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  return ((h ^ (h >>> 13)) >>> 0) % 7 === 0 ? 'object.boulder' : null;
+}

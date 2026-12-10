@@ -3,8 +3,10 @@
 // setPreference command (capability "options", every account).
 import { DEFAULT_LAYOUT } from './layout.js';
 
-export const SCALE_MODES = { fill: 'Preencher', integer: 'Escala inteira' };
+// M22.6: zoom of the scene, always a whole scale (src/ui/viewport.js); 'auto' =
+// the largest that still shows 15 x 11 SQM. Replaces the old scale modes.
+export const ZOOM_MODES = { auto: 'Automático', 1: '1×', 2: '2×', 3: '3×' };
 export const LANGUAGES = { 'pt-BR': 'Português (Brasil)' };
 // layout: windows and side bars per scene (src/data/layout.js, M20.3)
-export const DEFAULT_PREFS = { scale: 'fill', sound: false, language: 'pt-BR', layout: DEFAULT_LAYOUT };
+export const DEFAULT_PREFS = { zoom: 'auto', sound: false, language: 'pt-BR', layout: DEFAULT_LAYOUT };
 export const defaultPrefs = () => structuredClone(DEFAULT_PREFS);
