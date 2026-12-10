@@ -30,15 +30,16 @@ test('HP and mana per level for the 4 vocations', () => {
   for (const [id, [hp, mana]] of Object.entries(gains)) {
     const v = VOCATIONS[id];
     assert.equal(B.maxHp(v, 8), 185, `${id} hp 8`);
-    assert.equal(B.maxMana(v, 8), 90, `${id} mana 8`);
+    assert.equal(B.maxMana(v, 8), 7 * mana, `${id} mana 8`);
     for (const L of [9, 20, 100]) {
       assert.equal(B.maxHp(v, L), 185 + (L - 8) * hp, `${id} hp ${L}`);
-      assert.equal(B.maxMana(v, L), 90 + (L - 8) * mana, `${id} mana ${L}`);
+      assert.equal(B.maxMana(v, L), (L - 1) * mana, `${id} mana ${L}`);
     }
     // levels 1-8 [CANARY]: 150 HP / 55 mana at level 1, +5 / +5 per level
-    for (const L of [1, 2, 5, 8]) assert.deepEqual([B.maxHp(v, L), B.maxMana(v, L)], [150 + 5 * (L - 1), 55 + 5 * (L - 1)], `${id} ${L}`);
+    // HP [CANARY]: 150 at level 1, +5 per level up to 8; mana (user's rule): 0 at level 1, + the vocation's gain
+    for (const L of [1, 2, 5, 8]) assert.deepEqual([B.maxHp(v, L), B.maxMana(v, L)], [150 + 5 * (L - 1), (L - 1) * mana], `${id} ${L}`);
     const s = createCharacter({ name: 'x', vocation: id });
-    assert.deepEqual([s.player.level, s.player.hp, s.player.mana, s.player.xp], [1, 150, 55, 0]);
+    assert.deepEqual([s.player.level, s.player.hp, s.player.mana, s.player.xp], [1, 150, 0, 0]);
   }
 });
 
@@ -48,7 +49,7 @@ test('level up adds the vocation HP and mana', () => {
   for (let t = 0; t < 30 * MIN && s.player.level === 8; t += 1000) s = step(s, 1000);
   assert.equal(s.player.level, 9);
   assert.equal(view(s).maxHp, 200);
-  assert.equal(view(s).maxMana, 95);
+  assert.equal(view(s).maxMana, 40, '0 at level 1 + 8 x 5 (knight)');
 });
 
 test('same seed + same time = same final state; another seed differs', () => {
