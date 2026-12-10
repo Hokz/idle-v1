@@ -48,7 +48,7 @@ const BLOCK_MS = 500; // puff (defense) and spark (armor), M14
 const SHOT_MS = 220;
 const RARE_GLOW = '#5ab4ff'; // shine behind a rare item in the loot reel
 const LOOT_ICON = 16; // px of an item icon in the loot rising from a corpse (half a SQM) // flight time of an arrow, spear or wand bolt (M13)
-const LOOT_GAP = 6; // px between two icons of the reel, so the column reads clean
+const LOOT_GAP = 3; // px between two icons of the reel, so the column reads clean
 const ELEMENT_COLORS = { physical: '#d9d9d9', fire: '#ff7a1a', energy: '#b06bff', earth: '#4fc94f', ice: '#7fd6ff', holy: '#ffe36b', death: '#8a1f2e', heal: '#62e862' };
 
 // The same marker in the Battle List (D2): the icon, then the count beside it.
