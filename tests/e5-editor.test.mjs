@@ -47,7 +47,7 @@ test('E5 editor: paints, fills, erases and picks; ground borders follow the E2 r
 test('E5 editor: opens, paints, saves and reads a map back without losing anything', async () => {
   installFakeDom();
   const cat = await loadCatalog();
-  const rats = readFileSync(new URL('../assets/maps/rats.json', import.meta.url), 'utf8');
+  const rats = readFileSync(new URL('../assets/maps/rats.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout may have CRLF
   const root = document.createElement('main');
   const drawn = [];
   const st = await startMapEditor(root, { cat, fetchText: async () => rats, drawRef: async (ctx, c, key) => { drawn.push(key); } });
