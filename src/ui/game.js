@@ -28,7 +28,7 @@ import { shopView } from './shop-view.js';
 import { containerGrid, containerColumns } from './container-view.js';
 import { equipView } from './equip-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
-import { zeroHitEffect, floatFor } from './fx.js';
+import { zeroHitEffect, floatFor, lootFloat } from './fx.js';
 import { sellAllView } from './sell-all-view.js';
 import { installTooltips } from './tooltip.js';
 import { resetControl } from './reset-control.js';
@@ -720,8 +720,8 @@ function draw() {
     }
     const at = f.x !== undefined ? { x: f.x, y: f.y } : f.on === 'loot' || f.on === 'monster' ? ui.lastTarget ?? m.player.sqm : m.player.sqm;
     if (f.on === 'loot') {
-      const fl = floatFor(f); // "N gold", no sign (M22.5)
-      if (fl) ui.map.float(fl, at, now);
+      const fl = lootFloat(f); // coin + gold and the items picked, rising from the corpse
+      if (fl) ui.map.loot(fl, at, now);
       continue;
     }
     const zero = zeroHitEffect(f); // no damage: spark (armor) or puff, never a "0" (M22.2)

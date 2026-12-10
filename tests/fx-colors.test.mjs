@@ -22,7 +22,7 @@ test('every element of a damage fx gets its colour; physical by the blood of the
   assert.equal(floatFor({ on: 'heal', amount: 30 }).color, DAMAGE_COLORS.heal);
   assert.equal(floatFor({ on: 'mana', amount: 30 }).color, DAMAGE_COLORS.mana);
   assert.equal(floatFor({ on: 'xp', amount: 30 }).color, DAMAGE_COLORS.xp);
-  assert.deepEqual([floatFor({ on: 'loot', amount: 7 }).text, floatFor({ on: 'loot', amount: 7 }).color], ['7 gold', DAMAGE_COLORS.gold]);
+  assert.equal(floatFor({ on: 'loot', amount: 7 }), null); // loot is a pile of icons now (lootFloat)
   assert.equal(floatFor({ on: 'monster', amount: 5 }).color, RACE_COLORS.blood, 'no element, no race: physical on blood');
 });
 

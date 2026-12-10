@@ -89,7 +89,7 @@ test('after the last room the boss comes; killing it starts a new round from roo
 });
 
 test('dying: restart from room 1 by default, or lobby by choice or setting', () => {
-  const weak = selectHunt(createCharacter({ name: 'Teste', vocation: 'sorcerer', seed: 1, level: 20 }), 'cyclops');
+  const weak = selectHunt(createCharacter({ name: 'Teste', vocation: 'sorcerer', seed: 3, level: 20 }), 'cyclops'); // seed 3 dies in room 3 within minutes
   const dead = until(weak, (t) => t.phase === 'dead' && t.room.n > 1, 60 * 60000);
   assert.deepEqual(view(dead).choice, { kind: 'death', seconds: Math.ceil(dead.timerMs / 1000), default: 'restart' });
   let s = until(dead, (t) => t.phase !== 'dead', 60000, 100);

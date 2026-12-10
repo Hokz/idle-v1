@@ -2492,6 +2492,1590 @@
     "rulesSource": null
    },
    "note": "Munição mostrada no painel de equipamento (M21.4); arte original."
+  },
+  "object.corpse_rat_1": {
+   "kind": "object",
+   "name": "Corpo de Rat",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5964 (cadeia 5964 > 3994 > 3995 > 3996)."
+  },
+  "object.corpse_rat_2": {
+   "kind": "object",
+   "name": "Corpo de Rat (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3995 (cadeia 5964 > 3994 > 3995 > 3996)."
+  },
+  "object.corpse_cave_rat_1": {
+   "kind": "object",
+   "name": "Corpo de Cave Rat",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5964 (cadeia 5964 > 3994 > 3995 > 3996)."
+  },
+  "object.corpse_cave_rat_2": {
+   "kind": "object",
+   "name": "Corpo de Cave Rat (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3995 (cadeia 5964 > 3994 > 3995 > 3996)."
+  },
+  "object.corpse_snake_1": {
+   "kind": "object",
+   "name": "Corpo de Snake",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3998 (cadeia 3998 > 3999 > 4000)."
+  },
+  "object.corpse_snake_2": {
+   "kind": "object",
+   "name": "Corpo de Snake (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3999 (cadeia 3998 > 3999 > 4000)."
+  },
+  "object.corpse_wolf_1": {
+   "kind": "object",
+   "name": "Corpo de Wolf",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5968 (cadeia 5968 > 4007 > 4008 > 4009)."
+  },
+  "object.corpse_wolf_2": {
+   "kind": "object",
+   "name": "Corpo de Wolf (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4008 (cadeia 5968 > 4007 > 4008 > 4009)."
+  },
+  "object.corpse_winter_wolf_1": {
+   "kind": "object",
+   "name": "Corpo de Winter Wolf",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5997 (cadeia 5997 > 4105 > 4106 > 4107)."
+  },
+  "object.corpse_winter_wolf_2": {
+   "kind": "object",
+   "name": "Corpo de Winter Wolf (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4106 (cadeia 5997 > 4105 > 4106 > 4107)."
+  },
+  "object.corpse_wasp_1": {
+   "kind": "object",
+   "name": "Corpo de Wasp",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5989 (cadeia 5989 > 4080 > 4081 > 4082)."
+  },
+  "object.corpse_wasp_2": {
+   "kind": "object",
+   "name": "Corpo de Wasp (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4081 (cadeia 5989 > 4080 > 4081 > 4082)."
+  },
+  "object.corpse_bug_1": {
+   "kind": "object",
+   "name": "Corpo de Bug",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5990 (cadeia 5990 > 4083 > 4084 > 4085)."
+  },
+  "object.corpse_bug_2": {
+   "kind": "object",
+   "name": "Corpo de Bug (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4084 (cadeia 5990 > 4083 > 4084 > 4085)."
+  },
+  "object.corpse_troll_1": {
+   "kind": "object",
+   "name": "Corpo de Troll",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5960 (cadeia 5960 > 3987 > 3991 > 3992)."
+  },
+  "object.corpse_troll_2": {
+   "kind": "object",
+   "name": "Corpo de Troll (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3991 (cadeia 5960 > 3987 > 3991 > 3992)."
+  },
+  "object.corpse_swamp_troll_1": {
+   "kind": "object",
+   "name": "Corpo de Swamp Troll",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 6018 (cadeia 6018 > 4176 > 4177 > 4178)."
+  },
+  "object.corpse_swamp_troll_2": {
+   "kind": "object",
+   "name": "Corpo de Swamp Troll (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4177 (cadeia 6018 > 4176 > 4177 > 4178)."
+  },
+  "object.corpse_spider_1": {
+   "kind": "object",
+   "name": "Corpo de Spider",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5961 (cadeia 5961 > 4250 > 4003 > 4004)."
+  },
+  "object.corpse_spider_2": {
+   "kind": "object",
+   "name": "Corpo de Spider (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4003 (cadeia 5961 > 4250 > 4003 > 4004)."
+  },
+  "object.corpse_tarantula_1": {
+   "kind": "object",
+   "name": "Corpo de Tarantula",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 6060 (cadeia 6060 > 4385 > 4386 > 4387)."
+  },
+  "object.corpse_tarantula_2": {
+   "kind": "object",
+   "name": "Corpo de Tarantula (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4386 (cadeia 6060 > 4385 > 4386 > 4387)."
+  },
+  "object.corpse_skeleton_1": {
+   "kind": "object",
+   "name": "Corpo de Skeleton",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5972 (cadeia 5972 > 4024 > 4156 > 4157)."
+  },
+  "object.corpse_skeleton_2": {
+   "kind": "object",
+   "name": "Corpo de Skeleton (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4156 (cadeia 5972 > 4024 > 4156 > 4157)."
+  },
+  "object.corpse_ghoul_1": {
+   "kind": "object",
+   "name": "Corpo de Ghoul",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5976 (cadeia 5976 > 4034 > 4035 > 4036)."
+  },
+  "object.corpse_ghoul_2": {
+   "kind": "object",
+   "name": "Corpo de Ghoul (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4035 (cadeia 5976 > 4034 > 4035 > 4036)."
+  },
+  "object.corpse_orc_1": {
+   "kind": "object",
+   "name": "Corpo de Orc",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5966 (cadeia 5966 > 4001 > 4002 > 4317)."
+  },
+  "object.corpse_orc_2": {
+   "kind": "object",
+   "name": "Corpo de Orc (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4002 (cadeia 5966 > 4001 > 4002 > 4317)."
+  },
+  "object.corpse_orc_spearman_1": {
+   "kind": "object",
+   "name": "Corpo de Orc Spearman",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5996 (cadeia 5996 > 4101 > 4102 > 4147)."
+  },
+  "object.corpse_orc_spearman_2": {
+   "kind": "object",
+   "name": "Corpo de Orc Spearman (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4102 (cadeia 5996 > 4101 > 4102 > 4147)."
+  },
+  "object.corpse_orc_warrior_1": {
+   "kind": "object",
+   "name": "Corpo de Orc Warrior",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5979 (cadeia 5979 > 4043 > 4044 > 4147)."
+  },
+  "object.corpse_orc_warrior_2": {
+   "kind": "object",
+   "name": "Corpo de Orc Warrior (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4044 (cadeia 5979 > 4043 > 4044 > 4147)."
+  },
+  "object.corpse_minotaur_1": {
+   "kind": "object",
+   "name": "Corpo de Minotaur",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5969 (cadeia 5969 > 4011 > 4012 > 4013)."
+  },
+  "object.corpse_minotaur_2": {
+   "kind": "object",
+   "name": "Corpo de Minotaur (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4012 (cadeia 5969 > 4011 > 4012 > 4013)."
+  },
+  "object.corpse_minotaur_archer_1": {
+   "kind": "object",
+   "name": "Corpo de Minotaur Archer",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5982 (cadeia 5982 > 4052 > 4053 > 4013)."
+  },
+  "object.corpse_minotaur_archer_2": {
+   "kind": "object",
+   "name": "Corpo de Minotaur Archer (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4053 (cadeia 5982 > 4052 > 4053 > 4013)."
+  },
+  "object.corpse_minotaur_guard_1": {
+   "kind": "object",
+   "name": "Corpo de Minotaur Guard",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5983 (cadeia 5983 > 4057 > 4058 > 4013)."
+  },
+  "object.corpse_minotaur_guard_2": {
+   "kind": "object",
+   "name": "Corpo de Minotaur Guard (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4058 (cadeia 5983 > 4057 > 4058 > 4013)."
+  },
+  "object.corpse_rotworm_1": {
+   "kind": "object",
+   "name": "Corpo de Rotworm",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5967 (cadeia 5967 > 4266 > 4267 > 4145)."
+  },
+  "object.corpse_rotworm_2": {
+   "kind": "object",
+   "name": "Corpo de Rotworm (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4267 (cadeia 5967 > 4266 > 4267 > 4145)."
+  },
+  "object.corpse_carrion_worm_1": {
+   "kind": "object",
+   "name": "Corpo de Carrion Worm",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 6069 (cadeia 6069 > 5539 > 5540 > 5541)."
+  },
+  "object.corpse_carrion_worm_2": {
+   "kind": "object",
+   "name": "Corpo de Carrion Worm (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5540 (cadeia 6069 > 5539 > 5540 > 5541)."
+  },
+  "object.corpse_cyclops_1": {
+   "kind": "object",
+   "name": "Corpo de Cyclops",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5962 (cadeia 5962 > 3989 > 4299 > 4300)."
+  },
+  "object.corpse_cyclops_2": {
+   "kind": "object",
+   "name": "Corpo de Cyclops (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4299 (cadeia 5962 > 3989 > 4299 > 4300)."
+  },
+  "object.corpse_cyclops_drone_1": {
+   "kind": "object",
+   "name": "Corpo de Cyclops Drone",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 771 (cadeia 771 > 772 > 773 > 659)."
+  },
+  "object.corpse_cyclops_drone_2": {
+   "kind": "object",
+   "name": "Corpo de Cyclops Drone (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 773 (cadeia 771 > 772 > 773 > 659)."
+  },
+  "object.corpse_dragon_hatchling_1": {
+   "kind": "object",
+   "name": "Corpo de Dragon Hatchling",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 269 (cadeia 269 > 271 > 274 > 275)."
+  },
+  "object.corpse_dragon_hatchling_2": {
+   "kind": "object",
+   "name": "Corpo de Dragon Hatchling (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 274 (cadeia 269 > 271 > 274 > 275)."
+  },
+  "object.corpse_dragon_1": {
+   "kind": "object",
+   "name": "Corpo de Dragon",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5973 (cadeia 5973 > 4025 > 4026 > 4027)."
+  },
+  "object.corpse_dragon_2": {
+   "kind": "object",
+   "name": "Corpo de Dragon (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4026 (cadeia 5973 > 4025 > 4026 > 4027)."
+  },
+  "object.corpse_dragon_lord_1": {
+   "kind": "object",
+   "name": "Corpo de Dragon Lord",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5984 (cadeia 5984 > 4062 > 4063 > 4064)."
+  },
+  "object.corpse_dragon_lord_2": {
+   "kind": "object",
+   "name": "Corpo de Dragon Lord (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4063 (cadeia 5984 > 4062 > 4063 > 4064)."
+  },
+  "object.corpse_poison_spider_1": {
+   "kind": "object",
+   "name": "Corpo de Poison Spider",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5974 (cadeia 5974 > 4029 > 4066 > 4125)."
+  },
+  "object.corpse_poison_spider_2": {
+   "kind": "object",
+   "name": "Corpo de Poison Spider (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4066 (cadeia 5974 > 4029 > 4066 > 4125)."
+  },
+  "object.corpse_giant_spider_1": {
+   "kind": "object",
+   "name": "Corpo de Giant Spider",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5977 (cadeia 5977 > 4038 > 4039 > 4040)."
+  },
+  "object.corpse_giant_spider_2": {
+   "kind": "object",
+   "name": "Corpo de Giant Spider (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4039 (cadeia 5977 > 4038 > 4039 > 4040)."
+  },
+  "object.corpse_diabolic_imp_1": {
+   "kind": "object",
+   "name": "Corpo de Diabolic Imp",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 6363 (cadeia 6363 > 6364 > 6365 > 6366)."
+  },
+  "object.corpse_diabolic_imp_2": {
+   "kind": "object",
+   "name": "Corpo de Diabolic Imp (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 6365 (cadeia 6363 > 6364 > 6365 > 6366)."
+  },
+  "object.corpse_demon_1": {
+   "kind": "object",
+   "name": "Corpo de Demon",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5995 (cadeia 5995 > 4097 > 4098 > 4099)."
+  },
+  "object.corpse_demon_2": {
+   "kind": "object",
+   "name": "Corpo de Demon (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4098 (cadeia 5995 > 4097 > 4098 > 4099)."
+  },
+  "object.corpse_rat_king_1": {
+   "kind": "object",
+   "name": "Corpo de Rat King",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5964 (cadeia 5964 > 3994 > 3995 > 3996)."
+  },
+  "object.corpse_rat_king_2": {
+   "kind": "object",
+   "name": "Corpo de Rat King (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3995 (cadeia 5964 > 3994 > 3995 > 3996)."
+  },
+  "object.corpse_snake_king_1": {
+   "kind": "object",
+   "name": "Corpo de Snake King",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3998 (cadeia 3998 > 3999 > 4000)."
+  },
+  "object.corpse_snake_king_2": {
+   "kind": "object",
+   "name": "Corpo de Snake King (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3999 (cadeia 3998 > 3999 > 4000)."
+  },
+  "object.corpse_alpha_wolf_1": {
+   "kind": "object",
+   "name": "Corpo de Alpha Wolf",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5968 (cadeia 5968 > 4007 > 4008 > 4009)."
+  },
+  "object.corpse_alpha_wolf_2": {
+   "kind": "object",
+   "name": "Corpo de Alpha Wolf (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4008 (cadeia 5968 > 4007 > 4008 > 4009)."
+  },
+  "object.corpse_wasp_queen_1": {
+   "kind": "object",
+   "name": "Corpo de Wasp Queen",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5989 (cadeia 5989 > 4080 > 4081 > 4082)."
+  },
+  "object.corpse_wasp_queen_2": {
+   "kind": "object",
+   "name": "Corpo de Wasp Queen (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4081 (cadeia 5989 > 4080 > 4081 > 4082)."
+  },
+  "object.corpse_troll_chieftain_1": {
+   "kind": "object",
+   "name": "Corpo de Troll Chieftain",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5960 (cadeia 5960 > 3987 > 3991 > 3992)."
+  },
+  "object.corpse_troll_chieftain_2": {
+   "kind": "object",
+   "name": "Corpo de Troll Chieftain (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 3991 (cadeia 5960 > 3987 > 3991 > 3992)."
+  },
+  "object.corpse_brood_mother_1": {
+   "kind": "object",
+   "name": "Corpo de Brood Mother",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5961 (cadeia 5961 > 4250 > 4003 > 4004)."
+  },
+  "object.corpse_brood_mother_2": {
+   "kind": "object",
+   "name": "Corpo de Brood Mother (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4003 (cadeia 5961 > 4250 > 4003 > 4004)."
+  },
+  "object.corpse_bone_lord_1": {
+   "kind": "object",
+   "name": "Corpo de Bone Lord",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5972 (cadeia 5972 > 4024 > 4156 > 4157)."
+  },
+  "object.corpse_bone_lord_2": {
+   "kind": "object",
+   "name": "Corpo de Bone Lord (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4156 (cadeia 5972 > 4024 > 4156 > 4157)."
+  },
+  "object.corpse_orc_warchief_1": {
+   "kind": "object",
+   "name": "Corpo de Orc Warchief",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5966 (cadeia 5966 > 4001 > 4002 > 4317)."
+  },
+  "object.corpse_orc_warchief_2": {
+   "kind": "object",
+   "name": "Corpo de Orc Warchief (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4002 (cadeia 5966 > 4001 > 4002 > 4317)."
+  },
+  "object.corpse_minotaur_king_1": {
+   "kind": "object",
+   "name": "Corpo de Minotaur King",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5969 (cadeia 5969 > 4011 > 4012 > 4013)."
+  },
+  "object.corpse_minotaur_king_2": {
+   "kind": "object",
+   "name": "Corpo de Minotaur King (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4012 (cadeia 5969 > 4011 > 4012 > 4013)."
+  },
+  "object.corpse_worm_mother_1": {
+   "kind": "object",
+   "name": "Corpo de Worm Mother",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5967 (cadeia 5967 > 4266 > 4267 > 4145)."
+  },
+  "object.corpse_worm_mother_2": {
+   "kind": "object",
+   "name": "Corpo de Worm Mother (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4267 (cadeia 5967 > 4266 > 4267 > 4145)."
+  },
+  "object.corpse_cyclops_chief_1": {
+   "kind": "object",
+   "name": "Corpo de Cyclops Chief",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5962 (cadeia 5962 > 3989 > 4299 > 4300)."
+  },
+  "object.corpse_cyclops_chief_2": {
+   "kind": "object",
+   "name": "Corpo de Cyclops Chief (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4299 (cadeia 5962 > 3989 > 4299 > 4300)."
+  },
+  "object.corpse_elder_wyrm_1": {
+   "kind": "object",
+   "name": "Corpo de Elder Wyrm",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 269 (cadeia 269 > 271 > 274 > 275)."
+  },
+  "object.corpse_elder_wyrm_2": {
+   "kind": "object",
+   "name": "Corpo de Elder Wyrm (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 274 (cadeia 269 > 271 > 274 > 275)."
+  },
+  "object.corpse_spider_queen_1": {
+   "kind": "object",
+   "name": "Corpo de Spider Queen",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 5974 (cadeia 5974 > 4029 > 4066 > 4125)."
+  },
+  "object.corpse_spider_queen_2": {
+   "kind": "object",
+   "name": "Corpo de Spider Queen (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 4066 (cadeia 5974 > 4029 > 4066 > 4125)."
+  },
+  "object.corpse_archdemon_1": {
+   "kind": "object",
+   "name": "Corpo de Archdemon",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_fresh"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 6363 (cadeia 6363 > 6364 > 6365 > 6366)."
+  },
+  "object.corpse_archdemon_2": {
+   "kind": "object",
+   "name": "Corpo de Archdemon (decomposto)",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "corpse_decayed"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   },
+   "note": "Arte provisória. Canary item 6365 (cadeia 6363 > 6364 > 6365 > 6366)."
   }
  }
 }

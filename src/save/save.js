@@ -253,11 +253,19 @@ const MIGRATIONS = {
   29: (s) => {
     s.world ??= newWorld();
   },
-  // C3 -> Q1: arrows and bolts are items kept in a quiver (the 'ammo' slot).
+  // C3 -> fix "300.9999999999977": natural regen left HP/mana fractional; whole numbers from now on
+  30: (s) => {
+    const p = s.player ?? {};
+    for (const k of ['hp', 'mana', 'xp']) if (typeof p[k] === 'number') p[k] = Math.floor(p[k]);
+    if (typeof s.gold === 'number') s.gold = Math.floor(s.gold);
+    for (const k of ['xp', 'rawXp', 'gold', 'spent', 'damageTaken']) if (typeof s.session?.[k] === 'number') s.session[k] = Math.floor(s.session[k]);
+    s.regenAcc = { hp: 0, mana: 0 };
+  },
+  // integer numbers -> Q1: arrows and bolts are items kept in a quiver (the 'ammo' slot).
   // Ammunition in the bag (looted bolts) moves into the quiver. A character
   // wearing a bow or crossbow had endless ammunition: it gets a plain quiver
   // full of it (600) and that ammunition on the refill list, so it keeps shooting.
-  30: (s) => {
+  31: (s) => {
     s.quiver ??= [];
     s.equipment.ammo ??= null;
     if (s.equipmentTier) s.equipmentTier.ammo ??= 0;

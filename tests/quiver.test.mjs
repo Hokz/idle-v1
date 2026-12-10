@@ -84,9 +84,9 @@ test('a new paladin starts with spear and dwarven shield [CANARY send_first_item
   assert.deepEqual(s.quiver, []);
 });
 
-test('save v30: a bow gets a full quiver and arrows on the refill list; looted bolts move into the quiver', () => {
+test('save v31: a bow gets a full quiver and arrows on the refill list; looted bolts move into the quiver', () => {
   const s = createCharacter({ name: 'T', vocation: 'paladin', level: 30, seed: 1 });
-  s.version = 30;
+  s.version = 31;
   delete s.quiver;
   delete s.equipment.ammo;
   delete s.equipmentTier.ammo;
@@ -102,7 +102,7 @@ test('save v30: a bow gets a full quiver and arrows on the refill list; looted b
   assert.ok(m.settings.refillList.some((x) => x.id === 'arrow' && x.qty === 600));
   assert.ok(!m.inventory.some((e) => e.id === 'bolt'));
   const knight = createCharacter({ name: 'K', vocation: 'knight', seed: 1 });
-  knight.version = 30;
+  knight.version = 31;
   delete knight.quiver;
   delete knight.equipment.ammo;
   const k = migrate(JSON.parse(JSON.stringify(knight)));
