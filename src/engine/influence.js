@@ -59,7 +59,7 @@ export function xpFactor(c) {
 }
 
 // Changes a creature's HP by `factor`, keeping the fraction of HP it has left.
-function scaleHp(c, factor) {
+export function scaleHp(c, factor) {
   const frac = c.maxHp ? c.hp / c.maxHp : 1;
   c.maxHp = Math.round(c.maxHp * factor);
   c.hp = Math.max(1, Math.round(c.maxHp * frac));
@@ -74,6 +74,14 @@ function influencedChance() {
   return C.INFLUENCED_CHANCE * (C.EXALTATION_OVERLOAD_ACTIVE ? C.OVERLOAD.influencedChanceFactor : 1);
 }
 
+// Turns a creature influenced: stacks drawn by INFLUENCED_STACK_WEIGHTS (1 when
+// that table is off), HP scaled as in a room. Echo Raids (F1) use it too.
+export function makeInfluenced(s, c) {
+  const weights = (C.INFLUENCED_STACK_WEIGHTS ?? [1]).map((weight, i) => ({ stacks: i + 1, weight }));
+  c.stacks = pickWeighted(s, weights).stacks;
+  scaleHp(c, hpFactor(c));
+}
+
 // --- Birth: a room fills up -----------------------------------------------------
 
 // Called by the engine after a room is populated (mini boss already chosen).
@@ -81,11 +89,9 @@ function influencedChance() {
 // normal creatures of the room may turn fiendish.
 export function onRoomPopulated(s) {
   if (C.INFLUENCED_CHANCE !== null && C.INFLUENCED_STACK_WEIGHTS !== null) {
-    const weights = C.INFLUENCED_STACK_WEIGHTS.map((weight, i) => ({ stacks: i + 1, weight }));
     for (const c of s.creatures) {
       if (!eligibleCreature(c, s.huntId) || nextFloat(s) >= influencedChance()) continue;
-      c.stacks = pickWeighted(s, weights).stacks;
-      scaleHp(c, hpFactor(c));
+      makeInfluenced(s, c);
     }
   }
   if (C.FIENDISH_ROOM_CHANCE === null || C.FIENDISH_PER_ROOM === null) return;

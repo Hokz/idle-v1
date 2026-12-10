@@ -1,4 +1,4 @@
-import { defineTuning } from './tuning.js';
+import { defineTuning, defineTuningLeaves, leaves } from './tuning.js';
 
 // Every formula and constant of the game. The engine reads only from here and
 // from the other data files, so balancing never touches src/engine/.
@@ -407,4 +407,42 @@ defineTuning({
   },
   get: () => ({ BOUNTY_SILVER_CHANCE, BOUNTY_GOLD_CHANCE, BOUNTY_REROLL_POINTS, TALISMAN_STEPS, TALISMAN_STEP_COST }),
   set: (v) => { ({ BOUNTY_SILVER_CHANCE, BOUNTY_GOLD_CHANCE, BOUNTY_REROLL_POINTS, TALISMAN_STEPS, TALISMAN_STEP_COST } = v); },
+});
+
+// --- Echo Raids (F1) [WIKI Echo_Raid, Echo_Warden] ---------------------------------
+// [DESCONHECIDO] values are not published: each one has a BACKLOG.md line.
+export let ECHO_TRIGGER_CHANCE = 0.005; // [INFERIDO] the wiki says "small chance" per creature death
+export let ECHO_AREA_COOLDOWN_MIN_MS = 20 * 60000; // [WIKI Echo_Raid] "around 20-30 minutes" before the area can have another
+export let ECHO_AREA_COOLDOWN_MAX_MS = 30 * 60000; // [WIKI Echo_Raid]
+export let ECHO_LIFETIME_MS = 10 * 60000; // [WIKI Echo_Raid, Echo_Warden] the creatures stay 10 minutes, then disappear
+export let ECHO_NORMAL_SHARE = 0.5; // [INFERIDO] normal pack vs influenced pack, split not published
+export let ECHO_WARDEN_CHANCE = 0.10; // [WIKI Echo_Raid]
+export let ECHO_WARDEN_CHANCE_BESTIARY = 0.20; // [WIKI Echo_Raid] "doubled" with the bestiary (complete entry: [INFERIDO])
+export let ECHO_PACK_NORMAL = 8; // [WIKI Echo_Raid] 8 regular creatures
+export let ECHO_PACK_INFLUENCED = 4; // [WIKI Echo_Raid] 4 influenced creatures
+export let ECHO_WARDEN_HP_FACTOR = 3; // [INFERIDO] "stronger version", factor not published
+export let ECHO_WARDEN_DMG_FACTOR = 1.5; // [INFERIDO]
+export let ECHO_EMPOWER_RADIUS = 5; // [INFERIDO] SQM around the Warden, "nearby" not published
+export let ECHO_EMPOWER_FACTOR = 0.25; // [INFERIDO] +25% HP and damage on empowered creatures
+export const ECHO_CATALYST_WEIGHTS = { lesser: 70, normal: 25, greater: 5 }; // [INFERIDO] "one random catalyst", split not published
+const echoLeaf = (key, label, unit, min, max, step, get, set) => ({ key, field: { label, unit, min, max, step }, get, set });
+defineTuningLeaves({
+  id: 'echo',
+  title: 'Echo Raids',
+  items: [
+    echoLeaf('ECHO_TRIGGER_CHANCE', 'Chance de uma morte disparar uma raid', '%', 0, 1, 0.001, () => ECHO_TRIGGER_CHANCE, (x) => { ECHO_TRIGGER_CHANCE = x; }),
+    echoLeaf('ECHO_AREA_COOLDOWN_MIN_MS', 'Espera mínima da área entre raids', 'ms', 0, 7200000, 60000, () => ECHO_AREA_COOLDOWN_MIN_MS, (x) => { ECHO_AREA_COOLDOWN_MIN_MS = x; }),
+    echoLeaf('ECHO_AREA_COOLDOWN_MAX_MS', 'Espera máxima da área entre raids', 'ms', 0, 7200000, 60000, () => ECHO_AREA_COOLDOWN_MAX_MS, (x) => { ECHO_AREA_COOLDOWN_MAX_MS = x; }),
+    echoLeaf('ECHO_LIFETIME_MS', 'Tempo de vida das criaturas da raid', 'ms', 0, 3600000, 60000, () => ECHO_LIFETIME_MS, (x) => { ECHO_LIFETIME_MS = x; }),
+    echoLeaf('ECHO_NORMAL_SHARE', 'Parte das raids com criaturas normais (resto: influenced)', '%', 0, 1, 0.01, () => ECHO_NORMAL_SHARE, (x) => { ECHO_NORMAL_SHARE = x; }),
+    echoLeaf('ECHO_WARDEN_CHANCE', 'Chance de Echo Warden', '%', 0, 1, 0.01, () => ECHO_WARDEN_CHANCE, (x) => { ECHO_WARDEN_CHANCE = x; }),
+    echoLeaf('ECHO_WARDEN_CHANCE_BESTIARY', 'Chance de Echo Warden com o bestiary completo', '%', 0, 1, 0.01, () => ECHO_WARDEN_CHANCE_BESTIARY, (x) => { ECHO_WARDEN_CHANCE_BESTIARY = x; }),
+    echoLeaf('ECHO_PACK_NORMAL', 'Criaturas normais por raid', '', 0, 50, 1, () => ECHO_PACK_NORMAL, (x) => { ECHO_PACK_NORMAL = x; }),
+    echoLeaf('ECHO_PACK_INFLUENCED', 'Criaturas influenced por raid', '', 0, 50, 1, () => ECHO_PACK_INFLUENCED, (x) => { ECHO_PACK_INFLUENCED = x; }),
+    echoLeaf('ECHO_WARDEN_HP_FACTOR', 'Vida do Echo Warden', 'x', 1, 50, 0.1, () => ECHO_WARDEN_HP_FACTOR, (x) => { ECHO_WARDEN_HP_FACTOR = x; }),
+    echoLeaf('ECHO_WARDEN_DMG_FACTOR', 'Dano do Echo Warden', 'x', 1, 20, 0.1, () => ECHO_WARDEN_DMG_FACTOR, (x) => { ECHO_WARDEN_DMG_FACTOR = x; }),
+    echoLeaf('ECHO_EMPOWER_RADIUS', 'Raio do fortalecimento do Warden', 'SQM', 0, 20, 1, () => ECHO_EMPOWER_RADIUS, (x) => { ECHO_EMPOWER_RADIUS = x; }),
+    echoLeaf('ECHO_EMPOWER_FACTOR', 'Vida e dano a mais das criaturas fortalecidas', '%', 0, 5, 0.05, () => ECHO_EMPOWER_FACTOR, (x) => { ECHO_EMPOWER_FACTOR = x; }),
+    ...leaves('ECHO_CATALYST_WEIGHTS', ECHO_CATALYST_WEIGHTS, ([k]) => ({ label: `Peso do catalyst ${{ lesser: 'Lesser', normal: 'comum', greater: 'Greater' }[k]}`, unit: '', min: 0, max: 1000, step: 1 })),
+  ],
 });
