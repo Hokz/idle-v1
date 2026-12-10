@@ -5,6 +5,7 @@ import { defineTuning } from './tuning.js';
 
 export const TICK_MS = 100;
 export let XP_RATE = 1; // Tibia global has no rate (user chose 1x, 2026-12-09)
+export let LOOT_RATE = 1; // multiplies every drop chance (capped at 100%); 1 = global (M20.2, world rate of a CM)
 
 // Combat cadence
 export let ATTACK_INTERVAL_MS = 2000; // player and monster
@@ -226,9 +227,10 @@ defineTuning({
     MONSTER_FIRST_ATTACK_MS: { label: "Primeiro ataque da criatura", unit: 'ms', min: 0, max: 10000, step: 100 },
     JOIN_FIRST_ATTACK_MS: { label: "Primeiro ataque de quem entra numa luta", unit: 'ms', min: 0, max: 10000, step: 100 },
     SKILL_RATE: { label: "Velocidade de treino de skill", unit: 'x', min: 0.1, max: 100, step: 0.5 },
+    LOOT_RATE: { label: "Multiplicador de loot (chance de cada drop)", unit: 'x', min: 0.1, max: 100, step: 0.5 },
   },
-  get: () => ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE }),
-  set: (v) => { ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE } = v); },
+  get: () => ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE, LOOT_RATE }),
+  set: (v) => { ({ XP_RATE, ATTACK_INTERVAL_MS, MONSTER_FIRST_ATTACK_MS, JOIN_FIRST_ATTACK_MS, SKILL_RATE, LOOT_RATE } = v); },
 });
 defineTuning({
   id: 'ataque',

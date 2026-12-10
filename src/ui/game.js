@@ -1,53 +1,64 @@
-// M1 game screen. Only draws the state and forwards clicks to the engine:
-// every game rule lives in src/engine/ and src/data/.
-import { createCharacter, selectHunt, resetSession, step, view, MAX_FRAME_MS, equip, unequip, discard, setAutoEquip, equipProblem, buy, sell, setSetting, potionProblem, itemName, useHotkey, setHotkey, moveHotkey, setHotkeyAuto, setHotkeyCond, resetHotbar, hotbarView, useItem, addItemToHotbar, removeItemFromHotbar } from '../engine/engine.js';
-import { isUsable, itemProblem } from '../engine/hotbar.js';
+// The game screen. Only draws what the game sends and turns clicks into
+// commands (M20.2): it never imports the engine and never changes the state.
+// Everything arrives through the transport given to startGame (src/main.js):
+// snapshots of the game (src/server/readmodel.js) and the result of each command.
 import { FOODS } from '../data/food.js';
 import { spellIconUrl } from './spell-icons.js';
 import { HOTBAR_KEYS, TARGETS, MIN_CREATURES_MAX } from '../data/hotbar.js';
 import { SPELLS } from '../data/spells.js';
-import {
-  forgeView, fusionQuote, fuse, transferQuote, transfer, convergenceFusionQuote, convergenceFuse,
-  convergenceTransferQuote, convergenceTransfer, convertDustToSlivers, convertSliversToCore, raiseDustLimit,
-} from '../engine/forge.js';
-import { tierEffectsView, itemTierEffect } from '../engine/tier-effects.js';
-import { spellsView } from '../engine/spells.js';
 import { GROUP_NAMES, ELEMENT_NAMES, SPELL_HEAL_BELOW, SPELL_MANA_RESERVE } from '../data/spells.js';
-import { spendsMana, basicAttackRange } from '../engine/engine.js';
 import { weaponOf } from '../data/weapons.js';
 import { NAMES as FORGE_NAMES, DUST_TO_SLIVERS, SLIVERS_TO_CORE, DUST_LIMIT_MAX, DUST_LIMIT_STEP, CONVERGENCE_CLASS, TRANSFER_MIN_TIER } from '../data/forge.js';
 import { SHOP_SELLS } from '../data/shop.js';
-import { offline, OFFLINE_SUMMARY_MS } from '../engine/engine.js';
-import { offlineMaxMs } from '../engine/engine.js';
-import { applyTuning, cleanTuning, tuningGroups } from '../data/tuning.js';
-import { serialize, deserialize, SAVE_KEY } from '../save/save.js';
 import { ITEMS, SLOTS, SLOT_NAMES } from '../data/items.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
+import { HUNTS } from '../data/hunts.js';
+import { ACCOUNT_TYPES, CAPABILITY_NAMES } from '../data/capabilities.js';
+import { SCALE_MODES, LANGUAGES } from '../data/prefs.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView } from './map-view.js';
 import { VERSION } from '../version.js';
-import { createViewport, SCALE_MODES } from './viewport.js';
+import { createViewport } from './viewport.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
 
-// Numbers edited on the Ajustes tab (kept in this browser, not in the save).
-const TUNING_KEY = 'idle-v1.tuning';
-let tuning = {};
-try { tuning = applyTuning(JSON.parse(localStorage.getItem(TUNING_KEY) ?? '{}')); } catch { tuning = applyTuning({}); }
-function setTuning(next) {
-  tuning = applyTuning(next);
-  if (Object.keys(tuning).length) localStorage.setItem(TUNING_KEY, JSON.stringify(tuning));
-  else localStorage.removeItem(TUNING_KEY);
-}
-
 const app = document.getElementById('app');
-const cat = await loadCatalog();
-let state = null;
-let speed = 1;
-let lastFrame = 0;
+let cat = null; // sprite catalog (loaded in startGame)
+let transport = null;
+let snap = null; // the last snapshot of the game (read only)
+let state = null; // snap.state: the character as the game last sent it (read only)
 let tab = 'hunts';
 let animFrame = 0;
+
+// ---------------------------------------------------------------------------
+// Commands (M20.2). cmd() sends one and resolves with its result once the game
+// has answered (the snapshot that follows the command has arrived by then).
+
+let cmdSeq = 0;
+const waiting = new Map();
+function cmd(type, args = {}) {
+  const id = ++cmdSeq;
+  return new Promise((done) => {
+    waiting.set(id, done);
+    transport.send({ id, type, accountId: snap?.account?.id ?? null, args });
+  });
+}
+// Runs a command and redraws the open tab; a refusal is shown on the screen.
+async function act(type, args) {
+  const r = await cmd(type, args);
+  if (!r.ok) notify(r.error);
+  if (ui.who) { drawTab(true); draw(); }
+  return r;
+}
+function notify(text) {
+  ui.notice = { text, until: Date.now() + 4000 };
+}
+const can = (capability) => Boolean(snap?.caps?.includes(capability));
+// Facts about an item for this character (problems, tier effect), from the snapshot.
+const fact = (id, tier = 0) => snap?.items?.[`${id}|${tier ?? 0}`] ?? {};
+// "Sword" or "Sword (tier 2)"
+const itemName = (id, tier = 0) => (tier > 0 ? `${ITEMS[id].name} (tier ${tier})` : ITEMS[id].name);
 
 // ---------------------------------------------------------------------------
 // Small DOM helpers
@@ -106,17 +117,20 @@ function showCreate() {
   });
   const mark = () => cards.forEach((c) => c.classList.toggle('on', c.dataset.voc === chosen));
   mark();
-  const start = () => {
-    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-    state = createCharacter({ name: name.value, vocation: chosen, seed });
-    save();
+  const msg = el('p', { class: 'note' }, ui.createMsg ?? '');
+  const start = async () => {
+    const r = await cmd('newCharacter', { name: name.value, vocation: chosen });
+    if (!r.ok) { msg.textContent = `Não deu: ${r.error}.`; return; }
     showGame();
   };
+  const back = state ? el('button', { type: 'button', onclick: () => showGame() }, 'Voltar ao personagem atual') : null;
+  ui.who = null;
   app.replaceChildren(el('section', { class: 'panel create' },
     el('h1', {}, 'Novo personagem'),
+    msg,
     el('label', { class: 'name' }, 'Nome', name),
     el('div', { class: 'vocs' }, cards),
-    el('button', { class: 'go', type: 'button', onclick: start }, 'Começar')));
+    el('button', { class: 'go', type: 'button', onclick: start }, 'Começar'), back));
   name.focus();
 }
 
@@ -124,8 +138,12 @@ function showCreate() {
 // Game screen
 
 const ui = {};
-const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'spells', 'log', 'game', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', spells: 'Magias', log: 'Log', game: 'Jogo', tuning: 'Ajustes' };
+const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'skills', 'spells', 'log', 'game', 'gm', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', skills: 'Skills', spells: 'Magias', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
+// A tab that edits game data needs its capability; without it the tab is not shown (M20.2).
+const GM_CAPS = ['character.inspect', 'gm.teleport', 'gm.broadcast', 'world.rates', 'staff.give', 'audit.view'];
+const TAB_NEEDS = { gm: () => GM_CAPS.some(can), tuning: () => can('dev.balance') };
+const tabAllowed = (t) => !TAB_NEEDS[t] || TAB_NEEDS[t]();
 
 function bar(kind, iconKey, label) {
   const fill = el('div', { class: 'fill' });
@@ -148,6 +166,7 @@ function showGame() {
     el('div', { class: 'bars' }, ui.hp.root, ui.mana.root, ui.xp.root), ui.fed);
 
   ui.status = el('div', { class: 'status' });
+  ui.noticeEl = el('div', { class: 'notice hidden' });
   ui.death = el('div', { class: 'death hidden' });
   ui.map = createMapView(cat);
   ui.lastTarget = null;
@@ -160,15 +179,13 @@ function showGame() {
   ui.world = el('div', { class: 'world' }, ui.map.canvas);
   ui.lobby = el('div', { class: 'lobby hidden' });
   ui.lobbyKey = '';
-  ui.toLobby = el('button', { type: 'button', class: 'to-lobby hidden', onclick: () => { state = selectHunt(state, null); save(); draw(); } }, 'Voltar ao lobby');
-  const arena = el('section', { class: 'panel arena' }, el('div', { class: 'status-row' }, ui.status, ui.toLobby), ui.world, ui.lobby, ui.death,
+  ui.toLobby = el('button', { type: 'button', class: 'to-lobby hidden', onclick: () => act('leaveHunt') }, 'Voltar ao lobby');
+  const arena = el('section', { class: 'panel arena' }, el('div', { class: 'status-row' }, ui.status, ui.toLobby), ui.noticeEl, ui.world, ui.lobby, ui.death,
     ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
 
   ui.session = el('div', { class: 'session' });
-  ui.speedBtns = [1, 5, 20].map((x) => el('button', { type: 'button', onclick: () => { speed = x; drawSpeed(); } }, `${x}x`));
-  const sess = el('section', { class: 'panel' }, ui.session,
-    el('div', { class: 'speed' }, 'velocidade (teste):', ui.speedBtns,
-      el('button', { type: 'button', title: 'Zera o painel de sessão', onclick: () => { state = resetSession(state); } }, 'zerar')));
+  // speed 5x/20x and "zerar" moved to Ferramentas de Dev (M20.2)
+  const sess = el('section', { class: 'panel' }, ui.session);
 
   ui.tabBtns = TABS.map((t) => el('button', { type: 'button', onclick: () => { tab = t; ui.sel = null; drawTab(true); } }, TAB_NAMES[t]));
   ui.tabBtns.forEach((b, i) => (b.dataset.tab = TABS[i]));
@@ -180,7 +197,7 @@ function showGame() {
   arrange();
   ui.lastFx = state.fxSeq;
   ui.lastKey = '';
-  drawSpeed();
+  ui.shownTabs = null;
   drawTab(true);
   draw();
 }
@@ -193,14 +210,7 @@ function showGame() {
 
 const desktop = matchMedia('(min-width: 1024px)');
 desktop.addEventListener('change', () => { if (ui.parts) arrange(); });
-const PREFS_KEY = 'idle-v1.prefs'; // personal preferences of this browser (not game data)
-let prefs = {};
-try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') ?? {}; } catch { prefs = {}; }
-function setPref(k, v) {
-  prefs = { ...prefs, [k]: v };
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private mode */ }
-}
-const scaleMode = () => (prefs.scale === 'integer' ? 'integer' : 'fill');
+const scaleMode = () => (state?.prefs?.scale === 'integer' ? 'integer' : 'fill'); // Opções > Tela (state.prefs, M20.2)
 const credits = document.querySelector('.credits');
 
 function sidebar(side, wide, ...children) {
@@ -229,7 +239,7 @@ function arrange() {
     const area = el('div', { class: 'viewport-area' }, box);
     const scene = el('section', { class: 'scene' }, topbar, area);
     const shortcuts = el('section', { class: 'shortcuts' }, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
-    const consoleRow = el('section', { class: 'console' }, ui.status, sess);
+    const consoleRow = el('section', { class: 'console' }, el('div', {}, ui.status, ui.noticeEl), sess);
     side.replaceChildren(ui.tabBody);
     const left = sidebar('left', false, top);
     // two bars side by side: Loja and Forja need the width until the windows of M20.3
@@ -243,7 +253,7 @@ function arrange() {
     ui.tabsRow.replaceChildren(...ui.tabBtns);
     side.replaceChildren(ui.tabsRow, ui.tabBody);
     statusRow.replaceChildren(ui.status, ui.toLobby);
-    arena.replaceChildren(statusRow, ui.world, ui.lobby, ui.death, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
+    arena.replaceChildren(statusRow, ui.noticeEl, ui.world, ui.lobby, ui.death, ui.hotbar, ui.hotbarMsg, ui.hotbarEdit);
     sess.style.removeProperty('display');
     app.className = 'playing';
     app.replaceChildren(top, arena, sess, side);
@@ -256,8 +266,9 @@ function arrange() {
 function huntCard(h) {
   const range = !h.maxLevel ? `level ${h.minLevel}+` : h.maxLevel > h.minLevel ? `level ${h.minLevel} a ${h.maxLevel}` : `level ${h.minLevel}`;
   return el('button', {
-    type: 'button', class: `hunt${h.current ? ' on' : ''}${h.unlocked ? '' : ' locked'}${h.recommended ? ' best' : ''}`, disabled: !h.unlocked,
-    onclick: () => { state = selectHunt(state, h.id); save(); draw(); },
+    type: 'button', class: `hunt${h.current ? ' on' : ''}${h.unlocked ? '' : ' locked'}${h.recommended ? ' best' : ''}`, disabled: !h.unlocked && !can('gm.anyHunt'),
+    title: !h.unlocked && can('gm.anyHunt') ? 'GM: entra sem o level mínimo' : null,
+    onclick: () => act(h.unlocked ? 'enterHunt' : 'enterAnyHunt', { huntId: h.id }),
   }, el('div', {},
     el('b', {}, h.name, h.recommended ? el('span', { class: 'tag' }, 'recomendada') : null),
     el('small', {}, h.unlocked ? range : `bloqueada: precisa de level ${h.minLevel}`),
@@ -301,17 +312,13 @@ function foodLine(f) {
   return `Alimentado ${mmss(f.fedMs)} (máx ${mmss(f.maxMs)}) · ${c.name}: +${c.hp} vida, +${c.mana} mana a cada ${f.tickMs / 1000} s`;
 }
 
-function drawSpeed() {
-  ui.speedBtns.forEach((b, i) => b.classList.toggle('on', [1, 5, 20][i] === speed));
-}
-
 function setBar(b, value, max, text) {
   b.fill.style.width = pct(max ? value / max : 0);
   b.txt.textContent = text;
 }
 
 function draw() {
-  const vw = view(state);
+  const vw = snap.view;
   const p = state.player;
   ui.who.replaceChildren(p.name, ' ', el('span', {}, `Level ${p.level} ${vw.vocation.name}`));
   setBar(ui.hp, p.hp, vw.maxHp, `${fmt(Math.max(0, p.hp))} / ${fmt(vw.maxHp)}`);
@@ -323,6 +330,15 @@ function draw() {
   ui.world.classList.toggle('hidden', inLobby);
   ui.lobby.classList.toggle('hidden', !inLobby);
   ui.toLobby.classList.toggle('hidden', inLobby);
+  const notice = ui.notice && ui.notice.until > Date.now() ? ui.notice.text : '';
+  if (ui.noticeEl.textContent !== notice) { ui.noticeEl.textContent = notice; ui.noticeEl.classList.toggle('hidden', !notice); }
+  const shownTabs = TABS.filter(tabAllowed).join();
+  if (shownTabs !== ui.shownTabs) {
+    ui.shownTabs = shownTabs;
+    ui.tabBtns.forEach((b) => { b.hidden = !tabAllowed(b.dataset.tab); });
+    if (!tabAllowed(tab)) { tab = 'hunts'; drawTab(true); }
+  }
+  if (ui.scaleShown !== scaleMode()) { ui.scaleShown = scaleMode(); ui.viewport?.fit(); }
   if (ui.sceneName) {
     const hunt = vw.hunts.find((h) => h.current);
     const name = inLobby ? 'Lobby' : `Hunt: ${hunt?.name ?? ''}`;
@@ -380,16 +396,17 @@ function draw() {
 }
 
 // Redraws the open tab only when what it shows has changed.
-function drawTab(force, vw = view(state)) {
+function drawTab(force, vw = snap.view) {
   ui.tabBtns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  const dustFull = forgeView(state).dustFull;
+  const dustFull = snap.forge.dustFull;
   ui.tabBtns.forEach((b) => b.classList.toggle('alert', b.dataset.tab === 'forge' && dustFull));
   let key;
   if (tab === 'hunts') key = `h${state.player.level}|${state.huntId}|${vw.boss && [vw.boss.fighting, vw.boss.kills]}|${vw.room && [vw.room.n, vw.room.cleared]}`;
-  else if (tab === 'tuning') key = `t${JSON.stringify(tuning)}|${ui.tuneMsg ?? ''}`;
-  else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}`;
+  else if (tab === 'tuning') key = `t${JSON.stringify([snap.tuning?.values, snap.speed, state.account, snap.audit?.length])}|${ui.tuneMsg ?? ''}`;
+  else if (tab === 'gm') key = `x${JSON.stringify([snap.worldRates, snap.audit?.length, state.huntId])}|${ui.gmMsg ?? ''}|${ui.inspect ? JSON.stringify(ui.inspect) : ''}`;
+  else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}|${JSON.stringify(state.prefs)}`;
   else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}`;
-  else if (tab === 'spells') key = `m${JSON.stringify(spellsView(state).map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
+  else if (tab === 'spells') key = `m${JSON.stringify(snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]))}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge])}`;
   else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
@@ -398,6 +415,8 @@ function drawTab(force, vw = view(state)) {
 
   if (tab === 'tuning') {
     drawTuningTab();
+  } else if (tab === 'gm') {
+    drawGmTab();
   } else if (tab === 'game') {
     drawGameTab();
   } else if (tab === 'hunts') {
@@ -407,7 +426,7 @@ function drawTab(force, vw = view(state)) {
     const bossCard = b ? el('div', { class: 'boss-card' }, spriteCanvas(b.assetKey, 3),
       el('div', {}, el('b', {}, `Chefe: ${b.name}`), el('small', {}, b.fighting ? 'lutando agora' : `aparece depois da sala ${r?.of ?? 10}`, ` · derrotado ${b.kills}x`)),
       r ? el('div', { class: 'room-pill' }, `Sala ${r.n}/${r.of}`) : null) : null;
-    const back = state.huntId ? el('button', { type: 'button', class: 'to-lobby', onclick: () => { state = selectHunt(state, null); save(); draw(); } }, 'Voltar ao lobby') : null;
+    const back = state.huntId ? el('button', { type: 'button', class: 'to-lobby', onclick: () => act('leaveHunt') }, 'Voltar ao lobby') : null;
     show(bossCard, back, el('div', { class: 'hunts' }, vw.hunts.map(huntCard)));
     return;
   } else if (tab === 'skills') {
@@ -436,10 +455,10 @@ function drawTab(force, vw = view(state)) {
 // Spells (M12): what the character knows, what blocks each one, cooldowns.
 
 function drawSpells() {
-  const list = spellsView(state);
-  const rule = el('p', { class: 'note' }, `Uso automático pela barra de atalhos: o personagem percorre a barra do primeiro ao último atalho e usa o que estiver pronto. Cura abaixo de ${pct(SPELL_HEAL_BELOW)} de vida; ataque só com criatura na área e guardando ${pct(SPELL_MANA_RESERVE)} da mana para cura. Magia fora da barra não é usada sozinha. Limites na aba Ajustes.`);
+  const list = snap.spells;
+  const rule = el('p', { class: 'note' }, `Uso automático pela barra de atalhos: o personagem percorre a barra do primeiro ao último atalho e usa o que estiver pronto. Cura abaixo de ${pct(SPELL_HEAL_BELOW)} de vida; ataque só com criatura na área e guardando ${pct(SPELL_MANA_RESERVE)} da mana para cura. Magia fora da barra não é usada sozinha. Limites em Ferramentas de Dev.`);
   ui.tabBody.replaceChildren(rule, el('div', { class: 'spells' }, list.map((x) => {
-    const status = !x.on ? 'desligada em Ajustes' : x.problem ? x.problem : x.waitMs > 0 ? `pronta em ${Math.ceil(x.waitMs / 1000)} s` : 'pronta';
+    const status = !x.on ? 'desligada em Ferramentas de Dev' : x.problem ? x.problem : x.waitMs > 0 ? `pronta em ${Math.ceil(x.waitMs / 1000)} s` : 'pronta';
     const groups = [GROUP_NAMES[x.group], x.secondary ? GROUP_NAMES[x.secondary] : null].filter(Boolean).join(' + ');
     const onBar = state.hotbar?.slots.findIndex((e) => e?.kind === 'spell' && e.id === x.id) ?? -1;
     return el('div', { class: `spell${x.problem || !x.on ? ' locked' : ''}` },
@@ -484,7 +503,7 @@ function condText(x) {
 // Editor of the conditions of a spell slot (M18).
 function strategyBox(x) {
   const c = x.cond ?? {};
-  const set = (cond) => act(setHotkeyCond(state, x.i, cond));
+  const set = (cond) => act('setHotkeyCond', { i: x.i, cond });
   const pctInput = (value, key, placeholder) => {
     const inp = el('input', { type: 'number', min: 0, max: 100, step: 1, class: 'num', placeholder, onchange: (e) => set({ [key]: e.target.value === '' ? null : Number(e.target.value) / 100 }) });
     if (value != null) inp.value = String(Math.round(value * 100));
@@ -506,23 +525,23 @@ function strategyBox(x) {
   }
   rows.push(el('label', {}, 'Usar só com mana acima de (%)', pctInput(c.manaAbove, 'manaAbove', x.group === 'attack' ? 'padrão' : '0')));
   return el('div', { class: 'strategy' }, el('h4', {}, 'Estratégia deste atalho'), el('div', { class: 'settings' }, rows),
-    el('small', { class: 'note' }, `Agora: ${condText(x)}. Campo de mana vazio = regra de Ajustes${x.group === 'attack' ? ` (depois de soltar, sobra ${Math.round(SPELL_MANA_RESERVE * 100)}% da mana para cura)` : ''}.`));
+    el('small', { class: 'note' }, `Agora: ${condText(x)}. Campo de mana vazio = regra padrão do jogo${x.group === 'attack' ? ` (depois de soltar, sobra ${Math.round(SPELL_MANA_RESERVE * 100)}% da mana para cura)` : ''}.`));
 }
 
 
 function drawHotbar() {
-  const hv = hotbarView(state);
+  const hv = snap.hotbar;
   const editing = ui.hotbarSel !== undefined && ui.hotbarSel !== null;
   const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), ui.hotbarSel, hv.custom]);
   if (key !== ui.hotbarKey) {
     ui.hotbarKey = key;
     ui.hotbarSlots = hv.slots.map((x) => {
       const b = el('button', { type: 'button', class: `hk${x.empty ? ' empty' : ''}${x.auto ? ' auto' : ''}${ui.hotbarSel === x.i ? ' sel' : ''}`, draggable: editing ? 'true' : 'false' });
-      b.onclick = () => { if (editing) { ui.hotbarSel = x.i; drawHotbar(); } else act(useHotkey(state, x.i)); };
+      b.onclick = () => { if (editing) { ui.hotbarSel = x.i; drawHotbar(); } else act('useHotkey', { i: x.i }); };
       b.oncontextmenu = (e) => { e.preventDefault(); ui.hotbarSel = x.i; drawHotbar(); };
       b.ondragstart = (e) => e.dataTransfer.setData('text/plain', String(x.i));
       b.ondragover = (e) => e.preventDefault();
-      b.ondrop = (e) => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isInteger(from) && from !== x.i) { ui.hotbarSel = x.i; act(moveHotkey(state, from, x.i)); } };
+      b.ondrop = (e) => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isInteger(from) && from !== x.i) { ui.hotbarSel = x.i; act('moveHotkey', { from, to: x.i }); } };
       if (!x.empty) b.append(hotbarEntryIcon(x));
       if (x.cond?.minCreatures > 1) b.append(el('span', { class: 'min' }, `${x.cond.minCreatures}+`));
       const cd = el('span', { class: 'cd' });
@@ -560,7 +579,7 @@ function drawHotbarEditor(hv) {
   ui.hotbarEdit.classList.toggle('hidden', i === null || i === undefined);
   if (i === null || i === undefined) return;
   const x = hv.slots[i];
-  const pick = (entry) => act(setHotkey(state, i, entry));
+  const pick = (entry) => act('setHotkey', { i, entry });
   const lvl = state.player.level;
   const spells = hv.choices.spells.map((id) => {
     const sp = SPELLS[id];
@@ -571,7 +590,7 @@ function drawHotbarEditor(hv) {
   const potions = hv.choices.potions.map((id) => {
     const it = ITEMS[id];
     const on = x.kind === 'item' && x.id === id;
-    return el('button', { type: 'button', class: `hk-pick${on ? ' on' : ''}${potionProblem(state, id) ? ' locked' : ''}`, title: `${it.name} · level ${it.level}`, onclick: () => pick({ kind: 'item', id, auto: x.auto ?? true }) },
+    return el('button', { type: 'button', class: `hk-pick${on ? ' on' : ''}${fact(id).potionProblem ? ' locked' : ''}`, title: `${it.name} · level ${it.level}`, onclick: () => pick({ kind: 'item', id, auto: x.auto ?? true }) },
       spriteCanvas(it.assetKey, 1.5), el('span', {}, it.name));
   });
   const foods = hv.choices.foods.map((id) => {
@@ -584,11 +603,11 @@ function drawHotbarEditor(hv) {
   ui.hotbarEdit.replaceChildren(
     el('div', { class: 'hk-edit-head' },
       el('b', {}, `${x.key}: ${x.empty ? 'vazio' : x.name}`),
-      el('button', { type: 'button', class: 'mini', disabled: i === 0, title: 'Sobe a prioridade', onclick: () => { ui.hotbarSel = i - 1; act(moveHotkey(state, i, i - 1)); } }, '◀'),
-      el('button', { type: 'button', class: 'mini', disabled: i === HOTBAR_KEYS.length - 1, title: 'Desce a prioridade', onclick: () => { ui.hotbarSel = i + 1; act(moveHotkey(state, i, i + 1)); } }, '▶'),
-      x.empty ? null : checkbox('automático', x.auto, (on) => act(setHotkeyAuto(state, i, on))),
+      el('button', { type: 'button', class: 'mini', disabled: i === 0, title: 'Sobe a prioridade', onclick: () => { ui.hotbarSel = i - 1; act('moveHotkey', { from: i, to: i - 1 }); } }, '◀'),
+      el('button', { type: 'button', class: 'mini', disabled: i === HOTBAR_KEYS.length - 1, title: 'Desce a prioridade', onclick: () => { ui.hotbarSel = i + 1; act('moveHotkey', { from: i, to: i + 1 }); } }, '▶'),
+      x.empty ? null : checkbox('automático', x.auto, (on) => act('setHotkeyAuto', { i, on })),
       x.empty ? null : el('button', { type: 'button', class: 'mini', onclick: () => pick(null) }, 'limpar'),
-      el('button', { type: 'button', class: 'mini', title: 'Volta para a barra que o jogo monta sozinho', onclick: () => act(resetHotbar(state)) }, 'restaurar padrão')),
+      el('button', { type: 'button', class: 'mini', title: 'Volta para a barra que o jogo monta sozinho', onclick: () => act('resetHotbar') }, 'restaurar padrão')),
     x.kind === 'spell' ? strategyBox(x) : null,
     el('small', { class: 'note' }, 'Toque num atalho para escolher o que vai nele (magias, poções, comida). No computador dá para arrastar os atalhos. A ordem da barra é a prioridade do uso automático.'),
     el('h4', {}, 'Magias'), el('div', { class: 'hk-picks' }, spells),
@@ -602,17 +621,11 @@ addEventListener('keydown', (e) => {
   const i = HOTBAR_KEYS.indexOf(e.key);
   if (i < 0) return;
   e.preventDefault();
-  act(useHotkey(state, i));
+  act('useHotkey', { i });
 });
 
 // ---------------------------------------------------------------------------
 // Equipment and bag
-
-function act(next) {
-  state = next;
-  drawTab(true);
-  draw();
-}
 
 // A slot frame with an item drawn on top (or empty).
 function slotCell(itemId, { count, tier = 0, label, selected, onclick } = {}) {
@@ -652,7 +665,7 @@ function statText(it) {
 
 // Basic attack now: type and damage range (Tibia formulas, M13).
 function basicText() {
-  const { w, min, max } = basicAttackRange(state);
+  const { w, min, max } = snap.basic;
   const kind = w.fist ? 'punho' : w.type === 'wand' ? 'wand/rod' : w.type;
   return `Ataque básico (${kind}${w.range > 1 ? `, alcance ${w.range}` : ''}) ${fmt(Math.round(min))}–${fmt(Math.round(max))}`;
 }
@@ -670,7 +683,7 @@ function compareText(it) {
 
 function details(id, buttons, { compare = true, tier = 0 } = {}) {
   const it = ITEMS[id];
-  const problem = it.kind === 'equipment' ? equipProblem(state, id) : null;
+  const problem = it.kind === 'equipment' ? fact(id, tier).equipProblem : null;
   return el('div', { class: 'details' },
     el('b', {}, itemName(id, tier)),
     el('small', {}, [statText(it), it.kind === 'equipment' ? (it.level ? `level ${it.level}` : 'qualquer level') : null, it.kind === 'equipment' ? `classe ${it.forgeClass} · tier ${tier}` : null, `vale ${fmt(it.value)} gold`].filter(Boolean).join(' · ')),
@@ -686,7 +699,7 @@ function show(...children) {
 
 function drawEquip(vw) {
   const c = vw.combat;
-  const auto = el('input', { type: 'checkbox', onchange: (e) => act(setSetting(state, 'autoEquip', e.target.checked)) });
+  const auto = el('input', { type: 'checkbox', onchange: (e) => act('setSetting', { key: 'autoEquip', value: e.target.checked }) });
   auto.checked = state.settings.autoEquip;
   const sel = ui.sel?.from === 'slot' ? ui.sel.slot : null;
   const grid = el('div', { class: 'slots' }, SLOTS.map((slot) => el('div', { class: 'slot-wrap' },
@@ -699,27 +712,27 @@ function drawEquip(vw) {
     el('p', { class: 'note' }, `${basicText()} · defesa ${c.defense} · armadura ${c.armorTotal} · mitigação ${c.mitigation}%` +
       (c.skill ? ` · +${c.skill} skill` : '') + (c.hpPct ? ` · +${c.hpPct}% HP` : '') + (c.manaPct ? ` · +${c.manaPct}% mana` : '')),
     tierEffectsLine(),
-    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act(unequip(state, sel)); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
+    id ? details(id, [el('button', { type: 'button', onclick: () => { ui.sel = null; act('unequip', { slot: sel }); } }, 'Tirar')], { compare: false, tier: state.equipmentTier[sel] }) : null);
 }
 
 // The tier effect of one item, in its description: "Tier 1: Onslaught 0,50% de chance".
 const TIER_EFFECT_NAMES = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum', transcendence: 'Transcendence' };
 function tierEffectText(it, tier) {
   if (it.kind !== 'equipment') return null;
-  const fx = itemTierEffect(it.slot, tier);
+  const fx = fact(it.id, tier).tierEffect;
   if (!fx) return null;
   const pct = (x) => `${(x * 100).toFixed(2).replace('.', ',')}%`;
   if (fx.effect === 'amplification') return el('small', { class: 'tierfx' }, `Tier ${tier}: Amplification +${pct(fx.bonus)}`);
   const name = TIER_EFFECT_NAMES[fx.effect];
-  const off = fx.effect === 'transcendence' && !tierEffectsView(state).transcendenceOn ? ' · desligado em Ajustes' : '';
+  const off = fx.effect === 'transcendence' && !snap.tierEffects.transcendenceOn ? ' · desligado em Ferramentas de Dev' : '';
   return el('small', { class: 'tierfx' }, `Tier ${tier}: ${name} ${pct(fx.chance)} de chance${off}`);
 }
 
 // "Onslaught 3,30% · Ruse 1,62% · ..." for the tiered items worn (M10.4)
 function tierEffectsLine() {
-  const t = tierEffectsView(state);
+  const t = snap.tierEffects;
   const pct = (x) => `${(x * 100).toFixed(2).replace('.', ',')}%`;
-  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum', transcendence: t.transcendenceOn ? 'Transcendence' : 'Transcendence (desligado em Ajustes)' };
+  const names = { onslaught: 'Onslaught', ruse: 'Ruse', momentum: 'Momentum', transcendence: t.transcendenceOn ? 'Transcendence' : 'Transcendence (desligado em Ferramentas de Dev)' };
   const parts = Object.entries(names).filter(([k]) => t[k].tier > 0).map(([k, n]) => `${n} ${pct(t[k].chance)}`);
   if (t.amplification.tier > 0) parts.push(`Amplification +${pct(t.amplification.bonus)}`);
   return parts.length ? el('p', { class: 'note' }, `Efeitos de tier: ${parts.join(' · ')}`) : null;
@@ -738,12 +751,12 @@ function drawBag(vw) {
   const it = id && ITEMS[id];
   const onBar = it && state.hotbar?.slots.some((e) => e?.kind === 'item' && e.id === id);
   const buttons = it ? [
-    it.kind === 'equipment' ? el('button', { type: 'button', disabled: Boolean(equipProblem(state, id)), onclick: () => { ui.sel = null; act(equip(state, id, tier)); } }, 'Equipar') : null,
-    isUsable(id) ? el('button', { type: 'button', title: itemProblem(state, id) ?? '', onclick: () => act(useItem(state, id)) }, it.kind === 'food' ? 'Comer' : 'Usar') : null,
-    isUsable(id) ? el('button', { type: 'button', onclick: () => act(onBar ? removeItemFromHotbar(state, id) : addItemToHotbar(state, id)) }, onBar ? 'Tirar da barra' : 'Pôr na barra') : null,
-    el('button', { type: 'button', onclick: () => { ui.sel = null; act(discard(state, id, Infinity, tier)); } }, 'Jogar fora'),
+    it.kind === 'equipment' ? el('button', { type: 'button', disabled: Boolean(fact(id, tier).equipProblem), onclick: () => { ui.sel = null; act('equip', { id, tier }); } }, 'Equipar') : null,
+    fact(id, tier).usable ? el('button', { type: 'button', title: fact(id, tier).useProblem ?? '', onclick: () => act('useItem', { id }) }, it.kind === 'food' ? 'Comer' : 'Usar') : null,
+    fact(id, tier).usable ? el('button', { type: 'button', onclick: () => act(onBar ? 'removeItemFromHotbar' : 'addItemToHotbar', { id }) }, onBar ? 'Tirar da barra' : 'Pôr na barra') : null,
+    el('button', { type: 'button', onclick: () => { ui.sel = null; act('discard', { id, count: Infinity, tier }); } }, 'Jogar fora'),
   ] : [];
-  const fv = forgeView(state);
+  const fv = snap.forge;
   show(
     el('div', { class: 'bag-head' }, spriteCanvas('item.gold_coin', 2), el('b', {}, `${fmt(state.gold)} gold`),
       el('span', {}, `Mochila ${vw.bag.used}/${vw.bag.size}`)),
@@ -772,17 +785,35 @@ function forgeUi() {
   return (ui.forge ??= { sub: 'fusion', conv: false, a: null, b: null, successCore: false, protectCore: false, msg: null });
 }
 
-// Runs a forge action and keeps its result for the screen.
-function forgeAct(next, { clear = true } = {}) {
+// Runs a forge command and keeps its result for the screen.
+async function forgeAct(type, args = {}, { clear = true } = {}) {
   const f = forgeUi();
+  const prev = state;
+  const r = await cmd(type, args);
+  const next = state;
   const line = next.log.at(-1);
   const last = next.forge.last;
-  const fresh = last && last !== state.forge.last && JSON.stringify(last) !== JSON.stringify(state.forge.last);
-  const changed = next.log.length !== state.log.length || line?.text !== state.log.at(-1)?.text;
-  f.msg = changed && line ? { text: line.text, kind: line.kind === 'forge' ? (fresh && last.success === false ? (last.protected ? 'warn' : 'bad') : 'good') : 'bad' } : null;
+  const fresh = last && last !== prev.forge.last && JSON.stringify(last) !== JSON.stringify(prev.forge.last);
+  const changed = next.log.length !== prev.log.length || line?.text !== prev.log.at(-1)?.text;
+  f.msg = !r.ok ? { text: r.error, kind: 'bad' } : changed && line ? { text: line.text, kind: line.kind === 'forge' ? (fresh && last.success === false ? (last.protected ? 'warn' : 'bad') : 'good') : 'bad' } : null;
   if (clear && line?.kind === 'forge') { f.a = null; f.b = null; }
-  act(next);
+  drawTab(true);
+  draw();
 }
+
+// Cost and chance of a forge action, asked to the game (over a slow connection
+// the answer takes a moment). null until it arrives.
+function forgeQuote(name, args) {
+  const key = `${name}|${JSON.stringify(args)}|${JSON.stringify([state.gold, state.inventory, state.forge, state.player.level])}`;
+  ui.quotes ??= new Map();
+  if (ui.quotes.has(key)) return ui.quotes.get(key);
+  ui.quotes.set(key, null);
+  if (ui.quotes.size > 200) ui.quotes.delete(ui.quotes.keys().next().value);
+  cmd('query', { name, args }).then((r) => { ui.quotes.set(key, r.ok ? r.value : { problem: r.error }); drawTab(true); });
+  return null;
+}
+const waitQuote = () => el('p', { class: 'note' }, 'Calculando custo e chance…');
+
 
 const ref = (e) => ({ id: e.id, tier: e.tier ?? 0 });
 const same = (x, e) => x && e && x.id === e.id && x.tier === (e.tier ?? 0);
@@ -820,7 +851,7 @@ const pctTxt = (x) => `${Math.round(x * 1000) / 10}%`.replace('.', ',');
 // The forge window: the Forja tab.
 function forgePanel() {
   const f = forgeUi();
-  const fv = forgeView(state);
+  const fv = snap.forge;
   const head = el('div', { class: 'forge-head' },
     el('b', {}, FORGE_NAMES.forge),
     el('p', { class: `forge-line${fv.dustFull ? ' full' : ''}` },
@@ -844,15 +875,16 @@ function forgeFusion(f) {
   out.push(pickGrid((e) => e.count >= 2, f.a, (r) => { f.a = r; f.msg = null; }));
   if (!f.a) return out;
   const opts = { successCore: f.successCore, protectCore: f.protectCore };
-  const q = fusionQuote(state, f.a.id, f.a.tier, opts);
+  const q = forgeQuote('fusionQuote', { id: f.a.id, tier: f.a.tier, opts });
   out.push(checkbox(`1 ${FORGE_NAMES.core} para subir a chance`, f.successCore, (v) => { f.successCore = v; }));
   out.push(checkbox(`1 ${FORGE_NAMES.core} de proteção (se falhar)`, f.protectCore, (v) => { f.protectCore = v; }));
+  if (!q) { out.push(waitQuote()); return out; }
   out.push(quoteBox(q, [
     `${itemName(f.a.id, f.a.tier)} → ${itemName(f.a.id, f.a.tier + 1)}`,
     costLine(q),
     `Chance de sucesso: ${pctTxt(q.success)}` + (q.protection ? ` · proteção na falha: ${pctTxt(q.protection)}` : ''),
     `Na falha, um item ${f.a.tier > 0 ? `cai para o tier ${f.a.tier - 1}` : 'é destruído'}.`,
-  ], 'Fundir', () => forgeAct(fuse(state, f.a.id, f.a.tier, opts), { clear: false })));
+  ], 'Fundir', () => forgeAct('fuse', { id: f.a.id, tier: f.a.tier, opts }, { clear: false })));
   return out;
 }
 
@@ -866,11 +898,12 @@ function forgeTransfer(f) {
   f.b = stillThere((e) => (e.tier ?? 0) === 0 && ITEMS[e.id].forgeClass === cls, f.b);
   out.push(pickGrid((e) => (e.tier ?? 0) === 0 && ITEMS[e.id].forgeClass === cls, f.b, (r) => { f.b = r; f.msg = null; }));
   if (!f.b) return out;
-  const q = transferQuote(state, f.a.id, f.a.tier, f.b.id);
+  const q = forgeQuote('transferQuote', { id: f.a.id, tier: f.a.tier, toId: f.b.id });
+  if (!q) { out.push(waitQuote()); return out; }
   out.push(quoteBox(q, [
     `${itemName(f.a.id, f.a.tier)} → ${itemName(f.b.id, q.toTier)}`,
     costLine(q), 'Nunca falha. A origem é destruída.',
-  ], 'Transferir', () => forgeAct(transfer(state, f.a.id, f.a.tier, f.b.id))));
+  ], 'Transferir', () => forgeAct('transfer', { id: f.a.id, tier: f.a.tier, toId: f.b.id })));
   return out;
 }
 
@@ -885,11 +918,12 @@ function forgeConvFusion(f) {
   f.b = stillThere((e) => isConv(e) && e.id !== f.a.id && ITEMS[e.id].slot === ITEMS[f.a.id].slot && (e.tier ?? 0) === f.a.tier, f.b);
   out.push(pickGrid((e) => isConv(e) && e.id !== f.a.id && ITEMS[e.id].slot === ITEMS[f.a.id].slot && (e.tier ?? 0) === f.a.tier, f.b, (r) => { f.b = r; f.msg = null; }));
   if (!f.b) return out;
-  const q = convergenceFusionQuote(state, f.a.id, f.b.id, f.a.tier);
+  const q = forgeQuote('convergenceFusionQuote', { id: f.a.id, otherId: f.b.id, tier: f.a.tier });
+  if (!q) { out.push(waitQuote()); return out; }
   out.push(quoteBox(q, [
     `${itemName(f.a.id, f.a.tier)} → ${itemName(f.a.id, f.a.tier + 1)}; ${itemName(f.b.id, f.b.tier)} é consumido`,
     costLine(q), 'Convergence nunca falha e não tem bônus.',
-  ], 'Fundir (Convergence)', () => forgeAct(convergenceFuse(state, f.a.id, f.b.id, f.a.tier))));
+  ], 'Fundir (Convergence)', () => forgeAct('convergenceFuse', { id: f.a.id, otherId: f.b.id, tier: f.a.tier })));
   return out;
 }
 
@@ -902,11 +936,12 @@ function forgeConvTransfer(f) {
   f.b = stillThere((e) => isConv(e) && (e.tier ?? 0) === 0, f.b);
   out.push(pickGrid((e) => isConv(e) && (e.tier ?? 0) === 0, f.b, (r) => { f.b = r; f.msg = null; }));
   if (!f.b) return out;
-  const q = convergenceTransferQuote(state, f.a.id, f.a.tier, f.b.id);
+  const q = forgeQuote('convergenceTransferQuote', { id: f.a.id, tier: f.a.tier, toId: f.b.id });
+  if (!q) { out.push(waitQuote()); return out; }
   out.push(quoteBox(q, [
     `${itemName(f.a.id, f.a.tier)} → ${itemName(f.b.id, q.toTier)}`,
     costLine(q), 'Sem perda de tier. Nunca falha. A origem é destruída.',
-  ], 'Transferir (Convergence)', () => forgeAct(convergenceTransfer(state, f.a.id, f.a.tier, f.b.id))));
+  ], 'Transferir (Convergence)', () => forgeAct('convergenceTransfer', { id: f.a.id, tier: f.a.tier, toId: f.b.id })));
   return out;
 }
 
@@ -917,11 +952,11 @@ function forgeConvert(fv) {
     el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', disabled: !can, onclick: run }, label)));
   return [
     row(`${DUST_TO_SLIVERS.dust} ${FORGE_NAMES.dust} → ${DUST_TO_SLIVERS.slivers} ${FORGE_NAMES.sliver}`, `Você tem ${fmt(fv.dust)} ${FORGE_NAMES.dust}.`,
-      'Converter', fv.dust >= DUST_TO_SLIVERS.dust, () => forgeAct(convertDustToSlivers(state))),
+      'Converter', fv.dust >= DUST_TO_SLIVERS.dust, () => forgeAct('convertDustToSlivers')),
     row(`${SLIVERS_TO_CORE.slivers} ${FORGE_NAMES.sliver} → ${SLIVERS_TO_CORE.cores} ${FORGE_NAMES.core}`, `Você tem ${fmt(fv.slivers)} ${FORGE_NAMES.sliver}.`,
-      'Converter', fv.slivers >= SLIVERS_TO_CORE.slivers, () => forgeAct(convertSliversToCore(state))),
+      'Converter', fv.slivers >= SLIVERS_TO_CORE.slivers, () => forgeAct('convertSliversToCore')),
     row(`Aumentar o limite de ${FORGE_NAMES.dust}`, atMax ? `Limite máximo (${fmt(DUST_LIMIT_MAX)}).` : `${fmt(fv.dustLimit)} → ${fmt(Math.min(DUST_LIMIT_MAX, fv.dustLimit + DUST_LIMIT_STEP))} por ${fmt(fv.raiseCost)} ${FORGE_NAMES.dust}.`,
-      'Aumentar', !atMax && fv.dust >= fv.raiseCost, () => forgeAct(raiseDustLimit(state))),
+      'Aumentar', !atMax && fv.dust >= fv.raiseCost, () => forgeAct('raiseDustLimit')),
   ];
 }
 
@@ -930,12 +965,12 @@ function drawShop() {
   // items for other vocations are hidden
   const buyRows = SHOP_SELLS.filter(({ id }) => !ITEMS[id].vocations || ITEMS[id].vocations.includes(state.player.vocation)).map(({ id, price }) => {
     const it = ITEMS[id];
-    const problem = it.kind === 'potion' ? potionProblem(state, id) : equipProblem(state, id);
+    const problem = it.kind === 'potion' ? fact(id).potionProblem : fact(id).equipProblem;
     return el('div', { class: 'shop-row' }, spriteCanvas(it.assetKey, 2),
       el('div', {}, el('b', {}, it.name), el('small', {}, [it.kind === 'potion' ? `${it.restores === 'hp' ? 'vida' : 'mana'} +${Math.round(it.healPct * 100)}%` : statText(it), problem ? `(${problem})` : null].filter(Boolean).join(' '))),
       el('span', { class: 'price' }, `${fmt(price)}`),
-      el('button', { type: 'button', disabled: state.gold < price, onclick: () => act(buy(state, id, 1)) }, '+1'),
-      el('button', { type: 'button', disabled: state.gold < price * 10, onclick: () => act(buy(state, id, 10)) }, '+10'));
+      el('button', { type: 'button', disabled: state.gold < price, onclick: () => act('buy', { id, count: 1 }) }, '+1'),
+      el('button', { type: 'button', disabled: state.gold < price * 10, onclick: () => act('buy', { id, count: 10 }) }, '+10'));
   });
   const sellable = state.inventory.filter((e) => ITEMS[e.id].value > 0);
   const lootIds = sellable.filter((e) => ITEMS[e.id].kind === 'loot');
@@ -944,11 +979,11 @@ function drawShop() {
     return el('div', { class: 'shop-row' }, spriteCanvas(it.assetKey, 2),
       el('div', {}, el('b', {}, `${e.count}x ${itemName(e.id, e.tier ?? 0)}`), el('small', {}, `${fmt(it.value)} gold cada`)),
       el('span', { class: 'price' }, fmt(it.value * e.count)),
-      el('button', { type: 'button', onclick: () => act(sell(state, e.id, 1, e.tier ?? 0)) }, '1'),
-      el('button', { type: 'button', onclick: () => act(sell(state, e.id, Infinity, e.tier ?? 0)) }, 'Tudo'));
+      el('button', { type: 'button', onclick: () => act('sell', { id: e.id, count: 1, tier: e.tier ?? 0 }) }, '1'),
+      el('button', { type: 'button', onclick: () => act('sell', { id: e.id, count: Infinity, tier: e.tier ?? 0 }) }, 'Tudo'));
   });
   const toggle = (key, text) => {
-    const c = el('input', { type: 'checkbox', onchange: (e) => act(setSetting(state, key, e.target.checked)) });
+    const c = el('input', { type: 'checkbox', onchange: (e) => act('setSetting', { key, value: e.target.checked }) });
     c.checked = st[key];
     return el('label', { class: 'auto' }, c, ` ${text}`);
   };
@@ -957,28 +992,21 @@ function drawShop() {
     el('h3', {}, 'Comprar'), el('div', { class: 'shop' }, buyRows),
     el('h3', {}, 'Vender'),
     sellRows.length ? el('div', { class: 'shop' }, sellRows) : el('p', { class: 'note' }, 'Nada para vender. Poções e o que você está usando não entram aqui.'),
-    lootIds.length > 1 ? el('button', { type: 'button', onclick: () => { let n = state; for (const e of lootIds) n = sell(n, e.id); act(n); } }, 'Vender todo o loot de criatura') : null,
+    lootIds.length > 1 ? el('button', { type: 'button', onclick: async () => { for (const e of lootIds) await cmd('sell', { id: e.id, count: Infinity, tier: e.tier ?? 0 }); drawTab(true); } }, 'Vender todo o loot de criatura') : null,
     el('h3', {}, 'Ajustes'),
     el('div', { class: 'settings' },
-      el('label', {}, 'Poção de vida abaixo de (% do HP) ', numberInput(Math.round(st.potionHp * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act(setSetting(state, 'potionHp', v / 100)) })),
-      el('label', {}, 'Poção de mana abaixo de (% da mana) ', numberInput(Math.round(st.potionMana * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act(setSetting(state, 'potionMana', v / 100)) })),
-      el('label', {}, 'Reabastecer até (0 desliga) ', numberInput(st.refill, { min: 0, max: 200, stepBy: 5, onchange: (v) => act(setSetting(state, 'refill', v)) })),
-      toggle('autoSell', 'Vender loot de criatura e gemas automaticamente'),
-      el('label', {}, 'Chance de mini boss por sala (%) ', numberInput(Math.round(st.minibossChance * 100), { min: 0, max: 100, stepBy: 5, onchange: (v) => act(setSetting(state, 'minibossChance', v / 100)) }))));
+      el('label', {}, 'Poção de vida abaixo de (% do HP) ', numberInput(Math.round(st.potionHp * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act('setSetting', { key: 'potionHp', value: v / 100 }) })),
+      el('label', {}, 'Poção de mana abaixo de (% da mana) ', numberInput(Math.round(st.potionMana * 100), { min: 0, max: 95, stepBy: 5, onchange: (v) => act('setSetting', { key: 'potionMana', value: v / 100 }) })),
+      el('label', {}, 'Reabastecer até (0 desliga) ', numberInput(st.refill, { min: 0, max: 200, stepBy: 5, onchange: (v) => act('setSetting', { key: 'refill', value: v }) })),
+      toggle('autoSell', 'Vender loot de criatura e gemas automaticamente')));
+  // the mini boss chance is a world rate now: Ferramentas de GM (M20.2)
 }
 
 // ---------------------------------------------------------------------------
-// Loop: real time -> engine, then draw.
+// Loop: draws the last snapshot the game sent (time moves on the game's side).
 
-function frame(now) {
-  if (state && ui.who) {
-    const dt = lastFrame ? now - lastFrame : 0;
-    // a long gap (tab in background, phone asleep) is offline time
-    if (dt > MAX_FRAME_MS) runOffline(dt);
-    else state = step(state, dt * speed);
-    draw();
-  }
-  lastFrame = now;
+function frame() {
+  if (snap?.state && ui.who) draw();
   requestAnimationFrame(frame);
 }
 
@@ -987,31 +1015,10 @@ setInterval(() => {
   for (const cv of document.querySelectorAll('canvas.sprite[data-key]')) if (cv.dataset.key) paint(cv);
 }, 500);
 
-// ---------------------------------------------------------------------------
-// Save, offline and the Jogo tab
-
-let lastSave = 0;
-function save() {
-  if (!state) return;
-  lastSave = Date.now();
-  try {
-    localStorage.setItem(SAVE_KEY, serialize(state, lastSave));
-  } catch {
-    ui.gameMsg = 'Não foi possível salvar neste navegador.';
-  }
-}
-
-function runOffline(ms) {
-  const r = offline(state, ms);
-  state = r.state;
-  if (ms >= OFFLINE_SUMMARY_MS) showSummary(r.summary);
-  save();
-}
-
 function showSummary(sm) {
   const h = (ms) => clock(ms).replace(/s$/, 's');
   const rows = [
-    ['Tempo fora', h(sm.elapsedMs) + (sm.capped ? ` (contam só ${h(offlineMaxMs())})` : '')],
+    ['Tempo fora', h(sm.elapsedMs) + (sm.capped ? ` (contam só ${h(snap.offlineMaxMs)})` : '')],
     ['Level', sm.levelTo > sm.levelFrom ? `${sm.levelFrom} → ${sm.levelTo}` : String(sm.levelTo)],
     ['XP', `${sm.xp >= 0 ? '+' : ''}${fmt(sm.xp)}`],
     ['Kills', fmt(sm.kills)], ['Chefes', fmt(sm.bosses)], ['Mortes', fmt(sm.deaths)],
@@ -1024,100 +1031,173 @@ function showSummary(sm) {
   document.body.append(box);
 }
 
-// Every editable number of the game (src/data/tuning.js), by system.
+const copyText = (area, text) => { area.value = text; area.select(); navigator.clipboard?.writeText(text).catch(() => {}); };
+const auditText = (a) => `${new Date(a.t).toLocaleString('pt-BR')} · ${ACCOUNT_TYPES[a.accountType] ?? a.accountType} · ${a.command}${a.ok ? '' : ` (recusado: ${a.error})`}` +
+  (a.before !== null && a.before !== undefined ? ` · antes ${JSON.stringify(a.before)}` : '') + (a.after !== null && a.after !== undefined ? ` · depois ${JSON.stringify(a.after)}` : '');
+function auditList(lines, n = 30) {
+  if (!lines?.length) return el('p', { class: 'note' }, 'Nenhuma ação de GM, CM ou Dev ainda.');
+  return el('ul', { class: 'log audit' }, [...lines].reverse().slice(0, n).map((a) => el('li', { class: a.ok ? '' : 'death' }, auditText(a))));
+}
+
+// Ferramentas de Dev (type 3, M20.2): every number of the game (the old Ajustes
+// tab), speed, the account type, importing a save and the audit log.
 function drawTuningTab() {
+  const values = snap.tuning?.values ?? {};
+  const setTuning = (next) => act('setTuning', { tuning: next });
   const area = el('textarea', { class: 'save-text', rows: 4, placeholder: 'Cole aqui ajustes exportados (JSON)' });
+  const saveArea = el('textarea', { class: 'save-text', rows: 4, placeholder: 'Cole aqui um save exportado' });
   const shown = (f, v) => (f.unit === '%' ? +(v * 100).toFixed(4) : v);
   const stored = (f, v) => (f.unit === '%' ? Number(v) / 100 : Number(v));
   const unit = (f) => (f.unit === '%' ? '%' : f.unit === 'x' ? 'x' : f.unit);
-  const groups = tuningGroups().map((g) => el('details', { class: 'tune-group', open: Boolean(tuning[g.id]) || ui.tuneOpen === g.id },
-    el('summary', {}, g.title, tuning[g.id] ? el('span', { class: 'tune-changed' }, ` · ${Object.keys(tuning[g.id]).length} alterado(s)`) : null),
+  const groups = (snap.tuning?.groups ?? []).map((g) => el('details', { class: 'tune-group', open: Boolean(values[g.id]) || ui.tuneOpen === g.id },
+    el('summary', {}, g.title, values[g.id] ? el('span', { class: 'tune-changed' }, ` · ${Object.keys(values[g.id]).length} alterado(s)`) : null),
     Object.entries(g.fields).map(([k, f]) => {
       const changed = g.values[k] !== g.defaults[k];
       const input = numberInput(shown(f, g.values[k]), { min: f.min !== undefined ? shown(f, f.min) : undefined, max: f.max !== undefined ? shown(f, f.max) : undefined, stepBy: shown(f, f.step ?? 1),
-        onchange: (v) => { ui.tuneOpen = g.id; setTuning({ ...tuning, [g.id]: { ...(tuning[g.id] ?? {}), [k]: stored(f, v) } }); drawTab(true); } });
+        onchange: (v) => { ui.tuneOpen = g.id; setTuning({ ...values, [g.id]: { ...(values[g.id] ?? {}), [k]: stored(f, v) } }); } });
       return el('label', { class: `tune-row${changed ? ' changed' : ''}` },
         el('span', {}, f.label, el('small', {}, ` padrão ${shown(f, g.defaults[k])}${unit(f) ? ' ' + unit(f) : ''}`)),
         el('span', {}, input, unit(f) ? ` ${unit(f)}` : ''));
     })));
+  const acctType = el('select', { class: 'num wide', onchange: (e) => act('setState', { accountType: Number(e.target.value) }) },
+    [0, 1, 2].map((t) => el('option', { value: t }, `${t} · ${ACCOUNT_TYPES[t]}`)));
+  acctType.value = String(state.account?.type ?? 0);
   show(
-    el('h3', {}, 'Ajustes'),
-    el('p', { class: 'note' }, 'Os números do jogo. O padrão segue o Tibia global; o que você mudar fica salvo neste navegador e vale na hora, sem mexer no código.'),
+    el('h3', {}, 'Ferramentas de Dev'),
+    el('p', { class: 'note' }, `Sessão ${ACCOUNT_TYPES[snap.account.accountType]} (tipo ${snap.account.accountType}), ativada por ?dev=1. Isto não é segurança: no jogo online o tipo da conta vem do servidor.`),
+    el('h3', {}, 'Velocidade (teste)'),
+    can('dev.speed') ? el('div', { class: 'row' }, [1, 5, 20].map((x) => el('button', { type: 'button', class: snap.speed === x ? 'on' : '', onclick: () => act('setSpeed', { speed: x }) }, `${x}x`)),
+      el('button', { type: 'button', title: 'Zera o painel de sessão', onclick: () => act('resetSession') }, 'zerar sessão')) : null,
+    el('h3', {}, 'Conta salva neste navegador'),
+    can('dev.state') ? el('label', { class: 'tune-row' }, el('span', {}, 'Tipo da conta sem ?dev=1'), acctType) : null,
+    el('h3', {}, 'Números do jogo'),
+    el('p', { class: 'note' }, 'O padrão segue o Tibia global; o que você mudar fica salvo neste navegador e vale na hora, sem mexer no código.'),
     ui.tuneMsg ? el('p', { class: 'note' }, ui.tuneMsg) : null,
     ...groups,
     el('div', { class: 'row' },
-      el('button', { type: 'button', disabled: !Object.keys(tuning).length, onclick: () => { if (confirm('Voltar todos os números ao padrão?')) { setTuning({}); ui.tuneMsg = 'Tudo de volta ao padrão.'; drawTab(true); } } }, 'Restaurar padrão'),
-      el('button', { type: 'button', onclick: () => { area.value = JSON.stringify(tuning, null, 1); area.select(); navigator.clipboard?.writeText(area.value).catch(() => {}); ui.tuneMsg = 'Ajustes copiados.'; } }, 'Exportar'),
-      el('button', { type: 'button', onclick: () => {
-        try {
-          const next = cleanTuning(JSON.parse(area.value));
-          setTuning(next);
-          ui.tuneMsg = `Ajustes importados (${Object.values(next).reduce((a, g) => a + Object.keys(g).length, 0)} valor(es)).`;
-        } catch { ui.tuneMsg = 'Não é um JSON de ajustes válido.'; }
+      el('button', { type: 'button', disabled: !Object.keys(values).length, onclick: () => { if (confirm('Voltar todos os números ao padrão?')) { setTuning({}); ui.tuneMsg = 'Tudo de volta ao padrão.'; } } }, 'Restaurar padrão'),
+      el('button', { type: 'button', onclick: () => { copyText(area, JSON.stringify(values, null, 1)); ui.tuneMsg = 'Ajustes copiados.'; drawTab(true); } }, 'Exportar'),
+      el('button', { type: 'button', onclick: async () => {
+        let next;
+        try { next = JSON.parse(area.value); } catch { ui.tuneMsg = 'Não é um JSON de ajustes válido.'; drawTab(true); return; }
+        const r = await act('setTuning', { tuning: next });
+        ui.tuneMsg = r.ok ? 'Ajustes importados.' : `Não deu: ${r.error}.`;
         drawTab(true);
       } }, 'Importar')),
-    area);
+    area,
+    can('save.import') ? el('h3', {}, 'Importar save') : null,
+    can('save.import') ? saveArea : null,
+    can('save.import') ? el('button', { type: 'button', onclick: async () => {
+      const r = await cmd('importSave', { text: saveArea.value });
+      ui.tuneMsg = r.ok ? 'Save importado.' : `Não deu para importar: ${r.error}.`;
+      if (r.ok) showGame(); else drawTab(true);
+    } }, 'Importar save') : null,
+    el('h3', {}, 'Auditoria'),
+    auditList(snap.audit));
 }
 
+// Ferramentas de GM (types 1 and 2, M20.2): each part shows only with its capability.
+function drawGmTab() {
+  const parts = [el('h3', {}, 'Ferramentas de GM'),
+    el('p', { class: 'note' }, `Conta ${ACCOUNT_TYPES[snap.account.accountType]}. Tudo o que é feito aqui fica no log de auditoria.`),
+    ui.gmMsg ? el('p', { class: 'note' }, ui.gmMsg) : null];
+  const done = (r, ok) => { ui.gmMsg = r.ok ? ok : `Não deu: ${r.error}.`; drawTab(true); };
+  if (can('world.rates')) {
+    parts.push(el('h3', {}, 'Mundo: taxas e eventos'));
+    for (const w of snap.worldRates ?? []) {
+      const f = w.field ?? {};
+      const pctUnit = f.unit === '%';
+      const input = numberInput(pctUnit ? Math.round(w.value * 100) : w.value, { min: pctUnit ? 0 : f.min, max: pctUnit ? 100 : f.max, stepBy: pctUnit ? 5 : f.step ?? 1,
+        onchange: async (v) => done(await cmd('setWorldRate', { key: w.key, value: pctUnit ? Number(v) / 100 : Number(v) }), `${w.label} alterado.`) });
+      parts.push(el('label', { class: 'tune-row' }, el('span', {}, w.label), el('span', {}, input, pctUnit ? ' %' : f.unit === 'x' ? ' x' : '')));
+    }
+  }
+  if (can('staff.give')) {
+    const ids = Object.keys(ITEMS).filter((id) => ITEMS[id].kind !== 'coin').sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
+    const item = el('select', { class: 'num wide' }, ids.map((id) => el('option', { value: id }, ITEMS[id].name)));
+    const tier = numberInput(0, { min: 0, max: 10, stepBy: 1, onchange: () => {} });
+    const count = numberInput(1, { min: 1, max: 1000, stepBy: 1, onchange: () => {} });
+    const kind = el('select', { class: 'num wide' }, [['gold', 'gold'], ['dust', FORGE_NAMES.dust], ['sliver', FORGE_NAMES.sliver], ['core', FORGE_NAMES.core]].map(([k, n]) => el('option', { value: k }, n)));
+    const amount = numberInput(100, { min: 1, max: 1e9, stepBy: 1, onchange: () => {} });
+    parts.push(el('h3', {}, 'Dar itens e recursos'),
+      el('div', { class: 'settings' }, el('label', {}, 'Item ', item), el('label', {}, 'Tier ', tier), el('label', {}, 'Quantidade ', count),
+        el('button', { type: 'button', onclick: async () => done(await cmd('giveItem', { id: item.value, tier: Number(tier.value), count: Number(count.value) }), 'Item entregue.') }, 'Criar item')),
+      el('div', { class: 'settings' }, el('label', {}, 'Recurso ', kind), el('label', {}, 'Quantidade ', amount),
+        el('button', { type: 'button', onclick: async () => done(await cmd('giveResource', { kind: kind.value, amount: Number(amount.value) }), 'Recurso entregue.') }, 'Dar')));
+  }
+  if (can('gm.broadcast')) {
+    const text = el('input', { class: 'wide-text', maxlength: 200, placeholder: 'Mensagem para todos' });
+    parts.push(el('h3', {}, 'Aviso global'), el('div', { class: 'row' }, text,
+      el('button', { type: 'button', onclick: async () => done(await cmd('broadcast', { text: text.value }), 'Aviso enviado.') }, 'Enviar')));
+  }
+  if (can('gm.teleport')) {
+    const x = numberInput(state.pos?.x ?? 0, { min: 0, max: 200, stepBy: 1, onchange: () => {} });
+    const y = numberInput(state.pos?.y ?? 0, { min: 0, max: 10, stepBy: 1, onchange: () => {} });
+    parts.push(el('h3', {}, 'Teleporte'),
+      state.huntId ? el('div', { class: 'settings' }, el('label', {}, 'x ', x), el('label', {}, 'y ', y),
+        el('button', { type: 'button', onclick: async () => done(await cmd('teleport', { x: Number(x.value), y: Number(y.value) }), 'Teleportado.') }, 'Teleportar'))
+        : el('p', { class: 'note' }, 'Entre numa hunt para usar o teleporte (o lobby andável chega numa etapa seguinte). Como GM, hunts bloqueadas abrem na lista de hunts.'));
+  }
+  if (can('character.inspect')) {
+    const area = el('textarea', { class: 'save-text', rows: 3, placeholder: 'Cole o save exportado do outro personagem' });
+    parts.push(el('h3', {}, 'Ver outro personagem'), area,
+      el('button', { type: 'button', onclick: async () => { const r = await cmd('inspectCharacter', { text: area.value }); ui.inspect = r.ok ? r.value : null; done(r, 'Personagem lido (só leitura).'); } }, 'Ver'),
+      ui.inspect ? el('dl', { class: 'summary' }, Object.entries(ui.inspect).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, typeof v === 'object' && v ? JSON.stringify(v) : String(v))])) : null);
+  }
+  if (can('audit.view')) parts.push(el('h3', {}, 'Auditoria'), auditList(snap.audit));
+  show(...parts);
+}
+
+// Opções (every account, M20.2): personal preferences only. No game value here.
 function drawGameTab() {
-  const ago = lastSave ? Math.round((Date.now() - lastSave) / 1000) : null;
-  const area = el('textarea', { class: 'save-text', rows: 4, placeholder: 'Cole aqui um save exportado' });
+  const ago = snap.lastSave ? Math.round((Date.now() - snap.lastSave) / 1000) : null;
+  const area = el('textarea', { class: 'save-text', rows: 4, placeholder: 'O save aparece aqui' });
+  const prefs = state.prefs ?? {};
+  const pref = (key, value) => act('setPreference', { key, value });
+  const language = el('select', { class: 'num wide', onchange: (e) => pref('language', e.target.value) }, Object.entries(LANGUAGES).map(([k, n]) => el('option', { value: k }, n)));
+  language.value = prefs.language ?? 'pt-BR';
   show(
+    el('h3', {}, 'Opções'),
+    el('p', { class: 'note' }, `Conta ${ACCOUNT_TYPES[snap.account.accountType]} · personagem ${state.player.name}.`),
     desktop.matches ? el('h3', {}, 'Tela') : null,
     desktop.matches ? el('div', { class: 'row' }, Object.entries(SCALE_MODES).map(([k, label]) =>
       el('button', { type: 'button', class: scaleMode() === k ? 'on' : '', title: k === 'integer' ? 'Pixels sempre inteiros; pode sobrar borda preta' : 'Usa todo o espaço disponível',
-        onclick: () => { setPref('scale', k); ui.viewport?.fit(); drawTab(true); } }, label))) : null,
+        onclick: () => pref('scale', k) }, label))) : null,
+    el('h3', {}, 'Som'),
+    el('p', { class: 'note' }, 'O jogo ainda não tem som.'),
+    el('h3', {}, 'Idioma'),
+    language,
     el('h3', {}, 'Save'),
-    el('p', { class: 'note' }, `O jogo salva sozinho neste navegador a cada 10 s e ao fechar. ${ago === null ? '' : `Último save há ${ago} s.`} Ao voltar, o tempo fora conta como offline (até ${clock(offlineMaxMs())}).`),
-    el('div', { class: 'row' },
-      el('button', { type: 'button', onclick: () => { save(); area.value = serialize(state, lastSave); area.select(); navigator.clipboard?.writeText(area.value).catch(() => {}); ui.gameMsg = 'Save copiado. Guarde o texto para levar para outro aparelho.'; drawTab(true); } }, 'Exportar'),
-      el('button', { type: 'button', onclick: () => {
-        try {
-          const r = deserialize(area.value);
-          state = r.state;
-          save();
-          ui.gameMsg = 'Save importado.';
-          showGame();
-        } catch (e) {
-          ui.gameMsg = `Não deu para importar: ${e.message}.`;
-          drawTab(true);
-        }
-      } }, 'Importar')),
+    el('p', { class: 'note' }, `O jogo salva sozinho neste navegador a cada 10 s e ao fechar. ${ago === null ? '' : `Último save há ${ago} s.`} Ao voltar, o tempo fora conta como offline (até ${clock(snap.offlineMaxMs)}).`),
+    can('save.export') ? el('div', { class: 'row' },
+      el('button', { type: 'button', onclick: async () => { const r = await cmd('exportSave'); if (r.ok) { copyText(area, r.value); ui.gameMsg = 'Save copiado. Guarde o texto em lugar seguro.'; } else ui.gameMsg = r.error; drawTab(true); } }, 'Exportar')) : null,
     area,
     ui.gameMsg ? el('p', { class: 'note' }, ui.gameMsg) : null,
-    el('h3', {}, 'Recomeçar'),
-    el('button', { type: 'button', class: 'danger', onclick: () => {
-      if (!confirm('Apagar este personagem e começar outro? Isto não tem volta.')) return;
-      localStorage.removeItem(SAVE_KEY);
-      state = null;
-      ui.who = null;
+    can('character.create') ? el('h3', {}, 'Recomeçar') : null,
+    can('character.create') ? el('button', { type: 'button', class: 'danger', onclick: () => {
+      if (!confirm('Criar outro personagem? O atual será substituído quando você confirmar a criação. Isto não tem volta.')) return;
       showCreate();
-    } }, 'Novo personagem'));
+    } }, 'Novo personagem') : null);
 }
 
-setInterval(save, 10000);
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+// ---------------------------------------------------------------------------
+// Start: listens to the game through the transport (src/main.js).
 
-function boot() {
-  let text = null;
-  try {
-    text = localStorage.getItem(SAVE_KEY);
-  } catch {
-    text = null;
-  }
-  if (!text) return showCreate();
-  try {
-    const r = deserialize(text);
-    state = r.state;
-    showGame();
-    const away = r.savedAt ? Date.now() - r.savedAt : 0;
-    if (away > 0) runOffline(away);
-  } catch (e) {
-    showCreate();
-    app.prepend(el('p', { class: 'panel note' }, `O save deste navegador não pôde ser lido (${e.message}). Comece um novo personagem.`));
-  }
+export async function startGame(t) {
+  transport = t;
+  cat = await loadCatalog();
+  transport.on('snapshot', (ev) => {
+    snap = ev.snap;
+    state = snap.state;
+    if (!state) { if (ui.who || !app.querySelector('.create')) showCreate(); return; }
+    if (!ui.who && !app.querySelector('.create')) showGame();
+  });
+  transport.on('result', (ev) => {
+    const done = waiting.get(ev.id);
+    waiting.delete(ev.id);
+    done?.(ev.result);
+  });
+  transport.on('offline', (ev) => { if (snap) showSummary(ev.summary); else ui.pendingSummary = ev.summary; });
+  transport.on('notice', (ev) => { ui.createMsg = ev.text; if (!state) showCreate(); });
+  requestAnimationFrame(frame);
 }
-
-boot();
-requestAnimationFrame(frame);

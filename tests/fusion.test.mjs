@@ -7,6 +7,9 @@ import { createCharacter } from '../src/engine/engine.js';
 import { addItem, countOf, maxTier } from '../src/engine/items.js';
 import { fuse, fusionQuote, fusionGold, transfer, transferQuote, transferGold, configure } from '../src/engine/forge.js';
 
+// item ids (M20.2) are not part of what these tests compare
+const noUid = (list) => list.map(({ uid, ...e }) => e);
+
 const k = 1000, kk = 1e6, kkk = 1e9;
 const rich = (seed = 1) => {
   const s = createCharacter({ name: 'Teste', vocation: 'knight', level: 200, seed });
@@ -113,7 +116,7 @@ test('10.000 fusions with a fixed seed: ~50% without core, ~65% with core (2 poi
       s = fuse(s, 'dark_blade', 3, { successCore: core });
       if (s.forge.last.success) {
         wins++;
-        assert.deepEqual(s.inventory.filter((e) => e.id === 'dark_blade'), [{ id: 'dark_blade', count: 1, tier: 4 }], 'one up a tier, the other consumed');
+        assert.deepEqual(noUid(s.inventory.filter((e) => e.id === 'dark_blade')), [{ id: 'dark_blade', count: 1, tier: 4 }], 'one up a tier, the other consumed');
       }
     }
     assert.ok(Math.abs(wins / N - want) <= 0.02, `core=${core}: ${wins / N}`);
@@ -131,7 +134,7 @@ test('failure at tier 0 destroys exactly one item; above 0 one item loses a tier
     if (s.forge.last.success) continue;
     fails++;
     assert.equal(s.forge.last.lost, 'item');
-    assert.deepEqual(s.inventory, [{ id: 'dark_blade', count: 1, tier: 0 }]);
+    assert.deepEqual(noUid(s.inventory), [{ id: 'dark_blade', count: 1, tier: 0 }]);
   }
   assert.ok(fails > 100);
   for (let i = 0; i < 100; i++) {
@@ -159,7 +162,7 @@ test('protection core avoids the loss in ~50% of failures; the two cores are ind
     fails++;
     if (s.forge.last.protected) {
       saved++;
-      assert.deepEqual(s.inventory, [{ id: 'dark_blade', count: 2, tier: 0 }]);
+      assert.deepEqual(noUid(s.inventory), [{ id: 'dark_blade', count: 2, tier: 0 }]);
     } else assert.equal(total(s, 'dark_blade'), 1);
   }
   assert.ok(Math.abs(wins / N - 0.65) <= 0.02, 'success core still works with the protection core');

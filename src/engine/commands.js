@@ -1,0 +1,234 @@
+// Command layer (M20.2). The interface never changes the game state: it sends
+// commands ({ type, accountId, args }) through a transport, and the host (the
+// local server today, a real server later) runs them here. Each command type
+// needs one capability (src/data/capabilities.js); the engine checks it with
+// can() before doing anything, so a command sent without permission is refused
+// even if the interface shows the button by mistake.
+//
+//   execute(ctx, cmd) -> { state, result: { ok, error?, code?, value? }, effects }
+//     ctx: { state, account, env: { now, tuning, speed } }   (env is read-only)
+//     effects: things only the host can do (numbers of the data files, speed,
+//              save text, a new character); the host applies them after.
+//
+// Pure: no DOM, no clock (env.now comes from the host), no randomness besides
+// the state's own seed.
+import * as E from './engine.js';
+import * as Forge from './forge.js';
+import * as Items from './items.js';
+import { can } from './access.js';
+import { audit } from './audit.js';
+import { CAPABILITIES } from '../data/capabilities.js';
+import { ITEMS, SLOTS } from '../data/items.js';
+import { CORE_ID, SLIVER_ID } from '../data/forge.js';
+import { HUNTS } from '../data/hunts.js';
+import { walkable } from '../data/map.js';
+import { SCALE_MODES } from '../data/prefs.js';
+import { DEFAULT_PREFS } from '../data/prefs.js';
+
+export class CommandError extends Error {
+  constructor(message, code = 'invalid') {
+    super(message);
+    this.code = code;
+  }
+}
+const fail = (msg, code) => { throw new CommandError(msg, code); };
+const need = (cond, msg) => { if (!cond) fail(msg); };
+const isInt = (n) => Number.isInteger(n);
+const known = (id) => Boolean(ITEMS[id]);
+
+// World rates a CM may change: the number lives in a data file (tuning group),
+// except the mini boss chance, which lives in the state.
+export const WORLD_RATES = {
+  XP_RATE: { group: 'combate', label: 'Experiência' },
+  SKILL_RATE: { group: 'combate', label: 'Treino de skill' },
+  LOOT_RATE: { group: 'combate', label: 'Loot' },
+  EXALTATION_OVERLOAD_ACTIVE: { group: 'forja-convergencia', label: 'Evento da forja (Exaltation Overload)' },
+  minibossChance: { state: true, label: 'Chance de mini boss por sala' },
+};
+
+const QUERIES = {
+  fusionQuote: (s, a) => Forge.fusionQuote(s, a.id, a.tier ?? 0, a.opts ?? {}),
+  transferQuote: (s, a) => Forge.transferQuote(s, a.id, a.tier ?? 0, a.toId),
+  convergenceFusionQuote: (s, a) => Forge.convergenceFusionQuote(s, a.id, a.otherId, a.tier ?? 0),
+  convergenceTransferQuote: (s, a) => Forge.convergenceTransferQuote(s, a.id, a.tier ?? 0, a.toId),
+};
+
+const tuned = (env, group, key) => env?.tuning?.[group]?.[key];
+
+// type -> { cap, run(s, args, ctx) -> { state?, value?, effects?, before?, after? } }
+// `s` is the current state (never changed in place: engine actions return a copy).
+export const COMMANDS = {
+  // --- play (type 0) ---
+  enterHunt: { cap: 'play', run: (s, a) => {
+    const hunt = HUNTS.find((h) => h.id === a.huntId);
+    need(hunt, 'hunt desconhecida');
+    if (s.player.level < hunt.minLevel) fail(`precisa de level ${hunt.minLevel}`, 'locked');
+    return { state: E.selectHunt(s, hunt.id) };
+  } },
+  leaveHunt: { cap: 'play', run: (s) => ({ state: E.selectHunt(s, null) }) },
+  equip: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.equip(s, a.id, a.tier ?? 0) }; } },
+  unequip: { cap: 'play', run: (s, a) => { need(SLOTS.includes(a.slot), 'slot desconhecido'); return { state: E.unequip(s, a.slot) }; } },
+  discard: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.discard(s, a.id, a.count ?? Infinity, a.tier ?? 0) }; } },
+  useItem: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.useItem(s, a.id) }; } },
+  buy: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.buy(s, a.id, a.count ?? 1) }; } },
+  sell: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.sell(s, a.id, a.count ?? Infinity, a.tier ?? 0) }; } },
+  useHotkey: { cap: 'play', run: (s, a) => { need(isInt(a.i), 'atalho inválido'); return { state: E.useHotkey(s, a.i) }; } },
+  setHotkey: { cap: 'play', run: (s, a) => ({ state: E.setHotkey(s, a.i, a.entry ?? null) }) },
+  moveHotkey: { cap: 'play', run: (s, a) => ({ state: E.moveHotkey(s, a.from, a.to) }) },
+  setHotkeyAuto: { cap: 'play', run: (s, a) => ({ state: E.setHotkeyAuto(s, a.i, Boolean(a.on)) }) },
+  resetHotbar: { cap: 'play', run: (s) => ({ state: E.resetHotbar(s) }) },
+  addItemToHotbar: { cap: 'play', run: (s, a) => ({ state: E.addItemToHotbar(s, a.id) }) },
+  removeItemFromHotbar: { cap: 'play', run: (s, a) => ({ state: E.removeItemFromHotbar(s, a.id) }) },
+  fuse: { cap: 'play', run: (s, a) => ({ state: Forge.fuse(s, a.id, a.tier ?? 0, a.opts ?? {}) }) },
+  transfer: { cap: 'play', run: (s, a) => ({ state: Forge.transfer(s, a.id, a.tier ?? 0, a.toId) }) },
+  convergenceFuse: { cap: 'play', run: (s, a) => ({ state: Forge.convergenceFuse(s, a.id, a.otherId, a.tier ?? 0) }) },
+  convergenceTransfer: { cap: 'play', run: (s, a) => ({ state: Forge.convergenceTransfer(s, a.id, a.tier ?? 0, a.toId) }) },
+  convertDustToSlivers: { cap: 'play', run: (s) => ({ state: Forge.convertDustToSlivers(s) }) },
+  convertSliversToCore: { cap: 'play', run: (s) => ({ state: Forge.convertSliversToCore(s) }) },
+  raiseDustLimit: { cap: 'play', run: (s) => ({ state: Forge.raiseDustLimit(s) }) },
+  // read-only previews with parameters (cost and chance of a forge action)
+  query: { cap: 'play', run: (s, a) => {
+    const q = QUERIES[a.name];
+    need(q, 'consulta desconhecida');
+    return { value: q(s, a.args ?? {}) };
+  } },
+
+  // --- play.automation (type 0): how the character plays by itself ---
+  setAutoEquip: { cap: 'play.automation', run: (s, a) => ({ state: E.setAutoEquip(s, Boolean(a.on)) }) },
+  setSetting: { cap: 'play.automation', run: (s, a) => {
+    if (a.key === 'minibossChance') fail('a chance de mini boss é uma taxa do mundo', 'forbidden');
+    return { state: E.setSetting(s, a.key, a.value) };
+  } },
+  setHotkeyCond: { cap: 'play.automation', run: (s, a) => ({ state: E.setHotkeyCond(s, a.i, a.cond ?? null) }) },
+
+  // --- options (type 0): personal preferences, never a game value ---
+  setPreference: { cap: 'options', run: (s, a) => {
+    need(a.key in DEFAULT_PREFS, 'preferência desconhecida');
+    let v = a.value;
+    if (a.key === 'scale') need(v in SCALE_MODES, 'escala inválida');
+    if (a.key === 'sound') v = Boolean(v);
+    if (a.key === 'language') need(v === 'pt-BR', 'idioma indisponível');
+    if (a.key === 'layout') need(v === null || typeof v === 'object', 'layout inválido');
+    const n = structuredClone(s);
+    n.prefs = { ...DEFAULT_PREFS, ...n.prefs, [a.key]: v };
+    return { state: n };
+  } },
+  exportSave: { cap: 'save.export', run: () => ({ effects: [{ kind: 'exportSave' }] }) },
+  newCharacter: { cap: 'character.create', run: (s, a) => {
+    need(typeof a.vocation === 'string', 'escolha uma vocação');
+    return { effects: [{ kind: 'newCharacter', name: String(a.name ?? ''), vocation: a.vocation }] };
+  } },
+
+  // --- GM (type 1) ---
+  inspectCharacter: { cap: 'character.inspect', run: (s, a) => ({ effects: [{ kind: 'inspect', text: String(a.text ?? '') }] }) },
+  teleport: { cap: 'gm.teleport', run: (s, a) => {
+    need(s.huntId, 'teleporte só dentro de uma hunt por enquanto');
+    need(isInt(a.x) && isInt(a.y) && walkable(a.x, a.y), 'esse SQM não é andável');
+    const n = structuredClone(s);
+    const before = { ...n.pos };
+    n.pos = { x: a.x, y: a.y };
+    n.move = null;
+    n.monster = null;
+    return { state: E.addLog(n, 'info', `Você se teleportou para ${a.x},${a.y}.`), before, after: { ...n.pos } };
+  } },
+  enterAnyHunt: { cap: 'gm.anyHunt', run: (s, a) => {
+    const hunt = HUNTS.find((h) => h.id === a.huntId);
+    need(hunt, 'hunt desconhecida');
+    return { state: E.selectHunt(s, hunt.id, { ignoreLevel: true }), before: s.huntId, after: hunt.id };
+  } },
+  broadcast: { cap: 'gm.broadcast', run: (s, a) => {
+    const text = String(a.text ?? '').trim().slice(0, 200);
+    need(text, 'mensagem vazia');
+    return { state: E.addLog(s, 'broadcast', text), after: text };
+  } },
+  mute: { cap: 'gm.moderate', run: () => fail('só no jogo online', 'unavailable') },
+  kick: { cap: 'gm.moderate', run: () => fail('só no jogo online', 'unavailable') },
+
+  // --- CM (type 2) ---
+  setWorldRate: { cap: 'world.rates', run: (s, a, { env }) => {
+    const r = WORLD_RATES[a.key];
+    need(r, 'taxa desconhecida');
+    if (r.state) {
+      const n = E.setSetting(s, 'minibossChance', a.value);
+      return { state: n, before: s.settings.minibossChance, after: n.settings.minibossChance };
+    }
+    return { effects: [{ kind: 'tuningValue', group: r.group, key: a.key, value: Number(a.value) }], before: tuned(env, r.group, a.key) ?? null, after: Number(a.value) };
+  } },
+  giveItem: { cap: 'staff.give', run: (s, a) => {
+    const it = ITEMS[a.id];
+    need(it, 'item desconhecido');
+    const count = Math.max(1, Math.min(1000, Math.floor(Number(a.count) || 1)));
+    const tier = Math.max(0, Math.floor(Number(a.tier) || 0));
+    need(Items.validTier(a.id, tier), `tier inválido para ${it.name}`);
+    const n = structuredClone(s);
+    const got = Items.addItem(n, a.id, count, tier);
+    need(got > 0, 'mochila cheia');
+    return { state: E.addLog(n, 'info', `Recebeu ${got}x ${E.itemName(a.id, tier)}.`), after: { id: a.id, tier, count: got } };
+  } },
+  giveResource: { cap: 'staff.give', run: (s, a) => {
+    const amount = Math.max(1, Math.min(1e9, Math.floor(Number(a.amount) || 0)));
+    const n = structuredClone(s);
+    let before, after;
+    if (a.kind === 'gold') { before = n.gold; n.gold += amount; after = n.gold; }
+    else if (a.kind === 'dust') { before = n.forge.dust; Forge.addDust(n, amount); after = n.forge.dust; }
+    else if (a.kind === 'sliver' || a.kind === 'core') {
+      const id = a.kind === 'sliver' ? SLIVER_ID : CORE_ID;
+      before = Items.countOf(n, id);
+      Items.addItem(n, id, amount);
+      after = Items.countOf(n, id);
+    } else fail('recurso desconhecido');
+    return { state: E.addLog(n, 'info', `Recebeu ${amount} de ${a.kind}.`), before, after };
+  } },
+  auditLog: { cap: 'audit.view', run: (s) => ({ value: s.audit ?? [] }) },
+
+  // --- Dev (type 3) ---
+  setTuning: { cap: 'dev.balance', run: (s, a, { env }) => ({ effects: [{ kind: 'tuning', tuning: a.tuning ?? {} }], before: env?.tuning ?? {}, after: a.tuning ?? {} }) },
+  setSpeed: { cap: 'dev.speed', run: (s, a, { env }) => {
+    need([1, 5, 20].includes(a.speed), 'velocidade inválida');
+    return { effects: [{ kind: 'speed', speed: a.speed }], before: env?.speed ?? 1, after: a.speed };
+  } },
+  resetSession: { cap: 'dev.speed', run: (s) => ({ state: E.resetSession(s), before: s.session, after: null }) },
+  importSave: { cap: 'save.import', run: (s, a) => ({ effects: [{ kind: 'importSave', text: String(a.text ?? '') }] }) },
+  setState: { cap: 'dev.state', run: (s, a) => {
+    const n = structuredClone(s);
+    const before = {}, after = {};
+    const num = (k, v, lo, hi) => { before[k] = k === 'accountType' ? n.account?.type : k === 'gold' ? n.gold : n.player[k]; const x = Math.max(lo, Math.min(hi, Math.floor(Number(v)))); need(Number.isFinite(x), `${k} inválido`); return x; };
+    if ('gold' in a) n.gold = after.gold = num('gold', a.gold, 0, 1e12);
+    if ('hp' in a) n.player.hp = after.hp = num('hp', a.hp, 1, 1e9);
+    if ('mana' in a) n.player.mana = after.mana = num('mana', a.mana, 0, 1e9);
+    if ('accountType' in a) { n.account = { ...n.account, type: after.accountType = num('accountType', a.accountType, 0, 2) }; } // 3 only with the dev flag
+    need(Object.keys(after).length, 'nada para mudar');
+    return { state: n, before, after };
+  } },
+  debugInfo: { cap: 'dev.tools', run: (s) => ({ value: { version: s.version, timeMs: s.timeMs, rng: s.rng, creatures: s.creatures.length, log: s.log.length, audit: s.audit?.length ?? 0 } }) },
+};
+
+// Runs one command. Never throws: a bad command comes back as { ok: false }.
+export function execute(ctx, cmd) {
+  const { state, account, env = {} } = ctx;
+  const def = COMMANDS[cmd?.type];
+  const t = env.now ?? null;
+  if (!def) return { state, result: { ok: false, code: 'unknown', error: `comando desconhecido: ${cmd?.type}` }, effects: [] };
+  const staff = CAPABILITIES[def.cap] >= 1;
+  const args = cmd.args ?? {};
+  if (!account || cmd.accountId !== account.id) return { state, result: { ok: false, code: 'forbidden', error: 'conta não reconhecida' }, effects: [] };
+  if (!can(account, def.cap)) {
+    let s = state;
+    if (staff) { s = structuredClone(state); audit(s, { t, account, command: cmd.type, capability: def.cap, args, ok: false, error: 'sem permissão' }); }
+    return { state: s, result: { ok: false, code: 'forbidden', error: 'sem permissão' }, effects: [] };
+  }
+  let out;
+  try {
+    out = def.run(state, args, { account, env }) ?? {};
+  } catch (e) {
+    return { state, result: { ok: false, code: e.code ?? 'invalid', error: e.message }, effects: [] };
+  }
+  let s = out.state ?? state;
+  if (staff) {
+    if (s === state) s = structuredClone(state);
+    audit(s, { t, account, command: cmd.type, capability: def.cap, args: cmd.type === 'importSave' || cmd.type === 'inspectCharacter' ? { chars: String(args.text ?? '').length } : args, before: out.before, after: out.after });
+  }
+  return { state: s, result: { ok: true, ...(out.value !== undefined ? { value: out.value } : {}) }, effects: out.effects ?? [] };
+}
+
+export const capabilityOf = (type) => COMMANDS[type]?.cap ?? null;

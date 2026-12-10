@@ -14,6 +14,19 @@ export function emptyEquipment() {
   return Object.fromEntries(SLOTS.map((s) => [s, null]));
 }
 
+// Unique id of an item instance (M20.2): "<character id>:<n>", from a counter in
+// the state, so it stays deterministic. A bag entry is one stack; equal items of
+// the same tier still stack and share the entry's uid (the 40-slot bag rule is
+// unchanged), and each equipped item has its own.
+export function newItemUid(s) {
+  s.itemSeq = (s.itemSeq ?? 0) + 1;
+  return `${s.player?.id ?? 'local'}:${s.itemSeq}`;
+}
+
+export function emptyEquipmentUid() {
+  return Object.fromEntries(SLOTS.map((s) => [s, null]));
+}
+
 export function emptyEquipmentTier() {
   return Object.fromEntries(SLOTS.map((s) => [s, 0]));
 }
@@ -68,7 +81,7 @@ export function countOf(s, id, tier = 0) {
 
 // Adds items to the bag. Returns how many fitted (0 when a new kind finds the bag full).
 // A tier above the item's class maximum is a bug in the caller: it throws.
-export function addItem(s, id, count = 1, tier = 0) {
+export function addItem(s, id, count = 1, tier = 0, uid = null) {
   const it = ITEMS[id];
   if (!validTier(id, tier)) throw new Error(`invalid tier ${tier} for ${id} (max ${maxTier(id)})`);
   if (it.kind === 'coin') {
@@ -81,7 +94,7 @@ export function addItem(s, id, count = 1, tier = 0) {
     return count;
   }
   if (takesSlot(id) && bagUsed(s) >= B.BAG_SLOTS) return 0;
-  s.inventory.push(it.kind === 'equipment' ? { id, count, tier } : { id, count });
+  s.inventory.push(it.kind === 'equipment' ? { id, count, tier, uid: uid ?? newItemUid(s) } : { id, count, uid: uid ?? newItemUid(s) });
   return count;
 }
 
@@ -112,7 +125,7 @@ export function equipItem(s, id, tier = 0) {
   const out = [it.slot];
   if (it.twoHanded) out.push('shield');
   if (it.slot === 'shield' && s.equipment.weapon && ITEMS[s.equipment.weapon].twoHanded) out.push('weapon');
-  const leaving = out.filter((slot) => s.equipment[slot]).map((slot) => ({ id: s.equipment[slot], tier: s.equipmentTier[slot] ?? 0 }));
+  const leaving = out.filter((slot) => s.equipment[slot]).map((slot) => ({ id: s.equipment[slot], tier: s.equipmentTier[slot] ?? 0, uid: s.equipmentUid?.[slot] ?? null }));
   // space check: the bag after the swap must fit
   const key = (i, t) => `${i}|${t}`;
   const after = new Map(s.inventory.map((e) => [key(e.id, tierOf(e)), { id: e.id, c: e.count }]));
@@ -124,14 +137,19 @@ export function equipItem(s, id, tier = 0) {
   }
   const used = [...after.values()].filter((x) => x.c > 0 && takesSlot(x.id)).length;
   if (used > B.BAG_SLOTS) return 'mochila cheia';
+  const from = findEntry(s, id, tier);
+  const uid = from.count === 1 && from.uid ? from.uid : newItemUid(s); // the last one of a stack keeps its id
   removeItem(s, id, 1, tier);
+  s.equipmentUid ??= emptyEquipmentUid();
   for (const slot of out) {
     s.equipment[slot] = null;
     s.equipmentTier[slot] = 0;
+    s.equipmentUid[slot] = null;
   }
   s.equipment[it.slot] = id;
   s.equipmentTier[it.slot] = tier;
-  for (const o of leaving) addItem(s, o.id, 1, o.tier);
+  s.equipmentUid[it.slot] = uid;
+  for (const o of leaving) addItem(s, o.id, 1, o.tier, o.uid);
   clampVitals(s);
   return null;
 }
@@ -141,9 +159,11 @@ export function unequipItem(s, slot) {
   if (!id) return 'slot vazio';
   const tier = s.equipmentTier[slot] ?? 0;
   if (countOf(s, id, tier) === 0 && takesSlot(id) && bagUsed(s) >= B.BAG_SLOTS) return 'mochila cheia';
+  const uid = s.equipmentUid?.[slot] ?? null;
   s.equipment[slot] = null;
   s.equipmentTier[slot] = 0;
-  addItem(s, id, 1, tier);
+  if (s.equipmentUid) s.equipmentUid[slot] = null;
+  addItem(s, id, 1, tier, uid);
   clampVitals(s);
   return null;
 }
@@ -206,7 +226,7 @@ export function equipBest(s) {
 export function rollLoot(s, monster) {
   const got = [];
   for (const l of monster.loot ?? []) {
-    if (nextFloat(s) >= l.chance) continue;
+    if (nextFloat(s) >= (B.LOOT_RATE === 1 ? l.chance : Math.min(1, l.chance * B.LOOT_RATE))) continue;
     const min = l.min ?? 1, max = l.max ?? 1;
     const count = min + Math.floor(nextFloat(s) * (max - min + 1));
     const id = l.oneOf ? l.oneOf[Math.floor(nextFloat(s) * l.oneOf.length)] : l.id;
