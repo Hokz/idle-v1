@@ -8,7 +8,7 @@ import { HUNTS } from '../src/data/hunts.js';
 import * as eng from '../src/engine/engine.js';
 import { loadCatalog } from './helpers.mjs';
 
-const RATS = readFileSync(new URL('../assets/maps/rats.json', import.meta.url), 'utf8');
+const RATS = readFileSync(new URL('../assets/maps/rats.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout may have CRLF
 const hunt = (id, steps = 0, level = 8) => {
   let s = eng.selectHunt(eng.createCharacter({ name: 'Teste', vocation: 'knight', seed: 7, level }), id);
   for (let i = 0; i < steps; i++) s = eng.step(s, 100);
