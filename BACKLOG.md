@@ -132,3 +132,8 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Prey (bônus de XP por criatura).
 - XP boost da loja (XP_BOOST = 0).
 - Sem o bônus de sala, as salas finais ficaram mais fáceis (vida e dano iguais à sala 1); o balanceamento não foi mexido.
+
+## M24.2 (números do cliente)
+- Fonte do cliente: só é usada quando o jogador tiver os arquivos em local-sprites/fonts/ (verdana-11px-rounded.otfont + verdana-11px-rounded_cp1252.png, do OTClient). Sem eles, Verdana bold 11 px com contorno de 1 px em 8 direções. Os arquivos nunca vão para o repositório.
+- Crítico: o catálogo não tem efeito de crítico do cliente; desenho original (raios dourados por 300 ms) no SQM. Trocar por sprite de efeito quando houver no catálogo.
+- O texto do canto (sala) e o aviso do meio continuam em Verdana do navegador.

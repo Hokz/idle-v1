@@ -27,7 +27,7 @@ import { shopView } from './shop-view.js';
 import { containerGrid, containerColumns } from './container-view.js';
 import { equipView } from './equip-view.js';
 import { LOBBY_MAP } from '../data/lobby.js';
-import { zeroHitEffect, xpSpread, floatFor } from './fx.js';
+import { zeroHitEffect, floatFor } from './fx.js';
 import { sellAllView } from './sell-all-view.js';
 import { installTooltips } from './tooltip.js';
 import { resetControl } from './reset-control.js';
@@ -691,21 +691,21 @@ function draw() {
       ui.map.shot(f.from, f.to, f.element, f.miss, now);
       continue;
     }
-    if (f.on === 'xp') { // XP of a kill: white, over the character, no sign (M22.2)
+    if (f.on === 'xp') { // XP of a kill: white, over the character; kills close together join (M24.2)
       const fl = floatFor(f);
-      if (fl) ui.map.float(fl.text, fl.color, m.player.sqm, now, fl.ms, xpSpread(f, state.fx));
+      if (fl) ui.map.float(fl, m.player.sqm, now);
       continue;
     }
     const at = f.x !== undefined ? { x: f.x, y: f.y } : f.on === 'loot' || f.on === 'monster' ? ui.lastTarget ?? m.player.sqm : m.player.sqm;
     if (f.on === 'loot') {
       const fl = floatFor(f); // "N gold", no sign (M22.5)
-      if (fl) ui.map.float(fl.text, fl.color, at, now, fl.ms, 0);
+      if (fl) ui.map.float(fl, at, now);
       continue;
     }
     const zero = zeroHitEffect(f); // no damage: spark (armor) or puff, never a "0" (M22.2)
     if (zero) { ui.map.block(at, zero, now); continue; }
-    const fl = floatFor(f); // no sign, no '!', colour by type, crit bigger (M22.5)
-    if (fl) ui.map.float(fl.text, fl.color, at, now, fl.ms, ((f.id * 37) % 16) - 8, fl.big);
+    const fl = floatFor(f); // client colours and animation (M24.2)
+    if (fl) ui.map.float(fl, at, now);
   }
   ui.lastFx = state.fxSeq;
   ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey }, Math.floor(now / 160), now, { room: vw.room, banner: vw.banner });
