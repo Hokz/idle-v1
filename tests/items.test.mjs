@@ -5,7 +5,7 @@ import * as B from '../src/data/balance.js';
 import { ITEMS, SLOTS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { VOCATIONS } from '../src/data/vocations.js';
-import { createCharacter, selectHunt, step, equip, unequip, discard, setAutoEquip, setSetting, combatStats, view } from '../src/engine/engine.js';
+import { createCharacter, selectHunt, step, equip, unequip, discard, setAutoEquip, setSetting, setRefillList, combatStats, view } from '../src/engine/engine.js';
 import { addItem, rollLoot, countOf, bagUsed } from '../src/engine/items.js';
 import { resolve } from '../src/assets/catalog.mjs';
 import { loadCatalog } from './helpers.mjs';
@@ -63,7 +63,7 @@ test('loot is deterministic with the seed and drop rates follow the chances', ()
 
 test('kills give gold and loot; the session counts them', () => {
   // level 20 so it does not die (dying costs gold)
-  const s = step(selectHunt(setSetting(setSetting(char('knight', 20), 'autoSell', false), 'refill', 0), 'rats'), 4 * MIN);
+  const s = step(selectHunt(setRefillList(setSetting(char('knight', 20), 'autoSell', false), []), 'rats'), 4 * MIN);
   assert.ok(s.gold > 0);
   if (!s.session.deaths) assert.equal(s.session.gold, s.gold);
   else assert.ok(s.session.gold > s.gold, 'dying took some of it');

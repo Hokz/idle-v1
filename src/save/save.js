@@ -11,9 +11,10 @@ import { normalizeLayout } from '../data/layout.js';
 import { newLobby } from '../engine/lobby.js';
 import { ITEMS } from '../data/items.js';
 import { newForge } from '../engine/forge.js';
-import { newHotbar } from '../engine/hotbar.js';
+import { newHotbar, refreshDefault } from '../engine/hotbar.js';
 import { newFood } from '../engine/food.js';
 import { DEFAULT_SETTINGS } from '../data/balance.js';
+import { listFromHotbar, defaultRefillList, DEFAULT_REFILL_QTY } from '../data/supplies.js';
 
 export const SAVE_FORMAT = 'idle-v1.save';
 export const SAVE_KEY = 'idle-v1.save';
@@ -171,6 +172,19 @@ const MIGRATIONS = {
   // M20.4 -> M20.5: the walkable lobby; the character appears at its start.
   19: (s) => {
     s.lobby = newLobby();
+  },
+  // M20.5 -> M21.2: the single number settings.refill (every potion of the
+  // hotkey bar up to n) becomes the refill list: each potion of the bar that the
+  // vocation uses, in the order of the slots, with qty n; n = 0: empty list.
+  20: (s) => {
+    s.settings ??= {};
+    if (s.hotbar && !s.hotbar.custom) refreshDefault(s, true); // the default bar of its level, as the engine would build it
+    const n = Number(s.settings.refill ?? DEFAULT_REFILL_QTY) || 0;
+    s.settings.refillList = listFromHotbar(s, n);
+    // a default bar still without potions (below level 8) would get them later
+    // and refill them: keep that with the list a new character gets
+    if (n > 0 && !s.settings.refillList.length && !s.hotbar?.custom) s.settings.refillList = defaultRefillList().map((x) => ({ ...x, qty: n }));
+    delete s.settings.refill;
   },
 };
 

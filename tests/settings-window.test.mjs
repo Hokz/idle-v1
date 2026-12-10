@@ -10,7 +10,7 @@ import { shopView } from '../src/ui/shop-view.js';
 installFakeDom();
 const make = () => createCharacter({ name: 'Teste', vocation: 'sorcerer', seed: 3, level: 20, characterId: 'c1', accountId: 'a1' });
 const sprite = () => document.createElement('canvas');
-const SETTING_INPUTS = ['potionHp', 'potionMana', 'refill', 'autoSell'];
+const SETTING_INPUTS = ['potionHp', 'potionMana', 'autoSell'];
 
 test('layout: the settings window exists, starts closed and opens/closes from the menu', () => {
   assert.deepEqual(WINDOWS.settings, { name: 'Ajustes', fit: true, needs: 'play.automation' });
@@ -47,10 +47,8 @@ test('UI smoke: the Loja has no automation input; Ajustes has them and they call
   mana.value = '20';
   mana.dispatch('change');
   assert.deepEqual(sent.at(-1), ['setSetting', { key: 'potionMana', value: 0.2 }]);
-  const refill = inputsNamed(win, 'refill')[0];
-  refill.value = '40';
-  refill.dispatch('change');
-  assert.deepEqual(sent.at(-1), ['setSetting', { key: 'refill', value: '40' }]);
+  assert.equal(inputsNamed(shop, 'refill-health_potion').length, 0, 'no refill list in the shop');
+  assert.equal(inputsNamed(win, 'refill-health_potion').length, 1, 'refill list in Ajustes (M21.2)');
   const sell = inputsNamed(win, 'autoSell')[0];
   assert.equal(sell.checked, true);
   sell.checked = false;

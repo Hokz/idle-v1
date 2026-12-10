@@ -43,6 +43,8 @@ function lobbyCmd(s, fn, code) {
   return { state: n };
 }
 const isInt = (n) => Number.isInteger(n);
+// an engine error (a readable sentence) becomes the result of the command
+const engineCall = (fn) => { try { return fn(); } catch (e) { throw new CommandError(e.message, 'invalid'); } };
 const known = (id) => Boolean(ITEMS[id]);
 
 // World rates a CM may change: the number lives in a data file (tuning group),
@@ -112,6 +114,10 @@ export const COMMANDS = {
     if (a.key === 'minibossChance') fail('a chance de mini boss é uma taxa do mundo', 'forbidden');
     return { state: E.setSetting(s, a.key, a.value) };
   } },
+  // the refill list (M21.2): each change refills at once (engine.refill)
+  refillSet: { cap: 'play.automation', run: (s, a) => ({ state: engineCall(() => E.refillSet(s, a.id, a.qty)) }) },
+  refillRemove: { cap: 'play.automation', run: (s, a) => ({ state: E.refillRemove(s, a.id) }) },
+  refillMove: { cap: 'play.automation', run: (s, a) => ({ state: engineCall(() => E.refillMove(s, a.id, a.to)) }) },
   setHotkeyCond: { cap: 'play.automation', run: (s, a) => ({ state: E.setHotkeyCond(s, a.i, a.cond ?? null) }) },
 
   // --- options (type 0): personal preferences, never a game value ---

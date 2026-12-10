@@ -6,6 +6,7 @@
 // The rates come from the first --minutes of play converted to per hour: the
 // character levels up while it hunts, so a full hour would no longer be "at the
 // minimum level".
+import { listFromHotbar, defaultRefillList } from '../src/data/supplies.js';
 import { createCharacter, selectHunt, step, challengeBoss } from '../src/engine/engine.js';
 import { bossOfHunt } from '../src/data/bosses.js';
 import { expectedGear } from './expected-gear.mjs';
@@ -27,7 +28,8 @@ function at(voc, level, huntId, seed, { potions = true } = {}) {
   const c = createCharacter({ name: 'sim', vocation: voc, seed, level });
   const s = NAKED ? c : expectedGear(c);
   if (potions && !NAKED) s.gold = 1e7; // money for potions (refilled when they run out)
-  else s.settings.refill = 0;
+  // the potions of the bar up to 20, as the refill did before M21.2
+  s.settings.refillList = !potions || NAKED ? [] : listFromHotbar(s, 20).length ? listFromHotbar(s, 20) : defaultRefillList();
   return selectHunt(s, huntId, { ignoreLevel: true });
 }
 
