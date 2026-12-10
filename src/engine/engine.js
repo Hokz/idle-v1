@@ -33,7 +33,8 @@ import * as Hotbar from './hotbar.js';
 import * as Food from './food.js';
 import * as F from '../data/food.js';
 import { HOTBAR_SIZE, HOTBAR_KEYS } from '../data/hotbar.js';
-import { START, MAP_ROWS, walkable, ROOMS, ROOM_W, roomStart, doorX, isDoor } from '../data/map.js';
+import { START } from '../data/map.js';
+import { geometryOf } from '../map/hunt-map.mjs';
 import * as P from '../data/policy.js';
 import { defaultPrefs } from '../data/prefs.js';
 import * as Lobby from './lobby.js';
@@ -653,11 +654,21 @@ function tick(s) {
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const cheb = (ax, ay, bx, by) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
+// E5: the hunt's map, drawn by code or hand-made (src/map/hunt-map.mjs)
+const geo = (s) => geometryOf(s.huntId);
+// How many creatures room n holds: the spawn points of its area on a hand-made
+// map, else balance.js (M9, M16.3).
+function roomTotal(s, n) {
+  const G = geo(s);
+  if (!G.spawns) return B.roomCreatures(n, huntById(s.huntId));
+  return spawnsOf(G, n).reduce((t, sp) => t + (sp.count ?? 1), 0);
+}
+const spawnsOf = (G, n) => G.spawns.filter((sp) => G.doorRoom(sp.x) === n && !G.isDoor(sp.x, sp.y) && MONSTERS[sp.creature]);
 
 // Puts the character at the start of room n with nobody around.
 function enterMap(s, n = 1) {
   s.room = newRoom(n);
-  s.pos = { x: roomStart(n), y: START.y };
+  s.pos = geo(s).entry(n);
   s.move = null;
   s.facing = 'east';
   s.creatures = [];
@@ -672,17 +683,20 @@ function populate(s) {
   const r = s.room;
   const hunt = huntById(s.huntId);
   if (!hunt) return;
-  const spots = [];
-  for (let x = roomStart(r.n) + B.ROOM_SAFE_SQM; x < doorX(r.n); x++) for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) spots.push([x, y]);
-  const total = B.roomCreatures(r.n, hunt);
-  // C3: the boosted creature respawns 2x faster [CANARY spawn_monster.cpp]; rooms are filled once,
-  // so here it weighs 2x in the room [INFERIDO: no respawn timer in the game]
-  const pool = hunt.monsters.map((x) => (Boosted.isBoosted(s, x.id) ? { ...x, weight: x.weight * Boosted.BOOSTED_RESPAWN } : x));
-  for (let i = 0; i < total && spots.length; i++) {
-    const [x, y] = spots.splice(Math.floor(nextFloat(s) * spots.length), 1)[0];
-    const m = MONSTERS[pickWeighted(s, pool).id];
-    const hp = Math.round(m.hp * (m.hpFactor ?? 1)); // same in every room (M24.1)
-    s.creatures.push({ uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: r.n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: true });
+  const G = geo(s);
+  if (G.spawns) placeSpawns(s, G, r);
+  else {
+    const spots = [];
+    for (let x = G.roomStart(r.n) + B.ROOM_SAFE_SQM; x < G.doorX(r.n); x++) for (let y = 0; y < G.rows; y++) if (free(s, x, y)) spots.push([x, y]);
+    const total = roomTotal(s, r.n);
+    // C3: the boosted creature respawns 2x faster [CANARY spawn_monster.cpp]; rooms are filled once,
+    // so here it weighs 2x in the room [INFERIDO: no respawn timer in the game]
+    const pool = hunt.monsters.map((x) => (Boosted.isBoosted(s, x.id) ? { ...x, weight: x.weight * Boosted.BOOSTED_RESPAWN } : x));
+    for (let i = 0; i < total && spots.length; i++) {
+      const [x, y] = spots.splice(Math.floor(nextFloat(s) * spots.length), 1)[0];
+      const m = MONSTERS[pickWeighted(s, pool).id];
+      s.creatures.push(newRoomCreature(s, m, r.n, x, y));
+    }
   }
   r.spawned = s.creatures.length;
   // random event: one of them is a mini boss (chance per room set by the player)
@@ -697,14 +711,40 @@ function populate(s) {
   Influence.onRoomPopulated(s); // influenced are born now; fiendish marks of this room take a creature
 }
 
+function newRoomCreature(s, m, n, x, y) {
+  const hp = Math.round(m.hp * (m.hpFactor ?? 1)); // same in every room (M24.1)
+  return { uid: ++s.uidSeq, id: m.id, hp, maxHp: hp, lvl: n, x, y, move: null, facing: 'west', wanderMs: Math.round(range(s, 0, B.WANDER_MAX_MS) / B.TICK_MS) * B.TICK_MS, chase: true };
+}
+
+// E5: a hand-made map puts each spawn point's creatures on it, or on the free
+// SQM of its area nearest to it (rings around it), when it is taken.
+function placeSpawns(s, G, r) {
+  const left = G.roomStart(r.n), right = G.doorX(r.n) - 1;
+  for (const sp of spawnsOf(G, r.n)) {
+    const m = MONSTERS[sp.creature];
+    for (let i = 0; i < (sp.count ?? 1); i++) {
+      let at = null;
+      for (let d = 0; !at && d < Math.max(G.rows, right - left + 1); d++) {
+        const ring = [];
+        for (let x = sp.x - d; x <= sp.x + d; x++) for (let y = sp.y - d; y <= sp.y + d; y++)
+          if (cheb(x, y, sp.x, sp.y) === d && x >= left && x <= right && free(s, x, y)) ring.push([x, y]);
+        if (ring.length) at = ring[Math.floor(nextFloat(s) * ring.length)];
+      }
+      if (!at) break;
+      s.creatures.push(newRoomCreature(s, m, r.n, at[0], at[1]));
+    }
+  }
+}
+
 // Highest door that is open: every door behind the character, and the one of
 // its room once the room is cleared (the last room has no way out).
-function openThrough(room) {
-  return room.cleared && room.n < ROOMS ? room.n : room.n - 1;
+function openThrough(s) {
+  const room = s.room;
+  return room.cleared && room.n < geo(s).rooms ? room.n : room.n - 1;
 }
 
 function doorOpen(s, x) {
-  return Math.floor(x / ROOM_W) + 1 <= openThrough(s.room);
+  return geo(s).doorRoom(x) <= openThrough(s);
 }
 
 function facingOf(dx, dy) {
@@ -714,8 +754,9 @@ function facingOf(dx, dy) {
 
 // Nobody shares an SQM: character, the creature being fought, the others, trees.
 function free(s, x, y, self = null) {
-  if (!walkable(x, y)) return false;
-  if (isDoor(x, y) && !doorOpen(s, x)) return false;
+  const G = geo(s);
+  if (!G.walkable(x, y)) return false;
+  if (G.isDoor(x, y) && !doorOpen(s, x)) return false;
   if (s.pos.x === x && s.pos.y === y) return false;
   if (s.monster && s.monster.x === x && s.monster.y === y) return false;
   return !s.creatures.some((c) => c !== self && c.x === x && c.y === y);
@@ -790,7 +831,10 @@ function walk(s) {
     if (s.move.ms > 0) return;
     s.move = null;
   }
-  if (s.pos.x >= roomStart(s.room.n + 1)) enterRoom(s, s.room.n + 1);
+  const G = geo(s), ROOMS = G.rooms;
+  // a save made on the other map (the hunt got or lost its hand-made map): the room starts again
+  if (!G.walkable(s.pos.x, s.pos.y)) return enterMap(s, s.room.n);
+  if (s.pos.x >= G.roomStart(s.room.n + 1)) enterRoom(s, s.room.n + 1);
   const near = nearest(s);
   if (near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1 && !near.move) return engage(s, near);
   let st = near ? pathStep(s, s.pos, near.x, near.y, null) : null;
@@ -800,11 +844,11 @@ function walk(s) {
   }
   // with nobody to fight: wait in the middle of the room (the creatures come in
   // from its right side), and go through the door once it opens
-  const tx = s.room.cleared && s.room.n < ROOMS ? s.pos.x + 3 : Math.min(s.pos.x + 3, roomStart(s.room.n) + B.ROOM_WAIT_SQM);
+  const tx = s.room.cleared && s.room.n < ROOMS ? s.pos.x + 3 : Math.min(s.pos.x + 3, G.roomStart(s.room.n) + B.ROOM_WAIT_SQM);
   if (!st && !(near && cheb(near.x, near.y, s.pos.x, s.pos.y) <= 1)) {
     // through the open door: find the way around the trees to the next room
-    if (s.room.cleared && s.room.n < ROOMS) st = pathStep(s, s.pos, roomStart(s.room.n + 1) + 1, START.y, null);
-    if (!st && tx > s.pos.x) st = stepToward(s, s.pos, tx, START.y, null);
+    if (s.room.cleared && s.room.n < ROOMS) st = pathStep(s, s.pos, G.roomStart(s.room.n + 1) + 1, G.laneY, null);
+    if (!st && tx > s.pos.x) st = stepToward(s, s.pos, tx, G.laneY, null);
   }
   if (!st) return;
   const e = { x: s.pos.x, y: s.pos.y };
@@ -820,6 +864,7 @@ function enterRoom(s, n) {
   s.creatures = [];
   s.spawnMs = 0;
   populate(s);
+  const ROOMS = geo(s).rooms;
   log(s, 'info', `Sala ${n} de ${ROOMS}.`);
   banner(s, `Sala ${n} de ${ROOMS}`);
 }
@@ -851,7 +896,7 @@ function engage(s, c) {
 // stand still instead of dancing around once in place); its speed gives its step.
 function creaturesTick(s, aggro) {
   const r = s.room;
-  const left = roomStart(r.n), right = doorX(r.n) - 1;
+  const left = geo(s).roomStart(r.n), right = geo(s).doorX(r.n) - 1;
   for (const c of s.creatures) {
     advance(c);
     const m = creature(c.id);
@@ -950,10 +995,10 @@ function bossOnMap(s, boss) {
 // `lvl` is the room it belongs to: later rooms have more HP, hit harder and
 // give more XP (balance.js). Returns false if there is no room for it.
 function spawnCreature(s, m, { chase = false, lvl = 1 } = {}) {
-  const right = doorX(s.room.n) - 1;
+  const G = geo(s), right = G.doorX(s.room.n) - 1;
   for (let x = right; x > right - 4; x--) {
     const rows = [];
-    for (let y = 0; y < MAP_ROWS; y++) if (free(s, x, y)) rows.push(y);
+    for (let y = 0; y < G.rows; y++) if (free(s, x, y)) rows.push(y);
     if (!rows.length) continue;
     const y = rows[Math.floor(nextFloat(s) * rows.length)];
     const hp = Math.round(m.hp * (m.hpFactor ?? 1));
@@ -1677,8 +1722,9 @@ function roomKill(s, m) {
   }
   if (r.cleared) return;
   r.killed++;
-  if (r.killed < B.roomCreatures(r.n, huntById(s.huntId))) return;
+  if (r.killed < roomTotal(s, r.n)) return;
   r.cleared = true;
+  const ROOMS = geo(s).rooms;
   if (r.n < ROOMS) {
     log(s, 'info', `Sala ${r.n} limpa! A porta se abre.`);
     banner(s, `Sala ${r.n} limpa!`);
@@ -1869,7 +1915,7 @@ export function view(state) {
       seconds: Math.ceil((state.phase === 'dead' ? state.timerMs : state.room.restartMs) / 1000),
       default: state.settings[state.phase === 'dead' ? 'deathToLobby' : 'bossToLobby'] ? 'lobby' : 'restart',
     },
-    room: state.huntId && state.room ? { n: state.room.n, of: ROOMS, killed: state.room.killed, total: B.roomCreatures(state.room.n, huntById(state.huntId)), cleared: state.room.cleared, boss: state.room.boss } : null,
+    room: state.huntId && state.room ? { n: state.room.n, of: geo(state).rooms, killed: state.room.killed, total: roomTotal(state, state.room.n), cleared: state.room.cleared, boss: state.room.boss } : null,
     banner: state.banner && state.timeMs - state.banner.t < B.BANNER_MS ? state.banner.text : null,
     notice: !state.huntId ? state.notice?.text ?? null : null, // why it is stuck in the lobby (Q3)
     map: mapView(state),
@@ -1943,7 +1989,8 @@ export function mapView(state) {
     x: m.x ?? pos.x + 1, y: m.y ?? pos.y, sqm: { x: m.x ?? pos.x + 1, y: m.y ?? pos.y }, facing: m.facing ?? 'west', moving: false });
   const corpses = (state.corpses ?? []).map((c) => ({ x: c.x, y: c.y, assetKey: Corpses.corpseKey(c.id, Corpses.corpseStage(state.timeMs - c.t)) }));
   return { player: { ...me, sqm: { ...pos }, facing: state.facing ?? 'east', moving: Boolean(state.move) }, creatures, corpses, walking: state.phase === 'walking',
-    openThrough: state.room ? openThrough(state.room) : 0,
+    openThrough: state.room ? openThrough(state) : 0,
+    huntId: state.huntId ?? null, // E5: which map to draw (src/map/hunt-map.mjs)
     light: lightView() };
 }
 

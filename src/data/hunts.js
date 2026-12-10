@@ -5,7 +5,7 @@ import { defineTuningLeaves } from './tuning.js';
 // tier: equipment tier its boss drops (items.js); the low level hunts of M19
 // (levels 1 to 15, before Rotworms) drop tier 0 like Rats.
 export const HUNTS = [
-  { id: 'rats', name: 'Rats', recommendedLevel: 1, tier: 0, maxPerRoom: 4, monsters: [{ id: 'rat', weight: 60 }, { id: 'cave_rat', weight: 40 }] },
+  { id: 'rats', name: 'Rats', recommendedLevel: 1, tier: 0, maxPerRoom: 4, map: 'assets/maps/rats.json', monsters: [{ id: 'rat', weight: 60 }, { id: 'cave_rat', weight: 40 }] },
   // M19 (user, 2026-12-10): low level hunts, Tibia global creatures, 4 per room like Rats
   { id: 'snakes', name: 'Snakes', recommendedLevel: 2, tier: 0, maxPerRoom: 4, monsters: [{ id: 'snake', weight: 100 }] },
   { id: 'wolves', name: 'Wolves', recommendedLevel: 3, tier: 0, maxPerRoom: 4, monsters: [{ id: 'wolf', weight: 70 }, { id: 'winter_wolf', weight: 30 }] },

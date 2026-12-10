@@ -21,7 +21,7 @@ import { CAPABILITIES } from '../data/capabilities.js';
 import { ITEMS, SLOTS } from '../data/items.js';
 import { CORE_ID, SLIVER_ID } from '../data/forge.js';
 import { HUNTS } from '../data/hunts.js';
-import { walkable } from '../data/map.js';
+import { geometryOf } from '../map/hunt-map.mjs';
 import { ZOOM_MODES } from '../data/prefs.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
@@ -181,7 +181,7 @@ export const COMMANDS = {
   inspectCharacter: { cap: 'character.inspect', run: (s, a) => ({ effects: [{ kind: 'inspect', text: String(a.text ?? '') }] }) },
   teleport: { cap: 'gm.teleport', run: (s, a) => {
     need(s.huntId, 'teleporte só dentro de uma hunt por enquanto');
-    need(isInt(a.x) && isInt(a.y) && walkable(a.x, a.y), 'esse SQM não é andável');
+    need(isInt(a.x) && isInt(a.y) && geometryOf(s.huntId).walkable(a.x, a.y), 'esse SQM não é andável');
     const n = structuredClone(s);
     const before = { ...n.pos };
     n.pos = { x: a.x, y: a.y };
