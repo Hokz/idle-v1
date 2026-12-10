@@ -5,8 +5,7 @@
 import { resolve } from '../assets/catalog.mjs';
 import { imageFor } from './asset-renderer.js';
 import { createClientFont } from './client-font.js';
-import { DAMAGE_COLORS } from '../data/colors.js';
-import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, lootText, addLoot, stackPattern } from './fx.js';
+import { floatPos, addFloat, FLOAT_MS, lootMs, lootReel, lootPos, addLoot, stackPattern } from './fx.js';
 import { SQM_PX, VIEW_COLS, VIEW_ROWS, ROOM_W, inside, isTree, isWallColumn, isDoor, borderAt } from '../data/map.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
@@ -26,6 +25,7 @@ const BLOCK_MS = 500; // puff (defense) and spark (armor), M14
 const SHOT_MS = 220;
 const RARE_GLOW = '#5ab4ff'; // shine behind a rare item in the loot reel
 const LOOT_ICON = 16; // px of an item icon in the loot rising from a corpse (half a SQM) // flight time of an arrow, spear or wand bolt (M13)
+const LOOT_GAP = 6; // px between two icons of the reel, so the column reads clean
 const ELEMENT_COLORS = { physical: '#d9d9d9', fire: '#ff7a1a', energy: '#b06bff', earth: '#4fc94f', ice: '#7fd6ff', holy: '#ffe36b', death: '#8a1f2e', heal: '#62e862' };
 
 export function createMapView(cat) {
@@ -299,20 +299,18 @@ export function createMapView(cat) {
     hudLayer(hud, now);
   }
 
-  // One loot pile, a little reel: entries one under the other, each centred on
-  // the SQM; a new one comes up from the corpse and pushes the column up.
+  // One loot pile, a little reel: icons only (the coin pile shows the amount),
+  // in a straight column over the SQM; a new one comes up from the corpse and
+  // pushes the column up.
   function lootPile(f, t, sx, sy) {
     const n = f.entries.length, total = lootMs(n);
     f.entries.forEach((e, i) => {
       const reel = lootReel(t, i, n);
       if (!reel) return;
-      const text = lootText(e);
-      const w = LOOT_ICON + (text ? font.measure(ctx, text) : 0);
-      const at = lootPos(t, sx, sy - 4 - reel.rows * (LOOT_ICON + 1), SQM_PX, w, total);
+      const at = lootPos(t, sx, sy - 4 - reel.rows * (LOOT_ICON + LOOT_GAP), SQM_PX, LOOT_ICON, total);
       ctx.globalAlpha = at.alpha * reel.alpha;
       if (e.rare) rareGlow(at.x, at.y, t);
       icon(e.key, at.x, at.y, LOOT_ICON, e.gold ? e.count : 0);
-      if (text) font.draw(ctx, text, at.x + LOOT_ICON, at.y + 3, e.gold ? DAMAGE_COLORS.gold : '#FFFFFF');
       ctx.globalAlpha = 1;
     });
   }

@@ -1471,7 +1471,8 @@ function reward(s, voc, dead, m, isTarget) {
     s.session.bosses++;
     s.bossKills[m.id] = (s.bossKills[m.id] ?? 0) + 1;
   }
-  (s.corpses ??= []).push({ id: m.id, x: dead?.x ?? s.pos.x + 1, y: dead?.y ?? s.pos.y, t: s.timeMs }); // its body stays on the floor
+  const body = { id: m.id, x: dead?.x ?? s.pos.x + 1, y: dead?.y ?? s.pos.y, t: s.timeMs };
+  (s.corpses ??= []).push(body); // its body stays on the floor
   if (isTarget) s.monster = null;
   else s.creatures = s.creatures.filter((c) => c !== dead);
   roomKill(s, m);
@@ -1498,7 +1499,7 @@ function reward(s, voc, dead, m, isTarget) {
     if (ev.kind === 'bestiaryStage') log(s, 'info', `Bestiary: você liberou novos detalhes de ${m.name} (estágio ${ev.stage}/3)${ev.charmPoints ? ` e recebeu ${ev.charmPoints} charm points` : ''}.`);
   }
   const boosted = !m.boss && Boosted.isBoosted(s, m.id); // C3: one more loot roll [CANARY ondroploot_boosted.lua]
-  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0));
+  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0), body);
   const forged = Influence.onKill(s, dead, m);
   if (forged.dust || forged.slivers) {
     log(s, 'loot', `Forja: ${[forged.dust ? `${forged.dust} ${FORGE_NAMES.dust}` : null, forged.slivers ? `${forged.slivers}x ${FORGE_NAMES.sliver}` : null].filter(Boolean).join(', ')}.`);
@@ -1535,7 +1536,8 @@ function roomKill(s, m) {
   }
 }
 
-function takeLoot(s, m, rolls = 1) {
+// at: the corpse, where the loot rises from (not the current target)
+function takeLoot(s, m, rolls = 1, at = null) {
   const got = [];
   for (let i = 0; i < rolls; i++) {
     for (const g of Items.rollLoot(s, m)) {
@@ -1582,7 +1584,7 @@ function takeLoot(s, m, rolls = 1) {
   const parts = [...(goldGain ? [`${goldGain} gold`] : []), ...kept.map((k) => named(k) + (k.sold ? ' (vendido)' : '')), ...left.map((k) => `${named(k)} (ignorado)`)];
   log(s, 'loot', `Loot de ${m.name}: ${parts.join(', ')}.`);
   if (!goldGain && !kept.length) return;
-  fx(s, 'loot', goldGain, kept);
+  fx(s, 'loot', goldGain, kept, at ? { x: at.x, y: at.y } : undefined);
   if (kept.some(({ id }) => ITEMS[id].kind === 'equipment') && s.settings.autoEquip) autoEquip(s);
 }
 

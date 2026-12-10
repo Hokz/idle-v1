@@ -2,7 +2,7 @@
 // icons of the items picked up; the loot list's leftovers never show.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lootFloat, lootReel, lootMs, lootText, addLoot, stackPattern, LOOT_STAGGER, LOOT_MS, RARE_VALUE } from '../src/ui/fx.js';
+import { lootFloat, lootReel, lootMs, addLoot, stackPattern, LOOT_STAGGER, LOOT_MS, RARE_VALUE } from '../src/ui/fx.js';
 import { ITEMS } from '../src/data/items.js';
 import { createCharacter, selectHunt, step } from '../src/engine/engine.js';
 import { loadCatalog } from './helpers.mjs';
@@ -10,7 +10,7 @@ import { loadCatalog } from './helpers.mjs';
 test('gold first with its coin, then each item with its count when more than one', () => {
   const ids = Object.keys(ITEMS).filter((id) => ITEMS[id].kind === 'loot').slice(0, 2);
   const fl = lootFloat({ on: 'loot', amount: 4, items: [{ id: ids[0], count: 1 }, { id: ids[1], count: 3, sold: true }] });
-  assert.deepEqual(fl.entries.map((e) => [e.key, lootText(e)]), [[ITEMS.gold_coin.assetKey, '4'], [ITEMS[ids[0]].assetKey, ''], [ITEMS[ids[1]].assetKey, '3']]);
+  assert.deepEqual(fl.entries.map((e) => [e.key, e.count]), [[ITEMS.gold_coin.assetKey, 4], [ITEMS[ids[0]].assetKey, 1], [ITEMS[ids[1]].assetKey, 3]]);
   assert.equal(lootFloat({ on: 'loot', amount: 0, items: [] }), null);
   assert.deepEqual(lootFloat({ on: 'loot', amount: 0, items: [{ id: ids[0], count: 2 }] }).entries.length, 1, 'no coin without gold');
   const rare = Object.keys(ITEMS).find((id) => ITEMS[id].value > RARE_VALUE), cheap = Object.keys(ITEMS).find((id) => ITEMS[id].value === RARE_VALUE || (ITEMS[id].value > 0 && ITEMS[id].value < RARE_VALUE));
@@ -53,7 +53,7 @@ test('every loot effect of a real hunt names items the game knows, and left-in-c
   assert.ok(piles > 0, 'some creature dropped something');
 });
 
-test('map: the pile draws the coin and item icons, no "gold" text; stacked coin art picks the frame', async () => {
+test('map: the pile draws the coin and item icons in a straight column, no text; stacked coin art picks the frame', async () => {
   const texts = [], images = [];
   const ctx = new Proxy({}, {
     get: (o, k) => k in o ? o[k] : k === 'fillText' ? (t) => texts.push(String(t)) : k === 'measureText' ? (t) => ({ width: String(t).length * 6 }) : k === 'drawImage' ? (...a) => images.push(a) : () => {},
@@ -79,13 +79,28 @@ test('map: the pile draws the coin and item icons, no "gold" text; stacked coin 
   await new Promise((r) => setTimeout(r, 20));
   texts.length = 0; images.length = 0;
   view.draw(m, player, 0, 410);
-  assert.ok(texts.includes('30') && texts.includes('2'), texts.join('|'));
-  assert.ok(!texts.some((t) => /gold/.test(t)), texts.join('|'));
+  assert.ok(!texts.some((t) => /^(30|2)$|gold/.test(t)), `icons only, no amounts: ${texts.join('|')}`);
   const icons = images.filter((a) => a.length === 9 && a[7] === 16 && a[8] === 16);
   assert.equal(icons.length, 2, 'coin + item, 16 px each');
   assert.equal(icons[0][1], 6 * 32, '30 coins = pile picture 6');
+  assert.equal(icons[0][5], icons[1][5], 'one exactly above the other (same x)');
   view.draw(m, player, 0, 2200);
   images.length = 0;
   view.draw(m, player, 0, 2300);
   assert.equal(images.filter((a) => a.length === 9 && a[7] === 16).length, 0, 'gone after LOOT_MS');
+});
+
+test('the loot rises from the corpse of the creature that died, not from the current target', () => {
+  let s = selectHunt(createCharacter({ name: 'T', vocation: 'knight', seed: 3, level: 8 }), 'rats');
+  let seen = 0, checked = 0;
+  for (let i = 0; i < 400; i++) {
+    s = step(s, 1000);
+    for (const f of s.fx.filter((x) => x.id > seen && x.on === 'loot')) {
+      assert.ok(Number.isFinite(f.x) && Number.isFinite(f.y), JSON.stringify(f));
+      assert.ok(s.corpses.some((c) => c.x === f.x && c.y === f.y) || s.timeMs - f.t > 30000, 'a corpse lies where the loot rose');
+      checked++;
+    }
+    seen = s.fxSeq;
+  }
+  assert.ok(checked > 0);
 });
