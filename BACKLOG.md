@@ -78,3 +78,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - M21.5: as Vocation Adjustments de 2026 removeram os modos de combate (ofensivo/balanceado/defensivo) e deram +20% de ataque a todos, +30% de defesa de escudo e +60% de spellbook. Mexe na fórmula de combate do M14: fazer como marco próprio.
 - M21.5: fórmula de dano pela base power: a CipSoft não publicou a conta base power -> dano; o jogo segue com as fórmulas do Canary. docs/ref/dano_vs_basepower.md mostra as magias mais longe da mediana da vocação, para decidir depois.
 - M21.5: o arquivo do wiki traz Ethereal Barrage com "secondaryCooldownS: 2" sem grupo secundário; o jogo segue sem grupo secundário (mesmo que o wiki declara no grupo).
+- M22.3: anéis com duração (Sword/Club/Axe Ring 30 min, Ring of Healing), amuletos com cargas (Protection Amulet 250, Dragon Necklace 200), velocidade (Boots of Haste +20) e a regeneração do Ring of Healing: o motor ainda não modela; hoje o anel dá o skill sem acabar e Boots of Haste/Ring of Healing não fazem nada.
+- M22.3: defesa de escudos e spellbooks veio do TibiaWiki, que já traz os valores depois das Vocation Adjustments (+30% escudo, +60% spellbook). Quando o marco das Vocation Adjustments for feito, NÃO aplicar esse aumento de novo.
+- M22.3: preço de venda dos equipamentos continua o do tier (TIER_VALUE); o preço real de NPC vem com os preços de loot (M22.4).
+- M22.3: a sprite real de cada equipamento (tibiaId no item) só existe no modo local; na versão pública fica a arte provisória da chave antiga (item.dark_blade etc.).

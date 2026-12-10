@@ -63,7 +63,7 @@ test('hit chance [WIKI]: bow at 2 SQM, skill 20 -> 64%, skill 40 -> 90%; throwin
   assert.equal(C.hitChance('bow', 2, 40), 90);
   assert.equal(C.hitChance('throw', 1, 100), 75);
   assert.equal(C.hitChance('bow', 2, 40, 5), 95, 'elvish bow +5');
-  assert.equal(W.weaponOf('elven_bow').hitBonus, 5);
+  assert.equal(W.weaponOf('elvish_bow').hitBonus, 3); // [WIKI] hit_mod +3 (M22.3)
   assert.equal(W.weaponOf('spear').hitKind, 'throw');
 });
 
@@ -132,7 +132,7 @@ test('new characters start at level 1 with the Dawnport kit and a leather set (M
     assert.deepEqual([s.equipment.head, s.equipment.armor, s.equipment.legs, s.equipment.boots], ['leather_cap', 'leather_armor', 'leather_legs', 'leather_boots']);
     for (const id of [weapon, shield]) if (id) assert.equal(equipProblem(s, id), null, `${voc} can use ${id} at level 1`);
   }
-  assert.deepEqual([W.WEAPONS.scorcher.min, W.WEAPONS.scorcher.max, W.WEAPONS.scorcher.level], [4, 8, 1]);
+  assert.deepEqual([W.WEAPONS.scorcher.min, W.WEAPONS.scorcher.max, W.WEAPONS.scorcher.level], [6, 10, 0]); // [WIKI] (M22.3)
 });
 
 test('save v13 without a weapon gets the starting weapon; one with a weapon in the bag keeps it', () => {
@@ -142,7 +142,7 @@ test('save v13 without a weapon gets the starting weapon; one with a weapon in t
   const m = migrate(JSON.parse(JSON.stringify(s)));
   assert.equal(m.version, STATE_VERSION);
   assert.equal(m.equipment.weapon, 'snakebite_rod');
-  s.inventory.push({ id: 'rod_moss', count: 1, tier: 0 });
+  s.inventory.push({ id: 'moonlight_rod', count: 1, tier: 0 });
   assert.equal(migrate(JSON.parse(JSON.stringify(s))).equipment.weapon, null);
 });
 

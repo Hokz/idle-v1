@@ -1,27 +1,36 @@
 // Items: equipment, loot and coins. Each one points to the assetKey of its visual.
 //
-// Equipment (fixed stats, no randomness):
-//   attack   weapon: % of extra damage on top of the vocation damage
-//   armor    helmet, armor, legs, boots: each point takes 0.5% off monster damage (balance.js)
-//   defense  shield: works like armor
-//   bonus    { skill: +N to the vocation attack skill, hpPct: +N% max HP, manaPct: +N% max mana }
-//   vocations  who can wear it (null = everyone)
-//   level      minimum level (the level of the hunt that drops it)
+// Equipment = real Tibia items (M22.3): exact name and the attributes of Tibia
+// global. Weapons and shields: TibiaWiki (docs/ref/tibiawiki_weapons_2026-12-09.json,
+// post 15.25 values); the rest: Canary data/items/items.xml (Hokz/canary). The wiki
+// wins when they disagree. Checked by tools/audit-items.mjs.
+//   armor      head, armor, legs, boots, amulet, ring
+//   defense    shield / spellbook
+//   skills     { sword, axe, club, fist, distance, shielding, magic: +N } of the item
+//   protection { physical, fire, earth, energy, ice, holy, death: % } (earth = Tibia's poison)
+//   level      required level (0 = none); weapons keep it in weapons.js
+//   vocations  who can wear it (null = everyone). Weapons follow the class rule
+//              of the game (knights melee, paladins distance, sorcerers wands,
+//              druids rods; user, 2026-12-09), not the item's own restriction.
 //   twoHanded  blocks the shield
+//   tibiaId    the item id in Tibia (local sprites, M22.3)
+// Not modelled yet (BACKLOG): ring duration, amulet charges, speed.
+// tier: hunt/boss tier that drops it (forge class, M10) and its shop value.
 // value: gold price, kept for the M3 shop.
 //   forgeClass  forge classification 1-4 (M10), from the item level tier (forge.js)
 
 export const SLOTS = ['head', 'amulet', 'armor', 'weapon', 'shield', 'legs', 'boots', 'ring'];
 export const SLOT_NAMES = { head: 'Capacete', amulet: 'Amuleto', armor: 'Armadura', weapon: 'Arma', shield: 'Escudo', legs: 'Calça', boots: 'Bota', ring: 'Anel' };
 
-const TIER_LEVEL = [0, 15, 30, 60, 90, 130]; // tier 0 (leather, dagger, wooden shield...): no level, as in Tibia (M16)
 const TIER_VALUE = [20, 80, 300, 1200, 4000, 12000];
 import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID, NAMES as FORGE_NAMES } from './forge.js';
 const K = ['knight'], P = ['paladin'], S = ['sorcerer'], D = ['druid'];
 const KP = ['knight', 'paladin'], MAGES = ['sorcerer', 'druid'];
 
-function gear(id, name, slot, tier, stats, vocations = null) {
-  return { id, name, assetKey: `item.${id}`, kind: 'equipment', slot, tier, level: TIER_LEVEL[tier], value: TIER_VALUE[tier], forgeClass: CLASS_BY_ITEM_TIER[tier], vocations, ...stats };
+// assetKey: the art the game already has for that slot (the real sprite comes
+// from local-sprites by tibiaId); `art` overrides the key when it differs from the id.
+function gear(id, name, slot, tier, tibiaId, stats = {}, vocations = null, art = id) {
+  return { id, name, assetKey: `item.${art}`, kind: 'equipment', slot, tier, tibiaId, level: 0, value: TIER_VALUE[tier], forgeClass: CLASS_BY_ITEM_TIER[tier], vocations, ...stats };
 }
 function potion(id, name, restores, healPct, level, vocations) {
   return { id, name, assetKey: `item.${id}`, kind: 'potion', restores, healPct, level, vocations, value: 0 };
@@ -31,78 +40,75 @@ function loot(id, name, value, extra = {}) {
 }
 
 const LIST = [
-  // --- weapons: knight
-  gear('dagger', 'Dagger', 'weapon', 0, { attack: 8 }, K),
-  gear('short_sword', 'Short Sword', 'weapon', 0, { attack: 10 }, K),
-  gear('sword', 'Sword', 'weapon', 1, { attack: 16 }, K),
-  gear('axe', 'Axe', 'weapon', 1, { attack: 15 }, K),
-  gear('mace', 'Mace', 'weapon', 1, { attack: 15 }, K),
-  gear('longsword', 'Longsword', 'weapon', 2, { attack: 25 }, K),
-  gear('battle_axe', 'Battle Axe', 'weapon', 2, { attack: 26, twoHanded: true }, K),
-  gear('morning_star', 'Morning Star', 'weapon', 3, { attack: 38 }, K),
-  gear('giant_sword', 'Giant Sword', 'weapon', 4, { attack: 68, twoHanded: true }, K),
-  gear('dark_blade', 'Dark Blade', 'weapon', 5, { attack: 70 }, K),
+  // --- weapons: knight (attack, defense, level: weapons.js)
+  gear('dagger', 'Dagger', 'weapon', 0, 3267, {}, K),
+  gear('short_sword', 'Short Sword', 'weapon', 0, 3294, {}, K),
+  gear('sword', 'Sword', 'weapon', 1, 3264, {}, K),
+  gear('axe', 'Axe', 'weapon', 1, 3274, {}, K),
+  gear('mace', 'Mace', 'weapon', 1, 3286, {}, K),
+  gear('longsword', 'Longsword', 'weapon', 2, 3285, {}, K),
+  gear('battle_axe', 'Battle Axe', 'weapon', 2, 3266, { twoHanded: true }, K),
+  gear('morning_star', 'Morning Star', 'weapon', 3, 3282, {}, K),
+  gear('giant_sword', 'Giant Sword', 'weapon', 4, 3281, { twoHanded: true }, K),
+  gear('umbral_blade', 'Umbral Blade', 'weapon', 5, 20065, {}, K, 'dark_blade'),
   // --- weapons: paladin
-  gear('spear', 'Spear', 'weapon', 0, { attack: 10 }, P),
-  gear('bow', 'Bow', 'weapon', 1, { attack: 22, twoHanded: true }, P),
-  gear('crossbow', 'Crossbow', 'weapon', 2, { attack: 34, twoHanded: true }, P),
-  gear('elven_bow', 'Elven Bow', 'weapon', 3, { attack: 50, twoHanded: true }, P),
-  gear('royal_trident', 'Royal Trident', 'weapon', 5, { attack: 72 }, P),
-  // --- weapons: mages
-  // Tibia starting wands (Canary send_first_items.lua), M13; they reuse the art of the tier 1 ones
-  // Dawnport trial wands, level 1 [CANARY items.xml 21348 / 21350], M16; art of the tier 1 ones
-  { ...gear('scorcher', 'The Scorcher', 'weapon', 0, { attack: 6 }, S), assetKey: 'item.wand_spark' },
-  { ...gear('chiller', 'The Chiller', 'weapon', 0, { attack: 6 }, D), assetKey: 'item.rod_moss' },
-  { ...gear('wand_vortex', 'Wand of Vortex', 'weapon', 0, { attack: 8 }, S), assetKey: 'item.wand_spark' },
-  { ...gear('snakebite_rod', 'Snakebite Rod', 'weapon', 0, { attack: 8 }, D), assetKey: 'item.rod_moss' },
-  gear('wand_spark', 'Wand of Sparks', 'weapon', 1, { attack: 16 }, S),
-  gear('wand_flame', 'Wand of Flames', 'weapon', 3, { attack: 38 }, S),
-  gear('wand_inferno', 'Wand of Inferno', 'weapon', 5, { attack: 70 }, S),
-  gear('rod_moss', 'Moss Rod', 'weapon', 1, { attack: 16 }, D),
-  gear('rod_frost', 'Frost Rod', 'weapon', 3, { attack: 38 }, D),
-  gear('rod_thorn', 'Thorn Rod', 'weapon', 5, { attack: 70 }, D),
-  // --- shields. Armor and defense of the items that exist in Tibia: Canary items.xml (M14).
-  gear('wooden_shield', 'Wooden Shield', 'shield', 0, { defense: 14 }),
-  // Dawnport trial spellbook [CANARY items.xml 21400: defense 8], M16; art of the leaf shield
-  { ...gear('spellbook_novice', 'Spellbook of the Novice', 'shield', 0, { defense: 8 }, MAGES), assetKey: 'item.leaf_shield' },
-  gear('round_shield', 'Round Shield', 'shield', 1, { defense: 5 }),
-  gear('brass_shield', 'Brass Shield', 'shield', 2, { defense: 16 }),
-  gear('leaf_shield', 'Leaf Shield', 'shield', 3, { defense: 9, bonus: { manaPct: 10 } }, MAGES),
-  gear('target_shield', 'Target Shield', 'shield', 3, { defense: 11 }, KP),
-  gear('steel_shield', 'Steel Shield', 'shield', 4, { defense: 21 }, KP),
-  gear('crystal_shield', 'Crystal Shield', 'shield', 5, { defense: 18 }),
+  gear('spear', 'Spear', 'weapon', 0, 3277, {}, P),
+  gear('bow', 'Bow', 'weapon', 1, 3350, { twoHanded: true }, P),
+  gear('crossbow', 'Crossbow', 'weapon', 2, 3349, { twoHanded: true }, P),
+  gear('elvish_bow', 'Elvish Bow', 'weapon', 3, 7438, { twoHanded: true }, P, 'elven_bow'),
+  gear('assassin_star', 'Assassin Star', 'weapon', 5, 7368, {}, P, 'royal_trident'),
+  // --- weapons: wands (sorcerers) and rods (druids); Dawnport trial wands first (M16)
+  gear('scorcher', 'The Scorcher', 'weapon', 0, 21348, {}, S, 'wand_spark'),
+  gear('chiller', 'The Chiller', 'weapon', 0, 21350, {}, D, 'rod_moss'),
+  gear('wand_vortex', 'Wand of Vortex', 'weapon', 0, 3074, {}, S, 'wand_spark'),
+  gear('snakebite_rod', 'Snakebite Rod', 'weapon', 0, 3066, {}, D, 'rod_moss'),
+  gear('wand_of_dragonbreath', 'Wand of Dragonbreath', 'weapon', 1, 3075, {}, S, 'wand_spark'),
+  gear('wand_of_everblazing', 'Wand of Everblazing', 'weapon', 3, 16115, { skills: { magic: 1 } }, S, 'wand_flame'),
+  gear('wand_inferno', 'Wand of Inferno', 'weapon', 5, 3071, {}, S),
+  gear('moonlight_rod', 'Moonlight Rod', 'weapon', 1, 3070, {}, D, 'rod_moss'),
+  gear('glacial_rod', 'Glacial Rod', 'weapon', 3, 16118, { skills: { magic: 1 } }, D, 'rod_frost'),
+  gear('jungle_rod', 'Jungle Rod', 'weapon', 5, 35521, { skills: { magic: 1 }, protection: { earth: 3 } }, D, 'rod_thorn'),
+  // --- shields and spellbooks: defense of the wiki (post 15.25)
+  gear('wooden_shield', 'Wooden Shield', 'shield', 0, 3412, { defense: 19 }),
+  gear('spellbook_novice', 'Spellbook of the Novice', 'shield', 0, 21400, { defense: 13 }, MAGES, 'leaf_shield'),
+  gear('studded_shield', 'Studded Shield', 'shield', 1, 3426, { defense: 20 }, null, 'round_shield'),
+  gear('brass_shield', 'Brass Shield', 'shield', 2, 3411, { defense: 21 }),
+  gear('spellbook_of_lost_souls', 'Spellbook of Lost Souls', 'shield', 3, 8075, { defense: 32, level: 60, skills: { magic: 2 } }, MAGES, 'leaf_shield'),
+  gear('dragon_shield', 'Dragon Shield', 'shield', 3, 3416, { defense: 41 }, null, 'target_shield'),
+  gear('steel_shield', 'Steel Shield', 'shield', 4, 3409, { defense: 28 }),
+  gear('great_shield', 'Great Shield', 'shield', 5, 3422, { defense: 50 }, null, 'crystal_shield'),
   // --- helmets
-  gear('leather_cap', 'Leather Helmet', 'head', 0, { armor: 1 }),
-  gear('iron_helmet', 'Iron Helmet', 'head', 1, { armor: 5 }, KP),
-  gear('steel_helmet', 'Steel Helmet', 'head', 2, { armor: 6 }, KP),
-  gear('wizard_hat', 'Wizard Hat', 'head', 2, { armor: 3, bonus: { manaPct: 10 } }, MAGES),
-  gear('crested_helmet', 'Crested Helmet', 'head', 3, { armor: 7 }, KP),
-  gear('knight_helmet', 'Knight Helmet', 'head', 4, { armor: 9 }, K),
+  gear('leather_cap', 'Leather Helmet', 'head', 0, 3355, { armor: 1 }),
+  gear('iron_helmet', 'Iron Helmet', 'head', 1, 3353, { armor: 5 }),
+  gear('steel_helmet', 'Steel Helmet', 'head', 2, 3351, { armor: 6 }),
+  gear('batwing_hat', 'Batwing Hat', 'head', 2, 9103, { armor: 3, level: 50, skills: { magic: 1 } }, MAGES, 'wizard_hat'),
+  gear('crusader_helmet', 'Crusader Helmet', 'head', 3, 3391, { armor: 8 }, null, 'crested_helmet'),
+  gear('royal_helmet', 'Royal Helmet', 'head', 4, 3392, { armor: 9 }, null, 'knight_helmet'),
   // --- armors
-  gear('leather_armor', 'Leather Armor', 'armor', 0, { armor: 4 }),
-  gear('chain_armor', 'Chain Armor', 'armor', 1, { armor: 6 }, KP),
-  gear('blue_robe', 'Blue Robe', 'armor', 2, { armor: 11, bonus: { manaPct: 10 } }, MAGES),
-  gear('plate_armor', 'Plate Armor', 'armor', 2, { armor: 10 }, KP),
-  gear('knight_armor', 'Knight Armor', 'armor', 3, { armor: 12 }, KP),
-  gear('red_robe', 'Red Robe', 'armor', 4, { armor: 1, bonus: { manaPct: 20 } }, MAGES),
-  gear('crystal_plate', 'Crystal Plate', 'armor', 5, { armor: 17 }, KP),
+  gear('leather_armor', 'Leather Armor', 'armor', 0, 3361, { armor: 4 }),
+  gear('chain_armor', 'Chain Armor', 'armor', 1, 3358, { armor: 6 }),
+  gear('blue_robe', 'Blue Robe', 'armor', 2, 3567, { armor: 11 }),
+  gear('plate_armor', 'Plate Armor', 'armor', 2, 3357, { armor: 10 }),
+  gear('knight_armor', 'Knight Armor', 'armor', 3, 3370, { armor: 12 }, KP),
+  gear('red_robe', 'Red Robe', 'armor', 4, 3566, { armor: 1 }),
+  gear('magic_plate_armor', 'Magic Plate Armor', 'armor', 5, 3366, { armor: 17 }, KP, 'crystal_plate'),
   // --- legs
-  gear('leather_legs', 'Leather Legs', 'legs', 0, { armor: 1 }),
-  gear('chain_legs', 'Chain Legs', 'legs', 1, { armor: 3 }, KP),
-  gear('mage_legs', 'Mage Legs', 'legs', 3, { armor: 5, bonus: { manaPct: 10 } }, MAGES),
-  gear('plate_legs', 'Plate Legs', 'legs', 3, { armor: 7 }, KP),
+  gear('leather_legs', 'Leather Legs', 'legs', 0, 3559, { armor: 1 }),
+  gear('chain_legs', 'Chain Legs', 'legs', 1, 3558, { armor: 3 }),
+  gear('lightning_legs', 'Lightning Legs', 'legs', 3, 822, { armor: 8, level: 40, protection: { energy: 6, earth: -6 } }, MAGES, 'mage_legs'),
+  gear('plate_legs', 'Plate Legs', 'legs', 3, 3557, { armor: 7 }),
   // --- boots
-  gear('leather_boots', 'Leather Boots', 'boots', 0, { armor: 1 }),
-  gear('steel_boots', 'Steel Boots', 'boots', 3, { armor: 3 }, KP),
-  gear('swift_boots', 'Swift Boots', 'boots', 4, { armor: 4, bonus: { hpPct: 5 } }),
-  // --- rings and amulets
-  gear('copper_ring', 'Copper Ring', 'ring', 1, { bonus: { skill: 2 } }),
-  gear('emerald_ring', 'Emerald Ring', 'ring', 3, { bonus: { skill: 4 } }),
-  gear('gem_ring', 'Gem Ring', 'ring', 4, { bonus: { skill: 6 } }),
-  gear('moon_ring', 'Moon Ring', 'ring', 5, { bonus: { skill: 6, manaPct: 10 } }, MAGES),
-  gear('bone_amulet', 'Bone Amulet', 'amulet', 1, { bonus: { hpPct: 5 } }),
-  gear('flame_amulet', 'Flame Amulet', 'amulet', 3, { armor: 2, bonus: { hpPct: 8 } }),
-  gear('sky_amulet', 'Sky Amulet', 'amulet', 5, { armor: 3, bonus: { hpPct: 12 } }),
+  gear('leather_boots', 'Leather Boots', 'boots', 0, 3552, { armor: 1 }),
+  gear('steel_boots', 'Steel Boots', 'boots', 3, 3554, { armor: 3 }),
+  gear('boots_of_haste', 'Boots of Haste', 'boots', 4, 3079, {}, null, 'swift_boots'), // speed +20: not modelled
+  // --- rings (worn ring = the item's equipped form; duration not modelled) and amulets (charges not modelled)
+  gear('sword_ring', 'Sword Ring', 'ring', 1, 3091, { skills: { sword: 4 } }, null, 'copper_ring'),
+  gear('club_ring', 'Club Ring', 'ring', 3, 3093, { skills: { club: 4 } }, null, 'emerald_ring'),
+  gear('axe_ring', 'Axe Ring', 'ring', 4, 3092, { skills: { axe: 4 } }, null, 'gem_ring'),
+  gear('ring_of_healing', 'Ring of Healing', 'ring', 5, 3098, {}, null, 'moon_ring'), // regeneration: not modelled
+  gear('protection_amulet', 'Protection Amulet', 'amulet', 1, 3084, { protection: { physical: 6 } }, null, 'bone_amulet'),
+  gear('dragon_necklace', 'Dragon Necklace', 'amulet', 3, 3085, { protection: { fire: 8 } }, null, 'flame_amulet'),
+  gear('platinum_amulet', 'Platinum Amulet', 'amulet', 5, 3055, { armor: 2 }, null, 'sky_amulet'),
   // --- potions: restore healPct of the maximum HP or mana (M3). The shop sells
   // them (shop.js) and does not buy them back (value 0).
   potion('health_potion', 'Health Potion', 'hp', 0.1, 8, null),
@@ -117,10 +123,10 @@ const LIST = [
   loot('gold_coin', 'Gold Coin', 1, { kind: 'coin', coinValue: 1 }),
   loot('platinum_coin', 'Platinum Coin', 100, { kind: 'coin', coinValue: 100 }),
   // --- loot (sold in the M3 shop). Gems do not take bag space.
-  loot('worm_bait', 'Worm Bait', 5),
+  { ...loot('worm', 'Worm', 5), assetKey: 'item.worm_bait' }, // M22.3: the real name (was Worm Bait)
   loot('meat', 'Meat', 8),
   loot('ham', 'Ham', 10),
-  loot('dragon_scale', 'Dragon Scale', 120),
+  { ...loot('green_dragon_scale', 'Green Dragon Scale', 120), assetKey: 'item.dragon_scale' }, // M22.3 (was Dragon Scale)
   loot('spider_silk', 'Spider Silk', 200),
   loot('demon_horn', 'Demon Horn', 800),
   loot('small_ruby', 'Small Ruby', 250, { free: true }),

@@ -35,7 +35,7 @@ import * as Lobby from './lobby.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 21;
+export const STATE_VERSION = 22;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -1039,9 +1039,9 @@ export function basicAttackRange(s) {
   const w = W.weaponOf(s.equipment?.weapon);
   if (w.type === 'wand') return { w, ...Combat.wandRange(w) };
   const g = Items.gearStats(s);
-  const bonus = voc.skill !== 'magic' ? g.skill : 0;
-  if (w.fist) return { w, ...Combat.fistRange(p.level, (p.skills.fist?.value ?? B.START_SKILL.fist) + bonus) };
-  const skill = (p.skills[W.weaponSkill(w)]?.value ?? B.START_SKILL.sword) + bonus; // sword/axe/club/distance (M14.4)
+  if (w.fist) return { w, ...Combat.fistRange(p.level, (p.skills.fist?.value ?? B.START_SKILL.fist) + (g.skills.fist ?? 0)) };
+  const k = W.weaponSkill(w);
+  const skill = (p.skills[k]?.value ?? B.START_SKILL.sword) + (g.skills[k] ?? 0); // sword/axe/club/distance (M14.4) + the items' (M22.3)
   const raw = { attack: w.attack, elementAttack: w.elementAttack ?? 0 };
   return { w, ...(w.type === 'distance' ? Combat.distanceRange(p.level, skill, raw) : Combat.meleeRange(p.level, skill, raw)) };
 }
@@ -1057,7 +1057,7 @@ function basicAttack(s, voc, f) {
   const ranged = w.type !== 'melee';
   // hit chance [WIKI] by distance and skill, + the bow's modifier; hit if
   // chance >= uniform_random(1, 100) [CANARY WeaponDistance::useWeapon]
-  const chance = w.type === 'distance' ? Combat.hitChance(w.hitKind, cheb(f.x, f.y, s.pos.x, s.pos.y), p.skills.distance.value + Items.gearStats(s).skill, w.hitBonus) : 100;
+  const chance = w.type === 'distance' ? Combat.hitChance(w.hitKind, cheb(f.x, f.y, s.pos.x, s.pos.y), p.skills.distance.value + (Items.gearStats(s).skills.distance ?? 0), w.hitBonus) : 100;
   if (chance < Combat.uniform(s, 1, 100)) {
     fx(s, 'shot', 0, undefined, { from: { ...s.pos }, to: { x: f.x, y: f.y }, element: 'physical', miss: true });
     fx(s, f === s.monster ? 'monster' : 'spellhit', 0, undefined, { x: f.x, y: f.y, block: 'miss' }); // grey puff (M22.2)
@@ -1136,7 +1136,7 @@ function playerBlock(s) {
   const w = W.weaponOf(s.equipment?.weapon);
   const g = Items.gearStats(s);
   const shield = s.equipment?.shield ? ITEMS[s.equipment.shield] : null;
-  const skillOf = (k) => (p.skills[k]?.value ?? 0) + (k !== 'magic' ? g.skill : 0);
+  const skillOf = (k) => (p.skills[k]?.value ?? 0) + (g.skills[k] ?? 0);
   const twoHanded = Boolean(s.equipment?.weapon && ITEMS[s.equipment.weapon]?.twoHanded);
   return {
     defense: Combat.playerDefense(skillOf, w, shield),

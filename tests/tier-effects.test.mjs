@@ -31,15 +31,15 @@ test('chance tables match the Tibia global, tier by tier', () => {
 
 test('only the equipped item counts, by its tier; Amplification multiplies the others', () => {
   const s = char();
-  addItem(s, 'dark_blade', 1, 10);
+  addItem(s, 'umbral_blade', 1, 10);
   assert.equal(effectChance(s, 'onslaught'), 0, 'in the bag: nothing');
-  wear(s, 'weapon', 'dark_blade', 0);
+  wear(s, 'weapon', 'umbral_blade', 0);
   assert.equal(effectChance(s, 'onslaught'), 0, 'tier 0: nothing');
-  wear(s, 'weapon', 'dark_blade', 5);
+  wear(s, 'weapon', 'umbral_blade', 5);
   assert.equal(effectChance(s, 'onslaught'), 0.033);
-  wear(s, 'boots', 'swift_boots', 5);
+  wear(s, 'boots', 'boots_of_haste', 5);
   assert.ok(Math.abs(effectChance(s, 'onslaught') - 0.033 * 1.189) < 1e-12);
-  wear(s, 'armor', 'crystal_plate', 10);
+  wear(s, 'armor', 'magic_plate_armor', 10);
   assert.ok(Math.abs(effectChance(s, 'ruse') - 0.0751 * 1.189) < 1e-12);
   wear(s, 'legs', 'plate_legs', 3);
   assert.ok(Math.abs(effectChance(s, 'transcendence') - 0.0044 * 1.189) < 1e-12);
@@ -57,7 +57,7 @@ test('without tiered gear no effect rolls (same RNG as before the forge)', () =>
 
 test('Onslaught: fatal hit +60% at the table chance (tier 10, 200.000 attacks)', () => {
   const s = char();
-  wear(s, 'weapon', 'dark_blade', 10);
+  wear(s, 'weapon', 'umbral_blade', 10);
   let hits = 0;
   const N = 200000;
   for (let i = 0; i < N; i++) {
@@ -69,8 +69,8 @@ test('Onslaught: fatal hit +60% at the table chance (tier 10, 200.000 attacks)',
 
 test('Ruse: dodges at the table chance (tier 10 with T10 boots)', () => {
   const s = char();
-  wear(s, 'armor', 'crystal_plate', 10);
-  wear(s, 'boots', 'swift_boots', 10);
+  wear(s, 'armor', 'magic_plate_armor', 10);
+  wear(s, 'boots', 'boots_of_haste', 10);
   let d = 0;
   const N = 200000;
   for (let i = 0; i < N; i++) if (onMonsterAttack(s).dodged) d++;
@@ -79,8 +79,8 @@ test('Ruse: dodges at the table chance (tier 10 with T10 boots)', () => {
 
 test('Amplification: tier 4 weapon with tier 3 boots = 2,67% Onslaught', () => {
   const s = char();
-  wear(s, 'weapon', 'dark_blade', 4);
-  wear(s, 'boots', 'swift_boots', 3);
+  wear(s, 'weapon', 'umbral_blade', 4);
+  wear(s, 'boots', 'boots_of_haste', 3);
   const c = effectChance(s, 'onslaught');
   assert.ok(Math.abs(c - 0.0245 * 1.091) < 1e-12);
   assert.equal((c * 100).toFixed(2), '2.67');
@@ -88,7 +88,7 @@ test('Amplification: tier 4 weapon with tier 3 boots = 2,67% Onslaught', () => {
 
 test('Momentum and Transcendence are checked every 2 s of combat, Transcendence only after an attack', () => {
   const s = char();
-  wear(s, 'head', 'knight_helmet', 10);
+  wear(s, 'head', 'royal_helmet', 10);
   wear(s, 'legs', 'plate_legs', 10);
   const rng = s.rng;
   for (let t = 0; t < 1900; t += 100) assert.deepEqual(onCombatTick(s, 100), []);
@@ -131,7 +131,7 @@ test('Transcendence: on by default since spells (M12); off, it never triggers; o
 test('Momentum rolls every 2 s with the chance of its tier (the engine applies it to spells)', () => {
   assert.equal(F.MOMENTUM_COOLDOWN_MS, 2000);
   const s = char();
-  wear(s, 'head', 'knight_helmet', 10);
+  wear(s, 'head', 'royal_helmet', 10);
   assert.ok(effectChance(s, 'momentum') > 0);
   let n = 0;
   const N = 20000;
@@ -142,9 +142,9 @@ test('Momentum rolls every 2 s with the chance of its tier (the engine applies i
 
 test('in a hunt with tiered gear: Onslaught and Ruse show up in the log', () => {
   let s = char();
-  wear(s, 'weapon', 'dark_blade', 10);
-  wear(s, 'armor', 'crystal_plate', 10);
-  wear(s, 'boots', 'swift_boots', 10);
+  wear(s, 'weapon', 'umbral_blade', 10);
+  wear(s, 'armor', 'magic_plate_armor', 10);
+  wear(s, 'boots', 'boots_of_haste', 10);
   s = selectHunt(s, 'cyclops');
   let onslaught = 0, ruse = 0;
   for (let i = 0; i < 20; i++) {

@@ -72,10 +72,10 @@ test('kills give gold and loot; the session counts them', () => {
 });
 
 test('equip rules: vocation, level, bag', () => {
-  let s = withItems(bare(char('knight', 15)), 'sword', 'bow', 'giant_sword', 'wand_spark');
+  let s = withItems(bare(char('knight', 15)), 'sword', 'bow', 'giant_sword', 'wand_of_dragonbreath');
   s = setAutoEquip(s, false);
   assert.equal(equip(s, 'bow').equipment.weapon, null, 'paladin weapon on a knight');
-  assert.equal(equip(s, 'wand_spark').equipment.weapon, null);
+  assert.equal(equip(s, 'wand_of_dragonbreath').equipment.weapon, null);
   assert.equal(equip(s, 'giant_sword').equipment.weapon, null, 'level 55 item (Tibia) at level 15');
   assert.equal(equip(s, 'leather_armor').equipment.armor, null, 'not in the bag');
   const e = equip(s, 'sword');
@@ -133,7 +133,7 @@ test('stacks share one bag slot; coins and gems take none; a full bag drops new 
 
 test('equipment changes damage, damage taken and max HP/mana', () => {
   const naked = setAutoEquip(bare(char('knight', 30)), false);
-  const geared = equip(equip(equip(withItems(naked, 'longsword', 'plate_armor', 'bone_amulet'), 'longsword'), 'plate_armor'), 'bone_amulet');
+  const geared = equip(equip(equip(withItems(naked, 'longsword', 'plate_armor', 'protection_amulet'), 'longsword'), 'plate_armor'), 'protection_amulet');
   const a = combatStats(naked), b = combatStats(geared);
   // wiki melee: avg = B + floor(floor(1.2 W) (skill + 4) / 28), max = 2 avg - B (B = 6 at level 30)
   const sk = naked.player.skills.sword.value; // longsword: sword fighting
@@ -141,9 +141,10 @@ test('equipment changes damage, damage taken and max HP/mana', () => {
   assert.equal(b.maxHit, 2 * (6 + Math.floor(Math.floor(1.2 * 17) * (sk + 4) / 28)) - 6);
   assert.equal(b.armorTotal - a.armorTotal, 10, 'plate armor 10 (Tibia)');
   assert.ok(b.defense > a.defense, 'longsword defense 14 vs fists 7');
-  assert.equal(b.maxHp, Math.round(a.maxHp * 1.05));
+  assert.equal(b.maxHp, a.maxHp, 'no real item gives % of HP (M22.3)');
+  assert.deepEqual(b.protections.physical, [6], 'protection amulet: physical 6% [CANARY items.xml]');
   const mage = equip(withItems(setAutoEquip(char('sorcerer', 30), false), 'blue_robe'), 'blue_robe');
-  assert.equal(view(mage).maxMana, Math.round(B.maxMana(VOCATIONS.sorcerer, 30) * 1.1));
+  assert.equal(view(mage).maxMana, B.maxMana(VOCATIONS.sorcerer, 30), 'blue robe: armor 11, no mana bonus in Tibia (M22.3)');
 });
 
 test('state with bag and equipment stays plain JSON', () => {

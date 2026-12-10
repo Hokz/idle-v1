@@ -52,7 +52,7 @@ test('Loot fills the last row only', () => {
 test('Loja: Comprar and Vender are grids; a click shows the action row', () => {
   const state = createCharacter({ name: 'T', vocation: 'knight', level: 20, seed: 1 });
   state.gold = 1000;
-  state.inventory.push({ id: 'worm_bait', count: 12, tier: 0 });
+  state.inventory.push({ id: 'worm', count: 12, tier: 0 });
   const view = {};
   const sent = [];
   const ctx = { state, act: (t, a) => sent.push([t, a]), cmd: () => {}, sprite, fact: () => ({}), statText: () => '', itemName: (id) => ITEMS[id].name, redraw: () => {}, cols: 4, view };
@@ -66,8 +66,8 @@ test('Loja: Comprar and Vender are grids; a click shows the action row', () => {
   assert.deepEqual(sent.at(-1), ['buy', { id: 'health_potion', count: 10 }]);
   findAll(nodes, (n) => n.attributes?.name === 'buy-all')[0].dispatch('click');
   assert.deepEqual(sent.at(-1), ['buy', { id: 'health_potion', count: 20 }], '1000 gold / 50');
-  view.sel = { side: 'sell', id: 'worm_bait', tier: 0 };
+  view.sel = { side: 'sell', id: 'worm', tier: 0 };
   nodes = shopView(ctx);
   findAll(nodes, (n) => n.attributes?.name === 'sell-all')[0].dispatch('click');
-  assert.deepEqual(sent.at(-1), ['sell', { id: 'worm_bait', count: Infinity, tier: 0 }]);
+  assert.deepEqual(sent.at(-1), ['sell', { id: 'worm', count: Infinity, tier: 0 }]);
 });

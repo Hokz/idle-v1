@@ -107,8 +107,8 @@ test('usable items go on and off the bar; the bar uses them; the bag uses them',
   assert.equal(s.hotbar.slots[0].kind, 'item');
   s = setHotkey(s, 1, { kind: 'potion', id: 'mana_potion' }); // M15 name still accepted
   assert.equal(s.hotbar.slots[1].kind, 'item');
-  s = setHotkey(s, 2, { kind: 'item', id: 'dragon_scale' });
-  assert.notEqual(s.hotbar.slots[2]?.id, 'dragon_scale', 'loot is not usable');
+  s = setHotkey(s, 2, { kind: 'item', id: 'green_dragon_scale' });
+  assert.notEqual(s.hotbar.slots[2]?.id, 'green_dragon_scale', 'loot is not usable');
   const hv = hotbarView(s).slots[i];
   assert.equal(hv.itemKind, 'food');
   assert.equal(hv.count, 0);

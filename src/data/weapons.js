@@ -17,10 +17,7 @@
 // plus the bow's modifier (hitBonus).
 // Optional element of a weapon or ammunition: element + elementAttack (raw).
 //
-// Weapons of this game that Tibia does not have use, as reference, the Tibia
-// weapon of the closest level (`ref`), proposed 2026-12-09. Weapons that exist in
-// Tibia (wand of vortex, snakebite rod, wand of inferno, the melee ones, spear,
-// bow, crossbow) use their own real numbers (user, 2026-12-09).
+// Since M22.3 every weapon is a real Tibia item with its own numbers.
 // Who uses what (user, 2026-12-09): knights melee, paladins distance, sorcerers
 // wands, druids rods (the `vocations` of each item in items.js).
 import { defineTuningLeaves, leaves } from './tuning.js';
@@ -37,8 +34,10 @@ export const AMMO = {
   bolt: { name: 'Bolt', attack: 30 },
 };
 
-// level: minimum level to use it, from Canary items.xml (no level there = 0);
-// weapons without a Tibia namesake take the level of their `ref`.
+// Real Tibia weapons (M22.3): TibiaWiki docs/ref/tibiawiki_weapons_2026-12-09.json
+// (post 15.25 values), Canary items.xml where the wiki has no value; the wiki wins.
+// level: required level (0 = none). Wands/rods: damage range, mana given back per
+// shot (the wiki's "mana cost"), range and element.
 export const WEAPONS = {
   // knight (melee)
   dagger: { type: 'melee', skill: 'sword', level: 0, attack: 8, defense: 6 },
@@ -50,26 +49,26 @@ export const WEAPONS = {
   battle_axe: { type: 'melee', skill: 'axe', level: 0, attack: 25, defense: 10 },
   morning_star: { type: 'melee', skill: 'club', level: 0, attack: 25, defense: 11 },
   giant_sword: { type: 'melee', skill: 'sword', level: 55, attack: 46, defense: 22 },
-  dark_blade: { type: 'melee', skill: 'sword', level: 120, attack: 50, defense: 29, extraDefense: 2, ref: 'umbral blade' },
+  umbral_blade: { type: 'melee', skill: 'sword', level: 120, attack: 50, defense: 29, extraDefense: 2 },
   // paladin (distance). Throwing weapons: their own attack and hit chance.
   // Bows: attack of the bow (0 for the old ones) + the ammunition, hit chance of
   // the ammunition + the bow's bonus.
   spear: { type: 'distance', level: 0, attack: 25, range: 3 },
   bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 0 },
   crossbow: { type: 'distance', level: 0, attack: 0, ammo: 'bolt', range: 5, hitBonus: 0 },
-  elven_bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 5, ref: 'elvish bow' },
-  royal_trident: { type: 'distance', level: 80, attack: 65, range: 4, ref: 'assassin star' },
-  // mages (wand / rod): damage, mana it used to cost (now given back), element
-  scorcher: { type: 'wand', level: 1, min: 4, max: 8, mana: 1, range: 3, element: 'fire' }, // [CANARY items.xml 21348]
-  chiller: { type: 'wand', level: 1, min: 4, max: 8, mana: 1, range: 3, element: 'ice' }, // [CANARY items.xml 21350]
-  wand_vortex: { type: 'wand', level: 6, min: 8, max: 18, mana: 1, range: 3, element: 'energy' },
-  snakebite_rod: { type: 'wand', level: 6, min: 8, max: 18, mana: 2, range: 3, element: 'earth' },
-  wand_spark: { type: 'wand', level: 13, min: 13, max: 25, mana: 3, range: 3, element: 'fire', ref: 'wand of dragonbreath' },
-  wand_flame: { type: 'wand', level: 65, min: 75, max: 95, mana: 17, range: 4, element: 'fire', ref: 'wand of everblazing' },
-  wand_inferno: { type: 'wand', level: 33, min: 56, max: 74, mana: 8, range: 3, element: 'fire' },
-  rod_moss: { type: 'wand', level: 13, min: 13, max: 25, mana: 3, range: 3, element: 'ice', ref: 'moonlight rod' },
-  rod_frost: { type: 'wand', level: 65, min: 75, max: 95, mana: 17, range: 4, element: 'ice', ref: 'glacial rod' },
-  rod_thorn: { type: 'wand', level: 150, min: 80, max: 100, mana: 19, range: 4, element: 'ice', ref: 'jungle rod' },
+  elvish_bow: { type: 'distance', level: 0, attack: 0, ammo: 'arrow', range: 6, hitBonus: 3 },
+  assassin_star: { type: 'distance', level: 80, attack: 65, range: 4 },
+  // mages (wand / rod)
+  scorcher: { type: 'wand', level: 0, min: 6, max: 10, mana: 1, range: 3, element: 'fire' },
+  chiller: { type: 'wand', level: 0, min: 6, max: 10, mana: 1, range: 3, element: 'ice' },
+  wand_vortex: { type: 'wand', level: 6, min: 8, max: 18, mana: 2, range: 3, element: 'energy' },
+  snakebite_rod: { type: 'wand', level: 6, min: 8, max: 18, mana: 1, range: 3, element: 'earth' },
+  wand_of_dragonbreath: { type: 'wand', level: 13, min: 13, max: 25, mana: 3, range: 4, element: 'fire' },
+  wand_of_everblazing: { type: 'wand', level: 65, min: 75, max: 95, mana: 17, range: 4, element: 'fire' },
+  wand_inferno: { type: 'wand', level: 33, min: 56, max: 74, mana: 13, range: 3, element: 'fire' },
+  moonlight_rod: { type: 'wand', level: 13, min: 13, max: 25, mana: 3, range: 3, element: 'ice' },
+  glacial_rod: { type: 'wand', level: 65, min: 75, max: 95, mana: 17, range: 4, element: 'ice' },
+  jungle_rod: { type: 'wand', level: 150, min: 80, max: 100, mana: 19, range: 4, element: 'ice' },
 };
 
 // Weapon a new character starts with (Canary data/scripts/creaturescripts/player/
@@ -113,10 +112,21 @@ export function weaponOf(itemId) {
   return { ...w };
 }
 
-// The item's required level is the weapon's (editable here, read by the bag and
-// the equip rules through ITEMS[id].level).
+// How strong a weapon is, for auto-equip and comparisons: attack (bows: with
+// their ammunition) or the average damage of a wand.
+export function weaponPower(id) {
+  const w = WEAPONS[id];
+  if (!w) return 0;
+  if (w.type === 'wand') return (w.min + w.max) / 2;
+  return w.attack + (w.ammo ? AMMO[w.ammo].attack : 0);
+}
+
+// The item's required level and attack are the weapon's (editable here, read by
+// the bag, the equip rules and the spell formulas through ITEMS[id]).
 for (const id of Object.keys(WEAPONS)) {
-  if (ITEMS[id]) Object.defineProperty(ITEMS[id], 'level', { get: () => WEAPONS[id].level, enumerable: true, configurable: true });
+  if (!ITEMS[id]) continue;
+  Object.defineProperty(ITEMS[id], 'level', { get: () => WEAPONS[id].level, enumerable: true, configurable: true });
+  Object.defineProperty(ITEMS[id], 'attack', { get: () => weaponPower(id), enumerable: true, configurable: true });
 }
 
 // --- Editable numbers (Ajustes) ----------------------------------------------

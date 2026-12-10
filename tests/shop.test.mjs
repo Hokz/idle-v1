@@ -33,10 +33,10 @@ test('buy takes gold and never leaves it negative', () => {
 
 test('sell gives the item value; potions and equipped items are not sold', () => {
   let s = char();
-  addItem(s, 'dragon_scale', 3);
-  s = sell(s, 'dragon_scale', 2);
-  assert.equal(s.gold, 2 * ITEMS.dragon_scale.value);
-  assert.equal(countOf(s, 'dragon_scale'), 1);
+  addItem(s, 'green_dragon_scale', 3);
+  s = sell(s, 'green_dragon_scale', 2);
+  assert.equal(s.gold, 2 * ITEMS.green_dragon_scale.value);
+  assert.equal(countOf(s, 'green_dragon_scale'), 1);
   addItem(s, 'health_potion', 1);
   assert.equal(sell(s, 'health_potion').gold, s.gold);
   addItem(s, 'giant_sword');
@@ -89,9 +89,9 @@ test('refill tops each item of the list back up to its quantity, as far as the g
 
 test('auto-sell turns creature loot into gold; off keeps it in the bag; food is never auto-sold', () => {
   const on = step(selectHunt(setRefillList(char('knight', 20, 3), []), 'rotworms'), 10 * MIN);
-  assert.equal(countOf(on, 'worm_bait'), 0);
+  assert.equal(countOf(on, 'worm'), 0);
   const off = step(selectHunt(setSetting(setRefillList(char('knight', 20, 3), []), 'autoSell', false), 'rotworms'), 10 * MIN);
-  assert.ok(countOf(off, 'worm_bait') > 0);
+  assert.ok(countOf(off, 'worm') > 0);
   assert.ok(on.gold > off.gold);
   const rats = step(selectHunt(setRefillList(char('knight', 8, 3), []), 'rats'), 10 * MIN);
   assert.ok(countOf(rats, 'cheese') + rats.food.line.length > 0, 'cheese (food, M17) is kept');
@@ -101,12 +101,12 @@ test('death takes 10% of the gold carried and keeps items; lastDeath tells what 
   let s = setRefillList(char('knight', 15, 2), []);
   s.gold = 1000;
   s.player.xp += 1000; // mid-level, so the XP loss is not clamped to 0
-  addItem(s, 'dragon_scale', 2);
+  addItem(s, 'green_dragon_scale', 2);
   s = selectHunt(s, 'demons');
   for (let i = 0; i < 300 && !s.session.deaths; i++) s = step(s, 1000);
   assert.equal(s.session.deaths, 1);
   assert.equal(s.gold, 900);
-  assert.equal(countOf(s, 'dragon_scale'), 2);
+  assert.equal(countOf(s, 'green_dragon_scale'), 2);
   assert.equal(s.lastDeath.goldLost, 100);
   assert.ok(s.lastDeath.xpLost > 0);
   assert.ok(s.lastDeath.by);
