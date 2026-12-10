@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../src/data/balance.js';
 import { ROOMS, roomStart, doorX, isDoor, isWall, walkable } from '../src/data/map.js';
-import { createCharacter, selectHunt, step, view } from '../src/engine/engine.js';
+import { createCharacter, selectHunt, step, view, chooseAfterRun, setSetting } from '../src/engine/engine.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { migrate } from '../src/save/save.js';
 import { serialize, deserialize } from '../src/save/save.js';
@@ -79,18 +79,33 @@ test('after the last room the boss comes; killing it starts a new round from roo
   assert.ok(view(s).banner.includes('Rat King'));
   s = until(s, (t) => t.session.bosses > 0);
   assert.equal(s.bossKills.rat_king, 1);
+  s = until(s, (t) => t.room.restartMs > 0, 60000, 10);
+  assert.equal(view(s).choice.kind, 'boss');
+  assert.equal(chooseAfterRun(s, 'lobby').huntId, null);
+  assert.equal(chooseAfterRun(setSetting(s, 'bossToLobby', true), 'restart').room.n, 1);
+  assert.equal(until(setSetting(s, 'bossToLobby', true), (t) => !t.huntId, 60000, 100).phase, 'city');
   s = until(s, (t) => t.room.n === 1 && !t.room.restartMs, 60000, 100);
   assert.equal(s.pos.x, roomStart(1));
 });
 
-test('dying sends the character back to the start of the same room', () => {
+test('dying: restart from room 1 by default, or lobby by choice or setting', () => {
   const weak = selectHunt(createCharacter({ name: 'Teste', vocation: 'sorcerer', seed: 1, level: 20 }), 'cyclops');
-  let s = until(weak, (t) => t.phase === 'dead', 60 * 60000);
-  const n = s.room.n;
-  s = until(s, (t) => t.phase !== 'dead', 60000, 100);
-  assert.equal(s.room.n, n);
-  assert.equal(s.pos.x, roomStart(n));
-  assert.equal(s.room.killed, 0);
+  const dead = until(weak, (t) => t.phase === 'dead' && t.room.n > 1, 60 * 60000);
+  assert.deepEqual(view(dead).choice, { kind: 'death', seconds: Math.ceil(dead.timerMs / 1000), default: 'restart' });
+  let s = until(dead, (t) => t.phase !== 'dead', 60000, 100);
+  assert.equal(s.huntId, 'cyclops');
+  assert.equal(s.room.n, 1);
+  assert.equal(s.player.hp, view(s).maxHp);
+  // the setting: lobby when the timer runs out (offline too: same step)
+  s = until(setSetting(dead, 'deathToLobby', true), (t) => t.phase !== 'dead', 60000, 100);
+  assert.equal(s.huntId, null);
+  assert.equal(s.phase, 'city');
+  // the player's choice, before the timer
+  s = chooseAfterRun(dead, 'lobby');
+  assert.equal(s.huntId, null);
+  assert.equal(s.phase, 'city');
+  assert.equal(s.player.hp, view(s).maxHp);
+  assert.throws(() => chooseAfterRun(s, 'restart'), /nothing to choose/);
 });
 
 test('rooms survive save and load, and old saves start in room 1', () => {

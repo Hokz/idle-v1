@@ -484,19 +484,52 @@ export function itemName(id, tier = 0) {
 // the player's command enterHunt only works from the lobby.
 export function selectHunt(state, huntId) {
   const s = structuredClone(state);
-  if (huntId === null) {
-    s.huntId = null;
-    s.monster = null;
-    s.creatures = [];
-    if (s.phase !== 'dead') s.phase = 'city';
-    log(s, 'info', 'Você volta para o lobby.');
-    if (!P.AUTO_SELL_IN_HUNT && s.settings.autoSell) sellLoot(s);
-    if (!P.AUTO_REFILL_IN_HUNT) refill(s);
-    Lobby.resetLobby(s);
-    return s;
-  }
-  goHunt(s, huntId);
+  if (huntId === null) goLobby(s);
+  else goHunt(s, huntId);
   return s;
+}
+
+function goLobby(s) {
+  s.huntId = null;
+  s.monster = null;
+  s.creatures = [];
+  if (s.phase !== 'dead') s.phase = 'city';
+  log(s, 'info', 'Você volta para o lobby.');
+  if (!P.AUTO_SELL_IN_HUNT && s.settings.autoSell) sellLoot(s);
+  if (!P.AUTO_REFILL_IN_HUNT) refill(s);
+  Lobby.resetLobby(s);
+}
+
+// After a death or a completed hunt (boss killed) the player has a few seconds
+// to choose: 'restart' the hunt from room 1 or go back to the 'lobby'. With no
+// choice (offline too) the Ajustes setting decides (deathToLobby / bossToLobby).
+export const runChoice = (state) => (state.phase === 'dead' ? 'death' : state.room?.restartMs > 0 ? 'boss' : null);
+
+export function chooseAfterRun(state, choice) {
+  if (!['restart', 'lobby'].includes(choice)) throw new Error(`unknown choice: ${choice}`);
+  if (!runChoice(state)) throw new Error('nothing to choose');
+  const s = structuredClone(state);
+  endRun(s, choice);
+  return s;
+}
+
+function endRun(s, choice) {
+  const p = s.player;
+  if (s.phase === 'dead') {
+    p.hp = Items.maxHpOf(s);
+    p.mana = Items.maxManaOf(s);
+    refill(s);
+    s.phase = 'city';
+  }
+  if (s.room) s.room.restartMs = 0;
+  if (choice === 'lobby' || !s.huntId) {
+    if (s.huntId) goLobby(s);
+    s.phase = 'city';
+    return;
+  }
+  s.phase = 'walking';
+  enterMap(s, 1);
+  log(s, 'info', `Nova rodada: de volta à sala 1 de ${huntById(s.huntId).name}.`);
 }
 
 // Enters a hunt, changing `s` (selectHunt, and the portals of the lobby).
@@ -554,18 +587,7 @@ function tick(s) {
     }
     case 'dead':
       s.timerMs -= B.TICK_MS;
-      if (s.timerMs <= 0) {
-        p.hp = Items.maxHpOf(s);
-        p.mana = Items.maxManaOf(s);
-        refill(s);
-        if (s.huntId) {
-          s.phase = 'walking';
-          enterMap(s, s.room?.n ?? 1, { keep: true });
-          log(s, 'info', `Você volta para a hunt ${huntById(s.huntId).name} com HP cheio.`);
-        } else {
-          s.phase = 'city';
-        }
-      }
+      if (s.timerMs <= 0) endRun(s, s.settings.deathToLobby ? 'lobby' : 'restart');
       break;
     case 'walking':
       regen(s, voc);
@@ -575,10 +597,7 @@ function tick(s) {
       }
       if (s.room.restartMs > 0) {
         s.room.restartMs -= B.TICK_MS;
-        if (s.room.restartMs <= 0) {
-          enterMap(s, 1);
-          log(s, 'info', `Nova rodada: de volta à sala 1 de ${huntById(s.huntId).name}.`);
-        }
+        if (s.room.restartMs <= 0) endRun(s, s.settings.bossToLobby ? 'lobby' : 'restart');
         break;
       }
       creaturesTick(s, true);
@@ -599,21 +618,15 @@ function tick(s) {
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const cheb = (ax, ay, bx, by) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 
-// Puts the character at the start of room n with nobody around. `keep` (after a
-// death) keeps a cleared room cleared, and brings its boss back if it was out.
-function enterMap(s, n = 1, { keep = false } = {}) {
-  const old = s.room;
+// Puts the character at the start of room n with nobody around.
+function enterMap(s, n = 1) {
   s.room = newRoom(n);
   s.pos = { x: roomStart(n), y: START.y };
   s.move = null;
   s.facing = 'east';
   s.creatures = [];
   s.spawnMs = 0;
-  if (keep && old?.n === n && old.cleared) {
-    s.room.cleared = true;
-    s.room.spawned = s.room.killed = old.killed;
-    if (old.boss) spawnBoss(s);
-  } else populate(s);
+  populate(s);
 }
 
 // Every creature of the room is already in it when the character comes in,
@@ -1440,7 +1453,7 @@ function roomKill(s, m) {
     r.boss = false;
     r.restartMs = B.HUNT_RESTART_MS;
     s.creatures = [];
-    log(s, 'boss', `Hunt ${huntById(s.huntId).name} completa! Voltando para a sala 1.`);
+    log(s, 'boss', `Hunt ${huntById(s.huntId).name} completa! Escolha: nova rodada ou lobby.`);
     banner(s, 'Hunt completa!');
     return;
   }
@@ -1523,7 +1536,7 @@ function die(s, voc, m) {
   s.creatures = [];
   s.phase = 'dead';
   s.timerMs = B.DEATH_RETURN_MS;
-  log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP e ${goldLost} gold. Voltando ao lobby.`);
+  log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP e ${goldLost} gold.`);
 }
 
 function train(s, voc, skill, amount) {
@@ -1615,6 +1628,11 @@ export function view(state) {
       fighting: state.monster?.id === boss.id || (state.creatures ?? []).some((c) => c.id === boss.id),
     },
     deadSeconds: state.phase === 'dead' ? Math.ceil(state.timerMs / 1000) : 0,
+    choice: runChoice(state) && { // after a death or a completed hunt: restart or lobby
+      kind: runChoice(state),
+      seconds: Math.ceil((state.phase === 'dead' ? state.timerMs : state.room.restartMs) / 1000),
+      default: state.settings[state.phase === 'dead' ? 'deathToLobby' : 'bossToLobby'] ? 'lobby' : 'restart',
+    },
     room: state.huntId && state.room ? { n: state.room.n, of: ROOMS, killed: state.room.killed, total: B.roomCreatures(state.room.n, huntById(state.huntId)), cleared: state.room.cleared, boss: state.room.boss } : null,
     banner: state.banner && state.timeMs - state.banner.t < B.BANNER_MS ? state.banner.text : null,
     map: mapView(state),
@@ -1658,7 +1676,7 @@ export function foodView(state) {
 function statusText(state) {
   switch (state.phase) {
     case 'city': return 'No lobby: vida e mana regeneram. Escolha uma hunt.';
-    case 'dead': return `Você morreu. Voltando à hunt em ${Math.ceil(state.timerMs / 1000)} s.`;
+    case 'dead': return `Você morreu. ${state.settings.deathToLobby ? 'Lobby' : 'Nova rodada'} em ${Math.ceil(state.timerMs / 1000)} s.`;
     case 'walking': return (state.creatures ?? []).length ? `Indo atrás de ${creature(nearest(state).id).name}.` : 'Andando pela hunt...';
     default: return `Caçando em ${huntById(state.huntId)?.name ?? ''}.`;
   }

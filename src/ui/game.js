@@ -682,16 +682,22 @@ function draw() {
   const fedText = foodLine(vw.food);
   if (ui.fed.textContent !== fedText) { ui.fed.textContent = fedText; ui.fed.classList.toggle('hungry', !vw.food.fedMs); }
   drawHotbar();
-  const dead = state.phase === 'dead' && state.lastDeath;
-  ui.death.classList.toggle('hidden', !dead);
-  if (dead) {
+  // after a death or a completed hunt: restart from room 1 or go to the lobby
+  const ch = vw.choice;
+  ui.death.classList.toggle('hidden', !ch);
+  if (ch) {
     const d = state.lastDeath;
-    const key = `${d.t}|${vw.deadSeconds}`;
+    const key = `${ch.kind}|${d?.t}|${ch.seconds}`;
     if (ui.death.dataset.key !== key) {
       ui.death.dataset.key = key;
-      ui.death.replaceChildren(spriteCanvas('ui.icon_death', 3), el('b', {}, `Morto por ${d.by}`),
-        el('small', {}, `Perdeu ${fmt(d.xpLost)} XP e ${fmt(d.goldLost)} gold. Itens e equipamento ficam com você.`),
-        el('small', {}, `Volta para a hunt em ${vw.deadSeconds} s.`));
+      const btn = (choice, text) => el('button', { type: 'button', name: `choice-${choice}`, class: choice === ch.default ? 'default' : '', onclick: () => act('chooseAfterRun', { choice }) }, text);
+      const head = ch.kind === 'death' && d
+        ? [spriteCanvas('ui.icon_death', 3), el('b', {}, `Morto por ${d.by}`),
+          el('small', {}, `Perdeu ${fmt(d.xpLost)} XP e ${fmt(d.goldLost)} gold. Itens e equipamento ficam com você.`)]
+        : [el('b', {}, 'Hunt completa!'), el('small', {}, 'Reiniciar as salas ou voltar ao lobby para vender o loot e reabastecer?')];
+      ui.death.replaceChildren(...head,
+        el('div', { class: 'choice' }, btn('restart', 'Reiniciar hunt'), btn('lobby', 'Voltar ao lobby')),
+        el('small', {}, `${ch.default === 'lobby' ? 'Lobby' : 'Nova rodada'} em ${ch.seconds} s (padrão em Ajustes).`));
     }
   }
   const m = vw.map;

@@ -103,6 +103,8 @@ button.on { background: #5a4f2a; border-color: #ffcf6b88; }
 .float.on-heal { color: #7be08a; } .float.on-mana { color: #8fb6ff; }
 .death { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; background: #1b1a22e6; border-radius: 8px; text-align: center; padding: 1rem; }
 .death small { color: var(--muted); }
+.death .choice { display: flex; gap: .5rem; margin: .3rem 0; }
+.death .choice .default { outline: 2px solid #ffcf6b; }
 .hidden { display: none; }
 .side h3 { font-size: 13px; margin: .75rem 0 .35rem; color: var(--muted); }
 .shop { display: grid; gap: .3rem; }

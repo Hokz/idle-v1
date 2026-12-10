@@ -50,9 +50,9 @@ export let MINIBOSS_FACTOR = 10;
 export let MINIBOSS_LOOT_ROLLS = 2;
 export let ROOM_SAFE_SQM = 5; // no creature this close to the room's entrance when it fills up
 export const ROOM_WAIT_SQM = 6; // where the character waits for the room's creatures (from its left wall)
-export let HUNT_RESTART_MS = 3000; // after the boss dies, back to room 1
+export let HUNT_RESTART_MS = 3000; // time to choose (restart or lobby) after the boss dies
 export const BANNER_MS = 3500; // big message on the map
-export let DEATH_RETURN_MS = 10000; // back to the same hunt after dying
+export let DEATH_RETURN_MS = 10000; // time to choose (restart or lobby) after dying
 export let DEATH_XP_LOSS = 0.05; // of the XP span of the current level
 
 // Character
@@ -208,7 +208,7 @@ export let POTION_COOLDOWN_MS = 1000; // [WIKI] potions (and runes) share their 
 export let DEATH_GOLD_LOSS = 0.1; // of the gold carried
 // Default player settings (adjustable on screen)
 // (the refill list is settings.refillList, src/data/supplies.js; M21.2 removed the single number 'refill')
-export const DEFAULT_SETTINGS = { autoEquip: true, autoSell: true, potionHp: 0.5, potionMana: 0.4, minibossChance: 0.2 };
+export const DEFAULT_SETTINGS = { autoEquip: true, autoSell: true, potionHp: 0.5, potionMana: 0.4, minibossChance: 0.2, deathToLobby: false, bossToLobby: false };
 // settings.neverSell = [ids] (M23.2): kept apart, set with the setNeverSell command
 export const SETTING_LIMITS = { potionHp: [0, 0.95], potionMana: [0, 0.95], minibossChance: [0, 1] };
 
@@ -298,7 +298,7 @@ defineTuning({
     ROOM_CREATURES_BASE: { label: "Criaturas por sala: base", unit: '', min: 0, max: 100, step: 1 },
     ROOM_CREATURES_STEP: { label: "Criaturas a mais por sala", unit: '', min: 0, max: 20, step: 1 },
     ROOM_SAFE_SQM: { label: "Distância da entrada sem criaturas", unit: 'SQM', min: 0, max: 14, step: 1 },
-    HUNT_RESTART_MS: { label: "Espera para a nova rodada", unit: 'ms', min: 0, max: 60000, step: 500 },
+    HUNT_RESTART_MS: { label: "Tempo para escolher (nova rodada ou lobby) depois do boss", unit: 'ms', min: 0, max: 60000, step: 500 },
   },
   get: () => ({ ROOM_CREATURES_BASE, ROOM_CREATURES_STEP, ROOM_SAFE_SQM, HUNT_RESTART_MS }),
   set: (v) => { ({ ROOM_CREATURES_BASE, ROOM_CREATURES_STEP, ROOM_SAFE_SQM, HUNT_RESTART_MS } = v); },
@@ -318,7 +318,7 @@ defineTuning({
   title: "Morte e mochila",
   fields: {
     POTION_COOLDOWN_MS: { label: "Espera entre poções", unit: 'ms', min: 0, max: 10000, step: 100 },
-    DEATH_RETURN_MS: { label: "Volta à hunt depois de morrer", unit: 'ms', min: 0, max: 600000, step: 1000 },
+    DEATH_RETURN_MS: { label: "Tempo para escolher (nova rodada ou lobby) depois de morrer", unit: 'ms', min: 0, max: 600000, step: 1000 },
     DEATH_XP_LOSS: { label: "XP perdida na morte (do level)", unit: '%', min: 0, max: 1, step: 0.01 },
     DEATH_GOLD_LOSS: { label: "Gold perdido na morte", unit: '%', min: 0, max: 1, step: 0.01 },
     BAG_SLOTS: { label: "Espaços na mochila", unit: '', min: 1, max: 500, step: 1 },

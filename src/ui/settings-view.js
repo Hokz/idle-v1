@@ -112,5 +112,8 @@ export function settingsView({ state, act, sprite = () => null, view = {} }) {
     ...lootSection({ state, act, sprite, view }),
     el('h4', { class: 'sec' }, 'Automação'),
     el('div', { class: 'settings' }, toggle('autoSell', 'Vender loot de criatura e gemas automaticamente'), toggle('autoEquip', 'Equipar automaticamente o que for melhor')),
+    el('h4', { class: 'sec' }, 'Fim da hunt'),
+    el('div', { class: 'settings' }, toggle('deathToLobby', 'Ao morrer, voltar ao lobby se eu não escolher (senão reinicia a hunt)'),
+      toggle('bossToLobby', 'Depois do boss, voltar ao lobby se eu não escolher (senão reinicia as salas)')),
   ];
 }
