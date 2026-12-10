@@ -2456,6 +2456,91 @@
     "interaction": "unknown",
     "rulesSource": null
    }
+  },
+  "item.scorcher": {
+   "kind": "item",
+   "name": "The Scorcher",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wand_spark"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.chiller": {
+   "kind": "item",
+   "name": "The Chiller",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "rod_moss"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.wand_vortex": {
+   "kind": "item",
+   "name": "Wand of Vortex",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "wand_spark"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.snakebite_rod": {
+   "kind": "item",
+   "name": "Snakebite Rod",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "rod_moss"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.spellbook_novice": {
+   "kind": "item",
+   "name": "Spellbook of the Novice",
+   "visual": {
+    "pack": "dawnlike",
+    "sprite": "leaf_shield"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
   }
  }
 }

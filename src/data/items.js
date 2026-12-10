@@ -49,12 +49,12 @@ const LIST = [
   gear('elven_bow', 'Elven Bow', 'weapon', 3, { attack: 50, twoHanded: true }, P),
   gear('royal_trident', 'Royal Trident', 'weapon', 5, { attack: 72 }, P),
   // --- weapons: mages
-  // Tibia starting wands (Canary send_first_items.lua), M13; they reuse the art of the tier 1 ones
-  // Dawnport trial wands, level 1 [CANARY items.xml 21348 / 21350], M16; art of the tier 1 ones
-  { ...gear('scorcher', 'The Scorcher', 'weapon', 0, { attack: 6 }, S), assetKey: 'item.wand_spark' },
-  { ...gear('chiller', 'The Chiller', 'weapon', 0, { attack: 6 }, D), assetKey: 'item.rod_moss' },
-  { ...gear('wand_vortex', 'Wand of Vortex', 'weapon', 0, { attack: 8 }, S), assetKey: 'item.wand_spark' },
-  { ...gear('snakebite_rod', 'Snakebite Rod', 'weapon', 0, { attack: 8 }, D), assetKey: 'item.rod_moss' },
+  // Tibia starting wands (Canary send_first_items.lua), M13, and Dawnport trial wands, level 1
+  // [CANARY items.xml 21348 / 21350], M16. Own assetKeys (M19.2); the placeholder art is the tier 1 one.
+  gear('scorcher', 'The Scorcher', 'weapon', 0, { attack: 6 }, S),
+  gear('chiller', 'The Chiller', 'weapon', 0, { attack: 6 }, D),
+  gear('wand_vortex', 'Wand of Vortex', 'weapon', 0, { attack: 8 }, S),
+  gear('snakebite_rod', 'Snakebite Rod', 'weapon', 0, { attack: 8 }, D),
   gear('wand_spark', 'Wand of Sparks', 'weapon', 1, { attack: 16 }, S),
   gear('wand_flame', 'Wand of Flames', 'weapon', 3, { attack: 38 }, S),
   gear('wand_inferno', 'Wand of Inferno', 'weapon', 5, { attack: 70 }, S),
@@ -63,8 +63,8 @@ const LIST = [
   gear('rod_thorn', 'Thorn Rod', 'weapon', 5, { attack: 70 }, D),
   // --- shields. Armor and defense of the items that exist in Tibia: Canary items.xml (M14).
   gear('wooden_shield', 'Wooden Shield', 'shield', 0, { defense: 14 }),
-  // Dawnport trial spellbook [CANARY items.xml 21400: defense 8], M16; art of the leaf shield
-  { ...gear('spellbook_novice', 'Spellbook of the Novice', 'shield', 0, { defense: 8 }, MAGES), assetKey: 'item.leaf_shield' },
+  // Dawnport trial spellbook [CANARY items.xml 21400: defense 8], M16; own assetKey, leaf shield placeholder art
+  gear('spellbook_novice', 'Spellbook of the Novice', 'shield', 0, { defense: 8 }, MAGES),
   gear('round_shield', 'Round Shield', 'shield', 1, { defense: 5 }),
   gear('brass_shield', 'Brass Shield', 'shield', 2, { defense: 16 }),
   gear('leaf_shield', 'Leaf Shield', 'shield', 3, { defense: 9, bonus: { manaPct: 10 } }, MAGES),
