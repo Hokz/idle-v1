@@ -3,7 +3,7 @@
 // Everything arrives through the transport given to startGame (src/main.js):
 // snapshots of the game (src/server/readmodel.js) and the result of each command.
 import { FOODS } from '../data/food.js';
-import { spellIconUrl } from './spell-icons.js';
+import { spellIconUrl, ELEMENT_COLORS } from './spell-icons.js';
 import { HOTBAR_KEYS, TARGETS, MIN_CREATURES_MAX } from '../data/hotbar.js';
 import { SPELLS } from '../data/spells.js';
 import { GROUP_NAMES, ELEMENT_NAMES, SPELL_HEAL_BELOW, SPELL_MANA_RESERVE } from '../data/spells.js';
@@ -735,12 +735,25 @@ function draw() {
   const s = vw.session;
   ui.session.replaceChildren(
     // XP = what the character got; XP bruta = the creatures' base XP, like the client's Analyser (M24.1)
-    ...[[fmt(s.xp), 'XP'], [fmt(s.xpPerHour), 'XP/h'], [fmt(s.rawXp ?? 0), 'XP bruta'], [fmt(s.rawXpPerHour ?? 0), 'XP bruta/h'], [fmt(s.profitPerHour), 'lucro/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
+    ...[[fmt(s.xp), 'XP'], [fmt(s.xpPerHour), 'XP/h'], [fmt(s.rawXp ?? 0), 'XP bruta'], [fmt(s.rawXpPerHour ?? 0), 'XP bruta/h'], [fmt(s.profitPerHour), 'lucro/h'], [fmt(s.lootPerHour ?? 0), 'loot/h'], [fmt(s.kills), 'kills'], [fmt(s.deaths), 'mortes'], [clock(s.timeMs), 'tempo']]
       .map(([b, sm]) => el('div', {}, el('b', {}, b), el('small', {}, sm))),
     // what the loot list left in the corpses (M23.3)
     s.boostedXp ? el('small', { class: 'boosted-xp', name: 'analyser-boosted' }, `XP do boosted ×2: +${fmt(s.boostedXp)}`) : '', // C3
-    s.ignored?.items ? el('small', { class: 'ignored', name: 'analyser-ignored' }, `ignorado: ${fmt(s.ignored.items)} ${s.ignored.items === 1 ? 'item' : 'itens'}, valor ${fmt(s.ignored.value)}`) : '');
+    s.ignored?.items ? el('small', { class: 'ignored', name: 'analyser-ignored' }, `ignorado: ${fmt(s.ignored.items)} ${s.ignored.items === 1 ? 'item' : 'itens'}, valor ${fmt(s.ignored.value)}`) : '',
+    damageBlock('dealt', 'Dano causado', s.damage?.dealt), damageBlock('taken', 'Dano recebido', s.damage?.taken));
   drawTab(false, vw);
+}
+
+// One side of the Analyser's damage: total, per hour, then by element and by source.
+const DMG_ELEMENTS = { ...ELEMENT_NAMES, lifedrain: 'dreno de vida', manadrain: 'dreno de mana', drown: 'afogamento' };
+function damageBlock(side, title, d) {
+  if (!d?.total) return '';
+  const row = ([k, n], name, color) => el('div', {}, el('span', color ? { style: `color:${color}` } : {}, name), el('b', {}, `${fmt(n)} (${Math.round(n * 100 / d.total)}%)`));
+  return el('div', { class: 'dmg', name: `analyser-${side}` },
+    el('b', { class: 'dmg-head' }, title),
+    el('div', {}, el('span', {}, 'total'), el('b', {}, `${fmt(d.total)} · ${fmt(d.perHour)}/h`)),
+    el('small', {}, 'por elemento'), ...d.byElement.map((e) => row(e, DMG_ELEMENTS[e[0]] ?? e[0], ELEMENT_COLORS[e[0]]?.[0])),
+    el('small', {}, 'por fonte'), ...d.bySource.map((e) => row(e, e[0])));
 }
 
 // Redraws the open tab (phone) or every open window (desktop), each only when

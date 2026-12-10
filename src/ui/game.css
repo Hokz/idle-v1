@@ -467,6 +467,14 @@ button.cslot { cursor: pointer; }
 
 /* loot list (M23.3) */
 .session .ignored { grid-column: 1 / -1; color: var(--muted); text-align: center; }
+/* Hunt Analyser damage: dealt/taken by element and by source */
+.session .dmg { grid-column: 1 / -1; text-align: left; border-top: 1px solid #ffffff1a; padding-top: 3px; }
+.session .dmg > div { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
+.session .dmg > div b { display: inline; font-size: 11px; }
+.session .dmg .dmg-head { display: block; font-size: 12px; }
+.session .dmg > div span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session .dmg > div b { white-space: nowrap; }
+.session .dmg small { display: block; margin-top: 2px; }
 input[name=loot-search] { width: 100%; margin: 4px 0; }
 select[name=loot-mode] { max-width: 100%; }
 
