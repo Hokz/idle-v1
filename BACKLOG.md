@@ -183,3 +183,18 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Weekly: 6 kill + 6 entrega; com Store seriam 9 de cada. Quantidade de kills das weekly kill tasks [DESCONHECIDO]: a faixa da bounty da dificuldade. Quantidade das entregas: `DELIVERY_COUNT` (10 a 20).
 - Entrega de weekly no lobby [PROPOSTA]: dá a XP na hora; sem Soulseals, Hunting Task Points nem loja de tasks.
 - O slot extra do talismã ocupa o lugar do Soul box na grade do equipamento; a arte do talismã é provisória (bone amulet).
+## Echo Raids e Echo Warden (F1, 2026-12-10)
+Valores que a wiki não publica [DESCONHECIDO]; todos são constantes em `src/data/balance.js` (grupo "Echo Raids" em Ajustes):
+- Chance de uma morte disparar uma raid: a wiki diz "small chance". `ECHO_TRIGGER_CHANCE` = 0,5% [INFERIDO].
+- Divisão entre o pacote de 8 normais e o de 4 influenced: `ECHO_NORMAL_SHARE` = 50% [INFERIDO].
+- Força do Echo Warden ("versão mais forte"): `ECHO_WARDEN_HP_FACTOR` 3x vida e `ECHO_WARDEN_DMG_FACTOR` 1,5x dano, estimativa.
+- Raio e força do fortalecimento ("empower nearby monsters"): `ECHO_EMPOWER_RADIUS` 5 SQM e `ECHO_EMPOWER_FACTOR` +25% de vida e dano [INFERIDO].
+- Divisão entre Lesser, Proficiency e Greater Proficiency Catalyst: `ECHO_CATALYST_WEIGHTS` 70/25/5 [INFERIDO].
+- Preço a NPC do Basic Imbuement Scroll e dos três catalysts: a wiki marca "Negotiable" (só mercado); valor 0, não vendem.
+Outras lacunas e decisões:
+- "Ter o bestiary da criatura" (chance do Warden dobra) foi lido como entrada completa, estágio 3 [INFERIDO].
+- A subárea do Tibia virou a hunt [PROPOSTA]: o server save sorteia a hunt do dia (`echo:<dia>`) e a raid dela nasce quando uma sala daquela hunt enche. Raids de morte nascem em cima do corpo; quem sai da sala deixa as criaturas da raid para trás (as salas são montadas na entrada).
+- XP e loot comum do Warden: a wiki não diz; hoje ele dá a XP e o loot da criatura base, mais o scroll e o catalyst.
+- Basic Imbuement Scroll e os catalysts entram sem uso e sem ocupar a mochila: o jogo ainda não tem imbuements (SYS-05.06) nem weapon proficiency (SYS-01.14). Usam por enquanto sprites de outros itens no pack próprio; o pack local mostra os do cliente pelo tibiaId (o scroll ainda sem tibiaId).
+- Conquistas Echo Initiate, Echo Hunter, Echo Conqueror e Echo Walker: o jogo não tem conquistas.
+- Party: a wiki dá o primeiro Warden a todo jogador que causou dano; aqui é single player.

@@ -232,3 +232,37 @@ test('F1: a v38 save gets an empty echo state and keeps it through serialize/par
   m.echo.wardensKilled.rat = true;
   assert.equal(deserialize(serialize(m, 1)).state.echo.wardensKilled.rat, true);
 });
+
+test('F1 UI: Warden and empowered get their own 11x11 icon right of the bar (original art in the repo) and their own name glow', async () => {
+  const { forgeMarker, WARDEN_COLOR, EMPOWERED_COLOR } = await import('../src/ui/map-view.js');
+  const { resolve } = await import('../src/assets/catalog.mjs');
+  const { loadCatalog } = await import('./helpers.mjs');
+  assert.equal(forgeMarker({ warden: true }, 100, 50).key, 'ui.icon_echo_warden');
+  assert.equal(forgeMarker({ empowered: true }, 100, 50).key, 'ui.icon_empowered');
+  assert.equal(forgeMarker({ empowered: true, stacks: 2 }, 100, 50).key, 'ui.icon_influenced', 'the forge marker wins');
+  assert.notEqual(WARDEN_COLOR, EMPOWERED_COLOR);
+  const cat = await loadCatalog();
+  for (const k of ['ui.icon_echo_warden', 'ui.icon_empowered']) {
+    const r = resolve(cat, k);
+    assert.equal(r.status, 'ok', k);
+    assert.equal(r.visual.pack, 'gi-original', k);
+    assert.deepEqual([r.sprite.width, r.sprite.height], [11, 11], k);
+  }
+});
+
+test('F1 UI: the Bestiary tells whether the Warden of each creature fell; the map view flags Warden and empowered', async () => {
+  const { bestiaryView } = await import('../src/engine/bestiary.js');
+  const { mapView } = await import('../src/engine/engine.js');
+  const s = clean();
+  s.bestiary.kills.dragon = 1;
+  assert.deepEqual(bestiaryView(s, 'dragon').warden, { defeated: false, charmPoints: 10 });
+  s.echo.wardensKilled.dragon = true;
+  assert.equal(bestiaryView(s, 'dragon').warden.defeated, true);
+  const w = Echo.makeEchoCreature(s, MONSTERS.rat, 10, 2, s.timeMs + 1000);
+  Echo.makeWarden(w);
+  s.creatures = [w, foe(s, 'rat', { x: 11, y: 2 })];
+  Echo.tick(s);
+  const v = mapView(s).creatures;
+  assert.equal(v.find((c) => c.uid === w.uid).warden, true);
+  assert.equal(v.find((c) => c.uid !== w.uid).empowered, true);
+});
