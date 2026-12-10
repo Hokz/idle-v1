@@ -73,7 +73,7 @@ export function sellAllView({ state, act, sprite, itemName, view, redraw, close 
     never.checked = r.never;
     return el('tr', { class: `${p.on ? '' : 'off'}${r.never ? ' never' : ''}` },
       el('td', {}, box),
-      el('td', { class: 'ico' }, sprite(ITEMS[r.id].assetKey, 2)),
+      el('td', { class: 'ico', 'data-id': r.id, 'data-tier': r.tier || null }, sprite(ITEMS[r.id].assetKey, 2)),
       el('td', { class: 'name' }, itemName(r.id, r.tier)),
       el('td', { class: 'n' }, fmt(r.have)),
       el('td', {}, num),
