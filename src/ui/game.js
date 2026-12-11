@@ -21,6 +21,8 @@ import { resolve } from '../assets/catalog.mjs';
 import { createMapView, MINIBOSS_COLOR, forgeBadgeEl } from './map-view.js';
 import { conditionIcons } from './condition-icons.js';
 import { skinVar } from './local-skin.js';
+import { systemsView } from './system-view.js';
+import { createConnector } from '../integration/connector.js';
 import { TARGET_ORDERS, DEFAULT_TARGETING } from '../data/targeting.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
@@ -846,6 +848,7 @@ function drawOne(force, vw) {
   else if (tab === 'prey') key = `p${JSON.stringify([snap.prey.slots.map((x) => [x.list, x.monsterId, x.bonus, x.value, Math.ceil(x.msLeft / 60000), x.freeReroll]), state.gold >= snap.prey.rerollPrice])}`;
   else if (tab === 'blessings') key = `n${JSON.stringify([snap.blessings, state.deathLog?.length, state.deathLog?.at(-1)?.t, ui.blessView])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
+  else if (tab === 'systems') key = `y${Math.floor(Date.now() / 2000)}|${JSON.stringify(ui.sysView)}`; // I1
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
   if (!force && key === ui.lastKey) return;
@@ -906,6 +909,10 @@ function drawOne(force, vw) {
     show(...bestiaryWindowView({ data: snap.bestiary, sprite: spriteCanvas, itemName, view: ui.bestiaryView, redraw: () => drawTab(true) }));
   } else if (tab === 'sellall') {
     drawSellAll(() => changeLayout((l) => openWindow(l, 'shop')));
+  } else if (tab === 'systems') {
+    // I1: the integration layer's preview; mocks are shown here only (a Dev window)
+    ui.connector ??= createConnector({ cmd, snapshot: () => snap, mocks: true });
+    show(...systemsView({ connector: ui.connector, view: (ui.sysView ??= {}), redraw: () => drawTab(true) }));
   } else if (tab === 'settings') {
     drawSettings();
   } else {

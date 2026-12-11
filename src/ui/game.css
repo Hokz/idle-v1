@@ -664,6 +664,20 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .blessings .blessing-list li.has span { color: #8fd18f; }
 .note.stamina.bad { color: #e0a050; }
 
+/* I1: the Sistemas window (Dev): status, contract and data of each system */
+.sys-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .4rem; }
+.sys-state { font-size: 11px; padding: 1px 6px; border: 1px solid #ffffff33; }
+.sys-state.ready, .sys-ok { color: #8fd18f; }
+.sys-state.mock { color: #e8c46a; }
+.sys-state.error, .sys-error { color: #e88; }
+.sys-state.unavailable, .sys-state.loading { color: var(--muted); }
+.sys-contract { font-size: 12px; margin-bottom: .4rem; }
+.sys-contract code { margin-right: .35rem; }
+.sys-data td { vertical-align: top; font-size: 11px; word-break: break-all; }
+.sys-data td:first-child { white-space: nowrap; color: var(--muted); padding-right: .5rem; }
+.sys-cmd { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin: .2rem 0; }
+.sys-summary { margin-top: .6rem; }
+
 /* H4: the skin outside the desktop frame, and what switches with the local skin
    (html.skin-local, set by src/ui/local-skin.js when local-sprites/ui/skin.css
    exists). Public values in src/ui/otc-skin.css; the local skin swaps pictures. */
