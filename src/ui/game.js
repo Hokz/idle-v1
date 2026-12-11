@@ -379,7 +379,7 @@ function windowEl(id) {
       changeLayout((l) => floatWindow(l, id, clampToScreen({ x: r.left + 40, y: r.top + 40, w: Math.min(r.width, 520), h: Math.min(r.height - 30, 480) }, innerWidth, innerHeight)));
     } else changeLayout((l) => centerWindow(l, id));
   } }, '⇱');
-  const closeBtn = el('button', { type: 'button', class: 'win-btn', title: 'Fechar (Esc no painel do meio)', onclick: () => changeLayout((l) => closeWindow(l, id)) }, '×');
+  const closeBtn = el('button', { type: 'button', class: 'win-btn win-close', title: 'Fechar (Esc no painel do meio)', onclick: () => changeLayout((l) => closeWindow(l, id)) }, '×');
   const icon = WINDOWS[id].icon ? Object.assign(spriteCanvas(WINDOWS[id].icon, 1), { className: 'sprite win-icon' }) : null;
   const reset = RESET_WINDOWS[id] ? resetControl({ scope: RESET_WINDOWS[id], act }) : null; // M23.5
   const head = el('header', { class: 'win-head', title: 'Arraste para mover' }, icon, name, reset, popBtn, minBtn, closeBtn);

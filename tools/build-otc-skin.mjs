@@ -1,0 +1,169 @@
+// H1: writes src/ui/otc-skin.css (CSS custom properties of the client skin)
+// from docs/ref/otui_layout.json (tools/import-otui.mjs). Every measure of the
+// skin comes from that file; src/ui/game.css only uses the variables.
+// Images: assets/ui-otc/ (OTClient, MIT, see LICENSE-otclient.txt).
+// A clip of a sheet that has a 9-slice border (button, scrollbar) is wrapped in
+// a small SVG holding the PNG, because border-image cannot clip a sheet.
+// Usage: node tools/build-otc-skin.mjs [--check]
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const LAYOUT = join(root, 'docs/ref/otui_layout.json');
+export const OUT = join(root, 'src/ui/otc-skin.css');
+const ASSETS = 'assets/ui-otc';
+
+const pngSize = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+const file = (src) => {
+  const rel = `${src.replace(/^\/images\/ui\//, '')}.png`;
+  const p = join(root, ASSETS, rel);
+  if (!existsSync(p)) throw new Error(`${src}: not in ${ASSETS}/ (copy it from OTClient and list it in the license)`);
+  return { rel, buf: readFileSync(p) };
+};
+const url = (src) => `url(../../${ASSETS}/${file(src).rel})`;
+// a clip [x, y, w, h] of a sheet as its own image (for border-image)
+const clipUrl = (src, [x, y, w, h]) => {
+  const png = file(src).buf.toString('base64');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">`
+    + `<image width="${pngSize(file(src).buf)[0]}" height="${pngSize(file(src).buf)[1]}" style="image-rendering:pixelated" xlink:href="data:image/png;base64,${png}"/></svg>`;
+  return `url("data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}")`;
+};
+const px = (n) => `${n}px`;
+const int = (n, what) => { if (!Number.isInteger(n)) throw new Error(`${what}: ${n} is not a whole pixel`); return n; };
+
+const find = (node, id) => {
+  for (const c of node.children ?? []) {
+    if (c.id === id) return c;
+    const f = find(c, id);
+    if (f) return f;
+  }
+  return null;
+};
+const child = (node, id) => find(node, id) ?? (() => { throw new Error(`${node.type}: child ${id} not found`); })();
+
+export function buildSkin(doc) {
+  const w = doc.widgets;
+  const mini = w.MiniWindow;
+  const head = child(mini, 'miniwindowHeader');
+  const bevel = child(mini, 'miniwindowHeaderBevel');
+  const line = child(mini, 'miniwindowHeaderBorder');
+  const close = child(mini, 'closeButton');
+  const minim = child(mini, 'minimizeButton');
+  const pop = child(mini, 'newWindowButton');
+  const grip = child(mini, 'bottomResizeBorder');
+  const contents = w.MiniWindowContents;
+  // header buttons: a 14x14 sprite drawn at 12x12, so the whole sheet is scaled
+  const [drawW] = close.props.size;
+  const [spriteW] = close.props['image-size'];
+  const [sheetW, sheetH] = pngSize(file(close.props['image-source']).buf);
+  const k = drawW / spriteW;
+  const s = (n, what) => px(-int(n * k, what));
+  const font = /verdana-(\d+)px/.exec(mini.props.font);
+  const side = w.GameSidePanel;
+  const map = w.GameMapPanel;
+  const bottom = w.GameBottomPanel;
+  const action = w.gameLeftActionPanel;
+  const btn = w.Button;
+  const [btnW, btnH] = btn.props.size;
+  const vbar = w.VerticalScrollBar;
+  const vslider = w.VerticalScrollBarSlider;
+  const vdec = child(vbar, 'decrementButton');
+  const vinc = child(vbar, 'incrementButton');
+  const sliderBorder = w.ScrollBarSlider.props['image-border'];
+  // the slider's border (6) can not be more than half of its 12x14 clip
+  const thumbBorder = Math.min(sliderBorder, Math.floor(vslider.props['image-clip'][2] / 2), Math.floor(vslider.props['image-clip'][3] / 2));
+  const clipPos = ([x, y]) => `${px(-x)} ${px(-y)}`;
+
+  const vars = [
+    ['--win-w', px(mini.props.width)],
+    ['--win-h', px(mini.props.height)],
+    ['--win-min-h', px(mini.props.minimizedHeight)],
+    ['--win-font', `${font[1]}px Verdana, sans-serif`],
+    ['--win-body-img', url(mini.props['image-source'])],
+    ['--win-border', mini.props['image-border']],
+    ['--win-border-px', px(mini.props['image-border'])],
+    ['--win-header-h', px(head.props.height)],
+    ['--win-head-img', url(head.props['image-source'])],
+    ['--win-head-border', head.props['image-border']],
+    ['--win-bevel-hi', child(bevel, 'bevelHighlight').props['background-color']],
+    ['--win-bevel-lo', child(bevel, 'bevelShadow').props['background-color']],
+    ['--win-bevel-hi-h', px(child(bevel, 'bevelHighlight').props.height)],
+    ['--win-bevel-h', px(bevel.props.height)],
+    ['--win-head-line', line.props['background-color']],
+    ['--win-head-line-h', px(line.props.height)],
+    ['--win-bevel-inset', px(bevel.props['margin-left'])],
+    ['--win-btn-img', url(close.props['image-source'])],
+    ['--win-btn-size', px(drawW)],
+    ['--win-btn-sheet', `${px(int(sheetW * k, 'sheet width'))} ${px(int(sheetH * k, 'sheet height'))}`],
+    ['--win-btn-x-close', s(close.props['image-clip'][0], 'close')],
+    ['--win-btn-x-min', s(minim.props['image-clip'][0], 'minimize')],
+    ['--win-btn-x-min-on', s(minim.states.on['image-clip'][0], 'minimize on')],
+    ['--win-btn-x-pop', s(pop.props['image-clip'][0], 'new window')],
+    ['--win-btn-y-hover', s(close.states.hover['image-clip'][1], 'hover')],
+    ['--win-btn-y-pressed', s(close.states.pressed['image-clip'][1], 'pressed')],
+    ['--win-btn-top', px(close.props['margin-top'])],
+    ['--win-btn-right', px(close.props['margin-right'])],
+    ['--win-btn-gap', px(minim.props['margin-right'])],
+    ['--win-content-top', px(contents.props['margin-top'])],
+    ['--win-content-left', px(contents.props['margin-left'])],
+    ['--win-content-right', px(contents.props['margin-right'])],
+    ['--win-content-bottom', px(contents.props['margin-bottom'])],
+    ['--win-grip-h', px(grip.props.height)],
+    ['--win-grip-inset', px(grip.props['margin-left'])],
+    ['--win-grip-hover', grip.props.background],
+    ['--win-grip-min', px(grip.props.minimum)],
+    ['--bar-w', px(side.props.width)],
+    ['--bar-img', url(side.props['image-source'])],
+    ['--bar-border', side.props['image-border']],
+    ['--bar-border-px', px(side.props['image-border'])],
+    ['--map-img', url(map.props['image-source'])],
+    ['--map-border', map.props['image-border']],
+    ['--map-border-px', px(map.props['image-border'])],
+    ['--map-pad', px(map.props.padding)],
+    ['--bottom-img', url(bottom.props['image-source'])],
+    ['--bottom-min-h', px(child(bottom, 'bottomResizeBorder').props.minimum)],
+    ['--bottom-min-w', px(child(bottom, 'rightResizeBorder').props.minimum)],
+    ['--action-w', px(action.props.width)],
+    ['--action-spacing', px(action.props.layout.spacing)],
+    ['--action-margin-bottom', px(action.props['margin-bottom'])],
+    ['--action-img', url(action.props['image-source'])],
+    ['--action-border', action.props['image-border']],
+    ['--topbar-h', px(w.topMenu.props.height)],
+    ['--btn-w', px(btnW)],
+    ['--btn-h', px(btnH)],
+    ['--btn-border', btn.props['image-border']],
+    ['--btn-border-px', px(btn.props['image-border'])],
+    ['--btn-img', clipUrl(btn.props['image-source'], btn.props['image-clip'])],
+    ['--btn-img-pressed', clipUrl(btn.props['image-source'], btn.states.pressed['image-clip'])],
+    ['--btn-text-y', px(btn.props['text-offset'][1])],
+    ['--btn-pressed-x', px(btn.states.pressed['text-offset'][0])],
+    ['--btn-pressed-y', px(btn.states.pressed['text-offset'][1])],
+    ['--scroll-w', px(vbar.props.width)],
+    ['--scroll-img', url(vbar.props['image-source'])],
+    ['--scroll-track-img', clipUrl(vbar.props['image-source'], vbar.props['image-clip'])],
+    ['--scroll-track-border', vbar.props['image-border']],
+    ['--scroll-track-border-px', px(vbar.props['image-border'])],
+    ['--scroll-thumb-img', clipUrl(vslider.props['image-source'] ?? w.ScrollBarSlider.props['image-source'], vslider.props['image-clip'])],
+    ['--scroll-thumb-border', thumbBorder],
+    ['--scroll-thumb-border-px', px(thumbBorder)],
+    ['--scroll-thumb-min', px(vslider.props.minimum)],
+    ['--scroll-up', clipPos(vdec.props['image-clip'])],
+    ['--scroll-up-pressed', clipPos(vdec.states.pressed['image-clip'])],
+    ['--scroll-down', clipPos(vinc.props['image-clip'])],
+    ['--scroll-down-pressed', clipPos(vinc.states.pressed['image-clip'])],
+  ];
+  return `/* Generated by tools/build-otc-skin.mjs from docs/ref/otui_layout.json (OTClient ${String(doc.commit).slice(0, 7)}). Do not edit. */\n`
+    + `:root {\n${vars.map(([n, v]) => `  ${n}: ${v};`).join('\n')}\n}\n`;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const css = buildSkin(JSON.parse(readFileSync(LAYOUT, 'utf8')));
+  if (process.argv.includes('--check')) {
+    const same = existsSync(OUT) && readFileSync(OUT, 'utf8') === css;
+    console.log(same ? 'otc-skin.css is up to date' : 'otc-skin.css differs from the generator');
+    process.exit(same ? 0 : 1);
+  }
+  writeFileSync(OUT, css);
+  console.log(`wrote ${OUT}`);
+}

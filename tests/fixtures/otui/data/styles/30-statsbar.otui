@@ -1,0 +1,11 @@
+// Excerpt of opentibiabr/otclient 0ddb025 (MIT, see assets/ui-otc/LICENSE-otclient.txt): fixture of tests/h1-otc-skin.test.mjs
+StatsBarDarkBackground < UIWidget
+  UIWidget
+    anchors.fill: parent
+    image-source: /images/ui/containerslot
+    image-border: 3
+
+StatsBarNoBackground < UIWidget
+  UIWidget
+    anchors.fill: parent
+
