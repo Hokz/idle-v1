@@ -29,6 +29,13 @@ clientId de `modules/gamelib/spells.lua`, tabela `SpellInfo.Default`), casa pelo
 acharam par: essas ficam com o SVG. Com o OTClient do GitHub (opentibiabr/otclient, dezembro de 2026) casam 51 das
 60; as 9 restantes são magias mais novas que essa versão do cliente.
 
+## Interface do cliente (H4): `local-sprites/ui/`
+
+A arte da interface do cliente (molduras, barras, slots, botões, cursores, tela de login) entra
+pelo mesmo caminho: `node tools/import-rcc-ui.mjs <graphics_resources.rcc>` escreve
+`local-sprites/ui/` (arquivos, catálogo, galeria e `skin.css`), e `src/ui/local-skin.js` liga a
+pele quando a pasta existe. Detalhes, mapeamento e o que falta: `docs/ui-rubinot.md`.
+
 ## O que nunca vai para o GitHub
 
 `local-sprites/` está no `.gitignore`. A arte de lá, a tabela que diz de onde cada sprite vem e as ferramentas que

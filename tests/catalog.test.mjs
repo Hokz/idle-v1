@@ -30,7 +30,7 @@ test('the game bundle holds no client data: no source ids, no client files', () 
   const root = fileURLToPath(new URL('../', import.meta.url));
   const walk = (d) => readdirSync(d).flatMap((f) => {
     const p = join(d, f);
-    if (f === '.git' || f === 'node_modules') return [];
+    if (f === '.git' || f === 'node_modules' || p.endsWith('local-sprites') || p.endsWith(join('tests', 'out'))) return [];
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
   for (const f of walk(root)) {

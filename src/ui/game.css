@@ -664,6 +664,39 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .blessings .blessing-list li.has span { color: #8fd18f; }
 .note.stamina.bad { color: #e0a050; }
 
+/* H4: the skin outside the desktop frame, and what switches with the local skin
+   (html.skin-local, set by src/ui/local-skin.js when local-sprites/ui/skin.css
+   exists). Public values in src/ui/otc-skin.css; the local skin swaps pictures. */
+.bar .track { height: var(--bar-h); }
+.bar .track::before { content: ''; position: absolute; inset: 0; pointer-events: none; border: var(--bar-border-px) solid transparent; border-image: var(--hp-frame-img) var(--bar-border) fill stretch; image-rendering: pixelated; }
+.bar.xp .fill { background: var(--xp-fill-img) repeat-x left / auto 100%, #c9a227; image-rendering: pixelated; }
+.bar .txt { line-height: var(--bar-h); z-index: 2; }
+.bar .sym { display: none; }
+.skill .fill { background: var(--skill-fill-img) repeat-x left / auto 100%, #6fbf73; image-rendering: pixelated; }
+.tip { border: var(--tip-border-px) solid #6b6f80; border-image: var(--tip-img) var(--tip-border) fill repeat; image-rendering: pixelated; }
+.hk .cd { display: none; }
+.hk .cd.busy { display: block; background: conic-gradient(#000a var(--cd-deg), transparent 0); }
+.create { border: var(--dialog-border-px) solid transparent; border-image: var(--dialog-img) var(--dialog-border) fill repeat; border-radius: 0; image-rendering: pixelated; }
+.create :is(h1, p, label, .vocs, button, .note) { image-rendering: auto; }
+.modal .panel { border: var(--dialog-border-px) solid transparent; border-image: var(--dialog-img) var(--dialog-border) fill repeat; border-radius: 0; image-rendering: pixelated; }
+.modal .panel > * { image-rendering: auto; }
+html.skin-local .bar .track { border-radius: 0; background: none; }
+html.skin-local .bar:is(.hp, .mana) .fill { background: none; transition: none; border: var(--bar-border-px) solid transparent; image-rendering: pixelated; }
+html.skin-local .bar.hp .fill { border-image: var(--hp-fill-img) var(--bar-border) fill stretch; }
+html.skin-local .bar.mana .fill { border-image: var(--mana-fill-img) var(--bar-border) fill stretch; }
+html.skin-local .bar.xp .fill { inset: 2px auto 2px 2px; background: var(--xp-fill-img) repeat-x left / auto 100%; }
+html.skin-local .bar .txt { font: 9px/var(--bar-h) Verdana, sans-serif; }
+html.skin-local .bar:is(.hp, .mana) canvas.sprite { display: none; }
+html.skin-local .bar:is(.hp, .mana) .sym { display: block; width: var(--bar-icon-w); height: var(--bar-icon-h); background: var(--sym) center / contain no-repeat; image-rendering: pixelated; justify-self: center; }
+html.skin-local .bar.hp .sym { --sym: var(--hp-icon-img); }
+html.skin-local .bar.mana .sym { --sym: var(--mana-icon-img); }
+html.skin-local .conditions .cond.flag { width: var(--cond-size); height: var(--cond-size); border: 0; background: var(--cond-sheet-img) calc(var(--cond-i) * var(--cond-size) * -1) 0 no-repeat; }
+html.skin-local .cslot.on { outline: 1px solid #e8e8e8; outline-offset: -1px; }
+html.skin-local .hk .cd.busy { background: var(--hk-cd-img) calc(var(--cd-frame) * 1%) 0 / calc(var(--hk-cd-frames) * 100%) 100% no-repeat; image-rendering: pixelated; }
+html.skin-local #app.frame .ebtn[name^="stance-"] { color: transparent; font-size: 0; }
+html.skin-local body.game:has(.create) { background: var(--login-bg-img) center / cover fixed, var(--bg); }
+html.skin-local .create::before { content: ''; display: block; height: 110px; margin-bottom: .5rem; background: var(--login-logo-img) center / contain no-repeat; }
+
 /* H3: the Bênçãos window (OTClient modules/game_blessing). Every measure is a
    variable of src/ui/otc-skin.css (blessing.html + style.otui via
    docs/ref/otui_layout.json): no layout number here. Phone and desktop; the
@@ -747,9 +780,9 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
   #app.frame .shortcuts, #app.frame .console { background: var(--bottom-img) repeat; image-rendering: pixelated; }
 
   /* buttons of the game: the client's Button (buttons.png, border 1), square */
-  #app.frame button:not(.win-btn, .cslot, .hk, .hk-src, .map-editor-item, .bst-row, .bst-class, .cy-tab, .primary, .danger) {
+  #app.frame button:not(.win-btn, .cslot, .hk, .hk-src, .map-editor-item, .bst-row, .bst-class, .cy-tab, .primary, .danger, .console-tabs button) {
     border-radius: 0; border: var(--btn-border-px) solid transparent; border-image: var(--btn-img) var(--btn-border) fill stretch; }
-  #app.frame button:not(.win-btn, .cslot, .hk, .hk-src, .map-editor-item, .bst-row, .bst-class, .cy-tab, .primary, .danger):is(.on, :active:not(:disabled)) {
+  #app.frame button:not(.win-btn, .cslot, .hk, .hk-src, .map-editor-item, .bst-row, .bst-class, .cy-tab, .primary, .danger, .console-tabs button):is(.on, :active:not(:disabled)) {
     border-image-source: var(--btn-img-pressed); }
   #app.frame :is(.win, .topbar, .console, .menu-list, .shortcuts) :is(button, .cy-tab) { border-radius: 0; }
   #app.frame .menu-list { border-radius: 0; }
@@ -774,4 +807,37 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
   #app.frame .otc-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     border: solid transparent; border-width: var(--panel-border-px); border-image: var(--panel-img) var(--panel-border) fill stretch; image-rendering: pixelated; }
   #app.frame .otc-panel > .otc-panel-title { position: absolute; left: 0; right: 0; top: var(--panel-title-y); text-align: center; }
+  /* H4: cells of containers, equipment and hotkeys (the game's CSS frame until a skin gives a picture) */
+  #app.frame .cslot, #app.frame .ebox { border-width: var(--cslot-border-px); border-image: var(--cslot-img) var(--cslot-border) fill repeat; image-rendering: pixelated; }
+  #app.frame .hk { border-radius: 0; border-width: var(--hk-border-px); border-image: var(--hk-img) var(--hk-border) fill repeat; image-rendering: pixelated; }
+  /* H4: tabs of the console (TabBarButton) */
+  #app.frame .console-tabs button { height: var(--tab-h); line-height: var(--tab-h); padding-top: 0; padding-bottom: 0; border-radius: 0;
+    border: var(--tab-border-px) solid transparent; border-image: var(--tab-img) var(--tab-border) fill stretch; image-rendering: pixelated; }
+  #app.frame .console-tabs button.on { border-image-source: var(--tab-on-img); }
+  /* H4: checkbox and radio (CheckBox) */
+  #app.frame input[type="checkbox"], #app.frame input[type="radio"] { appearance: none; -webkit-appearance: none; width: var(--check-size); height: var(--check-size); margin: 0;
+    vertical-align: middle; background: var(--check-off-img) center / contain no-repeat; image-rendering: pixelated; cursor: var(--cursor-pointer); }
+  #app.frame input[type="radio"] { background-image: var(--radio-off-img); }
+  #app.frame input[type="checkbox"]:checked { background-image: var(--check-on-img); }
+  #app.frame input[type="checkbox"]:checked:disabled { background-image: var(--check-on-disabled-img); }
+  #app.frame input[type="radio"]:checked { background-image: var(--radio-on-img); }
+  /* H4: dialogs (after a death or a completed hunt) */
+  #app.frame .death-panel { isolation: isolate; border: 0; border-radius: 0; background: none; padding: var(--dialog-pad); }
+  #app.frame .death-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: var(--dialog-border-px) solid transparent; border-image: var(--dialog-img) var(--dialog-border) fill repeat; image-rendering: pixelated; }
+  /* H4: the window menu wears the window body; an entry may carry the client's picture */
+  #app.frame .menu-list { isolation: isolate; background: none; border: 0; box-shadow: none; }
+  #app.frame .menu-list::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: var(--win-border-px) solid transparent; border-image: var(--win-body-img) var(--win-border) fill repeat; image-rendering: pixelated; }
+  #app.frame .menu-list .micon { flex: none; width: var(--menu-icon-size); height: var(--menu-icon-size); background: var(--micon) center / contain no-repeat; image-rendering: pixelated; }
+  /* H4: fight mode pictures, painted over the button (its border-image fills it); the text shows while the skin has none */
+  #app.frame .ebtn[name^="stance-"] { position: relative; }
+  #app.frame .ebtn[name^="stance-"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--fight-img) center / auto no-repeat; image-rendering: pixelated; }
+  #app.frame .ebtn[name="stance-offense"] { --fight-img: var(--fight-offensive-img); }
+  #app.frame .ebtn[name="stance-offense"].on { --fight-img: var(--fight-offensive-on-img); }
+  #app.frame .ebtn[name="stance-balanced"] { --fight-img: var(--fight-balanced-img); }
+  #app.frame .ebtn[name="stance-balanced"].on { --fight-img: var(--fight-balanced-on-img); }
+  #app.frame .ebtn[name="stance-defense"] { --fight-img: var(--fight-defensive-img); }
+  #app.frame .ebtn[name="stance-defense"].on { --fight-img: var(--fight-defensive-on-img); }
+  /* H4: cursors */
+  #app.frame { cursor: var(--cursor-default); }
+  #app.frame :is(button, a, select, .cslot, .hk, label):not(:disabled) { cursor: var(--cursor-pointer); }
 }

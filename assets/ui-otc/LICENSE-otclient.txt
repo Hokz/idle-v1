@@ -22,6 +22,16 @@ Files (path here <- path in OTClient):
 - actionbar/actionbar_background-light.png <- data/images/ui/actionbar/actionbar_background-light.png
 - outfits/minipanel.png <- data/images/ui/outfits/minipanel.png (H3: titled panel)
 - game_blessing/images/blessingContainer.png <- modules/game_blessing/images/blessingContainer.png (H3: label of a blessing card)
+- checkbox.png <- data/images/ui/checkbox.png (H4, commit c689da87cece0d582bf45f6691a6b11c134ba5cb 2026-12-11)
+- checkbox_round.png <- data/images/ui/checkbox_round.png (H4)
+- tabbutton_square.png <- data/images/ui/tabbutton_square.png (H4: console tabs)
+
+H4 note: three of these files are byte for byte the same picture in the
+CipSoft/RubinOT client's graphics_resources.rcc (2pixel_up_frame_borderimage.png
+= images/2pixel-up-frame-borderimage.png, background_dark.png =
+images/background-dark.png, panel_map.png = images/background.png). They are
+flat textures (a 2 px bevel, a dark grain) that OTClient ships under MIT; kept
+here on that basis, and easy to redraw if the project wants no overlap at all.
 
 H3 triage of modules/game_blessing: the eight blessing pictures (images/1.png
 .. 8_on.png) are copies of the CipSoft client art and are NOT here; neither is

@@ -1,6 +1,6 @@
 {
  "source": "OTClient (github.com/opentibiabr/otclient, MIT) .otui styles and .html modules; tools/import-otui.mjs",
- "commit": "0ddb025a37749a23ac635169f8651d74ad289e68",
+ "commit": "c689da87cece0d582bf45f6691a6b11c134ba5cb",
  "collected": "2026-12-11",
  "comment": "Medidas da interface do cliente. Lido por tools/build-otc-skin.mjs (src/ui/otc-skin.css). Não editar à mão: rode o importador.",
  "widgets": {
@@ -987,6 +987,65 @@
     },
     "disabled": {
      "color": "#ffffff88"
+    }
+   }
+  },
+  "CheckBox": {
+   "file": "data/styles/10-checkboxes.otui",
+   "type": "CheckBox",
+   "extends": "UICheckBox",
+   "props": {
+    "size": [
+     12,
+     12
+    ],
+    "text-offset": [
+     18,
+     -1
+    ],
+    "image-source": "/images/ui/checkbox"
+   },
+   "states": {
+    "hover !disabled": {},
+    "!checked": {
+     "image-clip": [
+      0,
+      0,
+      12,
+      12
+     ]
+    },
+    "checked": {
+     "image-clip": [
+      0,
+      12,
+      12,
+      12
+     ]
+    },
+    "disabled": {}
+   }
+  },
+  "ProgressBar": {
+   "file": "data/styles/10-progressbars.otui",
+   "type": "ProgressBar",
+   "extends": "UIProgressBar",
+   "props": {
+    "height": 16,
+    "background-color": "red",
+    "image-source": "/images/ui/progressbar",
+    "image-border": 2,
+    "font": "verdana-11px-rounded",
+    "text-offset": [
+     0,
+     2
+    ]
+   },
+   "states": {
+    "!on": {
+     "margin-top": 0,
+     "margin-bottom": 0,
+     "height": 0
     }
    }
   },

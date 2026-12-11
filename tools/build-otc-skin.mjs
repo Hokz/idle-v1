@@ -4,10 +4,14 @@
 // Images: assets/ui-otc/ (OTClient, MIT, see LICENSE-otclient.txt).
 // A clip of a sheet that has a 9-slice border (button, scrollbar) is wrapped in
 // a small SVG holding the PNG, because border-image cannot clip a sheet.
+// H4: the public values of every variable the local skin may override
+// (src/data/hud-skin.js): OTClient art where it has a generic one (checkbox,
+// tab, progress bar), else "none" and the game's own CSS drawing stays.
 // Usage: node tools/build-otc-skin.mjs [--check]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HUD_SKIN, varsOfLocalSkin } from '../src/data/hud-skin.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const LAYOUT = join(root, 'docs/ref/otui_layout.json');
@@ -30,6 +34,10 @@ const clipUrl = (src, [x, y, w, h]) => {
   return `url("data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}")`;
 };
 const px = (n) => `${n}px`;
+// the game's own sizes (no client measure exists for them)
+const BAR_ICON = 18; // icon beside the health/mana bar (ui.icon_hp / ui.icon_mana at 18 px)
+const COND_ICON = 14; // src/ui/condition-icons.js CONDITION_ICON_PX
+const MENU_ICON = 20; // picture in a menu entry
 const int = (n, what) => { if (!Number.isInteger(n)) throw new Error(`${what}: ${n} is not a whole pixel`); return n; };
 
 const find = (node, id) => {
@@ -80,6 +88,12 @@ export function buildSkin(doc) {
   const histRow = w.historyData;
   const card = w.blessingTEST;
   const cardText = child(card, 'text');
+  // H4
+  const progress = w.ProgressBar;
+  const checkbox = w.CheckBox;
+  const tab = w.TabBarButton;
+  const [tabSheetW] = pngSize(file(tab.props['image-source']).buf);
+  const tabClip = ([x, y, cw, ch]) => [x, y, Math.min(cw, tabSheetW - x), ch];
 
   const vars = [
     ['--win-w', px(mini.props.width)],
@@ -187,7 +201,49 @@ export function buildSkin(doc) {
     ['--bless-name-x', px(child(histRow, 'name').props['margin-left'])],
     ['--bless-rank-color', child(histRow, 'rank').props.color],
     ['--bless-name-color', child(histRow, 'name').props.color],
+    // H4: dialogs (death, offline summary, new character) wear the window body frame
+    ['--dialog-img', url(mini.props['image-source'])],
+    ['--dialog-border', mini.props['image-border']],
+    ['--dialog-border-px', px(mini.props['image-border'])],
+    ['--dialog-pad', px(mini.props['image-border'] * 2)],
+    // H4: health, mana, experience and skill bars: the game's colours, the client's ProgressBar height and border
+    ['--bar-h', px(progress.props.height)],
+    ['--bar-border', progress.props['image-border']],
+    ['--bar-border-px', px(progress.props['image-border'])],
+    ['--bar-icon-w', px(BAR_ICON)],
+    ['--bar-icon-h', px(BAR_ICON)],
+    ...['--hp-frame-img', '--hp-fill-img', '--hp-icon-img', '--mana-fill-img', '--mana-icon-img', '--xp-fill-img', '--skill-fill-img'].map((v) => [v, 'none']),
+    // H4: container, equipment and hotkey cells keep the game's CSS frame (no image); the cooldown its conic sweep
+    ['--cslot-img', 'none'], ['--cslot-border', 1], ['--cslot-border-px', px(1)],
+    ['--hk-img', 'none'], ['--hk-border', 1], ['--hk-border-px', px(1)],
+    ['--hk-cd-img', 'none'], ['--hk-cd-frames', 1],
+    // H4: checkbox and radio (OTClient checkbox.png / checkbox_round.png, 12x12 clips)
+    ['--check-size', px(checkbox.props.size[0])],
+    ['--check-off-img', clipUrl(checkbox.props['image-source'], checkbox.states['!checked']['image-clip'])],
+    ['--check-on-img', clipUrl(checkbox.props['image-source'], checkbox.states.checked['image-clip'])],
+    ['--check-on-disabled-img', clipUrl(checkbox.props['image-source'], [0, checkbox.states.checked['image-clip'][1] * 2, ...checkbox.states.checked['image-clip'].slice(2)])],
+    ['--radio-off-img', clipUrl('/images/ui/checkbox_round', checkbox.states['!checked']['image-clip'])],
+    ['--radio-on-img', clipUrl('/images/ui/checkbox_round', checkbox.states.checked['image-clip'])],
+    // H4: tabs (TabBarButton, tabbutton_square); the clip is as wide as the sheet
+    ['--tab-h', px(tab.props.size[1])],
+    ['--tab-border', tab.props['image-border']],
+    ['--tab-border-px', px(tab.props['image-border'])],
+    ['--tab-img', clipUrl(tab.props['image-source'], tabClip(tab.props['image-clip']))],
+    ['--tab-on-img', clipUrl(tab.props['image-source'], tabClip(tab.states.checked['image-clip']))],
+    // H4: pictures only the local skin has: empty equipment slots (the game draws
+    // its silhouettes), conditions (coloured squares), fight modes (text), menu
+    // icons (none), login (the game's panel), tooltip (CSS border), cursors (system)
+    ...Object.keys(HUD_SKIN['hud.slot.equipment'].rubinot.vars).map((v) => [v, 'none']),
+    ['--cond-sheet-img', 'none'], ['--cond-size', px(COND_ICON)], ['--cond-count', 1],
+    ...Object.keys(HUD_SKIN['hud.icon.fightmode'].rubinot.vars).map((v) => [v, 'none']),
+    ...Object.keys(HUD_SKIN['hud.menu.icons'].rubinot.vars).map((v) => [v, 'none']),
+    ['--menu-icon-size', px(MENU_ICON)],
+    ['--login-bg-img', 'none'], ['--login-logo-img', 'none'],
+    ['--tip-img', 'none'], ['--tip-border', 1], ['--tip-border-px', px(1)],
+    ['--cursor-default', 'auto'], ['--cursor-pointer', 'pointer'],
   ];
+  const missing = varsOfLocalSkin().filter((v) => !vars.some(([n]) => n === v));
+  if (missing.length) throw new Error(`the public skin lacks a value for ${missing.join(', ')} (src/data/hud-skin.js)`);
   return `/* Generated by tools/build-otc-skin.mjs from docs/ref/otui_layout.json (OTClient ${String(doc.commit).slice(0, 7)}). Do not edit. */\n`
     + `:root {\n${vars.map(([n, v]) => `  ${n}: ${v};`).join('\n')}\n}\n`;
 }

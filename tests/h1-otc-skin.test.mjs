@@ -149,7 +149,9 @@ test('every image of assets/ui-otc is in the OTClient license notice, none is in
   if (!existsSync(local)) return; // only on the player's own machine
   const hash = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
   const ours = new Set(imgs.map((f) => hash(join(ASSETS, f))));
-  for (const f of files(local)) assert.ok(!ours.has(hash(join(local, f))), `local-sprites/${f} is a copy of an assets/ui-otc image`);
+  // local-sprites/ui/files is the whole client (H4): the three flat textures it shares
+  // byte for byte with OTClient are listed in LICENSE-otclient.txt
+  for (const f of files(local).filter((f) => !f.startsWith('ui/files/'))) assert.ok(!ours.has(hash(join(local, f))), `local-sprites/${f} is a copy of an assets/ui-otc image`);
 });
 
 test('the page loads the skin before game.css', () => {

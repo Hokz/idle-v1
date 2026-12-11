@@ -14,6 +14,9 @@ export const SELECTION = {
   'data/styles/30-miniwindow.otui': ['MiniWindow', 'MiniWindowContents'],
   'data/styles/10-buttons.otui': ['Button'],
   'data/styles/10-scrollbars.otui': '*',
+  // H4: the public checkbox, radio and progress bar measures
+  'data/styles/10-checkboxes.otui': ['CheckBox'],
+  'data/styles/10-progressbars.otui': ['ProgressBar'],
   'data/styles/20-tabbars.otui': '*',
   'data/styles/30-statsbar.otui': '*',
   'modules/game_interface/gameinterface.otui': ['GameSidePanel', 'GameBottomPanel', 'GameMapPanel', 'gameLeftActionPanel', 'gameRightActionPanel'],

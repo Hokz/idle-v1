@@ -1,5 +1,6 @@
 // Grey silhouettes of the empty equipment slots (M21.4): simple monochrome SVG
 // drawn for this game (no client art), 32x32, one per slot type.
+import { skinUrl } from './local-skin.js';
 const FILL = '#5c5c5c';
 const SHAPES = {
   head: '<path d="M6 20c0-8 4.5-13 10-13s10 5 10 13v3h-4v-4c0-1-1-2-2-2h-8c-1 0-2 1-2 2v4H6z"/><rect x="9" y="23" width="3" height="3"/><rect x="20" y="23" width="3" height="3"/>',
@@ -16,6 +17,8 @@ const SHAPES = {
 };
 export const SILHOUETTE_SLOTS = Object.keys(SHAPES);
 export function silhouetteUrl(slot) {
+  const skin = skinUrl(`--slot-${slot}-img`); // H4: the skin's picture first
+  if (skin) return skin;
   const body = SHAPES[slot];
   if (!body) return '';
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="${FILL}">${body}</svg>`)}`;
