@@ -5680,6 +5680,83 @@
     "rulesSource": null
    },
    "note": "Tibia CONST_ANI_SPEAR (projétil 1 do cliente)."
+  },
+  "ui.condition_burning": {
+   "kind": "ui",
+   "name": "Condition Burning",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_poisoned": {
+   "kind": "ui",
+   "name": "Condition Poisoned",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_bleeding": {
+   "kind": "ui",
+   "name": "Condition Bleeding",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_electrified": {
+   "kind": "ui",
+   "name": "Condition Electrified",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_freezing": {
+   "kind": "ui",
+   "name": "Condition Freezing",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_dazzled": {
+   "kind": "ui",
+   "name": "Condition Dazzled",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_cursed": {
+   "kind": "ui",
+   "name": "Condition Cursed",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_drunk": {
+   "kind": "ui",
+   "name": "Condition Drunk",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_paralysed": {
+   "kind": "ui",
+   "name": "Condition Paralysed",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_rooted": {
+   "kind": "ui",
+   "name": "Condition Rooted",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "ui.condition_feared": {
+   "kind": "ui",
+   "name": "Condition Feared",
+   "visual": null,
+   "visualStatus": "pending",
+   "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
   }
  }
 }

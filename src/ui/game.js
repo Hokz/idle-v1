@@ -19,6 +19,7 @@ import { ZOOM_MODES, LANGUAGES } from '../data/prefs.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView, MINIBOSS_COLOR, forgeBadgeEl } from './map-view.js';
+import { conditionIcons } from './condition-icons.js';
 import { TARGET_ORDERS, DEFAULT_TARGETING } from '../data/targeting.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
@@ -181,9 +182,11 @@ function showGame() {
   ui.xp = bar('xp', null, 'XP');
   ui.who = el('div', { class: 'who' });
   ui.fed = el('div', { class: 'fed' });
+  ui.conds = el('div', { class: 'conditions' }); // G1: icons under the HP bar
+  ui.condsKey = '';
   const top = el('section', { class: 'panel top' },
     spriteCanvas(v.assetKey, 3), ui.who,
-    el('div', { class: 'bars' }, ui.hp.root, ui.mana.root, ui.xp.root), ui.fed);
+    el('div', { class: 'bars' }, ui.hp.root, ui.conds, ui.mana.root, ui.xp.root), ui.fed);
 
   ui.status = el('div', { class: 'status' });
   ui.noticeEl = el('div', { class: 'notice hidden' });
@@ -671,6 +674,8 @@ function draw() {
   const p = state.player;
   ui.who.replaceChildren(p.name, ' ', el('span', {}, `Level ${p.level} ${vw.vocation.name}`));
   setBar(ui.hp, p.hp, vw.maxHp, `${fmt(Math.max(0, p.hp))} / ${fmt(vw.maxHp)}`);
+  const condsKey = vw.conditions.map((c) => c.type).join();
+  if (condsKey !== ui.condsKey) { ui.condsKey = condsKey; const n = conditionIcons(cat, vw.conditions); ui.conds.replaceWith(n); ui.conds = n; }
   setBar(ui.mana, p.mana, vw.maxMana, `${fmt(p.mana)} / ${fmt(vw.maxMana)}`);
   setBar(ui.xp, vw.xpProgress, 1, `${pct(vw.xpProgress)} · faltam ${fmt(vw.xpNextLevel - p.xp)} XP`);
 

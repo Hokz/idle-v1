@@ -95,7 +95,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Recolher o console (o spec permite): hoje ele fica sempre visível embaixo; Ctrl+H esconde barras, janelas soltas e o painel central.
 
 ## M23.1 (combate pelo Canary main 666a60f6)
-- Ataques de criatura não importados (listados em docs/ref/ataques_divergencias.md): condições (veneno do melee de Snake, Wasp, Tarantula, Giant Spider...), campos (firefield, poisonfield), speed/paralyze, invisibilidade, magias com nome (ex.: "diabolic imp skill reducer"), cura das criaturas (monster.defenses) e invocações.
+- Ataques de criatura não importados (listados em docs/ref/ataques_divergencias.md): ~~condições~~ (importadas no G1), campos (firefield, poisonfield), speed/paralyze, invisibilidade, magias com nome (ex.: "diabolic imp skill reducer"), cura das criaturas (monster.defenses) e invocações.
 - Área das magias das criaturas simplificada: onda/raio acerta se o personagem está até `length` SQM; bola em volta da criatura, até `radius`; magia com alvo, até `range`. Sem desenho da área na tela (só o tiro).
 - A criatura que o personagem está atacando (alvo) fica parada no SQM dela: não foge, não dança nem recua para manter distância; as outras seguem as flags do script.
 - Skill shielding: continua +1 por melee recebido (o Canary treina em onBlockHit/shieldBlockCount); conferir junto com a revisão de treino.
@@ -154,7 +154,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Arquivo Mágico: texto de descrição de cada magia (hoje é gerado dos dados), runas e magias de suporte (os filtros já existem).
 
 ## Charms (C4)
-- Minor Charms (Cripple, Numb, Cleanse, Bless, Scavenge, Gut, Adrenaline Burst, Fatal Hold, Void Inversion, Vampiric Embrace, Void's Call): bloco C5. Mesmo com o C5, ficam sem efeito até existir o sistema de que dependem: Cripple, Numb e Cleanse dependem das condições (SYS-03.04); Bless depende da penalidade de morte com skills (SYS-01.10); Scavenge e Gut dependem de skinning, que não existe; Fatal Hold depende de criaturas que fogem com pouca vida por tempo; Void Inversion depende do mana drain com charm; Vampiric Embrace e Void's Call dependem de life/mana leech em equipamento (SYS-02.06). Adrenaline Burst depende de velocidade do personagem na hunt.
+- Minor Charms (Cripple, Numb, Cleanse, Bless, Scavenge, Gut, Adrenaline Burst, Fatal Hold, Void Inversion, Vampiric Embrace, Void's Call): bloco C5. Mesmo com o C5, ficam sem efeito até existir o sistema de que dependem: Cripple e Numb dependem das condições (SYS-03.04; o G1 trouxe as condições e o Cleanse, mas Cripple/Numb pedem paralyze e mana drain do personagem sobre a criatura); Bless depende da penalidade de morte com skills (SYS-01.10); Scavenge e Gut dependem de skinning, que não existe; Fatal Hold depende de criaturas que fogem com pouca vida por tempo; Void Inversion depende do mana drain com charm; Vampiric Embrace e Void's Call dependem de life/mana leech em equipamento (SYS-02.06). Adrenaline Burst depende de velocidade do personagem na hunt.
 - Premium e Store não existem: `CHARM_EXPANSION_TEST` (Ajustes > Charms) dá a Charm Expansion (todos os charms ativos e 25% de desconto para remover). Sem ela, 2 charms ativos (`CHARM_SLOTS_FREE`); o limite de 6 do Premium não existe.
 - Charm Upgrade (poção do Tibiadrome, +5% na chance dos ofensivos) e "Reset all charms" do Canary não existem.
 - Magias de área: o charm ofensivo dispara uma vez por magia, só no alvo principal (a criatura atacada, ou a primeira atingida), como pede a especificação do C4. No Canary cada criatura atingida rola a sua chance (game.cpp applyCharmRune é chamado por criatura); a 15.25 só limitou a munição de área do auto-ataque, que o jogo não tem.
@@ -211,7 +211,7 @@ Valores que a wiki não publica; constantes em `src/data/balance.js` (Ajustes > 
 - Resiliência inicial: a wiki só diz que começa alta e cai até o normal. `SOULPIT_RESILIENCE_START` 3 (dano recebido dividido por 3 ao nascer) caindo linear até 1 em `SOULPIT_RESILIENCE_MS` 30 s [DESCONHECIDO]. Aplicada como dano recebido, depois do teto de 30% de mitigação (com 3x a mitigação a criatura de 40 stacks já bateria no teto).
 - Enrage: as faixas de resistência por vida são do Canary (90% / 75% / 60% / 40% do dano recebido; a última faixa do Canary nunca é usada por um teste invertido, aqui vale). O dano a mais é [DESCONHECIDO]: `SOULPIT_ENRAGE_DAMAGE` +50% com a vida em 0, linear.
 - Overpower: 50% de chance de crítico e +25% de dano [CANARY soulpit.lua], editáveis.
-- Oppressor (Hexed, Feared+Rooted, Powerless) não existe: o jogo não tem condições (SYS-03.04). O boss sorteia entre Enrage e Overpower.
+- Oppressor (Hexed, Feared+Rooted, Powerless) não existe. Desde o G1 há Feared e Rooted (conditions.js, 3000 ms no soulpit_opressor.lua do Canary); faltam Hexed e Powerless. O boss sorteia entre Enrage e Overpower.
 - Prêmio das 758 vitórias (Large Obelisk): só o contador e `SOULPIT_LARGE_OBELISK_RUNS`; o item não existe no jogo.
 Outras decisões:
 - Acesso pelo lobby [PROPOSTA] (sem obelisco de Hrodmir): a janela Soulpit (também aba da Cyclopedia) começa o desafio; o personagem vai para a sala 1 da hunt da criatura e as ondas nascem ali. Sair para o lobby durante o desafio conta como derrota.
@@ -220,3 +220,15 @@ Outras decisões:
 - Stacks 15 e 40: vida, dano e defesa pela fórmula do Canary (vida +(15n+35)%, dano +0,35+0,1(n−1), defesa +10% por stack), que dá a mesma tabela de 1 a 5 stacks e de fiendish do jogo.
 - Soul Prism, fusão de dois Soul Cores, conquista Soul Crusher, título Master of Souls e níveis de referência das criaturas do pit: não implementados.
 - Soul Cores sem id no items.xml do Canary (Wolf, Winter Wolf, Wasp, Troll): sem tibiaId; o pack local mostra a arte própria.
+
+## G1 — Condições (SYS-03.04)
+
+- Fora de escopo: `agony` (só existe nos Darkfields da Rotten Blood, que o jogo não tem) e `drowning` (não há água).
+- Ataques "speed" com speedChange negativo (paralyze do Demon, 30 s) não são importados: o personagem não tem velocidade própria (passo fixo PLAYER_STEP_MS). O motor já aceita `paralysed` com `speedChange` (o passo fica 1/(1 + speedChange/1000) mais lento, [INFERIDO]).
+- Campos (firefield, poisonfield, energy field) e as condições que deixam no chão: o jogo não tem objetos de campo no mapa.
+- Magias de dano contínuo do personagem (utori: Ignite, Envenom, Electrify, Curse, Inflict Wound...): o motor já aplica a condição na criatura e credita a morte ao personagem; faltam as magias em src/data/spells.js.
+- Rooted: a wiki fala de "imunidade curta" depois, sem valor; o Canary não tem essa imunidade, então é 0 (docs/ref/tibia_conditions.json).
+- Cursed: a curva que cresce é a da wiki; o Canary (curse.lua) usa uma lista que decresce. O percentual de crescimento e o pico vêm do script de quem aplica (nenhuma criatura do jogo aplica cursed ainda).
+- Freezing: intervalo 8000 ms [INFERIDO] ("8 de dano a cada 4 turnos" na wiki; o Canary não tem valor padrão).
+- Ícones de condição: no link público são quadrados na cor do elemento; o pack local pode mapear `ui.condition_<tipo>` para o ícone do cliente.
+

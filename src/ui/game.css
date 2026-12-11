@@ -655,3 +655,7 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .soulpit-run { border-color: #c98bff; }
 .bst-animus { color: var(--muted); }
 .bst-animus.on { color: #c98bff; }
+/* G1: conditions under the HP bar */
+.conditions { display: flex; gap: 2px; min-height: 0; }
+.conditions:empty { display: none; }
+.conditions .cond { display: inline-block; width: 14px; height: 14px; border: 1px solid #000; box-sizing: border-box; image-rendering: pixelated; }

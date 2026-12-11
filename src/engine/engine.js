@@ -46,12 +46,13 @@ import { BOOSTED_BOSS_LOOT_BONUS, BOOSTED_BOSS_KILL_BONUS } from '../data/bossti
 import * as Targeting from './targeting.js';
 import * as Corpses from '../data/corpses.js';
 import * as Echo from './echo.js';
+import * as Conditions from './conditions.js';
 import * as Soulpit from './soulpit.js';
 import { SOULPIT_WAVES, SOULPIT_TIME_MS, SOULPIT_WAVE_DELAY_MS, SOULPIT_BOSS_STACKS, SOULPIT_ABILITIES, ABILITY_NAMES } from '../data/soulpit.js';
 
 export { equipProblem, bagUsed, potionProblem } from './items.js';
 
-export const STATE_VERSION = 41;
+export const STATE_VERSION = 42;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -89,6 +90,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
       mana: B.maxMana(voc, level),
       skills,
       fightMode: B.DEFAULT_FIGHT_MODE, // offensive | balanced | defensive (M23.1)
+      conditions: [], // burning, poisoned... on the character, with who applied them (G1, conditions.js)
     },
     huntId: null,
     phase: 'city', // city | walking | fighting | dead
@@ -536,6 +538,8 @@ function goLobby(s) {
   s.creatures = [];
   s.corpses = [];
   if (s.phase !== 'dead') s.phase = 'city';
+  // [PROPOSTA] the lobby is the temple: its NPC heals the conditions [WIKI Burning/Poisoned: "Asking an NPC in a Temple to heal you"]
+  Conditions.cureAll(s.player);
   log(s, 'info', 'Você volta para o lobby.');
   if (!P.AUTO_SELL_IN_HUNT && s.settings.autoSell) sellLoot(s);
   if (!P.AUTO_REFILL_IN_HUNT) refill(s);
@@ -612,6 +616,18 @@ export function step(state, dtMs) {
   return s;
 }
 
+// Order of one tick (G1, SYS-02.10) [REGRA DO MOTOR]: the real server is
+// asynchronous and CipSoft's order is not public, so the engine fixes one, the
+// same online and offline:
+//   0. (any phase) the clock, food (M17) and Prey (C6), as before
+//   1. conditions: the character's, then the creatures' (conditionsStep)
+//   2. regeneration (out of combat: regen)
+//   3. the character's attacks (basicAttack, shootFromRange)
+//   4. spells and potions (autoHotbar)
+//   5. the creatures' attacks (creaturesAttack)
+//   6. deaths and loot: resolved at the end of the step whose damage took the HP
+//      to 0 (reward / die), before the next step: a creature killed in 3 does not
+//      attack in 5, and a character killed in 1 does not attack at all.
 function tick(s) {
   const p = s.player;
   const voc = VOCATIONS[p.vocation];
@@ -639,6 +655,7 @@ function tick(s) {
       if (s.timerMs <= 0) endRun(s, s.settings.deathToLobby ? 'lobby' : 'restart');
       break;
     case 'walking':
+      if (conditionsStep(s, voc)) break; // 1 (G1)
       if (s.soulpit?.run && soulpitTick(s)) break; // C9: waves and the 10 minutes
       echoTick(s);
       regen(s, voc);
@@ -659,6 +676,7 @@ function tick(s) {
       if (!shootFromRange(s, voc)) walk(s);
       break;
     case 'fighting':
+      if (conditionsStep(s, voc) || !s.monster) break; // 1 (G1): the target may have died of one
       if (s.soulpit?.run && soulpitTick(s)) break;
       if (echoTick(s)) break;
       creaturesTick(s, true);
@@ -881,6 +899,8 @@ function walk(s) {
     if (s.move.ms > 0) return;
     s.move = null;
   }
+  if (!Conditions.canWalk(s.player)) return; // G1: rooted
+  if (fleeStep(s)) return; // G1: feared
   const G = geo(s), ROOMS = G.rooms;
   // a save made on the other map (the hunt got or lost its hand-made map): the room starts again
   if (!G.walkable(s.pos.x, s.pos.y)) return enterMap(s, s.room.n);
@@ -902,10 +922,29 @@ function walk(s) {
   }
   if (!st) return;
   const e = { x: s.pos.x, y: s.pos.y };
-  startStep(e, st[0], st[1], B.PLAYER_STEP_MS);
+  const dr = Conditions.drunkStep(s, s.player, st); // G1: drunk may turn the step
+  if (dr !== st && free(s, s.pos.x + dr[0], s.pos.y + dr[1])) st = dr;
+  startStep(e, st[0], st[1], Math.round(B.PLAYER_STEP_MS * Conditions.stepFactor(s.player))); // paralysed: slower
   s.pos = { x: e.x, y: e.y };
   s.move = e.move;
   s.facing = e.facing;
+}
+
+// Feared [WIKI Special_Conditions]: one step away from the creature that applied it,
+// when it is on the map. Returns true when the character is feared (it does not hunt).
+function fleeStep(s) {
+  const f = Conditions.get(s.player, 'feared');
+  if (!f) return false;
+  const c = [s.monster, ...s.creatures].find((x) => x && f.source?.uid != null && x.uid === f.source.uid);
+  if (!c) return true;
+  const st = stepToward(s, s.pos, s.pos.x + Math.sign(s.pos.x - c.x) * 2, s.pos.y + Math.sign(s.pos.y - c.y) * 2, null);
+  if (!st) return true;
+  const e = { x: s.pos.x, y: s.pos.y };
+  startStep(e, st[0], st[1], Math.round(B.PLAYER_STEP_MS * Conditions.stepFactor(s.player)));
+  s.pos = { x: e.x, y: e.y };
+  s.move = e.move;
+  s.facing = e.facing;
+  return true;
 }
 
 // The character walked through the door into the next room.
@@ -1016,6 +1055,43 @@ function awayStep(s, c) {
   }
   return best;
 }
+
+// 1. Conditions (G1): the character's first, then the creatures'. The damage of a
+// turn is reduced only by the elemental protections, like a spell's [CANARY
+// ConditionDamage::doDamage: combatBlockHit without defense and armor].
+// [INFERIDO] without mitigation: Canary's integer cut (1 - 1 x mitigation% -> 0)
+// would turn the last turns of poison into 0, and the wiki says they hit 1 [WIKI Poisoned].
+// A death belongs to whoever applied it. Returns true if the character died.
+function conditionsStep(s, voc) {
+  const p = s.player;
+  for (const d of Conditions.conditionsTick(s, p, B.TICK_MS)) {
+    const { dmg, block } = Combat.blockHit(s, d.amount, { ...playerBlock(s), mitigation: 0 }, { defense: false, armor: false, element: d.element, who: p });
+    const by = d.source?.name ?? 'condição';
+    p.hp -= dmg;
+    s.session.damageTaken = (s.session.damageTaken ?? 0) + dmg;
+    noteDamage(s, 'taken', by, d.element, dmg);
+    fx(s, 'player', dmg, undefined, { block, element: d.element });
+    log(s, 'hurt', dmg > 0 ? `Você perde ${dmg} de vida (${CONDITION_NAMES[d.type]}, de ${by}).` : `${CONDITION_NAMES[d.type]}: não causa dano.`);
+    if (p.hp <= 0) {
+      die(s, voc, d.source?.kind === 'creature' ? (creature(d.source.id) ?? { name: by }) : { name: by }, d.type);
+      return true;
+    }
+  }
+  for (const c of [s.monster, ...s.creatures]) {
+    if (!c?.conditions?.length || c.hp <= 0) continue;
+    const m = creature(c.id);
+    for (const d of Conditions.conditionsTick(s, c, B.TICK_MS)) {
+      const { dmg, block } = Combat.blockHit(s, d.amount, { ...creatureDefense(c, m), mitigation: 0 }, { defense: false, armor: false, element: d.element, who: c });
+      c.hp -= dmg;
+      noteDamage(s, 'dealt', CONDITION_NAMES[d.type], d.element, dmg);
+      fx(s, c === s.monster ? 'monster' : 'spellhit', dmg, undefined, { x: c.x, y: c.y, block: dmg ? 'none' : block, element: d.element, race: m.race ?? 'blood' });
+      log(s, 'hit', `${m.name} perde ${dmg} de vida (${CONDITION_NAMES[d.type]}).`);
+      if (c.hp <= 0) { reward(s, voc, c, m, c === s.monster); break; } // the character's condition: its XP and loot
+    }
+  }
+  return false;
+}
+export const CONDITION_NAMES = { burning: 'queimando', poisoned: 'envenenado', bleeding: 'sangrando', electrified: 'eletrificado', freezing: 'congelando', dazzled: 'ofuscado', cursed: 'amaldiçoado', drunk: 'bêbado', paralysed: 'paralisado', rooted: 'enraizado', feared: 'com medo' };
 
 // Natural regeneration (M1), out of combat (lobby and walking); off when only food regenerates (food.js).
 // M24.4: there is no stop to rest any more, the character goes straight to the next creature.
@@ -1214,13 +1290,13 @@ function fight(s, voc) {
   const tierFx = TierFx.onCombatTick(s, B.TICK_MS);
   if (tierFx.includes('transcendence')) log(s, 'level', `Transcendence: você assume a forma de Avatar por ${TRANSCENDENCE_MS / 1000} s.`);
   if (tierFx.includes('momentum') && Spells.momentum(s, MOMENTUM_COOLDOWN_MS)) log(s, 'level', `Momentum: as magias voltam ${MOMENTUM_COOLDOWN_MS / 1000} s mais cedo.`);
-  // potions and spells through the hotkey bar (M15); a kill by spell ends this tick
-  if (autoHotbar(s, voc)) return;
-
-  // Player first when both are ready on the same tick.
+  // 3. the character's basic attack (G1 order, SYS-02.10); its kill ends this tick
   if (s.playerAttackMs <= 0 && basicAttack(s, voc, mon)) return kill(s, voc, m);
 
-  // the target and every creature hunting the character run their attacks (M23.1)
+  // 4. potions and spells through the hotkey bar (M15); a kill by spell ends this tick
+  if (autoHotbar(s, voc)) return;
+
+  // 5. the target and every creature hunting the character run their attacks (M23.1)
   creaturesAttack(s, voc);
 }
 
@@ -1231,6 +1307,7 @@ function fight(s, voc) {
 // the creature being fought died.
 function autoHotbar(s, voc) {
   const p = s.player;
+  if (!Conditions.canUseItems(p)) return false; // feared: no spells nor items (G1)
   const foes = [s.monster, ...s.creatures].filter(Boolean);
   let healed = false, attacked = false;
   for (const e of s.hotbar.slots) {
@@ -1350,6 +1427,7 @@ export function useHotkey(state, i) {
   const e = s.hotbar?.slots[i];
   if (!e || s.phase === 'dead') return s;
   const say = (text) => { log(s, 'info', text); s.hotbar.msg = { t: s.timeMs, text }; return s; };
+  if (!Conditions.canUseItems(s.player)) return say('Você está com medo: não pode usar magias nem itens.'); // G1
   const name = e.kind === 'item' ? ITEMS[e.id].name : SPELLS[e.id].name;
   const problem = Hotbar.slotProblem(s, e);
   if (problem === 'You are full.') return say(problem);
@@ -1524,8 +1602,24 @@ function creatureCast(s, voc, c, m, at, d) {
     die(s, voc, m);
     return true;
   }
+  if (dmg > 0) hitConditions(s, c, m, at); // G1: a blocked or missed hit brings none
   if (charm === 'parry') parry(s, voc, c, m, dmg);
   return false;
+}
+
+// G1: after a creature's hit with damage [CANARY combat.cpp CombatConditionFunc]:
+// the charm Cleanse on that creature may take one condition away (and then the
+// hit brings none); else the attack's condition is applied (immunity of Cleanse
+// and stacking in conditions.js).
+function hitConditions(s, c, m, at) {
+  const p = s.player;
+  if (p.conditions?.length && Charms.cleanses(s, c.id)) {
+    const type = Conditions.cleanse(s, p);
+    if (type) { log(s, 'heal', `Cleanse (charm): você deixa de estar ${CONDITION_NAMES[type]}.`); return; }
+  }
+  if (!at.condition) return;
+  const r = Conditions.applyCondition(p, at.condition, { kind: 'creature', id: c.id, name: m.name, uid: c.uid }, s);
+  if (r === 'applied' || r === 'replaced') log(s, 'hurt', `${m.name} deixa você ${CONDITION_NAMES[at.condition.type]}.`);
 }
 
 // --- Charms (C4) ------------------------------------------------------------------
@@ -1968,8 +2062,10 @@ function takeLoot(s, m, rolls = 1, at = null, equipRolls = 0) {
   if (kept.some(({ id }) => ITEMS[id].kind === 'equipment') && s.settings.autoEquip) autoEquip(s);
 }
 
-function die(s, voc, m) {
+// m: the creature that killed (or applied the condition that killed: `cond`)
+function die(s, voc, m, cond = null) {
   const p = s.player;
+  Conditions.cureAll(p); // back at the temple with nothing on [WIKI Death]
   const loss = B.deathXpLoss(p.level, p.xp);
   p.xp -= loss;
   p.hp = 0;
@@ -1983,7 +2079,8 @@ function die(s, voc, m) {
   s.phase = 'dead';
   s.timerMs = B.DEATH_RETURN_MS;
   if (s.soulpit?.run) endSoulpit(s, false, 'death'); // C9: no mastery, the core is gone
-  log(s, 'death', `Você foi morto por ${m.name} e perdeu ${loss} de XP e ${goldLost} gold.`);
+  if (cond) s.lastDeath.condition = cond;
+  log(s, 'death', `Você foi morto por ${m.name}${cond ? ` (${CONDITION_NAMES[cond]})` : ''} e perdeu ${loss} de XP e ${goldLost} gold.`);
 }
 
 function train(s, voc, skill, amount) {
@@ -2052,6 +2149,7 @@ export function view(state) {
   return {
     vocation: voc,
     light: lightView(),
+    conditions: Conditions.iconsOf(p).map((c) => ({ ...c, name: CONDITION_NAMES[c.type] })), // G1: icons under the HP bar
     outfit: p.outfit ?? voc.outfit, // E4: { id, head, body, legs, feet, addons }; per character later (colour choice is BACKLOG)
     maxHp: Items.maxHpOf(state),
     maxMana: Items.maxManaOf(state),
