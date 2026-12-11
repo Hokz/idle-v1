@@ -163,6 +163,15 @@ export function onCreatureAttack(s, monsterId) {
   return Combat.uniform(s, 1, 10000) <= c.chanceNow * 100 ? c.id : null;
 }
 
+// Cleanse (G1): the creature hitting the character has the minor Cleanse and its
+// chance triggers [CANARY combat.cpp CombatConditionFunc: charm->chance[tier]; a
+// uniform roll as Dodge/Parry here]. Removing the condition: conditions.js cleanse.
+export function cleanses(s, monsterId) {
+  if (s.charms?.minor?.[monsterId] !== 'cleanse') return false;
+  const ch = chanceOf(s, 'cleanse');
+  return ch > 0 && Combat.uniform(s, 1, 10000) <= ch * 100;
+}
+
 // Carnage [WIKI Carnage] [CANARY iobestiary.cpp CHARM_CARNAGE]: the dead creature
 // had it; returns the damage to each creature on the 4 squares next to it
 // (no diagonals), or 0. Neutral, min(ceil(maxHp x 15%), level x 6).

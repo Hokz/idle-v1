@@ -1,0 +1,23 @@
+{
+  "source": "TibiaWiki (docs/ref/tibia/fontes/wiki_txt/<Condição>.txt) e Canary main 666a60f6 (src/creatures/combat/condition.cpp, creature.cpp)",
+  "collected": "2026-12-11",
+  "comment": "Tabela padrão das condições: vale quando o script da criatura/runa não traz valores próprios. damage/interval em pontos e ms; curve: constant | decreasing | increasing | none. null = o valor vem do script.",
+  "conditions": {
+    "burning": { "element": "fire", "damage": 10, "interval": 9000, "curve": "constant", "evidence": "[WIKI] Burning.txt: 10 points of fire damage ... next damage turn is constant, which is 9 seconds" },
+    "poisoned": { "element": "earth", "damage": null, "interval": 4000, "curve": "decreasing", "evidence": "[WIKI] Poisoned.txt: starts at its maximum value and starts decreasing over time logarithmically until reaching 1 damage ... ticks every 4 seconds; [CANARY] ConditionDamage::generateDamageList" },
+    "bleeding": { "element": "physical", "damage": null, "interval": 4000, "curve": "decreasing", "evidence": "[WIKI] Bleeding.txt: starts at its maximum value and starts decreasing ... until reaching 1 damage ... ticks every 4 seconds" },
+    "electrified": { "element": "energy", "damage": 25, "interval": 11000, "curve": "constant", "evidence": "[WIKI] Electrified.txt: receives 25 energy damage ... The damage ticks every 11 seconds" },
+    "freezing": { "element": "ice", "damage": 8, "interval": 8000, "curve": "constant", "inferred": "interval", "evidence": "[WIKI] Freezing.txt: 8 ice damage every 4 turns. [INFERIDO] o Canary não tem valor padrão de Freezing (condition.cpp só usa o do script; os monstros usam 2000 ou 4000 ms), então '4 turnos' não foi confirmado: 8000 ms" },
+    "dazzled": { "element": "holy", "damage": null, "interval": null, "curve": "constant", "evidence": "[WIKI] Dazzled.txt: holy damage over time (dano e intervalo do script)" },
+    "cursed": { "element": "death", "damage": 1, "interval": 4000, "curve": "increasing", "evidence": "[WIKI] Cursed.txt: curse starts at a minimum value 1 and increases each turn by a fixed percentage (rounded to the nearest whole number) ... next damage turn is constant, which is 4 seconds (o percentual vem do script)" },
+    "drunk": { "element": null, "damage": null, "interval": null, "curve": "none", "wrongStepIn": 61, "evidence": "[WIKI] Special_Conditions.txt: will sometimes step in a direction other than the intended one; [CANARY] Creature::onWalk: r = uniform_random(0, 60), r < 4 troca a direção" },
+    "paralysed": { "element": null, "damage": null, "interval": null, "curve": "none", "evidence": "[WIKI] Special_Conditions.txt: reduz a velocidade; [CANARY] monsters.cpp 'speed' com speedChange < 0 (multiplicador 1 + speedChange/1000)" },
+    "rooted": { "element": null, "damage": null, "interval": null, "curve": "none", "duration": 2000, "immunityMs": 0, "evidence": "[WIKI] Rooted.txt: not able to move for 2 seconds ... short immunity (sem valor); [CANARY] não há imunidade a rooted no servidor: 0" },
+    "feared": { "element": null, "damage": null, "interval": null, "curve": "none", "evidence": "[WIKI] Special_Conditions.txt: moving away from the creature that applied the effect and won't be able to use any spells or items" }
+  },
+  "cleanse": { "immunityMs": 11000, "cleansable": ["poisoned", "burning", "electrified", "freezing", "cursed", "dazzled", "bleeding", "paralysed", "rooted", "feared"], "evidence": "[CANARY] Player::setImmuneCleanse (OTSYS_TIME() + 11000), Creature::getCleansableConditions" },
+  "outOfScope": {
+    "agony": "só existe nos Darkfields da Rotten Blood, que o jogo não tem",
+    "drowning": "não há água no jogo"
+  }
+}

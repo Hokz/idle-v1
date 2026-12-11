@@ -333,6 +333,8 @@ const MIGRATIONS = {
   // the boss of the day of the current day, the same one serverSave would draw.
   // C9: Soulpit and Animus Mastery start empty
   40: (s) => { s.soulpit = newSoulpit(); },
+  // G1: conditions on the character, none yet
+  41: (s) => { s.player.conditions ??= []; },
   39: (s) => {
     s.bosstiary = newBosstiary();
     s.world = { ...(s.world ?? newWorld()) };
