@@ -48,6 +48,9 @@ export const WINDOWS = {
   prey: { name: 'Prey', mode: 'center' }, // C6: three slots, lobby and hunt
   tasks: { name: 'Task Board', mode: 'center' }, // C7: Bounty, Semanais, Talismã
   soulpit: { name: 'Soulpit', mode: 'center' }, // C9: cores, start (lobby), the waves during the challenge
+  // H3: read only, lobby and hunt [OTCLIENT modules/game_blessing]; `skin`: its first
+  // floating size is --<skin>-w x --<skin>-body-h of src/ui/otc-skin.css (615x410 in the client)
+  blessings: { name: 'Bênçãos', skin: 'bless' },
   settings: { name: 'Ajustes', fit: true, needs: 'play.automation' }, // M21.1: closed until opened from the menu
   hunts: { name: 'Hunts', scenes: ['lobby'], mode: 'center' }, // another hunt only from the lobby (M22.1)
   loot: { name: 'Loot da sessão', icon: 'ui.icon_bag', scenes: ['hunt'] },
@@ -228,9 +231,11 @@ export function openWindow(layout, id, box = null) {
 
 // The box of a window opened in the middle of a screen of sw x sh px; each
 // window already floating moves the next one 24 px, so they do not hide each other.
-export function middleBox(layout, sw, sh) {
+// `size` { w, h }: a window with its own size (H3), else FLOAT_DEFAULT.
+export function middleBox(layout, sw, sh, size = null) {
   const k = 24 * (layout.floating?.length ?? 0);
-  return clampToScreen({ ...FLOAT_DEFAULT, x: (sw - FLOAT_DEFAULT.w) / 2 + k, y: (sh - FLOAT_DEFAULT.h) / 2 + k }, sw, sh);
+  const { w, h } = size?.w > 0 && size?.h > 0 ? size : FLOAT_DEFAULT;
+  return clampToScreen({ w, h, x: (sw - w) / 2 + k, y: (sh - h) / 2 + k }, sw, sh);
 }
 
 // Lets a window float at box { x, y, w, h } (from a bar or the middle).

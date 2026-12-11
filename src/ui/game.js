@@ -42,6 +42,7 @@ import { soulpitView } from './soulpit-view.js';
 import { charmsTabView } from './charms-view.js';
 import { preyWindowView, clockHM } from './prey-view.js';
 import { taskBoardView } from './tasks-view.js';
+import { blessingsWindowView } from './blessings-view.js';
 import { installHotkeyDrag } from './hotkey-drag.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
 import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen, middleBox } from '../data/layout.js';
@@ -157,8 +158,8 @@ function showCreate() {
 const ui = { cyclo: { tab: 'bestiary' } }; // cyclo: open tab of the Cyclopedia (D3)
 // Phone: one tab open at a time, chosen in the tab grid (the phone layout of
 // before M20.1). Desktop: windows in the side bars (M20.3), see below.
-const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'hotkeys', 'bestiary', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
-const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', sellall: 'Vender tudo', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', hotkeys: 'Hotkeys', bestiary: 'Bestiary', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
+const TABS = ['hunts', 'equip', 'bag', 'forge', 'shop', 'settings', 'skills', 'spells', 'hotkeys', 'bestiary', 'blessings', 'loot', 'battle', 'log', 'game', 'gm', 'tuning'];
+const TAB_NAMES = { hunts: 'Hunts', equip: 'Equip.', bag: 'Mochila', forge: 'Forja', shop: 'Loja', sellall: 'Vender tudo', settings: 'Ajustes', skills: 'Skills', spells: 'Magias', hotkeys: 'Hotkeys', bestiary: 'Bestiary', blessings: 'Bênçãos', loot: 'Loot', battle: 'Battle List', log: 'Log', game: 'Opções', gm: 'Ferramentas de GM', tuning: 'Ferramentas de Dev' };
 // A tab or window that edits game data needs its capability; without it, it is not shown (M20.2).
 const tabAllowed = (t) => windowAllowed(t, sceneNow(), can, desktop.matches);
 let mobileTab = 'hunts';
@@ -328,7 +329,7 @@ function drawMenu() {
   const dustFull = snap.forge.dustFull;
   ui.menuList.replaceChildren(...WINDOW_IDS.filter((id) => id !== 'game' && WINDOWS[id].menu !== false && tabAllowed(id)).map((id) =>
     el('button', { type: 'button', role: 'menuitemcheckbox', 'aria-checked': String(isOpen(lay, id)), class: `${isOpen(lay, id) ? 'on' : ''}${id === 'forge' && dustFull ? ' alert' : ''}`,
-      onclick: () => { changeLayout((l) => toggleWindow(l, id, middleBox(l, innerWidth, innerHeight))); drawMenu(); } },
+      onclick: () => { changeLayout((l) => toggleWindow(l, id, middleBox(l, innerWidth, innerHeight, skinSize(id)))); drawMenu(); } },
     el('span', { class: 'check' }, isOpen(lay, id) ? '✓' : ''), WINDOWS[id].name)),
   ...WINDOW_IDS.filter((id) => WINDOWS[id].reserved && (WINDOWS[id].scenes ?? [sceneNow()]).includes(sceneNow())).map((id) =>
     el('button', { type: 'button', disabled: true, title: 'Chega com o jogo online' }, el('span', { class: 'check' }, ''), `${WINDOWS[id].name} (online)`)));
@@ -362,6 +363,14 @@ function changeLayout(fn) {
     ui.layoutPending--;
     if (!r.ok) notify(r.error);
   });
+}
+
+// H3: the first floating size of a window with its own (WINDOWS[id].skin), from otc-skin.css
+function skinSize(id) {
+  const k = WINDOWS[id]?.skin;
+  if (!k) return null;
+  const v = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--${k}-${n}`));
+  return { w: v('w'), h: v('body-h') };
 }
 
 const RESET_WINDOWS = { analyser: 'analyser', loot: 'loot' };
@@ -830,6 +839,7 @@ function drawOne(force, vw) {
   else if (tab === 'tasks') key = `q${JSON.stringify([snap.tasks, ui.taskView])}`;
   else if (tab === 'soulpit') key = `sp${JSON.stringify([snap.soulpit, Math.ceil((snap.soulpit.run?.timeLeftMs ?? 0) / 1000)])}`;
   else if (tab === 'prey') key = `p${JSON.stringify([snap.prey.slots.map((x) => [x.list, x.monsterId, x.bonus, x.value, Math.ceil(x.msLeft / 60000), x.freeReroll]), state.gold >= snap.prey.rerollPrice])}`;
+  else if (tab === 'blessings') key = `n${JSON.stringify([snap.blessings, state.deathLog?.length, state.deathLog?.at(-1)?.t, ui.blessView])}`;
   else if (tab === 'sellall') key = `v${JSON.stringify([state.inventory, state.equipment, state.settings.neverSell])}`;
   else key = `l${state.log.length}|${state.log.at(-1)?.t}|${state.log.at(-1)?.text}`;
   if (CONTAINER_TABS.has(tab)) key += `|c${bodyCols()}`; // redraw when the window changes width
@@ -882,6 +892,8 @@ function drawOne(force, vw) {
     show(...taskBoardView({ data: snap.tasks, act, view: (ui.taskView ??= {}), redraw: () => drawTab(true) }));
   } else if (tab === 'soulpit') {
     show(...soulpitView({ data: snap.soulpit, sprite: spriteCanvas, act }));
+  } else if (tab === 'blessings') {
+    show(...blessingsWindowView({ data: snap.blessings, deaths: state.deathLog ?? [], clock, view: (ui.blessView ??= {}), redraw: () => drawTab(true) }));
   } else if (tab === 'prey') {
     show(...preyWindowView({ data: snap.prey, sprite: spriteCanvas, act, gold: state.gold }));
   } else if (tab === 'bestiary') {

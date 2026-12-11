@@ -664,6 +664,34 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .blessings .blessing-list li.has span { color: #8fd18f; }
 .note.stamina.bad { color: #e0a050; }
 
+/* H3: the Bênçãos window (OTClient modules/game_blessing). Every measure is a
+   variable of src/ui/otc-skin.css (blessing.html + style.otui via
+   docs/ref/otui_layout.json): no layout number here. Phone and desktop; the
+   panel frame and the table rows of the skin are in the H1 block below. */
+.bless-window { display: flex; flex-direction: column; gap: var(--bless-gap); }
+.bless-window .otc-panel-title { margin: 0; color: var(--panel-title-color); font: inherit; }
+.bless-record { min-height: var(--bless-record-h); }
+.bless-death { min-height: var(--bless-death-h); }
+.bless-cards { display: flex; flex-wrap: wrap; justify-content: center; }
+.bless-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  width: var(--bless-card-w); height: var(--bless-card-h); text-align: center; opacity: .55; }
+.bless-card.on { opacity: 1; }
+.bless-card-name { flex: 1; display: flex; align-items: center; font-size: smaller; line-height: 1.1; }
+.bless-card-text { width: var(--bless-card-text-w); margin-top: var(--bless-card-text-y); font-size: smaller;
+  background: var(--bless-card-text-img); image-rendering: pixelated; }
+.bless-card.on .bless-card-text { color: var(--bless-rank-color); font-weight: bold; }
+.bless-line { margin: 0 0 var(--bless-line-gap); }
+.bless-num { color: var(--bless-rank-color); }
+.bless-history-scroll { max-height: var(--bless-history-h); overflow: auto; background: var(--bless-history-bg); border: var(--bless-history-border); }
+.bless-history .otc-table { width: 100%; border-collapse: collapse; }
+.bless-history .otc-table :is(th, td) { height: var(--table-row-h); padding: 0 var(--bless-name-x); vertical-align: top; }
+.bless-history .bless-rank { width: var(--bless-rank-w); padding-left: var(--bless-rank-x); text-align: center; color: var(--bless-rank-color); white-space: nowrap; }
+.bless-history td.bless-name { color: var(--bless-name-color); }
+.bless-history th { color: var(--bless-rank-color); font-weight: normal; }
+.bless-history tbody tr:nth-child(odd) { background: var(--table-odd); }
+.bless-sep { width: 100%; margin: 0; }
+.bless-buttons { display: flex; justify-content: flex-end; }
+
 /* H1: the skin of the client (OTClient, MIT; images in assets/ui-otc/). Every
    measure is a variable of src/ui/otc-skin.css, generated from
    docs/ref/otui_layout.json by tools/build-otc-skin.mjs: no layout number here.
@@ -739,4 +767,11 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
   #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-button:single-button:vertical:decrement:active { background-position: var(--scroll-up-pressed); }
   #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-button:single-button:vertical:increment { background-position: var(--scroll-down); }
   #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-button:single-button:vertical:increment:active { background-position: var(--scroll-down-pressed); }
+
+  /* H3: components the new windows share: the titled panel (MiniPanel,
+     outfits/minipanel, frame 22/3 drawn over the box) */
+  #app.frame .otc-panel { position: relative; isolation: isolate; padding: var(--panel-pad); }
+  #app.frame .otc-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    border: solid transparent; border-width: var(--panel-border-px); border-image: var(--panel-img) var(--panel-border) fill stretch; image-rendering: pixelated; }
+  #app.frame .otc-panel > .otc-panel-title { position: absolute; left: 0; right: 0; top: var(--panel-title-y); text-align: center; }
 }

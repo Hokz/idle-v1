@@ -20,6 +20,12 @@ Files (path here <- path in OTClient):
 - buttons.png <- data/images/ui/buttons.png
 - scrollbar.png <- data/images/ui/scrollbar.png
 - actionbar/actionbar_background-light.png <- data/images/ui/actionbar/actionbar_background-light.png
+- outfits/minipanel.png <- data/images/ui/outfits/minipanel.png (H3: titled panel)
+- game_blessing/images/blessingContainer.png <- modules/game_blessing/images/blessingContainer.png (H3: label of a blessing card)
+
+H3 triage of modules/game_blessing: the eight blessing pictures (images/1.png
+.. 8_on.png) are copies of the CipSoft client art and are NOT here; neither is
+/images/ui/getpremium (the store's Premium button).
 
 The measures of the widgets (docs/ref/otui_layout.json) come from the .otui
 styles of the same commit (tools/import-otui.mjs).

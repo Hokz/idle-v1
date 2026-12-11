@@ -1,5 +1,5 @@
 {
- "source": "OTClient (github.com/opentibiabr/otclient, MIT) .otui styles; tools/import-otui.mjs",
+ "source": "OTClient (github.com/opentibiabr/otclient, MIT) .otui styles and .html modules; tools/import-otui.mjs",
  "commit": "0ddb025a37749a23ac635169f8651d74ad289e68",
  "collected": "2026-12-11",
  "comment": "Medidas da interface do cliente. Lido por tools/build-otc-skin.mjs (src/ui/otc-skin.css). Não editar à mão: rode o importador.",
@@ -3359,6 +3359,191 @@
      "id": "rightGameButtonsPanel"
     }
    ]
+  },
+  "MiniPanel": {
+   "file": "data/styles/40-outfitwindow.otui",
+   "type": "MiniPanel",
+   "extends": "Panel",
+   "props": {
+    "text-offset": [
+     0,
+     3
+    ],
+    "image-source": "/images/ui/outfits/minipanel",
+    "image-border": 3,
+    "image-border-top": 22,
+    "padding-left": 6,
+    "padding-bottom": 6,
+    "padding-top": 25,
+    "padding-right": 6,
+    "color": "#929292"
+   }
+  },
+  "TableRow": {
+   "file": "data/styles/20-tables.otui",
+   "type": "TableRow",
+   "extends": "UITableRow",
+   "props": {
+    "height": 10,
+    "even-background-color": "alpha",
+    "odd-background-color": "#00000022"
+   },
+   "states": {
+    "focus": {
+     "background-color": "#294f6d",
+     "color": "#ffffff"
+    }
+   }
+  },
+  "historyData": {
+   "file": "modules/game_blessing/style.otui",
+   "type": "historyData",
+   "extends": "UIWidget",
+   "props": {
+    "height": 16
+   },
+   "children": [
+    {
+     "type": "Label",
+     "id": "rank",
+     "props": {
+      "width": 150,
+      "color": "#dfdfdfcf",
+      "margin-left": 4
+     }
+    },
+    {
+     "type": "VerticalSeparator",
+     "id": "separator",
+     "props": {
+      "margin-top": -1,
+      "margin-bottom": -1,
+      "margin-left": 155
+     }
+    },
+    {
+     "type": "Label",
+     "id": "name",
+     "props": {
+      "width": 216,
+      "color": "#ff0000cf",
+      "margin-left": 5
+     }
+    }
+   ]
+  },
+  "blessingTEST": {
+   "file": "modules/game_blessing/style.otui",
+   "type": "blessingTEST",
+   "extends": "UIWidget",
+   "props": {
+    "background-color": "alpha",
+    "height": 62,
+    "width": 70
+   },
+   "children": [
+    {
+     "type": "UIWidget",
+     "id": "enabled",
+     "props": {
+      "margin-top": -10,
+      "margin-left": 3
+     }
+    },
+    {
+     "type": "Label",
+     "id": "text",
+     "props": {
+      "margin-top": 5,
+      "width": 65,
+      "image-source": "/game_blessing/images/blessingContainer"
+     }
+    }
+   ]
+  }
+ },
+ "html": {
+  "modules/game_blessing/blessing.html": {
+   ".blessings-window": {
+    "position": "relative",
+    "width": 615,
+    "height": 410,
+    "display": "block"
+   },
+   ".record-panel": {
+    "width": "100%",
+    "height": 110,
+    "margin-top": 10,
+    "display": "block"
+   },
+   ".promo-panel": {
+    "width": "100%",
+    "height": 113,
+    "margin-top": 10,
+    "padding-top": 45
+   },
+   ".death-panel": {
+    "width": "100%",
+    "height": 120,
+    "margin-top": 10
+   },
+   ".record-container": {
+    "width": 580,
+    "height": "100%",
+    "overflow": "scroll"
+   },
+   ".promo-container": {
+    "width": "100%",
+    "height": 50,
+    "align-items": "center"
+   },
+   "#promotionStatusLabel": {
+    "text-align": "right",
+    "height": 50
+   },
+   "#premium_only": {
+    "width": "auto",
+    "margin-right": 34,
+    "float": "right"
+   },
+   ".full-separator": {
+    "width": "100%",
+    "margin-top": 5,
+    "height": 2
+   },
+   ".buttons button": {
+    "float": "right",
+    "margin-right": 5,
+    "width": 40
+   },
+   ".history-panel": {
+    "height": 370
+   },
+   ".history-scroll": {
+    "border": "1px #00000077",
+    "background-color": "#404040",
+    "height": "100%",
+    "width": 600,
+    "overflow": "scroll"
+   },
+   ".justified": {
+    "display": "block",
+    "width": "100%",
+    "text-align": "justify",
+    "margin-bottom": 2
+   },
+   ".big-premium-button": {
+    "width": 128,
+    "height": 37,
+    "display": "inline-block",
+    "background-repeat": "no-repeat"
+   },
+   ".big-premium-button:active": {},
+   ".big-premium-button[on=\"false\"], .big-premium-button[on=\"0\"], .big-premium-button:not([on])": {},
+   ".big-premium-button:disabled": {
+    "opacity": "0.8",
+    "color": "#c0c0c0"
+   }
   }
  }
 }
