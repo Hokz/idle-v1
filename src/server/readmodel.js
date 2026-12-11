@@ -75,6 +75,7 @@ export function buildSnapshot({ state: s, account, tuning, speed, lastSave }) {
     maxTier: MAX_TIER,
     bestiary: { overview: bestiaryOverview(s), entries: Object.fromEntries(Object.keys(BESTIARY).map((id) => [id, bestiaryView(s, id)])) }, // C2
     charms: charmsView(s), // C4
+    blessings: E.blessingsView(s), // G3
     bosstiary: bosstiaryView(s), // C8
     soulpit: soulpitView(s), // C9
     prey: preyView(s), // C6

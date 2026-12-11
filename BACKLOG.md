@@ -10,11 +10,11 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - ~~Aviso de descanso automático configurável~~: o descanso entre criaturas foi removido no M24.4 (o personagem vai direto para a próxima criatura; a regeneração natural continua fora de combate, no lobby e andando). Sem o descanso, criaturas fora do alcance de aggro quase nunca vagam numa hunt (todas da sala vêm atrás do personagem).
 - Raridade e atributos aleatórios nos itens (M2 usa atributos fixos).
 - Efeito da comida (cheese, ham, meat): hoje é só loot para vender.
-- Perder itens ao morrer: fica para o M3, junto com o resto das regras de morte.
-- Perda de itens na morte no estilo do Tibia, com bênção ou amuleto na loja para proteger (M3 tira só XP e 10% do gold).
+- (G3) Perda de itens ao morrer: feita no G3 (mochila e equipamento, pelas bênçãos).
+- Amulet of Loss (protege os itens uma vez): não existe ainda; as bênçãos já protegem (G3).
 - Meta "duas hunts acima morre em menos de 1 min" vale sem poções: com poções e gold o personagem aguenta mais, mas gasta poções sem lucro. As hunts acima do level ficam bloqueadas na tela de qualquer forma.
 - Trocar de hunt sozinho quando o level libera uma melhor (hoje o personagem fica na hunt escolhida, inclusive offline).
-- Stamina e eficiência menor no offline (ícones ui.icon_stamina e ui.icon_offline já existem); hoje o offline rende 100% até 12 h.
+- (G3) Stamina feita; falta mostrar o ícone ui.icon_stamina na barra (hoje aparece na janela Skills).
 - Chefes com ataques especiais e sprites maiores; hoje usam as mesmas regras de combate dos monstros.
 - Forja: Sliver e Exalted Core são negociáveis entre jogadores na especificação; sem market, ficam como itens comuns (dependência bloqueada).
 - Forja: Sliver e Exalted Core usam por enquanto os sprites de Small Diamond e Small Ruby; falta arte própria.
@@ -127,7 +127,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Os comandos antigos setHotkey/moveHotkey saíram (a tela usa hotkeySet/hotkeySwap/hotkeyClear); as funções do motor continuam para os testes e o uso interno.
 
 ## M24.1 (experiência no padrão global)
-- Stamina do Tibia (42 h; premium com mais de 39 h = x1,5; 14 h ou menos = x0,5) [CANARY Player.getFinalBonusStamina]. Hoje STAMINA_FACTOR = 1 em src/engine/experience.js.
+- (G3) Stamina do Tibia feita (src/engine/death.js).
 - Criatura boosted do dia (x2 de XP e loot).
 - Prey (bônus de XP por criatura).
 - XP boost da loja (XP_BOOST = 0).
@@ -154,7 +154,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Arquivo Mágico: texto de descrição de cada magia (hoje é gerado dos dados), runas e magias de suporte (os filtros já existem).
 
 ## Charms (C4)
-- Minor Charms (Cripple, Numb, Cleanse, Bless, Scavenge, Gut, Adrenaline Burst, Fatal Hold, Void Inversion, Vampiric Embrace, Void's Call): bloco C5. Mesmo com o C5, ficam sem efeito até existir o sistema de que dependem: Cripple e Numb dependem das condições (SYS-03.04; o G1 trouxe as condições e o Cleanse, mas Cripple/Numb pedem paralyze e mana drain do personagem sobre a criatura); Bless depende da penalidade de morte com skills (SYS-01.10); Scavenge e Gut dependem de skinning, que não existe; Fatal Hold depende de criaturas que fogem com pouca vida por tempo; Void Inversion depende do mana drain com charm; Vampiric Embrace e Void's Call dependem de life/mana leech em equipamento (SYS-02.06). Adrenaline Burst depende de velocidade do personagem na hunt.
+- Minor Charms (Cripple, Numb, Cleanse, Bless, Scavenge, Gut, Adrenaline Burst, Fatal Hold, Void Inversion, Vampiric Embrace, Void's Call): bloco C5. Mesmo com o C5, ficam sem efeito até existir o sistema de que dependem: Cripple e Numb dependem das condições (SYS-03.04; o G1 trouxe as condições e o Cleanse, mas Cripple/Numb pedem paralyze e mana drain do personagem sobre a criatura); Bless já funciona (G3: reduz a perda de XP e skills na morte pela criatura escolhida); Scavenge e Gut dependem de skinning, que não existe; Fatal Hold depende de criaturas que fogem com pouca vida por tempo; Void Inversion depende do mana drain com charm; Vampiric Embrace e Void's Call dependem de life/mana leech em equipamento (SYS-02.06). Adrenaline Burst depende de velocidade do personagem na hunt.
 - Premium e Store não existem: `CHARM_EXPANSION_TEST` (Ajustes > Charms) dá a Charm Expansion (todos os charms ativos e 25% de desconto para remover). Sem ela, 2 charms ativos (`CHARM_SLOTS_FREE`); o limite de 6 do Premium não existe.
 - Charm Upgrade (poção do Tibiadrome, +5% na chance dos ofensivos) e "Reset all charms" do Canary não existem.
 - Magias de área: o charm ofensivo dispara uma vez por magia, só no alvo principal (a criatura atacada, ou a primeira atingida), como pede a especificação do C4. No Canary cada criatura atingida rola a sua chance (game.cpp applyCharmRune é chamado por criatura); a 15.25 só limitou a munição de área do auto-ataque, que o jogo não tem.
@@ -242,4 +242,15 @@ Outras decisões:
 - Runas de cura mantêm o bloqueio de grupo de cura do Canary (1 s); a regra de 2 s vale para as de ataque.
 - Runas empilham num slot da mochila; as cargas são da pilha (gasta a de cima) [REGRA DO MOTOR].
 - Arte: no link público as runas não têm sprite (pendentes no catálogo); o pack local pode mapear `item.<runa>` para o sprite do cliente.
+
+## G3 — Stamina, bênçãos e morte (SYS-01.07, SYS-01.10, SYS-01.11)
+
+- Fonte: TibiaWiki (docs/ref/tibia/fontes/wiki_txt: Stamina, Death, Blessings) e Canary, em docs/ref/tibia_stamina_death.json; `node tools/import-death-rules.mjs` gera src/data/death.js.
+- Offline [PROPOSTA]: no lobby a stamina volta como deslogado (+1 a cada 3 min depois de 10 min, 1 a cada 6 acima de 39 h); numa hunt o progresso offline gasta stamina como a caça.
+- Não existem: premium (ninguém tem os x1,5 das 3 primeiras horas), promoção (os -30% ficam sempre de fora), Stamina Extension, regeneração online em resting area (daily reward), PvP (Twist of Fate é vendida mas não tem efeito), skull vermelho/preto, Amulet of Loss, Blessing of the Inquisition e Adventurer's Blessing.
+- Gold não é perdido na morte [PROPOSTA]: o gold do jogo é o banco; só os itens da mochila e o que está equipado podem cair. DEATH_XP_LOSS e DEATH_GOLD_LOSS saíram dos Ajustes (um valor salvo deles é ignorado).
+- Slot extra (Bounty Talisman) não cai na morte [REGRA DO MOTOR]; o quiver cai como uma peça de equipamento, com o que tem dentro [INFERIDO].
+- Bênção enhanced até o level 30: 2600 gold [INFERIDO] (a fórmula 260(L-20) da wiki fica negativa abaixo do 20).
+- Perda de XP: usa o level inteiro (o Canary usa level + % do level); arredondada para o inteiro mais próximo [INFERIDO].
+- Sem loot com 14 h ou menos: também sem Soul Core (é loot do corpo); a forja (dust/slivers) e o Echo Warden continuam.
 

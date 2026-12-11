@@ -7,11 +7,20 @@
 import * as B from '../data/balance.js';
 import { step } from './engine.js';
 import { serverSave } from './world.js';
+import { staminaRegen } from './death.js';
 
+// G3 stamina [PROPOSTA SYS-01.07 item 10]: away in a hunt, the simulated hunt
+// spends it as hunting does (engine reward); away in the lobby, it comes back as a
+// character logged out [CANARY regenerate_stamina.lua], for the whole time away.
 export function offline(state, elapsedMs, saves = []) {
   const ms = Math.max(0, Math.min(elapsedMs, B.OFFLINE_MAX_MS));
   const before = state;
   let s = state;
+  const staminaFrom = state.player.staminaMin;
+  if (!state.huntId && staminaFrom != null) {
+    s = structuredClone(state);
+    s.player.staminaMin = staminaRegen(staminaFrom, Math.floor(Math.max(0, elapsedMs) / 60000));
+  }
   let done = 0;
   for (const sv of [...saves].sort((a, b) => a.atMs - b.atMs)) {
     const until = Math.min(sv.atMs, ms);
@@ -27,6 +36,7 @@ export function offline(state, elapsedMs, saves = []) {
       levelFrom: before.player.level, levelTo: s.player.level,
       xp: s.player.xp - before.player.xp, kills: d('kills'), deaths: d('deaths'), bosses: d('bosses'),
       gold: s.gold - before.gold, items: d('items'), potions: d('potions'),
+      staminaFrom, staminaTo: s.player.staminaMin,
     },
   };
 }

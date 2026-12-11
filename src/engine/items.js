@@ -235,6 +235,19 @@ export function equipItem(s, id, tier = 0) {
   return null;
 }
 
+// G3: what was worn in `slot` is lost on death (the quiver with what is in it).
+export function loseSlot(s, slot) {
+  const id = s.equipment[slot];
+  if (!id) return null;
+  s.equipment[slot] = null;
+  s.equipmentTier[slot] = 0;
+  if (s.equipmentUid) s.equipmentUid[slot] = null;
+  if (slot === 'weapon') s.weaponCount = 0;
+  if (slot === 'ammo') s.quiver = [];
+  clampVitals(s);
+  return id;
+}
+
 export function unequipItem(s, slot) {
   const id = s.equipment[slot];
   if (!id) return 'slot vazio';
