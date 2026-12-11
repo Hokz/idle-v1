@@ -20,6 +20,7 @@ import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView, MINIBOSS_COLOR, forgeBadgeEl } from './map-view.js';
 import { conditionIcons } from './condition-icons.js';
+import { skinVar } from './local-skin.js';
 import { TARGET_ORDERS, DEFAULT_TARGETING } from '../data/targeting.js';
 import { VERSION } from '../version.js';
 import { createViewport } from './viewport.js';
@@ -171,7 +172,8 @@ function bar(kind, iconKey, label) {
   const txt = el('div', { class: 'txt' });
   const icon = iconKey ? spriteCanvas(iconKey, 1) : el('div', { class: 'label' }, label);
   if (iconKey) icon.style.width = icon.style.height = '18px';
-  return { root: el('div', { class: `bar ${kind}` }, icon, el('div', { class: 'track' }, fill, txt)), fill, txt };
+  // H4: `.sym` shows the skin's own bar symbol (hp/mana) in place of the sprite when the local skin has one
+  return { root: el('div', { class: `bar ${kind}` }, icon, el('span', { class: 'sym' }), el('div', { class: 'track' }, fill, txt)), fill, txt };
 }
 
 function showGame() {
@@ -330,10 +332,13 @@ function drawMenu() {
   ui.menuList.replaceChildren(...WINDOW_IDS.filter((id) => id !== 'game' && WINDOWS[id].menu !== false && tabAllowed(id)).map((id) =>
     el('button', { type: 'button', role: 'menuitemcheckbox', 'aria-checked': String(isOpen(lay, id)), class: `${isOpen(lay, id) ? 'on' : ''}${id === 'forge' && dustFull ? ' alert' : ''}`,
       onclick: () => { changeLayout((l) => toggleWindow(l, id, middleBox(l, innerWidth, innerHeight, skinSize(id)))); drawMenu(); } },
-    el('span', { class: 'check' }, isOpen(lay, id) ? '✓' : ''), WINDOWS[id].name)),
+    el('span', { class: 'check' }, isOpen(lay, id) ? '✓' : ''), menuIcon(id), WINDOWS[id].name)),
   ...WINDOW_IDS.filter((id) => WINDOWS[id].reserved && (WINDOWS[id].scenes ?? [sceneNow()]).includes(sceneNow())).map((id) =>
     el('button', { type: 'button', disabled: true, title: 'Chega com o jogo online' }, el('span', { class: 'check' }, ''), `${WINDOWS[id].name} (online)`)));
 }
+
+// H4: the skin's picture of a window in the menu (hud.menu.icons), nothing when it has none
+const menuIcon = (id) => (skinVar(`--menu-icon-${id}`) ? el('span', { class: 'micon', style: `--micon:var(--menu-icon-${id})` }) : '');
 
 // --- windows and bars -----------------------------------------------------------
 
@@ -1105,7 +1110,10 @@ function drawHotbar() {
     const k = `${secs}|${frac.toFixed(2)}|${x.count ?? ''}|${x.problem ?? ''}`;
     if (k === s.last) return;
     s.last = k;
-    s.cd.style.background = frac > 0 ? `conic-gradient(#000a ${(frac * 360).toFixed(0)}deg, transparent 0)` : 'none';
+    // H4: game.css draws the sweep (conic gradient, or the skin's frame strip) from these
+    s.cd.classList.toggle('busy', frac > 0);
+    s.cd.style.setProperty('--cd-deg', `${(frac * 360).toFixed(0)}deg`);
+    s.cd.style.setProperty('--cd-frame', (frac * 100).toFixed(0));
     s.secs.textContent = secs > 0 ? String(secs) : '';
     s.count.textContent = x.kind === 'item' ? String(x.count) : '';
     s.b.classList.toggle('blocked', !x.empty && Boolean(x.problem));
