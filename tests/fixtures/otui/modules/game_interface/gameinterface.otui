@@ -1,0 +1,92 @@
+// Excerpt of opentibiabr/otclient 0ddb025 (MIT, see assets/ui-otc/LICENSE-otclient.txt): fixture of tests/h1-otc-skin.test.mjs
+GameSidePanel < UIMiniWindowContainer
+  image-source: /images/ui/2pixel_up_frame_borderimage
+  image-border: 4
+  width: 176
+  layout:
+    type: verticalBox
+    //spacing: 1
+
+SelectColumnButton < CheckBox
+  visible: false
+  opacity: 0.3
+  $hover:
+    opacity: 1
+
+GameBottomPanel < UIWindow
+  image-source: /images/ui/background_dark
+  image-repeated: true
+  draggable:false
+
+  ResizeBorder
+    id: bottomResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    enabled: false
+    height: 5
+    margin-top: 5
+    minimum: 170
+
+  ResizeBorder
+    id: rightResizeBorder
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    enabled: false
+    minimum: 300
+
+
+GameMapPanel < UIGameMap
+  padding: 4
+  image-source: /images/ui/panel_map
+  image-border: 4
+
+  $on:
+    padding: 0
+
+UIWidget
+  id: gameRootPanel
+  anchors.fill: parent
+
+  Panel
+    id: gameLeftActionPanel
+    phantom: true
+    focusable: false
+    anchors.top: gameTopPanel.bottom
+    anchors.left: gameLeftExtraPanel.right
+    anchors.bottom: bottomSplitter.top
+    padding-top: 1
+    margin-left: 1
+    border-width-right: 1
+    border-color-right: #292929
+    width: 36
+    image-source: /images/ui/actionbar/actionbar_background-light
+    image-border: 1
+    margin-bottom: 16
+    padding-right: 3 
+    layout:
+      type: horizontalBox
+      fit-children: true
+      spacing: 2
+  Panel
+    id: gameRightActionPanel
+    phantom: true
+    focusable: false
+    anchors.top: gameTopPanel.bottom
+    anchors.right: gameRightExtraPanel.left
+    anchors.bottom: bottomSplitter.top
+    margin-right: 1
+    margin-top: 1
+    border-width-left: 1
+    border-color-left: #747474
+    width: 36
+    image-source: /images/ui/actionbar/actionbar_background-light
+    image-border: 1
+    margin-bottom: 16
+    padding-left: 3
+
+    layout:
+      type: horizontalBox
+      fit-children: true
+      spacing: 2

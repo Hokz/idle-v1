@@ -1,0 +1,33 @@
+// Excerpt of opentibiabr/otclient 0ddb025 (MIT, see assets/ui-otc/LICENSE-otclient.txt): fixture of tests/h1-otc-skin.test.mjs
+Button < UIButton
+  font: cipsoftFont
+  color: #ffffffff
+  size: 43 20
+  text-offset: 0 2
+  image-source: /images/ui/buttons
+  image-clip: 0 0 43 20
+  image-border: 1
+  padding: 10
+  opacity: 1.0
+  click-sound: 2774
+
+  $hover !disabled:
+    image-clip: 0 0 43 20
+
+  $pressed:
+    image-clip: 0 20 43 20
+    text-offset: 1 1
+  
+  $on:
+    image-clip: 0 20 43 20
+    text-offset: 1 1
+
+  $checked:
+    image-clip: 0 20 43 20
+    text-offset: 1 1
+
+  $disabled:
+    color: #dfdfdf88
+    opacity: 0.8
+    change-cursor-image: false
+

@@ -85,6 +85,10 @@ function cdp(wsUrl) {
 // Everything measured inside the page (runs in the browser).
 const MEASURE = `(() => {
   const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: b.width, h: b.height }; };
+  // H1: the map has the client's frame (border + padding): the scene fills the inside of it
+  const inside = (e) => { const b = r(e); if (!b) return b; const s = getComputedStyle(e), n = (p) => parseFloat(s[p]) || 0;
+    const l = n('borderLeftWidth') + n('paddingLeft'), t = n('borderTopWidth') + n('paddingTop');
+    return { x: Math.round(b.x + l), y: Math.round(b.y + t), w: b.w - l - n('borderRightWidth') - n('paddingRight'), h: b.h - t - n('borderBottomWidth') - n('paddingBottom') }; };
   const de = document.documentElement;
   const vp = document.querySelector('.viewport');
   const area = document.querySelector('.viewport-area');
@@ -93,7 +97,7 @@ const MEASURE = `(() => {
   return {
     inner: { w: innerWidth, h: innerHeight },
     scroll: { w: de.scrollWidth, h: de.scrollHeight, bodyW: document.body.scrollWidth, bodyH: document.body.scrollHeight },
-    viewport: r(vp), area: r(area), dpr: devicePixelRatio, k: vp ? Number(getComputedStyle(vp).getPropertyValue('--k')) : null,
+    viewport: r(vp), area: inside(area), dpr: devicePixelRatio, k: vp ? Number(getComputedStyle(vp).getPropertyValue('--k')) : null,
     canvas: canvas ? { ...r(canvas), pxW: canvas.width, pxH: canvas.height, visible: !!canvas.offsetParent } : null,
     bars: [...document.querySelectorAll('.sidebar')].map((e) => ({ side: e.dataset.side, ...r(e) })),
     frame: !!document.querySelector('#app.frame'),

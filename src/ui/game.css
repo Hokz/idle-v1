@@ -387,9 +387,7 @@ button.cslot { cursor: pointer; }
 .cactions .row { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
 .cactions .row button { padding: 1px 8px; }
 .shop-split { display: grid; gap: 4px; }
-#app.frame .win[data-win="bag"], #app.frame .win[data-win="loot"], #app.frame .win[data-win="shop"] { background: var(--win-body); }
-#app.frame .win[data-win="bag"] .win-head, #app.frame .win[data-win="loot"] .win-head, #app.frame .win[data-win="shop"] .win-head { background: var(--win-title); }
-#app.frame .win[data-win="bag"] .win-body, #app.frame .win[data-win="loot"] .win-body, #app.frame .win[data-win="shop"] .win-body { padding: 2px 2px 2px 3px; scrollbar-width: thin; scrollbar-gutter: stable; }
+#app.frame .win[data-win="bag"] .win-body, #app.frame .win[data-win="loot"] .win-body, #app.frame .win[data-win="shop"] .win-body { padding: 2px 2px 2px 3px; scrollbar-gutter: stable; }
 .win-icon { flex: none; width: 16px; height: 16px; margin-right: 3px; }
 
 /* M21.4: equipment in the Tibia arrangement */
@@ -665,3 +663,80 @@ html.hk-dragging, html.hk-dragging * { cursor: grabbing !important; user-select:
 .blessings .blessing-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
 .blessings .blessing-list li.has span { color: #8fd18f; }
 .note.stamina.bad { color: #e0a050; }
+
+/* H1: the skin of the client (OTClient, MIT; images in assets/ui-otc/). Every
+   measure is a variable of src/ui/otc-skin.css, generated from
+   docs/ref/otui_layout.json by tools/build-otc-skin.mjs: no layout number here.
+   Desktop only (#app.frame); the phone keeps its tabs as they are. */
+@media (min-width: 1024px) {
+  /* side bars: 2pixel_up_frame_borderimage, 176 wide */
+  #app.frame .sidebar, #app.frame .sidebar[data-side] { box-shadow: none; }
+  /* as in the client, a frame (image-border) is drawn over the box and takes no room:
+     the windows lie on the bar's frame, the content on the window's frame */
+  #app.frame .sidebar .sbar { position: relative; isolation: isolate; width: var(--bar-w); padding: 0; gap: 0; }
+  #app.frame .sidebar .sbar::before, #app.frame .win::before, #app.frame .win-head::before { content: ''; position: absolute; inset: 0; z-index: -1;
+    pointer-events: none; border: var(--bar-border-px) solid transparent; border-image: var(--bar-img) var(--bar-border) fill repeat; image-rendering: pixelated; }
+  #app.frame .sidebar .sbar + .sbar { box-shadow: none; }
+  #app.frame .sidebar .new-bar { border-radius: 0; }
+
+  /* windows: miniwindow_body 9-slice, square corners */
+  #app.frame .win { position: relative; isolation: isolate; background: var(--win-body); border: 0; border-radius: 0; }
+  #app.frame .win::before { border-width: var(--win-border-px); border-image: var(--win-body-img) var(--win-border) fill repeat; }
+  /* header: 15 px over the top border, miniwindow_header 9-slice, then the bevel and the dark line */
+  #app.frame .win-head, #app.frame .win.center .win-head { position: relative; flex: none; height: var(--win-header-h); gap: 0;
+    margin: 0; padding: 0 var(--win-btn-right) 0 var(--win-border-px);
+    background: none; border-radius: 0; isolation: isolate;
+    font: var(--win-font); font-weight: 600; line-height: var(--win-header-h); }
+  #app.frame .win-head::before { border-width: var(--win-border-px); border-image: var(--win-head-img) var(--win-head-border) fill stretch; }
+  #app.frame .win-head::after { content: ''; position: absolute; left: var(--win-bevel-inset); right: var(--win-bevel-inset); top: 100%;
+    height: calc(var(--win-bevel-h) + var(--win-head-line-h)); pointer-events: none;
+    background: linear-gradient(var(--win-bevel-hi) 0 var(--win-bevel-hi-h), var(--win-bevel-lo) 0 var(--win-bevel-h), var(--win-head-line) 0); }
+  #app.frame .win-body, #app.frame .win.center .win-body, #app.frame .win[data-win] .win-body { margin-top: calc(var(--win-bevel-h) + var(--win-head-line-h));
+    padding: var(--win-content-top) var(--win-content-right) var(--win-content-bottom) var(--win-content-left); }
+  #app.frame .win.min .win-head::after { display: none; }
+  #app.frame .win.min { height: var(--win-min-h); }
+  /* header buttons: 14x14 sprites of miniwindow_buttons drawn at 12x12 */
+  #app.frame .win-head .win-btn, #app.frame .win.center .win-head .win-btn { flex: none; align-self: flex-start; width: auto; min-width: var(--win-btn-size);
+    height: var(--win-btn-size); margin-top: var(--win-btn-top); padding: 0; border: 0; border-radius: 0; font-size: inherit; line-height: var(--win-btn-size); }
+  #app.frame .win-head :is(.win-min, .win-pop, .win-close), #app.frame .win.center .win-head :is(.win-min, .win-pop, .win-close) {
+    width: var(--win-btn-size); font-size: 0; color: transparent;
+    background: var(--win-btn-img) var(--x, 0px) var(--y, 0px) / var(--win-btn-sheet) no-repeat; image-rendering: pixelated; }
+  #app.frame .win-head .win-close { --x: var(--win-btn-x-close); margin-left: var(--win-btn-gap); }
+  #app.frame .win-head .win-min { --x: var(--win-btn-x-min); }
+  #app.frame .win.min .win-head .win-min { --x: var(--win-btn-x-min-on); }
+  #app.frame .win-head .win-pop { --x: var(--win-btn-x-pop); margin-right: var(--win-btn-gap); }
+  #app.frame .win-head :is(.win-min, .win-pop, .win-close):hover { --y: var(--win-btn-y-hover); }
+  #app.frame .win-head :is(.win-min, .win-pop, .win-close):active { --y: var(--win-btn-y-pressed); }
+  /* resize: same behaviour, the client look */
+  #app.frame .win-grip { height: var(--win-grip-h); margin: 0 var(--win-grip-inset); border-radius: 0; }
+  #app.frame .win-grip:hover { background: var(--win-grip-hover); }
+  #app.frame .win.floating:not(.min) .win-resize { border-radius: 0; }
+
+  /* the map: panel_map */
+  #app.frame .viewport-area { border: var(--map-border-px) solid transparent; border-image: var(--map-img) var(--map-border) fill repeat;
+    padding: max(0px, calc(var(--map-pad) - var(--map-border-px))); image-rendering: pixelated; }
+  /* the bottom: background_dark repeated */
+  #app.frame .shortcuts, #app.frame .console { background: var(--bottom-img) repeat; image-rendering: pixelated; }
+
+  /* buttons of the game: the client's Button (buttons.png, border 1), square */
+  #app.frame button:not(.win-btn, .cslot, .hk, .hk-src, .map-editor-item, .bst-row, .bst-class, .cy-tab, .primary, .danger) {
+    border-radius: 0; border: var(--btn-border-px) solid transparent; border-image: var(--btn-img) var(--btn-border) fill stretch; }
+  #app.frame button:not(.win-btn, .cslot, .hk, .hk-src, .map-editor-item, .bst-row, .bst-class, .cy-tab, .primary, .danger):is(.on, :active:not(:disabled)) {
+    border-image-source: var(--btn-img-pressed); }
+  #app.frame :is(.win, .topbar, .console, .menu-list, .shortcuts) :is(button, .cy-tab) { border-radius: 0; }
+  #app.frame .menu-list { border-radius: 0; }
+
+  /* scroll bars of the windows: scrollbar.png */
+  #app.frame :is(.win-body, .sbar, .console-lines) { scrollbar-width: auto; scrollbar-color: auto; }
+  #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar { width: var(--scroll-w); height: var(--scroll-w); }
+  #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-track { border: var(--scroll-track-border-px) solid transparent;
+    border-image: var(--scroll-track-img) var(--scroll-track-border) fill stretch; }
+  #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-thumb { min-height: var(--scroll-thumb-min); border: var(--scroll-thumb-border-px) solid transparent;
+    border-image: var(--scroll-thumb-img) var(--scroll-thumb-border) fill stretch; }
+  #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-button:single-button { display: block; width: var(--scroll-w); height: var(--scroll-w);
+    background: var(--scroll-img) no-repeat; image-rendering: pixelated; }
+  #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-button:single-button:vertical:decrement { background-position: var(--scroll-up); }
+  #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-button:single-button:vertical:decrement:active { background-position: var(--scroll-up-pressed); }
+  #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-button:single-button:vertical:increment { background-position: var(--scroll-down); }
+  #app.frame :is(.win-body, .sbar, .console-lines)::-webkit-scrollbar-button:single-button:vertical:increment:active { background-position: var(--scroll-down-pressed); }
+}

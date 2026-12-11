@@ -1,0 +1,10 @@
+// Excerpt of opentibiabr/otclient 0ddb025 (MIT, see assets/ui-otc/LICENSE-otclient.txt): fixture of tests/h1-otc-skin.test.mjs
+TopMenuPanel 
+  id: topMenu
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+  width: 1020
+  height: 32
+  image-source: /images/ui/top_bar_login
+  image-border: 5
+
