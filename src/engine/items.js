@@ -145,7 +145,7 @@ export function addItem(s, id, count = 1, tier = 0, uid = null) {
     return count;
   }
   if (takesSlot(id) && bagUsed(s) >= B.BAG_SLOTS) return 0;
-  s.inventory.push(it.kind === 'equipment' ? { id, count, tier, uid: uid ?? newItemUid(s) } : { id, count, uid: uid ?? newItemUid(s) });
+  s.inventory.push(it.kind === 'equipment' ? { id, count, tier, uid: uid ?? newItemUid(s) } : it.kind === 'rune' ? { id, count, charges: it.charges, uid: uid ?? newItemUid(s) } : { id, count, uid: uid ?? newItemUid(s) });
   return count;
 }
 
@@ -155,6 +155,33 @@ export function removeItem(s, id, count = 1, tier = 0) {
   e.count -= count;
   const list = listOf(s, id);
   if (e.count === 0) list.splice(list.indexOf(e), 1);
+  return true;
+}
+
+// G2: why the character cannot use this rune now (null = it can), cooldowns apart.
+// [CANARY Spell::playerRuneSpellCheck: level, magic level (with the items'), vocation]
+export function runeProblem(s, id) {
+  const it = ITEMS[id];
+  if (!it || it.kind !== 'rune') return 'não é runa';
+  if (it.vocations && !it.vocations.includes(s.player.vocation)) return `só para ${it.vocations.map((v) => VOCATIONS[v].name).join(', ')}`;
+  if (s.player.level < it.level) return `precisa de level ${it.level}`;
+  const ml = (s.player.skills.magic?.value ?? 0) + (gearStats(s).skills.magic ?? 0);
+  if (ml < it.magicLevel) return `precisa de magic level ${it.magicLevel}`;
+  return null;
+}
+
+// Charges left on the rune in use (0 = none in the bag).
+export const runeCharges = (s, id) => findEntry(s, id)?.charges ?? 0;
+
+// G2: one use of a rune: a charge off the one in use; at 0 that rune is gone and
+// the next one of the stack (full) takes its place; the last one leaves the bag.
+export function spendRuneCharge(s, id) {
+  const e = findEntry(s, id);
+  if (!e) return false;
+  e.charges = (e.charges ?? ITEMS[id].charges) - 1;
+  if (e.charges > 0) return true;
+  removeItem(s, id, 1);
+  if (e.count > 0) e.charges = ITEMS[id].charges;
   return true;
 }
 

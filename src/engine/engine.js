@@ -47,10 +47,11 @@ import * as Targeting from './targeting.js';
 import * as Corpses from '../data/corpses.js';
 import * as Echo from './echo.js';
 import * as Conditions from './conditions.js';
+import { RUNES } from '../data/runes.js';
 import * as Soulpit from './soulpit.js';
 import { SOULPIT_WAVES, SOULPIT_TIME_MS, SOULPIT_WAVE_DELAY_MS, SOULPIT_BOSS_STACKS, SOULPIT_ABILITIES, ABILITY_NAMES } from '../data/soulpit.js';
 
-export { equipProblem, bagUsed, potionProblem } from './items.js';
+export { equipProblem, bagUsed, potionProblem, runeProblem } from './items.js';
 
 export const STATE_VERSION = 42;
 
@@ -476,6 +477,7 @@ function refill(s) {
     if (!price || !ITEMS[id]) continue;
     if (!Supplies.vocationUses(s.player.vocation, id)) continue;
     if (ITEMS[id].kind === 'potion' && Items.potionProblem(s, id)) continue;
+    if (ITEMS[id].kind === 'rune' && Items.runeProblem(s, id)) continue; // G2: only runes it can use
     if (ITEMS[id].kind === 'equipment' && Items.equipProblem(s, id)) continue; // spare spears/stars: only once usable (Q2)
     const have = Items.countOf(s, id) + (s.equipment.weapon === id ? Items.handCount(s) : 0); // spears in the hand count (Q3)
     if (have >= qty) continue;
@@ -1312,6 +1314,24 @@ function autoHotbar(s, voc) {
   let healed = false, attacked = false;
   for (const e of s.hotbar.slots) {
     if (!e || !e.auto) continue;
+    const rune = e.kind === 'item' ? RUNES[e.id] : null; // G2: a rune is used like the spell it carries
+    if (rune) {
+      if (Hotbar.slotProblem(s, e) || Spells.readyAt(s, rune) > s.timeMs) continue;
+      const c = e.cond ?? {};
+      if (rune.group === 'healing') {
+        if (healed || p.hp >= (c.hpBelow ?? Spells.healBelow()) * Items.maxHpOf(s)) continue;
+        castRune(s, voc, rune, null);
+        healed = true;
+        continue;
+      }
+      if (attacked || !foes.length) continue;
+      const pick = aimSpell(s, rune, Hotbar.aimed(rune) ? Hotbar.orderFoes(foes, c.target, s.pos) : foes);
+      if (pick.hits.length < (c.minCreatures ?? 1)) continue;
+      if (rune.condition && pick.hits.every((f) => Conditions.immuneTo(f, rune.condition.type) || Conditions.has(f, rune.condition.type))) continue;
+      attacked = true;
+      if (castRune(s, voc, rune, pick)) return true;
+      continue;
+    }
     if (e.kind === 'item') {
       if (ITEMS[e.id]?.kind !== 'potion') continue; // food: autoEat, every tick
       if (s.potionMs > 0 || Hotbar.slotProblem(s, e)) continue;
@@ -1354,8 +1374,8 @@ function castHeal(s, voc, heal) {
   p.hp = Math.min(Items.maxHpOf(s), p.hp + Combat.normal(s, Math.round(a), Math.round(b)));
   fx(s, 'heal', Math.round(p.hp - before));
   fx(s, 'magic', 0, undefined, { effect: 'magic_blue' }); // every healing spell here: CONST_ME_MAGIC_BLUE [CANARY spells/healing/*.lua]
-  fx(s, 'say', 0, undefined, { text: heal.words, kind: 'spell' }); // the words over the caster, as the client shows a spell
-  log(s, 'heal', `Você usa ${heal.name} (${heal.words}) e recupera ${Math.round(p.hp - before)} de vida.`);
+  if (!heal.charges) fx(s, 'say', 0, undefined, { text: heal.words, kind: 'spell' }); // the words over the caster, as the client shows a spell (a rune has none)
+  log(s, 'heal', `Você usa ${heal.name}${heal.charges ? '' : ` (${heal.words})`} e recupera ${Math.round(p.hp - before)} de vida.`);
   s.session.heals = (s.session.heals ?? 0) + 1;
   train(s, voc, 'magic', heal.mana);
 }
@@ -1400,19 +1420,49 @@ function castAttack(s, voc, sp, pick) {
     if (f === main && dmg > 0) charmHit(s, f, m);
   }
   // E4: the client's effect on each SQM hit and the missile to the target, by name
-  const sfx = SPELL_FX[sp.id] ?? {};
+  const sfx = SPELL_FX[sp.id] ?? (sp.charges ? { effect: sp.effect, missile: sp.missile } : {}); // G2: a rune's from its script
   const aimed = ['target', 'targetArea', 'chain'].includes(sp.target) && pick.hits?.[0];
   fx(s, 'spell', 0, undefined, { cells: pick.cells, element: sp.element, effect: sfx.effect ?? null,
     ...(aimed && sfx.missile ? { missile: sfx.missile, from: { ...s.pos }, to: { x: pick.hits[0].x, y: pick.hits[0].y } } : {}) });
-  fx(s, 'say', 0, undefined, { text: sp.words, kind: 'spell' });
+  if (!sp.charges) fx(s, 'say', 0, undefined, { text: sp.words, kind: 'spell' });
   const extra = (anyCrit ? ' (crítico!)' : '') + (tfx.fx.includes('onslaught') ? ' (Onslaught!)' : '');
-  log(s, 'hit', `Você usa ${sp.name} (${sp.words}, ${ELEMENT_NAMES[sp.element]}): ${hits.join(', ')}${extra}.`);
+  log(s, 'hit', `Você usa ${sp.name} (${sp.charges ? '' : `${sp.words}, `}${ELEMENT_NAMES[sp.element]}): ${hits.join(', ')}${extra}.`);
   train(s, voc, 'magic', sp.mana);
   // creatures killed by the spell: the others first, the target last
   for (const f of pick.hits) if (f !== s.monster && f.hp <= 0) reward(s, voc, f, creature(f.id), false);
   if (s.monster && s.monster.hp <= 0) {
     kill(s, voc, creature(s.monster.id));
     return true;
+  }
+  return false;
+}
+
+// G2: a rune from the bag. Same path as the spell it carries: healing (castHeal),
+// damage (castAttack, by level and magic level), and its condition on each creature
+// hit (Soulfire). The group is blocked, there is no cooldown of its own
+// (src/data/runes.js). One charge per use; at 0 the rune leaves the bag.
+// `pick` = { cells, hits } for an attack rune. Returns true if the target died.
+function castRune(s, voc, r, pick) {
+  Items.spendRuneCharge(s, r.id);
+  if (r.group === 'healing') {
+    castHeal(s, voc, r);
+    return false;
+  }
+  if (r.min) return castAttack(s, voc, r, pick) || runeCondition(s, voc, r, pick);
+  Spells.startCooldowns(s, r);
+  s.session.spells = (s.session.spells ?? 0) + 1;
+  fx(s, 'spell', 0, undefined, { cells: pick.cells, element: r.element, effect: r.effect,
+    ...(r.missile && pick.hits[0] ? { missile: r.missile, from: { ...s.pos }, to: { x: pick.hits[0].x, y: pick.hits[0].y } } : {}) });
+  log(s, 'hit', `Você usa ${r.name} em ${pick.hits.map((f) => creature(f.id).name).join(', ')}.`);
+  return runeCondition(s, voc, r, pick);
+}
+
+function runeCondition(s, voc, r, pick) {
+  if (!r.condition) return false;
+  for (const f of pick.hits) {
+    if (f.hp <= 0) continue;
+    const res = Conditions.applyCondition(f, r.condition, { kind: 'player', name: s.player.name }, s);
+    if (res === 'immune') log(s, 'hit', `${creature(f.id).name} é imune a ficar ${CONDITION_NAMES[r.condition.type]}.`);
   }
   return false;
 }
@@ -1434,12 +1484,21 @@ export function useHotkey(state, i) {
   if (problem) return say(`${name}: ${problem}.`);
   const left = Hotbar.slotCooldown(s, e, B.POTION_COOLDOWN_MS).leftMs;
   if (left > 0) return say(`${name}: espere ${Math.ceil(left / 1000)} s.`);
-  if (e.kind === 'item') {
+  const rune = e.kind === 'item' ? RUNES[e.id] : null;
+  if (e.kind === 'item' && !rune) {
     const err = applyItem(s, e.id);
     if (err) return say(err === 'You are full.' ? err : `${name}: ${err}.`);
     return s;
   }
-  const sp = SPELLS[e.id];
+  const sp = rune ?? SPELLS[e.id];
+  if (rune) {
+    if (rune.group === 'healing') { castRune(s, voc, rune, null); return s; }
+    const foes = s.phase === 'fighting' ? [s.monster, ...s.creatures].filter(Boolean) : [];
+    const pick = foes.length ? aimSpell(s, rune, Hotbar.aimed(rune) ? Hotbar.orderFoes(foes, e.cond?.target, s.pos) : foes) : { hits: [] };
+    if (!pick.hits.length) return say(`${name}: nenhuma criatura ${foes.length ? 'na área' : 'para atacar'}.`);
+    castRune(s, voc, rune, pick);
+    return s;
+  }
   if (sp.group === 'healing') {
     castHeal(s, voc, sp);
     return s;

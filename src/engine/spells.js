@@ -72,6 +72,7 @@ export function formulaInputs(s) {
 }
 
 function term(f, x) {
+  if (!f) return 0; // G2: a rune with no damage formula (Soulfire: only its condition)
   // the Canary script's onGetFormulaValues (M23.1): level/5 is lv 0.2 x level
   const lvl = (f.lv ?? 0) * x.level;
   return (lvl + (f.ml ?? 0) * x.ml + (f.sk ?? 0) * x.skill + (f.at ?? 0) * x.attack + (f.ska ?? 0) * x.skill * x.attack + (f.c ?? 0)) * (f.x ?? 1);

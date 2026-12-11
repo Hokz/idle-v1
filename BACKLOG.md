@@ -69,7 +69,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 - Reorganização (M20.5): lobby com andar na diagonal, caminho desenhado ao clicar, destaque da célula sob o mouse e nomes maiores na tela do celular.
 - Reorganização (M20.5): "Jogadores no lobby" e a aba "Local" do console ficam reservadas e desligadas até o jogo online; outros jogadores andando no lobby entram aí.
 - Reorganização (M20.5): editor de mapas abrir assets/maps/lobby.json (gi.map 1.1 com camada collision) e o jogo ler o lobby do arquivo em vez de src/data/lobby.js.
-- M21.2: runas como itens e munição consumível com slot de verdade; o reabastecimento já aceita os tipos 'rune' e 'ammo' (src/data/supplies.js), falta a loja vender.
+- M21.2: munição consumível com slot de verdade (as runas entraram no G2).
 - M21.2: a lista de reabastecimento não troca sozinha para a poção melhor ao subir de level (antes seguia a barra padrão); talvez um aviso "há poção melhor disponível".
 - M21.3: arrastar itens entre containers (mochila, loot, loja, equipamento).
 - M21.4: Soul points e capacidade (Cap) não existem no motor; as caixas do equipamento mostram "—".
@@ -123,7 +123,7 @@ Ideias que apareceram durante o desenvolvimento e ficam para depois.
 
 ## M23.6 (editor de hotkeys)
 - No toque, arrastar da Mochila para a barra não funciona (a célula da mochila precisa rolar a página). No celular: aba Hotkeys (arrastar ou tocar no atalho e depois na magia/item) ou "Pôr na barra" na Mochila.
-- Runas ainda não existem no jogo; a aba Itens lista poções e comida da mochila.
+- (G2) A aba Itens do editor de atalhos agora lista também as runas da mochila.
 - Os comandos antigos setHotkey/moveHotkey saíram (a tela usa hotkeySet/hotkeySwap/hotkeyClear); as funções do motor continuam para os testes e o uso interno.
 
 ## M24.1 (experiência no padrão global)
@@ -231,4 +231,15 @@ Outras decisões:
 - Cursed: a curva que cresce é a da wiki; o Canary (curse.lua) usa uma lista que decresce. O percentual de crescimento e o pico vêm do script de quem aplica (nenhuma criatura do jogo aplica cursed ainda).
 - Freezing: intervalo 8000 ms [INFERIDO] ("8 de dano a cada 4 turnos" na wiki; o Canary não tem valor padrão).
 - Ícones de condição: no link público são quadrados na cor do elemento; o pack local pode mapear `ui.condition_<tipo>` para o ícone do cliente.
+
+## G2 — Runas (SYS-01.08)
+
+- Fonte: a wiki (tibia.fandom.com) estava bloqueada no ambiente de nuvem, então os dados vieram do Canary (scripts de runa, items.xml, lojas dos NPCs) em docs/ref/tibia_runes_canary.json. Conferir com a wiki quando der e regenerar com `node tools/import-runes.mjs`.
+- Fora de escopo: runas de campo e parede (fire/poison/energy field e wall, fire bomb, poison bomb, energy bomb), Magic Wall, Wild Growth, runas de summon e convince, Paralyze, Chameleon, Disintegrate, Destroy Field, Animate Dead.
+- Rune Making (fazer runas com blank rune e mana) e soul points: não existem; runas só vêm da loja.
+- Runas sem preço de NPC no Canary ficaram fora da loja e do jogo: Lightest Magic Missile, Light Stone Shower, Antidote.
+- Fórmula de base power 50 (Avalanche, Great Fireball, Thunderstorm, Stone Shower, regra 15.25): as quatro usam a fórmula do Avalanche do Canary [INFERIDO].
+- Runas de cura mantêm o bloqueio de grupo de cura do Canary (1 s); a regra de 2 s vale para as de ataque.
+- Runas empilham num slot da mochila; as cargas são da pilha (gasta a de cima) [REGRA DO MOTOR].
+- Arte: no link público as runas não têm sprite (pendentes no catálogo); o pack local pode mapear `item.<runa>` para o sprite do cliente.
 

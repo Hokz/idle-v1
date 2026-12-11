@@ -4,7 +4,7 @@
 // state.settings.refillList = [{ id, qty }]: order = priority when the gold
 // does not pay for everything. The engine (refill in engine.js) tops each item
 // up to qty. Ammunition (Q1) goes into the quiver worn, up to its room. Runes
-// are accepted already, but the shop sells none yet (BACKLOG).
+// (G2) are bought like potions, counted in runes (each with its charges).
 import { SHOP_SELLS } from './shop.js';
 import { ITEMS } from './items.js';
 import { WEAPONS } from './weapons.js';
