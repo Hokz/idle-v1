@@ -18,9 +18,16 @@ export const SELECTION = {
   'data/styles/30-statsbar.otui': '*',
   'modules/game_interface/gameinterface.otui': ['GameSidePanel', 'GameBottomPanel', 'GameMapPanel', 'gameLeftActionPanel', 'gameRightActionPanel'],
   'modules/client_topmenu/topmenu.otui': ['topMenu'],
+  // H3: the titled panel and the table rows the new windows use, and the Blessings module
+  'data/styles/40-outfitwindow.otui': ['MiniPanel'],
+  'data/styles/20-tables.otui': ['TableRow'],
+  'modules/game_blessing/style.otui': '*',
 };
 
-const KEEP = /^(width|height|size|image-(source|border(-\w+)?|clip|repeated|size)|background(-color)?|color|opacity|margin(-\w+)?|padding(-\w+)?|spacing|font|text-offset|minimum|minimizedHeight|border-(width|color)(-\w+)?|type|fit-children)$/;
+// H3: modules that come as HTML + CSS; the measures of their <style> block are kept
+export const HTML_SELECTION = ['modules/game_blessing/blessing.html'];
+
+const KEEP = /^(width|height|size|image-(source|border(-\w+)?|clip|repeated|size)|background(-color)?|color|opacity|margin(-\w+)?|padding(-\w+)?|spacing|font|text-offset|minimum|minimizedHeight|border-(width|color)(-\w+)?|type|fit-children|(odd|even)-background-color)$/;
 
 const value = (v) => {
   v = v.trim();
@@ -73,6 +80,24 @@ export function parseOtui(text) {
   return top;
 }
 
+// The <style> block of an OTClient .html module: { selector: { prop: value } }.
+// "615px" -> 615; other values (100%, colours, var()) stay text; --image-* props are dropped.
+export function parseHtmlStyle(text) {
+  const css = (text.match(/<style>([\s\S]*?)<\/style>/) ?? [, ''])[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = {};
+  for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    const props = {};
+    for (const decl of body.split(';')) {
+      const [k, ...v] = decl.split(':');
+      if (!k.trim() || k.trim().startsWith('--')) continue;
+      const val = v.join(':').trim();
+      props[k.trim()] = /^-?\d+(\.\d+)?px$/.test(val) ? parseFloat(val) : val;
+    }
+    out[sel.trim().replace(/\s+/g, ' ')] = props;
+  }
+  return out;
+}
+
 const clean = (n) => {
   const out = { type: n.type };
   if (n.extends) out.extends = n.extends;
@@ -106,12 +131,14 @@ export function importOtui(dir, { commit = null, collected = null } = {}) {
       widgets[name] = { file, ...clean(node) };
     }
   }
+  const html = Object.fromEntries(HTML_SELECTION.map((file) => [file, parseHtmlStyle(readFileSync(join(dir, file), 'utf8'))]));
   return {
-    source: 'OTClient (github.com/opentibiabr/otclient, MIT) .otui styles; tools/import-otui.mjs',
+    source: 'OTClient (github.com/opentibiabr/otclient, MIT) .otui styles and .html modules; tools/import-otui.mjs',
     commit,
     collected,
     comment: 'Medidas da interface do cliente. Lido por tools/build-otc-skin.mjs (src/ui/otc-skin.css). Não editar à mão: rode o importador.',
     widgets,
+    html,
   };
 }
 

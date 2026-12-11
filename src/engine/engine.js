@@ -55,7 +55,7 @@ import { SOULPIT_WAVES, SOULPIT_TIME_MS, SOULPIT_WAVE_DELAY_MS, SOULPIT_BOSS_STA
 
 export { equipProblem, bagUsed, potionProblem, runeProblem } from './items.js';
 
-export const STATE_VERSION = 43;
+export const STATE_VERSION = 44;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -134,6 +134,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     audit: [], // what GM/CM/Dev accounts did (M20.2)
     potionMs: 0,
     lastDeath: null, // { t, by, xpLost, levelFrom, levelTo, itemsLost, blessingsLost, condition? }
+    deathLog: [], // H3: the last DEATH_LOG_MAX deaths (lastDeath entries), oldest first, for the Bênçãos window
     bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
     bossKills: {}, // bossId -> count (the boosted boss counts 3, C8)
     bosstiary: Bosstiary.newBosstiary(), // boss points and the stage paid per boss (C8)
@@ -267,12 +268,19 @@ export function buyBlessing(state, id) {
   return s;
 }
 
-// What the Bênçãos section shows: each blessing, its price now and if it is held.
+export const DEATH_LOG_MAX = 50;
+
+// What the Bênçãos section and window show: each blessing, its price now and if
+// it is held; and what the next death would cost (XP and item loss chances)
+// with the blessings held, with none and with all 7 that count (H3). The
+// Bless charm depends on the killer and is left out.
 export function blessingsView(state) {
   const p = state.player;
   const list = BLESSING_IDS.map((id) => ({ ...Death.blessing(id), price: Death.blessingPrice(id, p.level), has: (p.blessings ?? []).includes(id) }));
   const counting = Death.countingBlessings(p.blessings);
-  return { list, counting, itemLoss: Death.itemLossChances(counting), allPrice: list.filter((b) => !b.has).reduce((g, b) => g + b.price, 0) };
+  const all = BLESSING_IDS.filter((id) => Death.blessing(id).countsForLoss).length;
+  const cost = (blessings) => ({ blessings, xp: Death.deathLoss({ level: p.level, xp: p.xp, blessings, promoted: Boolean(p.promoted) }), items: Death.itemLossChances(blessings) });
+  return { list, counting, itemLoss: Death.itemLossChances(counting), allPrice: list.filter((b) => !b.has).reduce((g, b) => g + b.price, 0), death: { now: cost(counting), none: cost(0), all: cost(all) } };
 }
 
 // --- Shop and potions (M3)
@@ -2186,6 +2194,8 @@ function die(s, voc, m, cond = null) {
   s.timerMs = B.DEATH_RETURN_MS;
   if (s.soulpit?.run) endSoulpit(s, false, 'death'); // C9: no mastery, the core is gone
   if (cond) s.lastDeath.condition = cond;
+  (s.deathLog ??= []).push(s.lastDeath);
+  if (s.deathLog.length > DEATH_LOG_MAX) s.deathLog.splice(0, s.deathLog.length - DEATH_LOG_MAX);
   log(s, 'death', `Você foi morto por ${m.name}${cond ? ` (${CONDITION_NAMES[cond]})` : ''} e perdeu ${thousands(loss)} de XP${p.level < levelFrom ? `, caindo para o level ${p.level}` : ''}.`);
   if (itemsLost.length) log(s, 'death', `Itens perdidos: ${itemsLost.map((e) => (e.count > 1 ? `${e.count}x ${ITEMS[e.id].name}` : ITEMS[e.id].name)).join(', ')}.`);
 }

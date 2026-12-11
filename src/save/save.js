@@ -343,6 +343,8 @@ const MIGRATIONS = {
     s.player.staminaNextMs ??= null;
     s.player.blessings ??= [];
   },
+  // H3: the record of deaths of the Bênçãos window starts with the last death, if any
+  43: (s) => { s.deathLog ??= s.lastDeath ? [s.lastDeath] : []; },
   39: (s) => {
     s.bosstiary = newBosstiary();
     s.world = { ...(s.world ?? newWorld()) };
