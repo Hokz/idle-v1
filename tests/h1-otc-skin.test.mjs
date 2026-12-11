@@ -112,7 +112,7 @@ test('docs/ref/otui_layout.json holds the same measures and names its commit', (
 
 test('src/ui/otc-skin.css is exactly what the generator writes', () => {
   const css = buildSkin(JSON.parse(readFileSync(LAYOUT, 'utf8')));
-  assert.equal(readFileSync(OUT, 'utf8'), css, 'run node tools/build-otc-skin.mjs');
+  assert.equal(readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n'), css, 'run node tools/build-otc-skin.mjs'); // a Windows checkout may have CRLF
   assert.match(css, /--win-header-h: 15px;/);
   assert.match(css, new RegExp(`--bar-w: ${BAR_WIDTH}px;`));
   assert.match(css, /--win-btn-size: 12px;/);
