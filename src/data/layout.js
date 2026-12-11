@@ -60,6 +60,7 @@ export const WINDOWS = {
   game: { name: 'Opções' },
   gm: { name: 'Ferramentas de GM', needsAny: ['character.inspect', 'gm.teleport', 'gm.broadcast', 'world.rates', 'staff.give', 'audit.view'] },
   tuning: { name: 'Ferramentas de Dev', needs: 'dev.balance' },
+  systems: { name: 'Sistemas (integração)', mode: 'center', needs: 'dev.tools' }, // I1: status, contratos e mocks de cada sistema (src/integration/)
   // reserved for the online game (M20.5): listed in the menu, turned off
   players: { name: 'Jogadores no lobby', scenes: ['lobby'], reserved: true },
 };
