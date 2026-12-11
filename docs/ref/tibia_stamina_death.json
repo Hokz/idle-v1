@@ -1,0 +1,55 @@
+{
+ "source": "TibiaWiki (docs/ref/tibia/fontes/wiki_txt: Stamina.txt, Death.txt, Blessings.txt) e Canary (Hokz/canary 666a60f6)",
+ "collected": "2026-12-11",
+ "stamina": {
+  "maxMin": 2520,
+  "happyAboveMin": 2340,
+  "lowAtOrBelowMin": 840,
+  "mult": { "zero": 0, "low": 0.5, "normal": 1, "happyPremium": 1.5 },
+  "useMin": 1,
+  "useWindowMs": 60000,
+  "startCombatMin": 2,
+  "startCombatWindowMs": 120000,
+  "noLootAtOrBelowMin": 840,
+  "offlineDelayMin": 10,
+  "regenEveryMin": 3,
+  "regenHappyEveryMin": 6,
+  "evidence": "[WIKI Stamina] 42 h; 42-39 h x1,5 premium; <=14 h x0,5 e sem loot; 0 sem XP e sem loot; mínimo 2 min ao iniciar combate; offline +1 a cada 3 min após 10 min, metade da velocidade acima de 39 h. [CANARY data/events/scripts/player.lua useStamina (60 s: -1; parado >60 s: -2 e janela de 120 s); data/libs/functions/player.lua getFinalBonusStamina; creaturescripts/player/regenerate_stamina.lua]"
+ },
+ "blessings": {
+  "list": [
+   { "id": "twist_of_fate", "name": "Twist of Fate", "kind": "twist", "countsForLoss": false, "note": "só protege em morte PvP; vendida, sem efeito no jogo (não há PvP)" },
+   { "id": "wisdom_of_solitude", "name": "The Wisdom of Solitude", "kind": "regular", "countsForLoss": true },
+   { "id": "spark_of_the_phoenix", "name": "The Spark of the Phoenix", "kind": "regular", "countsForLoss": true },
+   { "id": "fire_of_the_suns", "name": "The Fire of the Suns", "kind": "regular", "countsForLoss": true },
+   { "id": "spiritual_shielding", "name": "The Spiritual Shielding", "kind": "regular", "countsForLoss": true },
+   { "id": "embrace_of_tibia", "name": "The Embrace of Tibia", "kind": "regular", "countsForLoss": true },
+   { "id": "heart_of_the_mountain", "name": "Heart of the Mountain", "kind": "enhanced", "countsForLoss": true },
+   { "id": "blood_of_the_mountain", "name": "Blood of the Mountain", "kind": "enhanced", "countsForLoss": true }
+  ],
+  "price": {
+   "regular": { "segments": [ { "maxLevel": 30, "base": 2000, "perLevel": 0, "offset": 0 }, { "maxLevel": 119, "base": 0, "perLevel": 200, "offset": 20 }, { "maxLevel": null, "base": 20000, "perLevel": 75, "offset": 120 } ], "cap": null },
+   "enhanced": { "segments": [ { "maxLevel": 30, "base": 2600, "perLevel": 0, "offset": 0 }, { "maxLevel": 119, "base": 0, "perLevel": 260, "offset": 20 }, { "maxLevel": null, "base": 26000, "perLevel": 100, "offset": 120 } ], "cap": null },
+   "twist": { "segments": [ { "maxLevel": 30, "base": 2000, "perLevel": 0, "offset": 0 }, { "maxLevel": null, "base": 0, "perLevel": 200, "offset": 20 } ], "cap": 50000 }
+  },
+  "inferred": "enhanced até o level 30: 2600 (30% acima dos 2000 da regular, a wiki só dá 260(L-20), que fica negativo abaixo do 20)",
+  "evidence": "[WIKI Blessings, Price] regular L<=30 2000, 30<L<120 200(L-20), L>=120 20000+75(L-120); enhanced 260(L-20) até 120, depois 26000+100(L-120); Twist of Fate 200(L-20), no máximo 50000 (level 270). Perdidas na morte. [CANARY Player::getLostPercent conta as blessings 2..8 (7); a 1 é Twist of Fate]"
+ },
+ "death": {
+  "lowLevelMax": 23,
+  "lowLevelLoss": 0.1,
+  "lowLevelReductionCap": { "atOrAbove": 0.4, "becomes": 0.5 },
+  "perBlessing": 0.08,
+  "promotion": 0.3,
+  "melFormula": "((L+50)/100)*50*(L^2-5L+8)",
+  "itemLoss": [
+   { "blessings": 0, "container": 1, "equipment": 0.1 },
+   { "blessings": 1, "container": 0.7, "equipment": 0.07 },
+   { "blessings": 2, "container": 0.45, "equipment": 0.045 },
+   { "blessings": 3, "container": 0.25, "equipment": 0.025 },
+   { "blessings": 4, "container": 0.1, "equipment": 0.01 },
+   { "blessings": 5, "container": 0, "equipment": 0 }
+  ],
+  "evidence": "[WIKI Death, Blessings] level 1-23 perde 10% da XP e dos skills; >=24 MeL; -8% por blessing, -30% promovido; tabela de perda de itens por número de blessings (5 ou mais: nada). [CANARY Player::getLostPercent (abaixo do 24 a redução >=40% vira 50%), Player::death (skills e mana gasta com o mesmo percentual)]"
+ }
+}

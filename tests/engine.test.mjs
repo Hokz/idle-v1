@@ -89,22 +89,14 @@ function untilDeath(s) {
   return s;
 }
 
-test('death takes 5% of the level XP and never drops the level', () => {
+test('G3: death up to level 23 takes 10% of the XP and the level can go down', () => {
   const L = 20;
-  const span = B.xpForLevel(L + 1) - B.xpForLevel(L);
-  // mid-level: loses exactly 5% of the span
   let s = hunting('druid', 'demons', 1, L);
-  s.player.xp = B.xpForLevel(L) + Math.floor(span / 2);
   const before = s.player.xp;
   s = untilDeath(s);
-  assert.equal(before - s.player.xp, Math.floor(span * 0.05));
-  assert.equal(s.player.level, L);
-  // just above the level start: stops at the start of the level
-  s = hunting('druid', 'demons', 2, L);
-  s.player.xp = B.xpForLevel(L) + 10;
-  s = untilDeath(s);
-  assert.equal(s.player.xp, B.xpForLevel(L));
-  assert.equal(s.player.level, L);
+  assert.equal(before - s.player.xp, Math.round(before * 0.1));
+  assert.equal(s.player.level, B.levelForXp(s.player.xp));
+  assert.ok(s.player.level < L);
 });
 
 test('after dying: 10 s to choose, then the same hunt again with full HP', () => {
@@ -112,7 +104,7 @@ test('after dying: 10 s to choose, then the same hunt again with full HP', () =>
   assert.equal(s.phase, 'dead');
   // untilDeath advances in 1 s steps, so part of the 10 s may already be gone
   assert.ok(s.timerMs <= 10000 && s.timerMs > 9000, String(s.timerMs));
-  assert.ok(s.log.at(-1).text.includes('morto'));
+  assert.ok(s.log.some((l) => l.kind === 'death' && l.text.includes('morto')));
   s = step(s, s.timerMs - 100);
   assert.equal(s.phase, 'dead');
   s = step(s, 100);

@@ -98,17 +98,20 @@ test('auto-sell turns creature loot into gold; off keeps it in the bag; food is 
   assert.ok(countOf(rats, 'cheese') + rats.food.line.length > 0, 'cheese (food, M17) is kept');
 });
 
-test('death takes 10% of the gold carried and keeps items; lastDeath tells what was lost', () => {
+test('G3: death keeps the gold (bank) and, with 5 blessings, the items; lastDeath tells what was lost', () => {
   let s = setRefillList(char('knight', 15, 2), []);
   s.gold = 1000;
   s.player.xp += 1000; // mid-level, so the XP loss is not clamped to 0
   addItem(s, 'green_dragon_scale', 2);
+  s.player.blessings = ['wisdom_of_solitude', 'spark_of_the_phoenix', 'fire_of_the_suns', 'spiritual_shielding', 'embrace_of_tibia'];
   s = selectHunt(s, 'demons');
   for (let i = 0; i < 300 && !s.session.deaths; i++) s = step(s, 1000);
   assert.equal(s.session.deaths, 1);
-  assert.equal(s.gold, 900);
+  assert.equal(s.gold, 1000);
   assert.equal(countOf(s, 'green_dragon_scale'), 2);
-  assert.equal(s.lastDeath.goldLost, 100);
+  assert.deepEqual(s.lastDeath.itemsLost, []);
+  assert.equal(s.lastDeath.blessingsLost, 5);
+  assert.deepEqual(s.player.blessings, []);
   assert.ok(s.lastDeath.xpLost > 0);
   assert.ok(s.lastDeath.by);
 });

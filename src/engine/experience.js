@@ -14,7 +14,7 @@
 //              [CANARY player.lua onGainExperience: exp = exp * 2] [WIKI Boosted_Creature]
 //   bonus    = lowLevelBonus + xpBoost (0: no XP boost in the game yet) + prey (C6)
 //              [RELATORIO SYS-01.03: (1 + xpBoost% + lowLevelBonus% + prey%)]
-//   stamina  = 1 (no stamina yet, BACKLOG)
+//   stamina  = 0 / 0.5 / 1 / 1.5 by the minutes left and premium (G3, death.js staminaMult)
 //   rate     = XP_RATE (1 = global)
 //   final    = round(base * (1 + animus) * forge * miniBoss * boosted * (1 + bonus) * stamina * rate)
 // The room no longer changes the XP (the per-room bonus left in M24.1).
@@ -23,11 +23,12 @@ import * as Influence from './influence.js';
 import { isBoosted, BOOSTED_XP } from './boosted.js';
 import { xpPart } from './prey.js';
 import { animusFor } from './soulpit.js';
+import { staminaMult } from './death.js';
+import { STAMINA } from '../data/death.js';
 
 export const LOW_LEVEL_BONUS = 0.5; // [CANARY config.lua.dist lowLevelBonusExp = 50]
 export const LOW_LEVEL_MAX = 50; // [CANARY Player.getFinalLowLevelBonus: level > 0 and level <= 50]
 export const XP_BOOST = 0; // store XP boost: does not exist in the game
-export const STAMINA_FACTOR = 1; // stamina does not exist in the game (BACKLOG)
 
 export const lowLevelBonus = (level) => (level > 0 && level <= LOW_LEVEL_MAX ? LOW_LEVEL_BONUS : 0);
 
@@ -41,7 +42,7 @@ export function experienceFor(s, monster, dead = null) {
     lowLevel: lowLevelBonus(s.player.level),
     boost: XP_BOOST,
     prey: monster.boss ? 0 : xpPart(s, monster.id),
-    stamina: STAMINA_FACTOR,
+    stamina: staminaMult(s.player.staminaMin ?? STAMINA.maxMin, Boolean(s.premium)),
     rate: B.XP_RATE,
   };
   const raw = monster.xp;

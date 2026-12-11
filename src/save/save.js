@@ -23,6 +23,7 @@ import { newHotbar, refreshDefault } from '../engine/hotbar.js';
 import { renamedItem } from '../data/item-renames.js';
 import { newFood } from '../engine/food.js';
 import { DEFAULT_SETTINGS } from '../data/balance.js';
+import { STAMINA } from '../data/death.js';
 import { listFromHotbar, defaultRefillList, DEFAULT_REFILL_QTY, SPARE_SPEARS } from '../data/supplies.js';
 
 export const SAVE_FORMAT = 'idle-v1.save';
@@ -335,6 +336,13 @@ const MIGRATIONS = {
   40: (s) => { s.soulpit = newSoulpit(); },
   // G1: conditions on the character, none yet
   41: (s) => { s.player.conditions ??= []; },
+  // G3: full stamina, no blessings; the old lastDeath (goldLost) is only shown, kept.
+  // Old DEATH_XP_LOSS / DEATH_GOLD_LOSS values in the Ajustes are dropped by cleanTuning.
+  42: (s) => {
+    s.player.staminaMin ??= STAMINA.maxMin;
+    s.player.staminaNextMs ??= null;
+    s.player.blessings ??= [];
+  },
   39: (s) => {
     s.bosstiary = newBosstiary();
     s.world = { ...(s.world ?? newWorld()) };

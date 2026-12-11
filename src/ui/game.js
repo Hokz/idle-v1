@@ -717,7 +717,7 @@ function draw() {
       const btn = (choice, text) => el('button', { type: 'button', name: `choice-${choice}`, class: choice === ch.default ? 'default' : '', onclick: () => act('chooseAfterRun', { choice }) }, text);
       const head = ch.kind === 'death' && d
         ? [spriteCanvas('ui.icon_death', 3), el('b', {}, `Morto por ${d.by}`),
-          el('small', {}, `Perdeu ${fmt(d.xpLost)} XP e ${fmt(d.goldLost)} gold. Itens e equipamento ficam com você.`)]
+          el('small', {}, deathText(d))]
         : [el('b', {}, 'Hunt completa!'), el('small', {}, 'Reiniciar as salas ou voltar ao lobby para vender o loot e reabastecer?')];
       ui.death.replaceChildren(...head,
         el('div', { class: 'choice' }, btn('restart', 'Reiniciar hunt'), btn('lobby', 'Voltar ao lobby')),
@@ -817,16 +817,16 @@ function drawOne(force, vw) {
   else if (tab === 'tuning') key = `t${JSON.stringify([snap.tuning?.values, snap.speed, state.account, snap.audit?.length])}|${ui.tuneMsg ?? ''}`;
   else if (tab === 'gm') key = `x${JSON.stringify([snap.worldRates, snap.audit?.length, state.huntId])}|${ui.gmMsg ?? ''}|${ui.inspect ? JSON.stringify(ui.inspect) : ''}`;
   else if (tab === 'game') key = `g${Math.floor(Date.now() / 5000)}|${ui.gameMsg ?? ''}|${JSON.stringify(state.prefs)}`;
-  else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}|${vw.lowLevelBonus}`;
+  else if (tab === 'skills') key = `s${JSON.stringify(state.player.skills)}|${vw.lowLevelBonus}|${vw.stamina?.min}`;
   else if (tab === 'loot') key = `o${JSON.stringify([vw.session.gold, state.session.loot, state.session.ignored, state.settings.lootBlacklist, ui.sel])}`;
   else if (tab === 'battle') key = `b${JSON.stringify([vw.map.creatures.map((c) => [c.uid, c.hp, c.fighting, c.attacking, c.locked]), state.settings.targeting])}`;
   else if (tab === 'spells') key = `m${JSON.stringify([snap.spells.map((x) => [x.min, x.max, x.problem, x.on, Math.ceil(x.waitMs / 1000)]), state.hotbar?.slots, ui.wins.spells?.root.className])}`;
   else if (tab === 'settings') key = `a${JSON.stringify([state.settings, state.gold, state.inventory, state.player.level, ui.settingsView?.addKind])}`;
   else if (tab === 'forge') key = `f${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, ui.forge, Boolean(state.huntId)])}`;
-  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? ui.shopView?.sel : null])}`;
+  else if (tab === 'equip' || tab === 'bag' || tab === 'shop') key = `${tab}${JSON.stringify([state.equipment, state.equipmentTier, state.inventory, state.gold, state.forge, state.settings, state.player.level, ui.sel, tab === 'shop' ? [ui.shopView?.sel, state.player.blessings] : null])}`;
   else if (tab === 'hotkeys') key = `k${JSON.stringify([snap.hotbar.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), state.inventory, state.player.level, ui.hotkeyView])}`;
   else if (tab === 'bestiary') key = `y${JSON.stringify([state.bestiary, ui.bestiaryView])}`;
-  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'charms' ? [ui.charmsView, snap.charms, state.gold] : null, ui.cyclo.tab === 'bosstiary' ? snap.bosstiary : null, ui.cyclo.tab === 'soulpit' ? snap.soulpit : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
+  else if (tab === 'cyclopedia') key = `z${JSON.stringify([ui.cyclo, ui.bestiaryView, ui.cyclo.tab === 'bestiary' ? state.bestiary : null, ui.cyclo.tab === 'charms' ? [ui.charmsView, snap.charms, state.gold] : null, ui.cyclo.tab === 'bosstiary' ? snap.bosstiary : null, ui.cyclo.tab === 'soulpit' ? snap.soulpit : null, ui.cyclo.tab === 'character' ? [state.player.skills, vw.lowLevelBonus, vw.stamina?.min] : null, ui.cyclo.tab === 'magic' ? [ui.magicView, snap.spells.map((x) => [x.min, x.max, x.problem]), state.hotbar?.slots, state.player.level] : null])}`;
   else if (tab === 'tasks') key = `q${JSON.stringify([snap.tasks, ui.taskView])}`;
   else if (tab === 'soulpit') key = `sp${JSON.stringify([snap.soulpit, Math.ceil((snap.soulpit.run?.timeLeftMs ?? 0) / 1000)])}`;
   else if (tab === 'prey') key = `p${JSON.stringify([snap.prey.slots.map((x) => [x.list, x.monsterId, x.bonus, x.value, Math.ceil(x.msLeft / 60000), x.freeReroll]), state.gold >= snap.prey.rerollPrice])}`;
@@ -897,10 +897,23 @@ function drawOne(force, vw) {
   }
 }
 
+// What a death took (G3); an old save's lastDeath still has goldLost.
+function deathText(d) {
+  const parts = [`Perdeu ${fmt(d.xpLost)} XP`];
+  if (d.levelTo != null && d.levelTo < d.levelFrom) parts.push(`caiu para o level ${d.levelTo}`);
+  if (d.goldLost) parts.push(`${fmt(d.goldLost)} gold`);
+  const items = d.itemsLost ?? [];
+  parts.push(items.length ? `${items.reduce((n, e) => n + e.count, 0)} itens perdidos` : 'nenhum item perdido');
+  if (d.blessingsLost) parts.push(`as bênçãos acabaram`);
+  return `${parts.join(', ')}.`;
+}
+
 // Skills with their progress (window Skills and the Cyclopedia tab Personagem).
 function skillsNodes(vw) {
   const bonus = vw.lowLevelBonus ? el('p', { class: 'note low-level', name: 'low-level-bonus' }, `Bônus de level baixo: +${Math.round(vw.lowLevelBonus * 100)}% de experiência (até o level 50)`) : null; // M24.1
-  return [bonus ?? '', el('div', { class: 'skills' }, vw.skills.map((sk) =>
+  const st = vw.stamina; // G3
+  const stamina = st ? el('p', { class: `note stamina${st.mult < 1 ? ' bad' : ''}`, name: 'stamina' }, `Stamina ${st.text} de ${Math.floor(st.max / 60)}:00${st.mult !== 1 ? ` (experiência x${st.mult}${st.mult < 1 ? ', sem loot' : ''})` : ''}`) : null;
+  return [bonus ?? '', stamina ?? '', el('div', { class: 'skills' }, vw.skills.map((sk) =>
     el('div', { class: 'skill' },
       el('b', {}, SKILL_NAMES[sk.id]), el('b', {}, String(sk.value)),
       el('div', { class: 'track' }, el('div', { class: 'fill', style: `width:${pct(sk.progress)}` })),
@@ -1504,7 +1517,7 @@ function drawShop() {
     if (desktop.matches) changeLayout((l) => openWindow(l, 'sellall'));
     else { ui.shopView.sellAll = true; drawTab(true); }
   };
-  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true), cols, view: ui.shopView, openSellAll }));
+  show(...shopView({ state, act, cmd, sprite: spriteCanvas, fact, statText, itemName, redraw: () => drawTab(true), cols, view: ui.shopView, openSellAll, blessings: snap.blessings }));
 }
 
 function drawSellAll(close) {

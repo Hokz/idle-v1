@@ -94,6 +94,7 @@ export const COMMANDS = {
   discard: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.discard(s, a.id, a.count ?? Infinity, a.tier ?? 0) }; } },
   useItem: { cap: 'play', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.useItem(s, a.id) }; } },
   buy: { cap: 'play', where: 'lobby', whereError: 'Compre no lobby.', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.buy(s, a.id, a.count ?? 1) }; } },
+  buyBlessing: { cap: 'play', where: 'lobby', whereError: 'Compre as bênçãos no lobby.', run: (s, a) => ({ state: E.buyBlessing(s, a.id) }) }, // G3
   sell: { cap: 'play', where: 'lobby', run: (s, a) => { need(known(a.id), 'item desconhecido'); return { state: E.sell(s, a.id, a.count ?? Infinity, a.tier ?? 0) }; } },
   sellBatch: { cap: 'play', where: 'lobby', run: (s, a) => ({ state: engineCall(() => E.sellBatch(s, a.items)) }) }, // Vender tudo (M23.2)
   useHotkey: { cap: 'play', run: (s, a) => { need(isInt(a.i), 'atalho inválido'); return { state: E.useHotkey(s, a.i) }; } },

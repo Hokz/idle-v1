@@ -53,7 +53,6 @@ export const ROOM_WAIT_SQM = 6; // where the character waits for the room's crea
 export let HUNT_RESTART_MS = 3000; // time to choose (restart or lobby) after the boss dies
 export const BANNER_MS = 3500; // big message on the map
 export let DEATH_RETURN_MS = 10000; // time to choose (restart or lobby) after dying
-export let DEATH_XP_LOSS = 0.05; // of the XP span of the current level
 
 // Character
 // Tibia global (M16): everyone starts at level 1 with 150 HP and 55 mana and,
@@ -96,12 +95,9 @@ export function maxMana(voc, level) {
   return START_MANA + (level - 1) * voc.manaPerLevel; // knight 5, paladin 15, mages 30 per level
 }
 
-// XP lost on death: 5% of what the current level needs, never below the level start.
-export function deathXpLoss(level, xp) {
-  const span = xpForLevel(level + 1) - xpForLevel(level);
-  const loss = Math.floor(span * DEATH_XP_LOSS);
-  return Math.min(loss, xp - xpForLevel(level));
-}
+// XP lost on death: G3 replaced the 5% of the level by the Tibia rule
+// (src/engine/death.js deathLoss); DEATH_XP_LOSS and DEATH_GOLD_LOSS left the
+// Ajustes (a saved value of them is dropped by cleanTuning).
 
 // --- Skills -----------------------------------------------------------------
 // Tries needed to go from `value` to `value + 1` [WIKI Formulae, Skills]:
@@ -209,7 +205,6 @@ export function itemScore(item, voc) {
 
 // --- Shop, potions and death (M3) ------------------------------------------
 export let POTION_COOLDOWN_MS = 1000; // [WIKI] potions (and runes) share their own 1 s exhaust, which does not block instant spells (M21.5)
-export let DEATH_GOLD_LOSS = 0.1; // of the gold carried
 // Default player settings (adjustable on screen)
 // (the refill list is settings.refillList, src/data/supplies.js; M21.2 removed the single number 'refill')
 export const DEFAULT_SETTINGS = { autoEquip: true, autoSell: true, potionHp: 0.5, potionMana: 0.4, minibossChance: 0.2, deathToLobby: false, bossToLobby: false };
@@ -323,13 +318,11 @@ defineTuning({
   fields: {
     POTION_COOLDOWN_MS: { label: "Espera entre poções", unit: 'ms', min: 0, max: 10000, step: 100 },
     DEATH_RETURN_MS: { label: "Tempo para escolher (nova rodada ou lobby) depois de morrer", unit: 'ms', min: 0, max: 600000, step: 1000 },
-    DEATH_XP_LOSS: { label: "XP perdida na morte (do level)", unit: '%', min: 0, max: 1, step: 0.01 },
-    DEATH_GOLD_LOSS: { label: "Gold perdido na morte", unit: '%', min: 0, max: 1, step: 0.01 },
     BAG_SLOTS: { label: "Espaços na mochila", unit: '', min: 1, max: 500, step: 1 },
     OFFLINE_MAX_MS: { label: "Tempo offline máximo", unit: 'ms', min: 0, max: 604800000, step: 3600000 },
   },
-  get: () => ({ POTION_COOLDOWN_MS, DEATH_RETURN_MS, DEATH_XP_LOSS, DEATH_GOLD_LOSS, BAG_SLOTS, OFFLINE_MAX_MS }),
-  set: (v) => { ({ POTION_COOLDOWN_MS, DEATH_RETURN_MS, DEATH_XP_LOSS, DEATH_GOLD_LOSS, BAG_SLOTS, OFFLINE_MAX_MS } = v); },
+  get: () => ({ POTION_COOLDOWN_MS, DEATH_RETURN_MS, BAG_SLOTS, OFFLINE_MAX_MS }),
+  set: (v) => { ({ POTION_COOLDOWN_MS, DEATH_RETURN_MS, BAG_SLOTS, OFFLINE_MAX_MS } = v); },
 });
 
 // --- Light (E3) [OTCLIENT src/client/lightview.cpp] -------------------------

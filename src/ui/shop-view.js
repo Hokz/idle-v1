@@ -11,7 +11,7 @@ import { SHOP_SELLS } from '../data/shop.js';
 import { ITEMS } from '../data/items.js';
 import { containerGrid } from './container-view.js';
 
-export function shopView({ state, act, cmd, sprite, fact, statText, itemName, redraw, cols = 4, view = {}, openSellAll }) {
+export function shopView({ state, act, cmd, sprite, fact, statText, itemName, redraw, cols = 4, view = {}, openSellAll, blessings = null }) {
   // items for other vocations are hidden
   const buyList = SHOP_SELLS.filter(({ id }) => !ITEMS[id].vocations || ITEMS[id].vocations.includes(state.player.vocation)).map(({ id, price }) => ({ id, count: 1, tier: 0, price }));
   const sellList = state.inventory.filter((e) => ITEMS[e.id].value > 0);
@@ -60,5 +60,20 @@ export function shopView({ state, act, cmd, sprite, fact, statText, itemName, re
         sellList.length ? containerGrid(sellList, { cols, sprite, isSelected: isSel('sell'), onpick: pick('sell') }) : el('p', { class: 'note' }, 'Nada para vender. Poções e o que você está usando não entram aqui.'),
         selling ? action : null,
         sellList.length && openSellAll ? el('button', { type: 'button', name: 'open-sell-all', title: 'Escolher o que vender de uma vez', onclick: openSellAll }, 'Vender tudo') : null)),
+    blessings ? blessingsSection(state, blessings, act) : null,
   ].filter(Boolean);
+}
+
+// G3: the blessings, priced by level (src/engine/death.js), lost on death.
+// b = snapshot blessings: { list: [{ id, name, kind, price, has }], counting, itemLoss, allPrice }
+function blessingsSection(state, b, act) {
+  const pctText = (x) => `${Math.round(x * 1000) / 10}%`;
+  return el('div', { class: 'blessings', name: 'blessings' },
+    el('h3', {}, 'Bênçãos'),
+    el('p', { class: 'note' }, `${b.counting} de 7 bênçãos: cada uma tira 8% da perda de experiência e skills. Perda de itens ao morrer: mochila ${pctText(b.itemLoss.container)}, cada equipamento ${pctText(b.itemLoss.equipment)}. Todas acabam na morte.`),
+    el('ul', { class: 'blessing-list' }, b.list.map((x) => el('li', { class: x.has ? 'has' : '' },
+      el('span', {}, x.name, x.kind === 'twist' ? el('small', {}, ' (só protege em morte PvP: sem efeito aqui)') : ''),
+      x.has ? el('small', {}, 'ativa')
+        : el('button', { type: 'button', name: `bless-${x.id}`, disabled: state.gold < x.price, onclick: () => act('buyBlessing', { id: x.id }) }, `${fmt(x.price)} gold`)))),
+    b.allPrice > 0 ? el('button', { type: 'button', name: 'bless-all', disabled: state.gold < b.allPrice, onclick: () => act('buyBlessing', { id: 'all' }) }, `Todas as que faltam: ${fmt(b.allPrice)} gold`) : null);
 }

@@ -172,6 +172,10 @@ export function cleanses(s, monsterId) {
   return ch > 0 && Combat.uniform(s, 1, 10000) <= ch * 100;
 }
 
+// Bless (G3): killed by a creature with the minor Bless, the death loss of XP and
+// skills shrinks by its percent [CANARY Player::death: deathLossPercent -= x chance/100].
+export const blessReduction = (s, monsterId) => (s.charms?.minor?.[monsterId] === 'bless' ? chanceOf(s, 'bless') / 100 : 0);
+
 // Carnage [WIKI Carnage] [CANARY iobestiary.cpp CHARM_CARNAGE]: the dead creature
 // had it; returns the damage to each creature on the 4 squares next to it
 // (no diagonals), or 0. Neutral, min(ceil(maxHp x 15%), level x 6).

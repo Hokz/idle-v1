@@ -10,7 +10,7 @@ import { VOCATIONS, SKILL_ORDER } from '../data/vocations.js';
 import { MONSTERS, behaviourOf } from '../data/monsters.js';
 import { HUNTS, huntById } from '../data/hunts.js';
 import { seedToRng, range, pickWeighted } from './rng.js';
-import { ITEMS } from '../data/items.js';
+import { ITEMS, SLOTS } from '../data/items.js';
 import { SHOP_SELLS, shopPrice } from '../data/shop.js';
 import { BOSSES, bossOfHunt, CHALLENGE_COOLDOWN_MS } from '../data/bosses.js';
 import { nextFloat } from './rng.js';
@@ -47,13 +47,15 @@ import * as Targeting from './targeting.js';
 import * as Corpses from '../data/corpses.js';
 import * as Echo from './echo.js';
 import * as Conditions from './conditions.js';
+import * as Death from './death.js';
+import { STAMINA, BLESSING_IDS } from '../data/death.js';
 import { RUNES } from '../data/runes.js';
 import * as Soulpit from './soulpit.js';
 import { SOULPIT_WAVES, SOULPIT_TIME_MS, SOULPIT_WAVE_DELAY_MS, SOULPIT_BOSS_STACKS, SOULPIT_ABILITIES, ABILITY_NAMES } from '../data/soulpit.js';
 
 export { equipProblem, bagUsed, potionProblem, runeProblem } from './items.js';
 
-export const STATE_VERSION = 42;
+export const STATE_VERSION = 43;
 
 // Monster or boss by id.
 export function creature(id) {
@@ -92,6 +94,9 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
       skills,
       fightMode: B.DEFAULT_FIGHT_MODE, // offensive | balanced | defensive (M23.1)
       conditions: [], // burning, poisoned... on the character, with who applied them (G1, conditions.js)
+      staminaMin: STAMINA.maxMin, // G3: minutes of stamina (42 h full), death.js
+      staminaNextMs: null, // G3: timeMs up to which the stamina is already paid (null: out of combat)
+      blessings: [], // G3: ids of the blessings bought (lost on death)
     },
     huntId: null,
     phase: 'city', // city | walking | fighting | dead
@@ -128,7 +133,7 @@ export function createCharacter({ name, vocation, seed = 1, level = B.START_LEVE
     lobby: Lobby.newLobby(), // where the character stands in the lobby (M20.5) // personal preferences (M20.2): scale, layout...
     audit: [], // what GM/CM/Dev accounts did (M20.2)
     potionMs: 0,
-    lastDeath: null, // { t, by, xpLost, goldLost }
+    lastDeath: null, // { t, by, xpLost, levelFrom, levelTo, itemsLost, blessingsLost, condition? }
     bossReadyAt: {}, // huntId -> timeMs when the challenge is available again
     bossKills: {}, // bossId -> count (the boosted boss counts 3, C8)
     bosstiary: Bosstiary.newBosstiary(), // boss points and the stage paid per boss (C8)
@@ -239,6 +244,35 @@ export function setAutoEquip(state, on) {
   s.settings.autoEquip = Boolean(on);
   if (s.settings.autoEquip) autoEquip(s);
   return s;
+}
+
+// --- Blessings (G3, SYS-01.11): bought in the lobby, the price by level, lost on death
+
+// id of one blessing, or 'all' for every one still missing. Errors go to the log.
+export function buyBlessing(state, id) {
+  const s = structuredClone(state);
+  const p = s.player;
+  p.blessings ??= [];
+  if (s.huntId) { log(s, 'info', 'Compre as bênçãos no lobby.'); return s; }
+  const want = id === 'all' ? BLESSING_IDS.filter((b) => !p.blessings.includes(b)) : [id];
+  if (!want.every((b) => BLESSING_IDS.includes(b))) { log(s, 'info', 'Bênção desconhecida.'); return s; }
+  const missing = want.filter((b) => !p.blessings.includes(b));
+  if (!missing.length) { log(s, 'info', 'Você já tem essa bênção.'); return s; }
+  const cost = missing.reduce((g, b) => g + Death.blessingPrice(b, p.level), 0);
+  if (s.gold < cost) { log(s, 'info', `Gold insuficiente: ${thousands(cost)} gold.`); return s; }
+  s.gold -= cost;
+  p.blessings.push(...missing);
+  p.blessings.sort((a, b) => BLESSING_IDS.indexOf(a) - BLESSING_IDS.indexOf(b));
+  log(s, 'shop', `Você recebeu ${missing.length === 1 ? `a bênção ${Death.blessing(missing[0]).name}` : `${missing.length} bênçãos`} por ${thousands(cost)} gold.`);
+  return s;
+}
+
+// What the Bênçãos section shows: each blessing, its price now and if it is held.
+export function blessingsView(state) {
+  const p = state.player;
+  const list = BLESSING_IDS.map((id) => ({ ...Death.blessing(id), price: Death.blessingPrice(id, p.level), has: (p.blessings ?? []).includes(id) }));
+  const counting = Death.countingBlessings(p.blessings);
+  return { list, counting, itemLoss: Death.itemLossChances(counting), allPrice: list.filter((b) => !b.has).reduce((g, b) => g + b.price, 0) };
 }
 
 // --- Shop and potions (M3)
@@ -1963,6 +1997,7 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
   if (dead?.soulpit) { soulpitReward(s, voc, dead, m, isTarget); return; }
   const p = s.player;
   const elite = Boolean(dead?.elite);
+  Death.useStamina(s); // G3: before the XP, which reads the stamina left [CANARY player.lua onGainExperience]
   const { raw, final: gain, parts } = experienceFor(s, m, dead); // M24.1: Tibia global
   if (parts.boosted > 1) s.session.boostedXp = (s.session.boostedXp ?? 0) + gain - Math.round(gain / parts.boosted); // C3: the boosted part, for the Analyser
   if (elite) s.session.minibosses = (s.session.minibosses ?? 0) + 1;
@@ -2000,8 +2035,9 @@ function reward(s, voc, dead, m, isTarget, opts = {}) {
   const boosted = !m.boss && Boosted.isBoosted(s, m.id); // C3: one more loot roll [CANARY ondroploot_boosted.lua]
   const preyLoot = m.boss ? 0 : Prey.extraLootRolls(s, m.id) + Tasks.extraLootRolls(s, m.id); // C6: a whole second table [WIKI Prey_System]; C7: talisman
   const bossEquip = m.boss ? Bosstiary.extraEquipmentRolls(s, m) : 0; // C8: boss points / boosted boss [CANARY reward_chest.lua]
-  takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body, bossEquip);
-  const core = Soulpit.rollCore(s, m, dead); // C9
+  const loots = Death.staminaLoots(p.staminaMin ?? STAMINA.maxMin); // G3: 14 h or less of stamina, no loot [WIKI Stamina]
+  if (loots) takeLoot(s, m, (elite ? B.MINIBOSS_LOOT_ROLLS : 1) + (boosted ? Boosted.BOOSTED_LOOT_ROLLS : 0) + preyLoot, body, bossEquip);
+  const core = loots && Soulpit.rollCore(s, m, dead); // C9
   if (core && Items.addItem(s, core, 1)) log(s, 'loot', `Soul Core: ${ITEMS[core].name}!`);
   if (ward) log(s, 'loot', `Echo Warden: ${ITEMS[ward.scroll].name} e ${ITEMS[ward.catalyst].name}${ward.charmPoints ? `; primeiro Warden de ${m.name}: ${ward.charmPoints} charm points` : ''}.`);
   const forged = Influence.onKill(s, dead, m);
@@ -2122,24 +2158,55 @@ function takeLoot(s, m, rolls = 1, at = null, equipRolls = 0) {
 }
 
 // m: the creature that killed (or applied the condition that killed: `cond`)
+// G3 [WIKI Death] [CANARY Player::death]: XP, skills and magic level lose the same
+// share (blessings, promotion and the Bless charm reduce it), the level can go
+// down, items can be lost (by blessings), the blessings are gone. Gold stays
+// (it is the bank here [PROPOSTA]). HP/mana full at the temple: endRun.
 function die(s, voc, m, cond = null) {
   const p = s.player;
   Conditions.cureAll(p); // back at the temple with nothing on [WIKI Death]
-  const loss = B.deathXpLoss(p.level, p.xp);
+  const bless = Death.countingBlessings(p.blessings);
+  const loss = Death.deathLoss({ level: p.level, xp: p.xp, blessings: bless, promoted: Boolean(p.promoted), charm: Charms.blessReduction(s, m.id) });
+  const share = p.xp > 0 ? loss / p.xp : 0;
+  const levelFrom = p.level;
   p.xp -= loss;
+  p.level = Math.min(p.level, B.levelForXp(p.xp));
+  for (const [id, sk] of Object.entries(p.skills)) Death.loseSkill(sk, share, (v) => B.skillTriesFor(voc, id, v), B.START_SKILL[id] ?? 0);
+  const itemsLost = loseItems(s, bless);
+  const blessingsLost = (p.blessings ?? []).length;
+  p.blessings = [];
+  p.staminaNextMs = null; // out of combat
   p.hp = 0;
   s.session.xp -= loss;
   s.session.deaths++;
-  const goldLost = Math.floor(s.gold * B.DEATH_GOLD_LOSS);
-  s.gold -= goldLost;
-  s.lastDeath = { t: s.timeMs, by: m.name, xpLost: loss, goldLost };
+  s.lastDeath = { t: s.timeMs, by: m.name, xpLost: loss, levelFrom, levelTo: p.level, itemsLost, blessingsLost };
   s.monster = null;
   s.creatures = [];
   s.phase = 'dead';
   s.timerMs = B.DEATH_RETURN_MS;
   if (s.soulpit?.run) endSoulpit(s, false, 'death'); // C9: no mastery, the core is gone
   if (cond) s.lastDeath.condition = cond;
-  log(s, 'death', `Você foi morto por ${m.name}${cond ? ` (${CONDITION_NAMES[cond]})` : ''} e perdeu ${loss} de XP e ${goldLost} gold.`);
+  log(s, 'death', `Você foi morto por ${m.name}${cond ? ` (${CONDITION_NAMES[cond]})` : ''} e perdeu ${thousands(loss)} de XP${p.level < levelFrom ? `, caindo para o level ${p.level}` : ''}.`);
+  if (itemsLost.length) log(s, 'death', `Itens perdidos: ${itemsLost.map((e) => (e.count > 1 ? `${e.count}x ${ITEMS[e.id].name}` : ITEMS[e.id].name)).join(', ')}.`);
+}
+
+// G3: the bag (one roll, all of it) and each piece worn (one roll each), with the
+// chances of the blessings [WIKI Blessings]. The Bounty Talisman (slot extra) is
+// not an item of the world and stays [REGRA DO MOTOR]. Returns [{ id, count }].
+function loseItems(s, blessings) {
+  const worn = SLOTS.filter((slot) => slot !== 'extra' && s.equipment[slot]);
+  const roll = Death.rollItemLoss(s, blessings, worn);
+  const lost = [];
+  if (roll.bag) {
+    for (const e of s.inventory) lost.push({ id: e.id, count: e.count });
+    s.inventory = [];
+  }
+  for (const slot of roll.slots) {
+    const n = slot === 'weapon' ? Items.handCount(s) : 1;
+    const quiver = slot === 'ammo' ? (s.quiver ?? []).map((e) => ({ id: e.id, count: e.count })) : [];
+    lost.push({ id: Items.loseSlot(s, slot), count: n }, ...quiver);
+  }
+  return lost;
 }
 
 function train(s, voc, skill, amount) {
@@ -2209,6 +2276,7 @@ export function view(state) {
     vocation: voc,
     light: lightView(),
     conditions: Conditions.iconsOf(p).map((c) => ({ ...c, name: CONDITION_NAMES[c.type] })), // G1: icons under the HP bar
+    stamina: { min: p.staminaMin ?? STAMINA.maxMin, max: STAMINA.maxMin, text: Death.staminaText(p.staminaMin ?? STAMINA.maxMin), mult: Death.staminaMult(p.staminaMin ?? STAMINA.maxMin, Boolean(state.premium)) }, // G3
     outfit: p.outfit ?? voc.outfit, // E4: { id, head, body, legs, feet, addons }; per character later (colour choice is BACKLOG)
     maxHp: Items.maxHpOf(state),
     maxMana: Items.maxManaOf(state),
