@@ -160,7 +160,7 @@ export function buildSkin(doc) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const css = buildSkin(JSON.parse(readFileSync(LAYOUT, 'utf8')));
   if (process.argv.includes('--check')) {
-    const same = existsSync(OUT) && readFileSync(OUT, 'utf8') === css;
+    const same = existsSync(OUT) && readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') === css; // a Windows checkout may have CRLF
     console.log(same ? 'otc-skin.css is up to date' : 'otc-skin.css differs from the generator');
     process.exit(same ? 0 : 1);
   }
