@@ -161,6 +161,86 @@
     "y": 0
    }
   },
+  "rune_fire": {
+   "file": "rune_fire.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "rune_energy": {
+   "file": "rune_energy.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "rune_earth": {
+   "file": "rune_earth.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "rune_ice": {
+   "file": "rune_ice.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "rune_holy": {
+   "file": "rune_holy.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "rune_death": {
+   "file": "rune_death.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "rune_physical": {
+   "file": "rune_physical.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "rune_heal": {
+   "file": "rune_heal.png",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "origin": {
+    "x": 0,
+    "y": 0
+   }
+  },
   "icon_influenced": {
    "file": "icon_influenced.png",
    "width": 11,

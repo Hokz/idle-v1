@@ -23,7 +23,7 @@ export function shopView({ state, act, cmd, sprite, fact, statText, itemName, re
   };
   const isSel = (side) => (e) => Boolean(sel && sel.side === side && sel.id === e.id && sel.tier === (e.tier ?? 0));
 
-  const problemOf = (id) => (ITEMS[id].kind === 'potion' ? fact(id).potionProblem : fact(id).equipProblem);
+  const problemOf = (id) => (ITEMS[id].kind === 'potion' ? fact(id).potionProblem : ITEMS[id].kind === 'rune' ? fact(id).runeProblem : fact(id).equipProblem);
   let action = null;
   const buying = sel?.side === 'buy' && buyList.find((x) => x.id === sel.id);
   const selling = sel?.side === 'sell' && sellList.find((e) => e.id === sel.id && (e.tier ?? 0) === sel.tier);

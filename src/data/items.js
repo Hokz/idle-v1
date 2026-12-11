@@ -30,6 +30,7 @@ import { CLASS_BY_ITEM_TIER, SLIVER_ID, CORE_ID, NAMES as FORGE_NAMES } from './
 import { LOOT_ITEMS } from './loot-items.js';
 import { FOODS } from './food.js';
 import { SOUL_CORES } from './bestiary.js';
+import { RUNES } from './runes.js';
 const K = ['knight'], P = ['paladin'], S = ['sorcerer'], D = ['druid'];
 const KP = ['knight', 'paladin'], MAGES = ['sorcerer', 'druid'];
 
@@ -190,7 +191,12 @@ const AMMO_ITEMS = [
 // from the TibiaWiki (equipment with the same rules as above; prices: docs/ref/precos_loot.json).
 for (const it of LOOT_ITEMS) if (!AMMO_ITEMS.some((a) => a.id === it.id)) LIST.push({ ...it, generated: true, ...(it.kind === 'equipment' ? { forgeClass: CLASS_BY_ITEM_TIER[it.tier] } : {}), ...(FOODS[it.id] ? { kind: 'food' } : {}) });
 
-LIST.push(...AMMO_ITEMS, ...EXTRA_ITEMS);
+// Runes (G2): an item that carries a spell (src/data/runes.js, from Canary). `charges`
+// uses per rune; the bag keeps { id, count: runes, charges: left on the one in use }.
+// [REGRA DO MOTOR] runes stack in one bag slot, like potions (the 40-slot bag of M2).
+const RUNE_ITEMS = Object.values(RUNES).map((r) => ({ id: r.id, name: r.name, assetKey: `item.${r.id}`, kind: 'rune', tibiaId: r.tibiaId, charges: r.charges, level: r.level, magicLevel: r.magicLevel, vocations: r.vocations, weight: r.weight, value: 0 }));
+
+LIST.push(...AMMO_ITEMS, ...EXTRA_ITEMS, ...RUNE_ITEMS);
 
 export const ITEMS = Object.fromEntries(LIST.map((i) => [i.id, i]));
 

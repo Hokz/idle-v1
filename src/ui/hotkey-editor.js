@@ -21,7 +21,7 @@ export function editorSources(state, hv) {
   const lvl = state.player.level;
   return {
     spells: hv.choices.spells.filter((id) => SPELLS[id] && SPELLS[id].level <= lvl).sort((a, b) => SPELLS[a].level - SPELLS[b].level || SPELLS[a].name.localeCompare(SPELLS[b].name)),
-    items: [...hv.choices.potions, ...hv.choices.foods].filter((id) => countOf(state, id) > 0),
+    items: [...hv.choices.potions, ...hv.choices.foods, ...(hv.choices.runes ?? [])].filter((id) => countOf(state, id) > 0),
   };
 }
 
@@ -42,7 +42,7 @@ export function hotkeyEditorView({ state, hv, act, sprite, spellIcon, strategy, 
   } else if (view.tab === 'items') {
     list = src.items.length ? src.items.map((id) => el('button', { type: 'button', class: 'hk-src', 'data-hk-item': id, 'data-id': id, name: `hk-src-${id}`, onclick: () => place({ kind: 'item', id }) },
       sprite(ITEMS[id].assetKey, 2), el('span', {}, ITEMS[id].name), el('small', {}, `${countOf(state, id)} na mochila`)))
-      : [el('p', { class: 'note' }, 'Nenhuma poção ou comida na mochila.')];
+      : [el('p', { class: 'note' }, 'Nenhuma poção, comida ou runa na mochila.')];
   } else {
     list = [el('button', { type: 'button', class: 'hk-src', 'data-hk-none': '1', name: 'hk-src-none', onclick: () => place(null) }, el('span', { class: 'hk-none' }, '∅'), el('span', {}, 'Nenhum'), el('small', {}, 'arraste para limpar'))];
   }

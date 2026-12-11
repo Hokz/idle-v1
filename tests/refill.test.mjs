@@ -8,6 +8,7 @@ import { countOf } from '../src/engine/items.js';
 import { migrate } from '../src/save/save.js';
 import { REFILL_KINDS, REFILL_MAX, refillOptions, listFromHotbar } from '../src/data/supplies.js';
 import { ITEMS } from '../src/data/items.js';
+import { SHOP_SELLS } from '../src/data/shop.js';
 import * as P from '../src/data/policy.js';
 import { applyTuning } from '../src/data/tuning.js';
 import { installFakeDom, findAll, inputsNamed } from './fake-dom.mjs';
@@ -22,7 +23,9 @@ test('options: shop items of the refill kinds that the vocation uses, by kind', 
   assert.deepEqual(Object.keys(k), REFILL_KINDS);
   assert.ok(k.potion.some((x) => x.id === 'strong_health_potion'), 'knights drink strong health');
   assert.ok(!refillOptions(char('sorcerer')).potion.some((x) => x.id === 'strong_health_potion'), 'sorcerers do not');
-  assert.deepEqual(k.rune, []);
+  // G2: the runes of the shop the knight may use (above its level too: bought once reached)
+  assert.deepEqual(k.rune.map((x) => x.id), SHOP_SELLS.filter((x) => ITEMS[x.id].kind === 'rune' && (ITEMS[x.id].vocations ?? ['knight']).includes('knight')).map((x) => x.id));
+  assert.ok(k.rune.length && !k.rune.some((x) => x.id === 'holy_missile'), 'Holy Missile is for paladins');
   assert.deepEqual(k.ammo, []);
   for (const x of k.potion) assert.equal(ITEMS[x.id].kind, 'potion');
 });
@@ -148,5 +151,5 @@ test('UI: the Reabastecer section lists the items, the cost and the add tabs', (
   assert.deepEqual(sent.at(-1), ['refillSet', { id: 'strong_health_potion', qty: 50 }]);
   view.addKind = 'rune';
   const runes = settingsView({ state: s, act, view });
-  assert.ok(findAll(runes, (n) => n.textContent === 'Nenhum item desta categoria à venda ainda.').length);
+  assert.ok(findAll(runes, (n) => n.attributes?.name === 'refill-add-sudden_death').length, 'G2: runes on sale');
 });

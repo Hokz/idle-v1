@@ -5757,6 +5757,261 @@
    "visual": null,
    "visualStatus": "pending",
    "pendingReason": "G1: sem arte própria; no link público o jogo desenha um quadrado da cor do elemento, o pack local traz o ícone do cliente"
+  },
+  "item.light_magic_missile": {
+   "kind": "item",
+   "name": "Light Magic Missile Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_energy"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.heavy_magic_missile": {
+   "kind": "item",
+   "name": "Heavy Magic Missile Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_energy"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.stalagmite": {
+   "kind": "item",
+   "name": "Stalagmite Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_earth"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.fireball": {
+   "kind": "item",
+   "name": "Fireball Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_fire"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.icicle": {
+   "kind": "item",
+   "name": "Icicle Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_ice"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.holy_missile": {
+   "kind": "item",
+   "name": "Holy Missile Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_holy"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.sudden_death": {
+   "kind": "item",
+   "name": "Sudden Death Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_death"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.stone_shower": {
+   "kind": "item",
+   "name": "Stone Shower Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_earth"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.thunderstorm": {
+   "kind": "item",
+   "name": "Thunderstorm Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_energy"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.avalanche": {
+   "kind": "item",
+   "name": "Avalanche Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_ice"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.great_fireball": {
+   "kind": "item",
+   "name": "Great Fireball Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_fire"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.explosion": {
+   "kind": "item",
+   "name": "Explosion Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_physical"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.soul_fire": {
+   "kind": "item",
+   "name": "Soulfire Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_fire"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.intense_healing": {
+   "kind": "item",
+   "name": "Intense Healing Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_heal"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
+  },
+  "item.ultimate_healing": {
+   "kind": "item",
+   "name": "Ultimate Healing Rune",
+   "visual": {
+    "pack": "gi-original",
+    "sprite": "rune_heal"
+   },
+   "visualStatus": "available",
+   "world": {
+    "collision": "unknown",
+    "blocksProjectiles": "unknown",
+    "speed": "unknown",
+    "stackable": "unknown",
+    "interaction": "unknown",
+    "rulesSource": null
+   }
   }
  }
 }

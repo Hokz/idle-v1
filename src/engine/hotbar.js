@@ -14,10 +14,13 @@ import { SHOP_SELLS } from '../data/shop.js';
 import * as Spells from './spells.js';
 import * as Items from './items.js';
 import { FOODS } from '../data/food.js';
+import { RUNES } from '../data/runes.js';
 import { eatProblem } from './food.js';
 
-// Items that can be used (from the bag or the bar): potions and food (M17).
-export const isUsable = (id) => ITEMS[id]?.kind === 'potion' || ITEMS[id]?.kind === 'food';
+// Items that can be used (from the bag or the bar): potions and food (M17), runes (G2).
+export const isUsable = (id) => ['potion', 'food', 'rune'].includes(ITEMS[id]?.kind);
+// The spell a slot casts: a spell, or the one a rune carries (G2); null for potions and food.
+export const spellOf = (e) => (e?.kind === 'spell' ? SPELLS[e.id] : e?.kind === 'item' ? RUNES[e.id] ?? null : null);
 
 export function newHotbar() {
   return { custom: false, level: 0, slots: Array(H.HOTBAR_SIZE).fill(null) };
@@ -74,6 +77,7 @@ export function choices(s) {
     spells: spellsOf(s.player.vocation).map((sp) => sp.id),
     potions: Object.values(ITEMS).filter((it) => it.kind === 'potion' && (!it.vocations || it.vocations.includes(s.player.vocation))).map((it) => it.id),
     foods: Object.values(ITEMS).filter((it) => it.kind === 'food').map((it) => it.id),
+    runes: Object.values(ITEMS).filter((it) => it.kind === 'rune' && (!it.vocations || it.vocations.includes(s.player.vocation))).map((it) => it.id),
   };
 }
 
@@ -84,7 +88,7 @@ export function validEntry(s, e) {
   if (e === null) return true;
   if (!e || (kindOf(e) !== 'spell' && kindOf(e) !== 'item')) return false;
   const c = choices(s);
-  return kindOf(e) === 'spell' ? c.spells.includes(e.id) : [...c.potions, ...c.foods].includes(e.id);
+  return kindOf(e) === 'spell' ? c.spells.includes(e.id) : [...c.potions, ...c.foods, ...c.runes].includes(e.id);
 }
 
 // Editing: each one marks the bar as the player's own.
@@ -117,11 +121,11 @@ export function setAuto(s, i, on) {
 // groups; potions: the potion cooldown; food: none.
 export function slotCooldown(s, e, potionCooldownMs) {
   if (!e) return { leftMs: 0, totalMs: 0 };
-  if (e.kind === 'item') {
+  if (e.kind === 'item' && !RUNES[e.id]) {
     if (ITEMS[e.id]?.kind !== 'potion') return { leftMs: 0, totalMs: 0 };
     return { leftMs: Math.max(0, s.potionMs ?? 0), totalMs: potionCooldownMs };
   }
-  const sp = SPELLS[e.id];
+  const sp = spellOf(e);
   const st = s.spells ?? Spells.newSpellState();
   const parts = [[st.cd[sp.id] ?? 0, sp.cooldownMs], [st.groups[sp.group] ?? 0, sp.groupMs]];
   if (sp.secondary) parts.push([st.groups[sp.secondary] ?? 0, sp.secondaryMs]);
@@ -143,6 +147,7 @@ export function slotProblem(s, e) {
 export function itemProblem(s, id) {
   if (!isUsable(id)) return 'não dá para usar';
   if (Items.countOf(s, id) < 1) return 'acabou';
+  if (ITEMS[id].kind === 'rune') return Items.runeProblem(s, id);
   return ITEMS[id].kind === 'potion' ? Items.potionProblem(s, id) : eatProblem(s, id);
 }
 
@@ -175,8 +180,8 @@ const frac = (x) => (x === null || x === undefined || x === '' ? null : Math.min
 // clears one (back to the default).
 export function setCond(s, i, cond) {
   const e = s.hotbar.slots[i];
-  if (!e || e.kind !== 'spell') return 'só magias têm condições';
-  const sp = SPELLS[e.id];
+  const sp = spellOf(e);
+  if (!sp) return 'só magias e runas têm condições';
   const c = { ...(e.cond ?? {}) };
   if ('minCreatures' in cond) {
     if (sp.group !== 'attack') return 'só magias de ataque';

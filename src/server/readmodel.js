@@ -30,6 +30,7 @@ function itemFacts(s, id, tier) {
   return {
     equipProblem: it.kind === 'equipment' ? E.equipProblem(s, id) : null,
     potionProblem: it.kind === 'potion' ? E.potionProblem(s, id) : null,
+    runeProblem: it.kind === 'rune' ? E.runeProblem(s, id) : null, // G2
     usable: isUsable(id),
     useProblem: isUsable(id) ? itemProblem(s, id) : null,
     tierEffect: it.kind === 'equipment' ? itemTierEffect(it.slot, tier) : null,

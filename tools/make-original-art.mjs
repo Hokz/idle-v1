@@ -490,6 +490,38 @@ function soulCore() {
 writeFileSync(join(outDir, 'soul_core.png'), encodePng(soulCore()));
 sprites.soul_core = { file: 'soul_core.png', width: 16, height: 16, frames: 1, origin: { x: 0, y: 0 } };
 
+// Runes (G2): a grey stone slab with a glyph in the colour of its element, own
+// art 16x16 (the client sprite of each rune comes only through local-sprites/).
+const RUNE_GLYPH = { fire: '#FF6A2B', energy: '#C77DFF', earth: '#5FC24A', ice: '#7FDCFF', holy: '#FFE45C', death: '#9A3FB8', physical: '#E8E2D0', heal: '#4FE0C8' };
+function rune(color) {
+  const img = blank(16, 16);
+  const P = { o: hex('#1d1b26'), s: hex('#565068'), m: hex('#7a7590'), l: hex('#a29db4'), g: hex(color) };
+  [
+    '................',
+    '................',
+    '...oooooooooo...',
+    '..olllllllllmo..',
+    '..olmmmmmmmmso..',
+    '..olmmmggmmmso..',
+    '..olmmgmmgmmso..',
+    '..olmgmggmgmso..',
+    '..olmgmggmgmso..',
+    '..olmmgmmgmmso..',
+    '..olmmmggmmmso..',
+    '..olmmmmmmmmso..',
+    '..omssssssssso..',
+    '...oooooooooo...',
+    '................',
+    '................',
+  ].forEach((row, y) => [...row].forEach((ch, x) => { if (P[ch]) set(img, x, y, P[ch]); }));
+  return img;
+}
+for (const [el, color] of Object.entries(RUNE_GLYPH)) {
+  const name = `rune_${el}`;
+  writeFileSync(join(outDir, `${name}.png`), encodePng(rune(color)));
+  sprites[name] = { file: `${name}.png`, width: 16, height: 16, frames: 1, origin: { x: 0, y: 0 } };
+}
+
 for (const [name, img] of [['icon_influenced', iconInfluenced()], ['icon_fiendish', iconFiendish()], ['icon_echo_warden', iconEchoWarden()], ['icon_empowered', iconEmpowered()]]) {
   writeFileSync(join(outDir, `${name}.png`), encodePng(img));
   sprites[name] = { file: `${name}.png`, width: 11, height: 11, frames: 1, origin: { x: 0, y: 0 } };
