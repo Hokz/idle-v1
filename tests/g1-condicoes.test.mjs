@@ -238,7 +238,7 @@ test('G1: icons under the HP bar: a square of the element colour without the pic
   const box = conditionIcons(null, [{ type: 'poisoned', element: 'earth', name: 'envenenado' }, { type: 'rooted', element: null, name: 'enraizado' }]);
   assert.equal(box.children.length, 2);
   assert.equal(box.children[0].style.background, ELEMENT_COLORS.earth);
-  assert.equal(box.children[0].getAttribute('title'), 'envenenado');
+  assert.match(box.children[0].getAttribute('title'), /^Você está envenenado/); // K1: the client's tooltip
   assert.ok(box.children[1].style.background);
   void _rewardForTests;
 });

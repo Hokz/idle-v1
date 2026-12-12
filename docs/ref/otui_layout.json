@@ -1,7 +1,7 @@
 {
  "source": "OTClient (github.com/opentibiabr/otclient, MIT) .otui styles and .html modules; tools/import-otui.mjs",
  "commit": "c689da87cece0d582bf45f6691a6b11c134ba5cb",
- "collected": "2026-12-11",
+ "collected": "2026-12-12",
  "comment": "Medidas da interface do cliente. Lido por tools/build-otc-skin.mjs (src/ui/otc-skin.css). Não editar à mão: rode o importador.",
  "widgets": {
   "MiniWindow": {
@@ -3517,6 +3517,122 @@
       "width": 65,
       "image-source": "/game_blessing/images/blessingContainer"
      }
+    }
+   ]
+  },
+  "mainhealthmanapanel": {
+   "file": "modules/game_healthinfo/healthinfo.otui",
+   "type": "PhantomMiniWindow",
+   "id": "mainhealthmanapanel",
+   "props": {
+    "height": 32
+   },
+   "children": [
+    {
+     "type": "UIWidget",
+     "id": "health",
+     "props": {
+      "margin-left": 8,
+      "margin-right": 8,
+      "margin-top": 8
+     },
+     "children": [
+      {
+       "type": "UIWidget",
+       "id": "icon",
+       "props": {
+        "image-source": "/images/healthmana/hitpoints_symbol",
+        "size": [
+         12,
+         11
+        ]
+       }
+      },
+      {
+       "type": "Label",
+       "id": "text",
+       "props": {
+        "width": 44,
+        "color": "#c0c0c0ff"
+       }
+      },
+      {
+       "type": "UIWidget",
+       "id": "total",
+       "props": {
+        "image-source": "/images/healthmana/hitpoints_manapoints_bar_border",
+        "image-border-left": 6,
+        "image-border-right": 6,
+        "margin-left": 4,
+        "margin-right": 10,
+        "height": 11
+       }
+      },
+      {
+       "type": "UIWidget",
+       "id": "current",
+       "props": {
+        "image-source": "/images/healthmana/hitpoints_bar_filled",
+        "image-border-left": 5,
+        "image-border-right": 7,
+        "height": 11,
+        "width": 47
+       }
+      }
+     ]
+    },
+    {
+     "type": "UIWidget",
+     "id": "mana",
+     "props": {
+      "margin-left": 8,
+      "margin-right": 8,
+      "margin-top": 4
+     },
+     "children": [
+      {
+       "type": "UIWidget",
+       "id": "icon",
+       "props": {
+        "image-source": "/images/healthmana/mana_symbol",
+        "size": [
+         12,
+         11
+        ]
+       }
+      },
+      {
+       "type": "Label",
+       "id": "text",
+       "props": {
+        "width": 44,
+        "color": "#c0c0c0ff"
+       }
+      },
+      {
+       "type": "UIWidget",
+       "id": "total",
+       "props": {
+        "image-source": "/images/healthmana/hitpoints_manapoints_bar_border",
+        "image-border-left": 6,
+        "image-border-right": 6,
+        "margin-left": 4,
+        "margin-right": 10,
+        "height": 11
+       }
+      },
+      {
+       "type": "UIWidget",
+       "id": "current",
+       "props": {
+        "image-source": "/images/healthmana/mana_bar_filled",
+        "image-border-left": 5,
+        "image-border-right": 7,
+        "height": 11,
+        "width": 47
+       }
+      }
+     ]
     }
    ]
   }

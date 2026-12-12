@@ -189,4 +189,20 @@
   --tip-border-px: 1px;
   --cursor-default: auto;
   --cursor-pointer: pointer;
+  --hm-h: 32px;
+  --hm-left: 8px;
+  --hm-right: 8px;
+  --hm-top: 8px;
+  --hm-mana-top: 4px;
+  --hm-icon-w: 12px;
+  --hm-icon-h: 11px;
+  --hm-text-w: 44px;
+  --hm-text-color: #c0c0c0ff;
+  --hm-bar-h: 11px;
+  --hm-bar-ml: 4px;
+  --hm-bar-mr: 10px;
+  --hm-frame-slice: 0 6 0 6;
+  --hm-frame-px: 0 6px 0 6px;
+  --hm-fill-slice: 0 7 0 5;
+  --hm-fill-px: 0 7px 0 5px;
 }
