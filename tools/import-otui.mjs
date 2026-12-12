@@ -27,7 +27,25 @@ export const SELECTION = {
   'modules/game_blessing/style.otui': '*',
   // K1: the health/mana panel (PhantomMiniWindow mainhealthmanapanel)
   'modules/game_healthinfo/healthinfo.otui': ['mainhealthmanapanel'],
+  // K2: the cooldown bar of the spell groups and the slot of the side action bars
+  'modules/game_cooldown/cooldown.otui': ['SpellGroupIcon', 'SpellIcon', 'SpellProgressRect', 'cooldownWindow'],
+  'modules/game_actionbar/otui/sideactionbar.otui': ['SideActionButton'],
 };
+
+// K2: the groups of the cooldown bar, by the name in the client (groupIcon<Name>
+// of cooldown.otui), each with its clip in spellgroup-icons-20x20. Read by name,
+// never by the place of the widget in the file.
+export function spellGroupClips(widgets) {
+  const win = widgets.cooldownWindow;
+  const out = {};
+  const walk = (n) => {
+    const m = /^groupIcon(\w+)$/.exec(n.id ?? '');
+    if (m && n.props?.['image-clip']) out[m[1]] = n.props['image-clip'];
+    for (const c of n.children ?? []) walk(c);
+  };
+  if (win) walk(win);
+  return out;
+}
 
 // H3: modules that come as HTML + CSS; the measures of their <style> block are kept
 export const HTML_SELECTION = ['modules/game_blessing/blessing.html'];
@@ -144,6 +162,7 @@ export function importOtui(dir, { commit = null, collected = null } = {}) {
     comment: 'Medidas da interface do cliente. Lido por tools/build-otc-skin.mjs (src/ui/otc-skin.css). Não editar à mão: rode o importador.',
     widgets,
     html,
+    spellGroups: spellGroupClips(widgets),
   };
 }
 

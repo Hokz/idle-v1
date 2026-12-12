@@ -413,6 +413,9 @@ button.cslot { cursor: pointer; }
 .cd-group.secondary .cd-icon { background: #3a2f22; color: #ffcf6b; }
 .cd-track { width: 34px; height: 4px; background: #00000066; border: 1px solid #ffffff1a; overflow: hidden; }
 .cd-fill { display: block; height: 100%; width: 0; background: #e0c050; }
+/* K2: the client's sweep, separator and spell icons are desktop only (H1 block) */
+.cd-icon { position: relative; overflow: hidden; }
+.cd-sweep, .cd-sep, .cd-spells { display: none; }
 
 /* M22.6: the scene fills its area (canvas at device size, whole scale), windows
    can float over it, the big windows open in the middle, Ctrl+H hides it all. */
@@ -708,6 +711,7 @@ html.skin-local .conditions .cond.flag { width: var(--cond-size); height: var(--
 html.skin-local .cslot.on { outline: 1px solid #e8e8e8; outline-offset: -1px; }
 html.skin-local .hk .cd.busy { background: var(--hk-cd-img) calc(var(--cd-frame) * 1%) 0 / calc(var(--hk-cd-frames) * 100%) 100% no-repeat; image-rendering: pixelated; }
 html.skin-local #app.frame .ebtn[name^="stance-"] { color: transparent; font-size: 0; }
+html.skin-local #app.frame .cd-icon { color: transparent; background-color: transparent; } /* K2: the client's group sheet (--cdg-img) */
 html.skin-local body.game:has(.create) { background: var(--login-bg-img) center / cover fixed, var(--bg); }
 html.skin-local .create::before { content: ''; display: block; height: 110px; margin-bottom: .5rem; background: var(--login-logo-img) center / contain no-repeat; }
 
@@ -876,5 +880,32 @@ html.skin-local .create::before { content: ''; display: block; height: 110px; ma
   /* H4: cursors */
   #app.frame { cursor: var(--cursor-default); }
   #app.frame :is(button, a, select, .cslot, .hk, label):not(:disabled) { cursor: var(--cursor-pointer); }
-}
+  /* K2: the cooldown bar of the client (modules/game_cooldown/cooldown.otui): a
+     22x22 icon per group the game uses, half lit while free, then the separator
+     and the spells whose own cooldown runs (20x20). --cdg-x of each group is set
+     by game.js from --cdg-x-<group>. */
+  #app.frame .cd-bar { min-width: var(--cd-w); height: var(--cd-h); padding-left: var(--cd-pad); gap: 0; margin: 0; align-items: flex-start; }
+  #app.frame .cd-group { margin: var(--cdg-top) 0 0 var(--cdg-gap); opacity: var(--cdg-off); }
+  #app.frame .cd-group:first-child { margin-left: var(--cdg-first); }
+  #app.frame .cd-group.busy { opacity: var(--cdg-on); }
+  #app.frame .cd-track { display: none; }
+  #app.frame .cd-icon { width: var(--cdg-size); height: var(--cdg-size); border: 0; background-image: var(--cdg-img); background-repeat: no-repeat; background-position: var(--cdg-x) 0; background-size: calc(var(--cdg-cells) * var(--cdg-size)) var(--cdg-size); image-rendering: pixelated; }
+  #app.frame .cd-sweep { position: absolute; inset: 0; pointer-events: none; }
+  #app.frame .cd-group.busy .cd-sweep, #app.frame .cd-spell .cd-sweep { display: block; background: conic-gradient(var(--cdg-sweep) var(--cd-deg), transparent 0); }
+  #app.frame .cd-sep { display: block; flex: none; width: var(--action-line-w); height: var(--cd-sep-h); margin: var(--cd-sep-top) var(--action-line-w) 0 var(--cd-sep-gap); background: var(--action-line-l); box-shadow: var(--action-line-w) 0 var(--action-line-r); }
+  #app.frame .cd-spells { display: flex; gap: var(--cd-spell-gap); margin-top: var(--cd-spells-top); }
+  #app.frame .cd-spell { position: relative; flex: none; width: var(--cd-spell); height: var(--cd-spell); }
+  #app.frame .cd-spell img { width: 100%; height: 100%; image-rendering: pixelated; }
 
+  /* K2: the side action bars (gameinterface.otui gameLeftActionPanel /
+     gameRightActionPanel, slot of sideactionbar.otui), between the bars of windows
+     and the map; shown when Opções > Tela asks (data-actionbar on #app). */
+  #app.frame .scene-row { flex: 1 1 0; min-height: 0; display: flex; }
+  #app.frame .scene-row > .viewport-area { flex: 1 1 0; min-width: 0; }
+  #app.frame .action-side { display: none; }
+  #app.frame:is([data-actionbar="lados"], [data-actionbar="ambos"]) .action-side { display: flex; flex-direction: column; align-items: flex-start; flex: none; box-sizing: border-box; min-width: var(--action-w); overflow: hidden; background: var(--action-img) 0 0 / 100% 100%; }
+  #app.frame .action-side[data-side="left"] { margin: 0 0 var(--action-margin-bottom) var(--action-edge-l); padding: var(--action-pad-top) var(--action-pad) 0 0; box-shadow: inset calc(var(--action-line-w) * -1) 0 var(--action-line-l); }
+  #app.frame .action-side[data-side="right"] { margin: var(--action-top-r) var(--action-edge-r) var(--action-margin-bottom) 0; padding-left: var(--action-pad); box-shadow: inset var(--action-line-w) 0 var(--action-line-r); }
+  #app.frame .action-side .hk { flex: none; width: var(--action-slot); height: var(--action-slot); max-width: none; margin-top: var(--action-slot-gap); }
+  #app.frame[data-actionbar="lados"] .shortcuts .hotbar { display: none; }
+}

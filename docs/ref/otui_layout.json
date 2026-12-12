@@ -3635,6 +3635,420 @@
      ]
     }
    ]
+  },
+  "SpellGroupIcon": {
+   "file": "modules/game_cooldown/cooldown.otui",
+   "type": "SpellGroupIcon",
+   "extends": "UIWidget",
+   "props": {
+    "size": [
+     22,
+     22
+    ],
+    "image-size": [
+     22,
+     22
+    ],
+    "image-source": "/images/game/spells/spellgroup-icons-20x20",
+    "margin-top": 3,
+    "opacity": 0.5
+   },
+   "states": {
+    "on": {
+     "opacity": 1
+    }
+   }
+  },
+  "SpellIcon": {
+   "file": "modules/game_cooldown/cooldown.otui",
+   "type": "SpellIcon",
+   "extends": "UIWidget",
+   "props": {
+    "size": [
+     20,
+     20
+    ],
+    "image-size": [
+     20,
+     20
+    ]
+   },
+   "states": {
+    "!first": {
+     "margin-left": 5
+    }
+   }
+  },
+  "SpellProgressRect": {
+   "file": "modules/game_cooldown/cooldown.otui",
+   "type": "SpellProgressRect",
+   "extends": "UIProgressRect",
+   "props": {
+    "background": "#585858AA"
+   }
+  },
+  "cooldownWindow": {
+   "file": "modules/game_cooldown/cooldown.otui",
+   "type": "Panel",
+   "id": "cooldownWindow",
+   "props": {
+    "size": [
+     220,
+     28
+    ]
+   },
+   "children": [
+    {
+     "type": "Panel",
+     "id": "contentsPanel2",
+     "props": {
+      "margin-left": 5
+     },
+     "children": [
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconAttack",
+       "props": {
+        "image-clip": [
+         0,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 2
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectAttack"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconHealing",
+       "props": {
+        "image-clip": [
+         20,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectHealing"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconSupport",
+       "props": {
+        "image-clip": [
+         40,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectSupport"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconSpecial",
+       "props": {
+        "image-clip": [
+         60,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectSpecial"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconCrippling",
+       "props": {
+        "image-clip": [
+         100,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectCrippling"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconFocus",
+       "props": {
+        "image-clip": [
+         120,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectFocus"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconUltimateStrikes",
+       "props": {
+        "image-clip": [
+         140,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectUltimateStrikes"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconGreatBeams",
+       "props": {
+        "image-clip": [
+         160,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectGreatBeams"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconBurstsOfNature",
+       "props": {
+        "image-clip": [
+         180,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectBurstsOfNature"
+      },
+      {
+       "type": "SpellGroupIcon",
+       "id": "groupIconVirtue",
+       "props": {
+        "image-clip": [
+         200,
+         0,
+         20,
+         20
+        ],
+        "margin-left": 3
+       }
+      },
+      {
+       "type": "SpellProgressRect",
+       "id": "progressRectVirtue"
+      },
+      {
+       "type": "VerticalSeparator",
+       "id": "separator",
+       "props": {
+        "margin-left": 5,
+        "margin-top": 2,
+        "height": 22
+       }
+      },
+      {
+       "type": "Panel",
+       "id": "cooldownPanel",
+       "props": {
+        "height": 22,
+        "margin-top": 4,
+        "margin-bottom": 5,
+        "layout": {
+         "type": "horizontalBox"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "SideActionButton": {
+   "file": "modules/game_actionbar/otui/sideactionbar.otui",
+   "type": "SideActionButton",
+   "extends": "UIButton",
+   "props": {
+    "font": "cipsoftFont",
+    "size": [
+     34,
+     34
+    ],
+    "margin-top": 2,
+    "image-source": "/images/game/actionbar/actionbarslot"
+   },
+   "children": [
+    {
+     "type": "Item",
+     "id": "item",
+     "props": {
+      "padding": 1,
+      "font": "verdana-8px-rounded"
+     },
+     "states": {
+      "!on": {
+       "image-source": "/images/game/actionbar/actionbarslot",
+       "image-clip": [
+        0,
+        0,
+        34,
+        34
+       ],
+       "image-border": 0
+      },
+      "on": {
+       "image-source": "/images/ui/button",
+       "image-clip": [
+        0,
+        0,
+        22,
+        23
+       ],
+       "image-border": 3
+      },
+      "pressed on": {
+       "image-clip": [
+        0,
+        46,
+        22,
+        23
+       ]
+      },
+      "checked on": {
+       "image-clip": [
+        0,
+        46,
+        22,
+        23
+       ]
+      }
+     },
+     "children": [
+      {
+       "type": "Panel",
+       "id": "gray",
+       "props": {
+        "image-source": "/images/ui/ditherpattern"
+       }
+      },
+      {
+       "type": "Label",
+       "id": "text",
+       "props": {
+        "size": [
+         30,
+         27
+        ],
+        "margin": 1,
+        "font": "small-9px"
+       },
+       "children": [
+        {
+         "type": "Panel",
+         "id": "gray",
+         "props": {
+          "image-source": "/images/ui/ditherpattern"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "Label",
+     "id": "hotkeyLabel",
+     "props": {
+      "margin-right": 2,
+      "text-offset": [
+       0,
+       2
+      ],
+      "font": "verdana-8px-rounded"
+     }
+    },
+    {
+     "type": "Label",
+     "id": "parameterText",
+     "props": {
+      "margin-bottom": 1,
+      "margin-left": 2,
+      "margin-right": 2,
+      "font": "small-9px"
+     }
+    },
+    {
+     "type": "UIProgressRect",
+     "id": "cooldown",
+     "props": {
+      "background": "#101010aa",
+      "font": "verdana-11px-rounded",
+      "color": "white",
+      "border-color": "#9fa0a0"
+     }
+    },
+    {
+     "type": "Panel",
+     "id": "activeSpell",
+     "props": {
+      "margin": [
+       1,
+       1,
+       1,
+       1
+      ],
+      "image-source": "/images/game/actionbar/border_activespell"
+     }
+    },
+    {
+     "type": "UIWidget",
+     "id": "multiIcon",
+     "props": {
+      "image-source": "/images/game/actionbar/marker-multiactionbutton",
+      "size": [
+       5,
+       11
+      ],
+      "margin-left": 1,
+      "margin-top": 1
+     }
+    }
+   ]
   }
  },
  "html": {
@@ -3720,5 +4134,67 @@
     "color": "#c0c0c0"
    }
   }
+ },
+ "spellGroups": {
+  "Attack": [
+   0,
+   0,
+   20,
+   20
+  ],
+  "Healing": [
+   20,
+   0,
+   20,
+   20
+  ],
+  "Support": [
+   40,
+   0,
+   20,
+   20
+  ],
+  "Special": [
+   60,
+   0,
+   20,
+   20
+  ],
+  "Crippling": [
+   100,
+   0,
+   20,
+   20
+  ],
+  "Focus": [
+   120,
+   0,
+   20,
+   20
+  ],
+  "UltimateStrikes": [
+   140,
+   0,
+   20,
+   20
+  ],
+  "GreatBeams": [
+   160,
+   0,
+   20,
+   20
+  ],
+  "BurstsOfNature": [
+   180,
+   0,
+   20,
+   20
+  ],
+  "Virtue": [
+   200,
+   0,
+   20,
+   20
+  ]
  }
 }

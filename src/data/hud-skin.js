@@ -123,6 +123,11 @@ export const HUD_SKIN = {
     public: 'conic-gradient do jogo',
     rubinot: { kind: 'image', file: 'images/spells/action-bar-cooldown.png', img: '--hk-cd-img', set: { '--hk-cd-frames': '101' } },
   },
+  'hud.cooldown.groups': {
+    name: 'Ícones dos grupos na barra de cooldown (K2)', where: '#app.frame .cd-icon', vars: ['--cdg-img', '--cdg-cells'],
+    public: 'símbolos de texto do jogo',
+    rubinot: { kind: 'image', file: 'images/spells/spellgroup-icons-20x20.png', img: '--cdg-img', set: { '--cdg-cells': '10' } },
+  },
   'ui.checkbox': {
     name: 'Caixa de marcar', where: '#app.frame input[type=checkbox]', vars: ['--check-off-img', '--check-on-img', '--check-on-disabled-img', '--check-size'],
     public: 'OTClient checkbox.png',

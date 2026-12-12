@@ -22,7 +22,7 @@ import { ITEMS, SLOTS } from '../data/items.js';
 import { CORE_ID, SLIVER_ID } from '../data/forge.js';
 import { HUNTS } from '../data/hunts.js';
 import { geometryOf } from '../map/hunt-map.mjs';
-import { ZOOM_MODES } from '../data/prefs.js';
+import { PREF_CHOICES } from '../data/prefs.js';
 import { DEFAULT_PREFS } from '../data/prefs.js';
 import { normalizeLayout } from '../data/layout.js';
 import * as Lobby from './lobby.js';
@@ -167,7 +167,7 @@ export const COMMANDS = {
   setPreference: { cap: 'options', run: (s, a) => {
     need(a.key in DEFAULT_PREFS, 'preferência desconhecida');
     let v = a.value;
-    if (a.key === 'zoom') { v = String(v); need(v in ZOOM_MODES, 'zoom inválido'); }
+    if (a.key in PREF_CHOICES) { v = String(v); need(v in PREF_CHOICES[a.key], `${a.key} inválido`); }
     if (a.key === 'sound') v = Boolean(v);
     if (a.key === 'language') need(v === 'pt-BR', 'idioma indisponível');
     if (a.key === 'layout') { need(v === null || typeof v === 'object', 'layout inválido'); v = normalizeLayout(v); } // null: Restaurar padrão

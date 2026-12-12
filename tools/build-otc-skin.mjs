@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HUD_SKIN, varsOfLocalSkin } from '../src/data/hud-skin.js';
+import { COOLDOWN_GROUPS, clientGroupName } from '../src/ui/cooldown-bar.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const LAYOUT = join(root, 'docs/ref/otui_layout.json');
@@ -102,6 +103,26 @@ export function buildSkin(doc) {
   const hmText = child(hmHp, 'text');
   const hmTotal = child(hmHp, 'total');
   const hmCurrent = child(hmHp, 'current');
+  // K2: the cooldown bar (modules/game_cooldown/cooldown.otui); the group sheet is drawn
+  // at the icon size (20x20 clips at 22x22), so every clip is scaled by gk
+  const cdWin = w.cooldownWindow;
+  const gIcon = w.SpellGroupIcon;
+  const [gSize] = gIcon.props.size;
+  const clips = doc.spellGroups;
+  const clipOf = (g) => {
+    const name = clientGroupName(clips, g);
+    if (!name) throw new Error(`cooldown.otui: no groupIcon for the game group ${g}`);
+    return clips[name];
+  };
+  const gk = gSize / clips[clientGroupName(clips, 'attack')][2];
+  const gFirst = child(cdWin, `groupIcon${clientGroupName(clips, COOLDOWN_GROUPS[0])}`);
+  const gNext = child(cdWin, `groupIcon${clientGroupName(clips, COOLDOWN_GROUPS[1])}`);
+  const sep = child(cdWin, 'separator');
+  const cdSpells = child(cdWin, 'cooldownPanel');
+  // K2: the side action bars (gameinterface.otui) and their slot (sideactionbar.otui)
+  const actL = w.gameLeftActionPanel;
+  const actR = w.gameRightActionPanel;
+  const sideSlot = w.SideActionButton;
 
   const vars = [
     ['--win-w', px(mini.props.width)],
@@ -267,6 +288,38 @@ export function buildSkin(doc) {
     ['--hm-frame-px', `0 ${px(hmTotal.props['image-border-right'])} 0 ${px(hmTotal.props['image-border-left'])}`],
     ['--hm-fill-slice', `0 ${hmCurrent.props['image-border-right']} 0 ${hmCurrent.props['image-border-left']}`],
     ['--hm-fill-px', `0 ${px(hmCurrent.props['image-border-right'])} 0 ${px(hmCurrent.props['image-border-left'])}`],
+    // K2: cooldown bar. The group icons are a CipSoft sheet: only the local skin has it
+    // (--cdg-img); here the game's own symbols stay. One x per group the game uses.
+    ['--cd-w', px(cdWin.props.size[0])],
+    ['--cd-h', px(cdWin.props.size[1])],
+    ['--cd-pad', px(child(cdWin, 'contentsPanel2').props['margin-left'])],
+    ['--cdg-size', px(gSize)],
+    ['--cdg-top', px(gIcon.props['margin-top'])],
+    ['--cdg-first', px(gFirst.props['margin-left'])],
+    ['--cdg-gap', px(gNext.props['margin-left'])],
+    ['--cdg-off', gIcon.props.opacity],
+    ['--cdg-on', gIcon.states.on.opacity],
+    ['--cdg-sweep', w.SpellProgressRect.props.background],
+    ['--cdg-img', 'none'],
+    ['--cdg-cells', 1],
+    ...COOLDOWN_GROUPS.map((g) => [`--cdg-x-${g}`, px(-int(clipOf(g)[0] * gk, `${g} clip`))]),
+    ['--cd-sep-gap', px(sep.props['margin-left'])],
+    ['--cd-sep-top', px(sep.props['margin-top'])],
+    ['--cd-sep-h', px(sep.props.height)],
+    ['--cd-spells-top', px(cdSpells.props['margin-top'])],
+    ['--cd-spell', px(w.SpellIcon.props.size[0])],
+    ['--cd-spell-gap', px(w.SpellIcon.states['!first']['margin-left'])],
+    // K2: side action bars (the background is --action-img, H1)
+    ['--action-pad', px(actL.props['padding-right'])],
+    ['--action-pad-top', px(actL.props['padding-top'])],
+    ['--action-edge-l', px(actL.props['margin-left'])],
+    ['--action-edge-r', px(actR.props['margin-right'])],
+    ['--action-top-r', px(actR.props['margin-top'])],
+    ['--action-line-w', px(actL.props['border-width-right'])],
+    ['--action-line-l', actL.props['border-color-right']],
+    ['--action-line-r', actR.props['border-color-left']],
+    ['--action-slot', px(sideSlot.props.size[0])],
+    ['--action-slot-gap', px(sideSlot.props['margin-top'])],
   ];
   const missing = varsOfLocalSkin().filter((v) => !vars.some(([n]) => n === v));
   if (missing.length) throw new Error(`the public skin lacks a value for ${missing.join(', ')} (src/data/hud-skin.js)`);
