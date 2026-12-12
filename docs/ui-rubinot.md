@@ -68,6 +68,7 @@ JS que lê a pele: `game.js` (`.sym` da barra, ícone do menu de janelas, cooldo
 | `hud.slot.container` | Célula de mochila / loot / equipamento | CSS do jogo | containerslot.png |
 | `hud.actionbar.slot` | Célula da barra de atalhos | CSS do jogo | slot-actionbar.png |
 | `hud.actionbar.cooldown` | Varredura do cooldown | conic-gradient | spells/action-bar-cooldown.png (101 quadros) |
+| `hud.cooldown.groups` | Ícones dos grupos na barra de cooldown (K2) | símbolos de texto do jogo | spells/spellgroup-icons-20x20.png (recortes de cooldown.otui) |
 | `ui.checkbox` | Caixa de seleção | OTClient checkbox.png | skin/classic/checkbox-*.png |
 | `ui.radio` | Botão de rádio | OTClient checkbox_round.png | skin/classic/radio-*.png |
 | `ui.tab` | Abas do console | OTClient tabbutton_square.png | console-tab-passive.png, console-tab-active.png |
@@ -129,7 +130,6 @@ condições (tira de flags), dica de item, cursores.
 - **Ícones das skills** (`icons-skills.png`, 9 ícones de 9×9): a ordem não está provada; as skills
   seguem só com texto.
 - **Ícones da Battle List** (`icon-battlelist-*`: filtros, ordem): a Battle List do Idle usa um `<select>`.
-- **Barra de grupos de cooldown** (`spells/*group*`): a barra do Idle é desenhada (D1).
 - **Fonte bitmap** `fonts/Verdana10px.fnt`: a pele local usa Verdana do sistema em 9 px nas barras.
 - **Sliders e campos de texto** do cliente (`skin/classic/slider-*`, `input-*`): o Idle usa os nativos.
 - **Minimapa, marcadores de mapa, Store, Market, NPC, seleção de personagem, skill wheel,

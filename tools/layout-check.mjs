@@ -7,7 +7,7 @@
 // Also saves a screenshot per size and scene.
 // Zero dependencies: Chrome DevTools Protocol over Node's built-in WebSocket.
 // Usage: node tools/layout-check.mjs [--out tests/out/layout] [--browser PATH] [--shots-only]
-//   [--dpr 1.25] [--zoom auto|1|2|3] [--sizes 1366x768,1920x1080] [--smoke] [--hide-bars]
+//   [--dpr 1.25] [--zoom auto|1|2|3] [--actionbar baixo|lados|ambos] [--sizes 1366x768,1920x1080] [--smoke] [--hide-bars]
 import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -24,6 +24,7 @@ const query = opt('--query', ''); // extra URL parameters, e.g. dev=1&latency=20
 const openTab = opt('--tab', ''); // a tab to open before the screenshot, e.g. tuning
 const layout = opt('--layout', ''); // windows of both scenes, e.g. {"left":[["shop"]],"right":[["forge"]]}
 const zoom = opt('--zoom', 'auto'); // Opções > Tela (M22.6)
+const actionbar = opt('--actionbar', 'baixo'); // Opções > Tela (K2): baixo | lados | ambos
 const dpr = Number(opt('--dpr', '1'));
 const smoke = args.includes('--smoke');
 const hideBars = args.includes('--hide-bars'); // Ctrl+H before the screenshot
@@ -52,6 +53,7 @@ function findBrowser() {
 function fixtures() {
   const lobby = createCharacter({ name: 'Teste', vocation: 'knight', seed: 7, level: 8 });
   lobby.prefs.zoom = zoom; // Opções > Tela, kept in the save (M22.6)
+  lobby.prefs.actionbar = actionbar;
   if (layout) lobby.prefs.layout = { lobby: JSON.parse(layout), hunt: JSON.parse(layout) };
   let hunt = selectHunt(lobby, 'rats');
   for (let i = 0; i < 900; i++) hunt = step(hunt, 100);

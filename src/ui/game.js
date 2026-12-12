@@ -15,7 +15,8 @@ import { MONSTERS } from '../data/monsters.js';
 import { VOCATIONS, SKILL_NAMES } from '../data/vocations.js';
 import { HUNTS } from '../data/hunts.js';
 import { ACCOUNT_TYPES, CAPABILITY_NAMES } from '../data/capabilities.js';
-import { ZOOM_MODES, LANGUAGES } from '../data/prefs.js';
+import { ZOOM_MODES, ACTIONBAR_MODES, LANGUAGES } from '../data/prefs.js';
+import { cooldownGroups, spellsCooling } from './cooldown-bar.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView, MINIBOSS_COLOR, forgeBadgeEl } from './map-view.js';
@@ -48,7 +49,7 @@ import { taskBoardView } from './tasks-view.js';
 import { blessingsWindowView } from './blessings-view.js';
 import { installHotkeyDrag } from './hotkey-drag.js';
 import { canBlacklist, isBlacklisted } from '../data/loot-list.js';
-import { WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen, middleBox } from '../data/layout.js';
+import { FRAME_ORDER, ACTION_BAR_SLOTS, WINDOWS, WINDOW_IDS, SCENE_NAMES, MAX_BARS, MIN_HEIGHT, FLOAT_MIN_W, windowAllowed, normalizeLayout, defaultLayout, findWindow, windowEntry, isOpen, isCenter, openWindow, toggleWindow, closeWindow, moveWindow, setWindow, setBars, floatWindow, centerWindow, clampToScreen, middleBox } from '../data/layout.js';
 
 document.querySelector('.credits')?.prepend(`Versão ${VERSION} · `);
 
@@ -202,6 +203,8 @@ function showGame() {
   ui.lastTarget = null;
   ui.hotbar = el('div', { class: 'hotbar' });
   ui.cdBar = el('div', { class: 'cd-bar', title: 'Cooldown dos grupos de magia' }); // M21.5
+  ui.cdItems = null;
+  ui.sideSlots = [];
   ui.hotbarMsg = el('div', { class: 'hotbar-msg' });
   ui.hotbarKey = '';
   // the map shows only during a hunt; the lobby is its own scene (M19, M20.5)
@@ -260,6 +263,7 @@ function showGame() {
 const FIXED_WINDOWS = new Set(['character', 'analyser']);
 const desktop = matchMedia('(min-width: 1024px)');
 desktop.addEventListener('change', () => { if (ui.parts) { arrange(); drawTab(true); } });
+const actionbarMode = () => (String(state?.prefs?.actionbar ?? 'baixo') in ACTIONBAR_MODES ? String(state?.prefs?.actionbar ?? 'baixo') : 'baixo'); // K2: Opções > Tela
 const zoomMode = () => (String(state?.prefs?.zoom ?? 'auto') in ZOOM_MODES ? String(state?.prefs?.zoom ?? 'auto') : 'auto'); // Opções > Tela (M22.6)
 const credits = document.querySelector('.credits');
 
@@ -284,7 +288,14 @@ function arrange() {
     const topbar = el('div', { class: 'topbar' }, ui.sceneName, el('div', { class: 'menu' }, ui.menuBtn, ui.menuList), el('span', { class: 'grow' }), ui.toLobby, ui.fullBtn, ui.optionsBtn);
     const box = el('div', { class: 'viewport' }, ui.world, ui.lobby, ui.death);
     const area = el('div', { class: 'viewport-area' }, box);
-    const scene = el('section', { class: 'scene' }, topbar, area);
+    // K2: the side action bars sit between the bars of windows and the map (FRAME_ORDER)
+    ui.actionSides = { left: el('div', { class: 'action-side', 'data-side': 'left' }), right: el('div', { class: 'action-side', 'data-side': 'right' }) };
+    const piece = (k, side) => (k === 'map' ? area : ui.actionSides[side]);
+    const inner = FRAME_ORDER.slice(FRAME_ORDER.indexOf('sidebar') + 1);
+    const row = el('div', { class: 'scene-row' }, inner.map((k) => piece(k, 'left')), [...inner].reverse().slice(1).map((k) => piece(k, 'right')));
+    ui.actionbarShown = null;
+    ui.hotbarKey = '';
+    const scene = el('section', { class: 'scene' }, topbar, row);
     const shortcuts = el('section', { class: 'shortcuts' }, ui.cdBar, ui.hotbar, ui.hotbarMsg);
     ui.consoleTabs ??= el('div', { class: 'console-tabs', role: 'tablist' });
     ui.consoleLines ??= el('ul', { class: 'log console-lines' });
@@ -303,6 +314,8 @@ function arrange() {
     // the canvases take the device size of the whole area at a whole scale (M22.6)
     ui.viewport = createViewport(area, box, { zoom: zoomMode, onResize: (v) => { ui.view = v; ui.map.resize(v.k, v); ui.lobbyView.resize(v.k, v); } });
   } else {
+    ui.actionSides = null;
+    ui.hotbarKey = '';
     document.documentElement.classList.remove('framed');
     ui.tabsRow.replaceChildren(...ui.tabBtns);
     side.replaceChildren(ui.tabsRow, ui.mobileBody);
@@ -718,6 +731,7 @@ function draw() {
   if (!ui.layoutPending && state.prefs?.layout && JSON.stringify(state.prefs.layout) !== JSON.stringify(ui.layouts)) ui.layouts = normalizeLayout(state.prefs.layout);
   renderBars();
   if (ui.zoomShown !== zoomMode()) { ui.zoomShown = zoomMode(); ui.viewport?.fit(); }
+  if (ui.actionSides && ui.actionbarShown !== actionbarMode()) { ui.actionbarShown = actionbarMode(); app.dataset.actionbar = ui.actionbarShown; ui.hotbarKey = ''; ui.viewport?.fit(); } // K2
   if (ui.sceneName) {
     const hunt = vw.hunts.find((h) => h.current);
     const name = inLobby ? 'Lobby' : `Hunt: ${hunt?.name ?? ''}`;
@@ -1067,73 +1081,98 @@ function strategyBox(x) {
 }
 
 
-// The cooldown bar (M21.5), like the Tibia client's: the 3 primary groups always,
-// a secondary group while it is blocked, each with the time left.
+// The cooldown bar (M21.5), like the Tibia client's (K2: modules/game_cooldown):
+// one icon per group some spell of the game uses (src/ui/cooldown-bar.js), lit
+// while blocked; then the spells whose own cooldown runs. The phone keeps the
+// time track under each icon.
 const GROUP_ICONS = { attack: '⚔', healing: '✚', support: '✦', special: 'Sp', crippling: 'Cr', focus: 'Fo', ultimatestrikes: 'US', greatbeams: 'GB', burstsofnature: 'BN', virtue: 'Vi', stance: 'St' };
-function drawCooldownBar(groups) {
-  const key = groups.map((g) => g.group).join();
-  if (ui.cdBar.dataset.key !== key) {
-    ui.cdBar.dataset.key = key;
-    ui.cdItems = groups.map((g) => {
+function drawCooldownBar(blocked) {
+  if (!ui.cdItems) {
+    ui.cdItems = cooldownGroups().map((g) => {
       const fill = el('span', { class: 'cd-fill' });
-      const item = el('span', { class: `cd-group ${g.primary ? 'primary' : 'secondary'}`, 'data-group': g.group, title: GROUP_NAMES[g.group] ?? g.group }, el('span', { class: 'cd-icon' }, GROUP_ICONS[g.group] ?? g.group.slice(0, 2)), el('span', { class: 'cd-track' }, fill));
-      return { item, fill, last: '' };
+      const sweep = el('span', { class: 'cd-sweep' });
+      const item = el('span', { class: 'cd-group', 'data-group': g.group, title: GROUP_NAMES[g.group] ?? g.group }, el('span', { class: 'cd-icon' }, GROUP_ICONS[g.group] ?? g.group.slice(0, 2), sweep), el('span', { class: 'cd-track' }, fill));
+      item.style.setProperty('--cdg-x', `var(--cdg-x-${g.group})`); // K2: clip of its icon in the client's sheet
+      return { item, fill, sweep, last: '' };
     });
-    ui.cdBar.replaceChildren(...ui.cdItems.map((x) => x.item));
+    ui.cdSpells = el('span', { class: 'cd-spells' });
+    ui.cdSpellsKey = '';
+    ui.cdBar.replaceChildren(...ui.cdItems.map((x) => x.item), el('span', { class: 'cd-sep' }), ui.cdSpells);
   }
-  groups.forEach((g, i) => {
+  cooldownGroups(blocked).forEach((g, i) => {
     const x = ui.cdItems[i];
     const frac = g.totalMs > 0 ? g.leftMs / g.totalMs : 0;
     const k = frac.toFixed(3);
     if (k === x.last) return;
     x.last = k;
     x.fill.style.width = `${(frac * 100).toFixed(1)}%`;
+    x.sweep.style.setProperty('--cd-deg', `${(frac * 360).toFixed(0)}deg`);
     x.item.classList.toggle('busy', frac > 0);
     x.item.title = `${GROUP_NAMES[g.group] ?? g.group}${g.leftMs > 0 ? `: ${(g.leftMs / 1000).toFixed(1)} s` : ': livre'}`;
   });
+  const cooling = spellsCooling(state);
+  const key = cooling.map((c) => c.id).join();
+  if (key !== ui.cdSpellsKey) {
+    ui.cdSpellsKey = key;
+    ui.cdSpellEls = cooling.map((c) => {
+      const sweep = el('span', { class: 'cd-sweep' });
+      return { sweep, span: el('span', { class: 'cd-spell', title: SPELLS[c.id]?.name ?? c.id }, el('img', { src: spellIconUrl(c.id), alt: '' }), sweep) };
+    });
+    ui.cdSpells.replaceChildren(...ui.cdSpellEls.map((x) => x.span));
+  }
+  cooling.forEach((c, i) => ui.cdSpellEls[i].sweep.style.setProperty('--cd-deg', `${((c.leftMs / c.totalMs) * 360).toFixed(0)}deg`));
+}
+
+// One slot of the hotkey bar (M15, M23.6): the bottom bar and the side action
+// bars (K2) are views of the same slot; click uses, right click = menu, drag edits.
+function hotkeySlot(x) {
+  const b = el('button', { type: 'button', class: `hk${x.empty ? ' empty' : ''}${x.auto ? ' auto' : ''}`, 'data-hk-slot': x.i, 'data-hk-empty': x.empty ? '1' : '0' });
+  b.onclick = () => act('useHotkey', { i: x.i });
+  b.oncontextmenu = (e) => { e.preventDefault(); hotkeyMenu(e, x); };
+  if (!x.empty) b.append(hotbarEntryIcon(x));
+  if (x.kind === 'item') b.dataset.id = x.id; // item tooltip (M23.4)
+  if (x.cond?.minCreatures > 1) b.append(el('span', { class: 'min' }, `${x.cond.minCreatures}+`));
+  const cd = el('span', { class: 'cd' });
+  const secs = el('span', { class: 'secs' });
+  const count = el('span', { class: 'count' });
+  b.append(cd, secs, count, el('span', { class: 'key' }, x.key));
+  return { b, cd, secs, count, last: '' };
 }
 
 function drawHotbar() {
   const hv = snap.hotbar;
   drawCooldownBar(hv.groups ?? []);
-  const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), hv.custom]);
+  const sides = ui.actionSides && ui.actionbarShown !== 'baixo';
+  const key = JSON.stringify([hv.slots.map((x) => [x.kind, x.id, x.auto, x.cond]), hv.custom, sides]);
   if (key !== ui.hotbarKey) {
     ui.hotbarKey = key;
-    // M23.6: drag and drop (src/ui/hotkey-drag.js) edits the bar; click uses; right click = menu
-    ui.hotbarSlots = hv.slots.map((x) => {
-      const b = el('button', { type: 'button', class: `hk${x.empty ? ' empty' : ''}${x.auto ? ' auto' : ''}`, 'data-hk-slot': x.i, 'data-hk-empty': x.empty ? '1' : '0' });
-      b.onclick = () => act('useHotkey', { i: x.i });
-      b.oncontextmenu = (e) => { e.preventDefault(); hotkeyMenu(e, x); };
-      if (!x.empty) b.append(hotbarEntryIcon(x));
-      if (x.kind === 'item') b.dataset.id = x.id; // item tooltip (M23.4)
-      if (x.cond?.minCreatures > 1) b.append(el('span', { class: 'min' }, `${x.cond.minCreatures}+`));
-      const cd = el('span', { class: 'cd' });
-      const secs = el('span', { class: 'secs' });
-      const count = el('span', { class: 'count' });
-      b.append(cd, secs, count, el('span', { class: 'key' }, x.key));
-      return { b, cd, secs, count, last: '' };
-    });
+    ui.hotbarSlots = hv.slots.map(hotkeySlot);
     const head = el('div', { class: 'hotbar-head' },
       el('small', {}, hv.custom ? 'Barra de atalhos (sua ordem = prioridade)' : 'Barra de atalhos (padrão automático)'),
       el('button', { type: 'button', class: 'mini', title: 'Editor de hotkeys (Ctrl+K)', onclick: () => openHotkeys() }, 'editar'));
     ui.hotbar.replaceChildren(head, el('div', { class: 'hk-row' }, ui.hotbarSlots.map((s) => s.b)));
+    // K2: the side action bars, the same slots split in two (ACTION_BAR_SLOTS)
+    ui.sideSlots = sides ? hv.slots.map(hotkeySlot) : [];
+    if (ui.actionSides) for (const side of ['left', 'right']) ui.actionSides[side].replaceChildren(...ui.sideSlots.slice(...ACTION_BAR_SLOTS[side]).map((s) => s.b));
   }
   // every frame: cooldown sweep, seconds left, counts, blocked slots
   hv.slots.forEach((x, i) => {
-    const s = ui.hotbarSlots[i];
-    const secs = x.leftMs > 0 ? Math.ceil(x.leftMs / 1000) : 0;
-    const frac = x.totalMs > 0 ? x.leftMs / x.totalMs : 0;
-    const k = `${secs}|${frac.toFixed(2)}|${x.count ?? ''}|${x.problem ?? ''}`;
-    if (k === s.last) return;
-    s.last = k;
-    // H4: game.css draws the sweep (conic gradient, or the skin's frame strip) from these
-    s.cd.classList.toggle('busy', frac > 0);
-    s.cd.style.setProperty('--cd-deg', `${(frac * 360).toFixed(0)}deg`);
-    s.cd.style.setProperty('--cd-frame', (frac * 100).toFixed(0));
-    s.secs.textContent = secs > 0 ? String(secs) : '';
-    s.count.textContent = x.kind === 'item' ? String(x.count) : '';
-    s.b.classList.toggle('blocked', !x.empty && Boolean(x.problem));
-    if (x.kind === 'item') s.b.dataset.title = slotTitle(x); else s.b.title = slotTitle(x);
+    for (const s of [ui.hotbarSlots[i], ui.sideSlots[i]]) {
+      if (!s) continue;
+      const secs = x.leftMs > 0 ? Math.ceil(x.leftMs / 1000) : 0;
+      const frac = x.totalMs > 0 ? x.leftMs / x.totalMs : 0;
+      const k = `${secs}|${frac.toFixed(2)}|${x.count ?? ''}|${x.problem ?? ''}`;
+      if (k === s.last) continue;
+      s.last = k;
+      // H4: game.css draws the sweep (conic gradient, or the skin's frame strip) from these
+      s.cd.classList.toggle('busy', frac > 0);
+      s.cd.style.setProperty('--cd-deg', `${(frac * 360).toFixed(0)}deg`);
+      s.cd.style.setProperty('--cd-frame', (frac * 100).toFixed(0));
+      s.secs.textContent = secs > 0 ? String(secs) : '';
+      s.count.textContent = x.kind === 'item' ? String(x.count) : '';
+      s.b.classList.toggle('blocked', !x.empty && Boolean(x.problem));
+      if (x.kind === 'item') s.b.dataset.title = slotTitle(x); else s.b.title = slotTitle(x);
+    }
   });
   const msg = hv.msg ?? '';
   if (ui.hotbarMsg.textContent !== msg) ui.hotbarMsg.textContent = msg;
@@ -1729,6 +1768,9 @@ function drawGameTab() {
     desktop.matches ? el('div', { class: 'row' }, el('span', { class: 'grow' }, 'Zoom'), Object.entries(ZOOM_MODES).map(([k, label]) =>
       el('button', { type: 'button', class: zoomMode() === k ? 'on' : '', title: k === 'auto' ? 'O maior zoom inteiro que ainda mostra 15×11 SQM; o resto da tela mostra mais mapa' : 'Zoom fixo (limitado ao que mostra pelo menos 15×11 SQM)',
         onclick: () => pref('zoom', k) }, label))) : null,
+    desktop.matches ? el('div', { class: 'row' }, el('span', { class: 'grow' }, 'Barra de atalhos'), Object.entries(ACTIONBAR_MODES).map(([k, label]) =>
+      el('button', { type: 'button', class: actionbarMode() === k ? 'on' : '', title: 'Onde ficam os 12 atalhos. Só muda a tela: os mesmos atalhos, o mesmo uso automático.',
+        onclick: () => pref('actionbar', k) }, label))) : null,
     desktop.matches && ui.view ? el('p', { class: 'note' }, `Escala ${ui.view.k}× · ${Math.floor(ui.view.devW / (32 * ui.view.k))}×${Math.floor(ui.view.devH / (32 * ui.view.k))} SQM visíveis. Pixels sempre inteiros, sem faixas pretas.`) : null,
     ...(layoutOptions() ?? []),
     el('h3', {}, 'Som'),

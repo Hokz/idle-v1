@@ -17,6 +17,14 @@
 // side/col) so it opens there again: { id: { x, y, w, h } | { side, col, h } }.
 
 export const BAR_WIDTH = 176;
+// K2: from the edge of the screen to the map, as in the client
+// (OTClient gameinterface.otui): the bars of windows (BAR_WIDTH), then the action
+// bar (ACTION_BAR_WIDTH, when Opções > Tela shows it), then the map. The action
+// bars live inside the scene column, so they never touch the edge of the screen.
+export const ACTION_BAR_WIDTH = 36;
+export const FRAME_ORDER = ['sidebar', 'actionbar', 'map'];
+// slots of the hotkey bar shown by each side action bar (the same 12 slots, split)
+export const ACTION_BAR_SLOTS = { left: [0, 6], right: [6, 12] };
 export const MAX_BARS = 2;
 export const MIN_HEIGHT = 48;
 export const MAX_HEIGHT = 2000;
