@@ -17,6 +17,8 @@
 //   cursor { file, hotspot: [x, y], img }                a CSS cursor
 // Every kind may add `set: { '--var': 'value' }` (plain values).
 
+import { CONDITION_HUD } from './condition-hud.js';
+
 export const HUD_SKIN = {
   // --- windows, bars and backgrounds (H1 vars) ---------------------------------
   'hud.frame.window': {
@@ -189,12 +191,10 @@ HUD_SKIN['hud.cursor'].rubinot.file = 'cursors/cursor-default.png';
 
 export const HUD_KEYS = Object.keys(HUD_SKIN);
 
-// Position of each condition of the game in the client's player-state-flags
-// strip (9x9 icons, the order of the player icon bits of the protocol:
-// poison, burn, energy, drunk, mana shield, paralyze, haste, swords, drowning,
-// freezing, dazzled, cursed, strengthened, pz block, pz, bleeding, hungry...).
-// Read off the picture, not from a client file: `probable` in the catalog.
-export const CONDITION_FLAG_INDEX = { poisoned: 0, burning: 1, electrified: 2, drunk: 3, paralysed: 5, freezing: 9, dazzled: 10, cursed: 11, bleeding: 15, rooted: 20, feared: 21 };
+// Position (0-based) of each condition of the game in the client's
+// player-state-flags strip (9x9 icons): K1 reads it from the client's own table
+// (clip - 1, docs/ref/otui_conditions.json -> src/data/condition-hud.js).
+export const CONDITION_FLAG_INDEX = Object.fromEntries(Object.entries(CONDITION_HUD).map(([t, c]) => [t, c.clip - 1]));
 
 // Every client file the local skin uses, with the keys that use it.
 export function filesUsed() {

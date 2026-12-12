@@ -94,6 +94,14 @@ export function buildSkin(doc) {
   const tab = w.TabBarButton;
   const [tabSheetW] = pngSize(file(tab.props['image-source']).buf);
   const tabClip = ([x, y, cw, ch]) => [x, y, Math.min(cw, tabSheetW - x), ch];
+  // K1: the health/mana panel (modules/game_healthinfo/healthinfo.otui)
+  const hm = w.mainhealthmanapanel;
+  const hmHp = child(hm, 'health');
+  const hmMana = child(hm, 'mana');
+  const hmIcon = child(hmHp, 'icon');
+  const hmText = child(hmHp, 'text');
+  const hmTotal = child(hmHp, 'total');
+  const hmCurrent = child(hmHp, 'current');
 
   const vars = [
     ['--win-w', px(mini.props.width)],
@@ -241,6 +249,24 @@ export function buildSkin(doc) {
     ['--login-bg-img', 'none'], ['--login-logo-img', 'none'],
     ['--tip-img', 'none'], ['--tip-border', 1], ['--tip-border-px', px(1)],
     ['--cursor-default', 'auto'], ['--cursor-pointer', 'pointer'],
+    // K1: the health/mana panel. Its pictures (hitpoints_*, mana_*) are copies of the
+    // CipSoft client: only the local skin has them (--hp-frame-img...); here the measures
+    ['--hm-h', px(hm.props.height)],
+    ['--hm-left', px(hmHp.props['margin-left'])],
+    ['--hm-right', px(hmHp.props['margin-right'])],
+    ['--hm-top', px(hmHp.props['margin-top'])],
+    ['--hm-mana-top', px(hmMana.props['margin-top'])],
+    ['--hm-icon-w', px(hmIcon.props.size[0])],
+    ['--hm-icon-h', px(hmIcon.props.size[1])],
+    ['--hm-text-w', px(hmText.props.width)],
+    ['--hm-text-color', hmText.props.color],
+    ['--hm-bar-h', px(hmTotal.props.height)],
+    ['--hm-bar-ml', px(hmTotal.props['margin-left'])],
+    ['--hm-bar-mr', px(hmTotal.props['margin-right'])],
+    ['--hm-frame-slice', `0 ${hmTotal.props['image-border-right']} 0 ${hmTotal.props['image-border-left']}`],
+    ['--hm-frame-px', `0 ${px(hmTotal.props['image-border-right'])} 0 ${px(hmTotal.props['image-border-left'])}`],
+    ['--hm-fill-slice', `0 ${hmCurrent.props['image-border-right']} 0 ${hmCurrent.props['image-border-left']}`],
+    ['--hm-fill-px', `0 ${px(hmCurrent.props['image-border-right'])} 0 ${px(hmCurrent.props['image-border-left'])}`],
   ];
   const missing = varsOfLocalSkin().filter((v) => !vars.some(([n]) => n === v));
   if (missing.length) throw new Error(`the public skin lacks a value for ${missing.join(', ')} (src/data/hud-skin.js)`);

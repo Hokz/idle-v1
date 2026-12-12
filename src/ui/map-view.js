@@ -12,6 +12,9 @@ import { geometryOf, DOOR_KEY } from '../map/hunt-map.mjs';
 import { bordersAt } from '../map/borders.mjs';
 import { stackOrder, phaseFrame, stripFrame } from './tile-stack.mjs';
 import { createLight } from './light.js';
+import { CONDITION_HUD } from '../data/condition-hud.js';
+import { CONDITIONS } from '../data/conditions.js';
+import { skinVar, urlOf } from './local-skin.js';
 
 const RES = 2; // canvas pixels per logical pixel on the phone layout, for crisp text
 const LOGICAL_W = VIEW_COLS * SQM_PX; // 480 (M20.1: the logical resolution of every scene)
@@ -53,6 +56,24 @@ export function forgeMarker(c, barRight, barTop) {
     countX: x + FORGE_ICON_PX + FORGE_COUNT_GAP,
   };
 }
+// K1: condition icons over a creature, the client's 9x9 flags [OTCLIENT
+// data/images/game/states/player-state-flags.png, clip (clip - 1) x 9, 0, 9, 9]
+export const COND_HUD_PX = 9;
+export const COND_HUD_GAP = 1; // px between two icons of the row (ours)
+
+// The pile over a creature, fixed here once (K1, PO decision Q4). From the creature up:
+//   1. the health bar (28 x 4, its top 5 px above the SQM); right of it ONE row, in
+//      the order of HUD_ROW: the forge / Echo marker with its count (D2, F1), the
+//      condition icons the client marks visibleHud (K1), the charm icon (K3).
+//      K3 only adds its drawer to the row (rowItems.charm); nothing above moves.
+//   2. the name, 20 px above the SQM.
+//   3. above the name, the shared lane where spoken text, damage numbers and the
+//      loot reel rise (fx.js); they never take the row of 1.
+export const HUD_ROW = ['forge', 'conditions', 'charm'];
+
+// x of each condition icon of the row, starting at x0 (the row's next free px).
+export const conditionSlots = (types, x0) => types.map((type, i) => ({ type, x: x0 + i * (COND_HUD_PX + COND_HUD_GAP) }));
+
 const FLASH_MS = 450; // how long a spell area stays lit (M12)
 const BLOCK_MS = 500; // puff (defense) and spark (armor), M14
 const SHOT_MS = 220;
@@ -193,7 +214,47 @@ export function createMapView(cat) {
     if (m.count) font.draw(ctx, m.count, m.countX, m.y, FORGE_COUNT_COLOR);
   }
 
-  function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false, stacks = 0, fiendish = false, warden = false, empowered = false } = {}) {
+  // K1: one condition icon of the row: the client's flag strip (local skin), else the
+  // catalog picture (ui.condition_<type>), else a square of the element's colour.
+  let condSheet = null; // { url } of the local skin's strip, read once per frame
+  function sheetImage(url) {
+    if (!images.has(url)) {
+      images.set(url, null);
+      const img = new Image();
+      img.onload = () => images.set(url, img);
+      img.src = url;
+    }
+    return images.get(url);
+  }
+  function conditionIcon(type, x, y) {
+    const clip = CONDITION_HUD[type]?.clip;
+    const sheet = condSheet?.url && clip ? sheetImage(condSheet.url) : null;
+    if (sheet) { ctx.drawImage(sheet, (clip - 1) * COND_HUD_PX, 0, COND_HUD_PX, COND_HUD_PX, x, y, COND_HUD_PX, COND_HUD_PX); return; }
+    const r = resolve(cat, `ui.condition_${type}`);
+    const img = r.status === 'ok' ? image(r) : null;
+    if (img) { ctx.drawImage(img, 0, 0, r.sprite.width, r.sprite.height, x, y, COND_HUD_PX, COND_HUD_PX); return; }
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x, y, COND_HUD_PX, COND_HUD_PX);
+    ctx.fillStyle = ELEMENT_COLORS[CONDITIONS[type]?.element] ?? '#9a9a9a';
+    ctx.fillRect(x + 1, y + 1, COND_HUD_PX - 2, COND_HUD_PX - 2);
+  }
+  // The row right of the health bar (HUD_ROW): each drawer gets the next free x and
+  // returns the next free x after what it drew.
+  const rowItems = {
+    forge(o, x, y) {
+      const m = forgeMarker(o, x, y);
+      if (!m) return x;
+      marker(m);
+      return (m.count ? m.countX + font.measure(ctx, m.count) : m.x + FORGE_ICON_PX) + FORGE_COUNT_GAP;
+    },
+    conditions(o, x, y) {
+      const slots = conditionSlots(o.conditions ?? [], x);
+      for (const s of slots) conditionIcon(s.type, s.x, y + FORGE_ICON_DY);
+      return slots.length ? slots.at(-1).x + COND_HUD_PX + COND_HUD_GAP : x;
+    },
+  };
+
+  function label(text, hpFrac, cx, top, { you = false, boss = false, elite = false, stacks = 0, fiendish = false, warden = false, empowered = false, conditions = [] } = {}) {
     const color = hpFrac > 0.6 ? '#3fd13f' : hpFrac > 0.3 ? '#e8d33a' : hpFrac > 0.1 ? '#e8742a' : '#d13030';
     const nameColor = boss ? '#ff6b6b' : elite ? MINIBOSS_COLOR : you ? '#3fd13f' : color;
     // the client's font for names too (M24.2), just above the health bar
@@ -212,8 +273,8 @@ export function createMapView(cat) {
     ctx.fillRect(cx - 14, top - 5, 28, 4);
     ctx.fillStyle = color;
     ctx.fillRect(cx - 13, top - 4, Math.max(0, Math.round(26 * hpFrac)), 2);
-    const m = forgeMarker({ stacks, fiendish, warden, empowered }, cx + 14, top - 5);
-    if (m) marker(m);
+    let x = cx + 14;
+    for (const id of HUD_ROW) if (rowItems[id]) x = rowItems[id]({ stacks, fiendish, warden, empowered, conditions }, x, top - 5);
   }
 
   // Names, health bars, numbers and spoken text are drawn in screen pixels, as
@@ -314,6 +375,8 @@ export function createMapView(cat) {
       ctx.strokeRect(px(target.x) + 0.5, py(target.y) + 0.5, SQM_PX - 1, SQM_PX - 1);
     }
     const labels = [];
+    // K1: the local skin's flag strip, when it has one (the public link draws the fallbacks)
+    condSheet = document.documentElement?.classList?.contains('skin-local') ? { url: urlOf(skinVar('--cond-sheet-img')) } : null;
     for (const t of things) {
       if (t.kind === 'tile') { draw1(t.t, ['bottom', 'common']); continue; }
       const bx = px(t.x) + SQM_PX, by = py(t.y) + SQM_PX - liftAt(t.x, t.y);
@@ -321,10 +384,10 @@ export function createMapView(cat) {
         // mini boss (M24.3): normal size and anchor, only the pink outline and pink name
         sprite(t.c.assetKey, bx, by, { facing: t.c.facing, moving: t.c.moving, anim, outline: t.c.elite ? MINIBOSS_COLOR : null });
         const name = creatureLabel(t.c);
-        labels.push((f) => label(name, t.c.hp / t.c.maxHp, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish, warden: t.c.warden, empowered: t.c.empowered }));
+        labels.push((f) => label(name, t.c.hp / t.c.maxHp, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { boss: t.c.boss, elite: t.c.elite, stacks: t.c.stacks, fiendish: t.c.fiendish, warden: t.c.warden, empowered: t.c.empowered, conditions: t.c.conditions }));
       } else {
         sprite(player.assetKey, bx, by, { facing: m.player.facing, moving: m.player.moving, anim, outfit: player.outfit });
-        labels.push((f) => label(player.name, player.hpFrac, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { you: true }));
+        labels.push((f) => label(player.name, player.hpFrac, (bx - SQM_PX / 2) * f, (by - SQM_PX) * f, { you: true, conditions: player.conditions }));
       }
     }
     for (const t of tiles.values()) draw1(t, ['top']);

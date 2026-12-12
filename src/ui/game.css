@@ -711,6 +711,28 @@ html.skin-local #app.frame .ebtn[name^="stance-"] { color: transparent; font-siz
 html.skin-local body.game:has(.create) { background: var(--login-bg-img) center / cover fixed, var(--bg); }
 html.skin-local .create::before { content: ''; display: block; height: 110px; margin-bottom: .5rem; background: var(--login-logo-img) center / contain no-repeat; }
 
+/* K1: the health/mana panel of the client (modules/game_healthinfo/healthinfo.otui):
+   32 high, rows 8/4 from the top, icon | bar | value. Every measure is a variable of
+   src/ui/otc-skin.css (--hm-*): no layout number here. Desktop only; the phone keeps
+   the value over the bar (.txt) and its order (hp, conditions, mana, xp). */
+.bar .val { display: none; }
+@media (min-width: 1024px) {
+  #app.frame .bars { gap: 0; }
+  #app.frame .bars > .bar.mana { order: 1; }
+  #app.frame .bars > .conditions { order: 2; }
+  #app.frame .bars > .bar.xp { order: 3; }
+  #app.frame .bar:is(.hp, .mana) { grid-template-columns: var(--hm-icon-w) 1fr var(--hm-text-w); gap: 0; margin: 0 var(--hm-right) 0 var(--hm-left); }
+  #app.frame .bar.hp { height: calc(var(--hm-h) / 2 - var(--hm-top)); margin-top: var(--hm-top); }
+  #app.frame .bar.mana { height: calc(var(--hm-h) / 2 - var(--hm-mana-top)); margin-top: var(--hm-mana-top); }
+  #app.frame .bar:is(.hp, .mana) canvas.sprite { width: var(--hm-icon-w) !important; height: var(--hm-icon-h) !important; }
+  #app.frame .bar:is(.hp, .mana) .track { height: var(--hm-bar-h); margin: 0 var(--hm-bar-mr) 0 var(--hm-bar-ml); border-radius: 0; }
+  #app.frame .bar:is(.hp, .mana) .track::before { border-width: var(--hm-frame-px); border-image-slice: var(--hm-frame-slice) fill; }
+  #app.frame .bar:is(.hp, .mana) .txt { display: none; }
+  #app.frame .bar:is(.hp, .mana) .val { display: block; width: var(--hm-text-w); color: var(--hm-text-color); text-align: left; line-height: var(--hm-bar-h); }
+  html.skin-local #app.frame .bar:is(.hp, .mana) .sym { width: var(--hm-icon-w); height: var(--hm-icon-h); }
+  html.skin-local #app.frame .bar:is(.hp, .mana) .fill { border-width: var(--hm-fill-px); border-image-slice: var(--hm-fill-slice) fill; }
+}
+
 /* H3: the Bênçãos window (OTClient modules/game_blessing). Every measure is a
    variable of src/ui/otc-skin.css (blessing.html + style.otui via
    docs/ref/otui_layout.json): no layout number here. Phone and desktop; the
@@ -855,3 +877,4 @@ html.skin-local .create::before { content: ''; display: block; height: 110px; ma
   #app.frame { cursor: var(--cursor-default); }
   #app.frame :is(button, a, select, .cslot, .hk, label):not(:disabled) { cursor: var(--cursor-pointer); }
 }
+

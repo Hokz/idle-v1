@@ -19,7 +19,7 @@ import { ZOOM_MODES, LANGUAGES } from '../data/prefs.js';
 import { loadCatalog, drawRef } from './asset-renderer.js';
 import { resolve } from '../assets/catalog.mjs';
 import { createMapView, MINIBOSS_COLOR, forgeBadgeEl } from './map-view.js';
-import { conditionIcons } from './condition-icons.js';
+import { conditionIcons, conditionTimes, onCreature } from './condition-icons.js';
 import { skinVar } from './local-skin.js';
 import { systemsView } from './system-view.js';
 import { createConnector } from '../integration/connector.js';
@@ -175,7 +175,9 @@ function bar(kind, iconKey, label) {
   const icon = iconKey ? spriteCanvas(iconKey, 1) : el('div', { class: 'label' }, label);
   if (iconKey) icon.style.width = icon.style.height = '18px';
   // H4: `.sym` shows the skin's own bar symbol (hp/mana) in place of the sprite when the local skin has one
-  return { root: el('div', { class: `bar ${kind}` }, icon, el('span', { class: 'sym' }), el('div', { class: 'track' }, fill, txt)), fill, txt };
+  // K1: `.val` is the client's value right of the bar (desktop panel); the phone keeps `.txt` over it
+  const val = el('div', { class: 'val' });
+  return { root: el('div', { class: `bar ${kind}` }, icon, el('span', { class: 'sym' }), el('div', { class: 'track' }, fill, txt), val), fill, txt, val };
 }
 
 function showGame() {
@@ -683,6 +685,8 @@ function foodLine(f) {
 function setBar(b, value, max, text) {
   b.fill.style.width = pct(max ? value / max : 0);
   b.txt.textContent = text;
+  const v = fmt(Math.max(0, Math.floor(value)));
+  if (b.val.textContent !== v) b.val.textContent = v;
 }
 
 function draw() {
@@ -692,6 +696,7 @@ function draw() {
   setBar(ui.hp, p.hp, vw.maxHp, `${fmt(Math.max(0, p.hp))} / ${fmt(vw.maxHp)}`);
   const condsKey = vw.conditions.map((c) => c.type).join();
   if (condsKey !== ui.condsKey) { ui.condsKey = condsKey; const n = conditionIcons(cat, vw.conditions); ui.conds.replaceWith(n); ui.conds = n; }
+  conditionTimes(ui.conds, p.conditions ?? []); // K1: the time left in the tooltips, same nodes
   setBar(ui.mana, p.mana, vw.maxMana, `${fmt(p.mana)} / ${fmt(vw.maxMana)}`);
   setBar(ui.xp, vw.xpProgress, 1, `${pct(vw.xpProgress)} · faltam ${fmt(vw.xpNextLevel - p.xp)} XP`);
 
@@ -770,7 +775,11 @@ function draw() {
     if (fl) ui.map.float(fl, at, now);
   }
   ui.lastFx = state.fxSeq;
-  ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey, outfit: vw.outfit }, Math.floor(now / 160), now, { room: vw.room, banner: vw.banner });
+  // K1: the conditions the client shows over a creature (visibleHud); the engine keeps them on
+  // state.monster / state.creatures, mapView() does not carry them
+  const condsOf = new Map([...(state.creatures ?? []), state.monster].filter(Boolean).map((c) => [c.uid ?? 0, c.conditions ?? []]));
+  for (const c of m.creatures) c.conditions = onCreature((condsOf.get(c.uid) ?? []).map((x) => x.type));
+  ui.map.draw(m, { name: p.name, hpFrac: Math.max(0, p.hp) / vw.maxHp, assetKey: vw.vocation.assetKey, outfit: vw.outfit, conditions: onCreature(vw.conditions.map((c) => c.type)) }, Math.floor(now / 160), now, { room: vw.room, banner: vw.banner });
 
   const s = vw.session;
   ui.session.replaceChildren(

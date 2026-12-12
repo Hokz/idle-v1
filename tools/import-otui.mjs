@@ -25,6 +25,8 @@ export const SELECTION = {
   'data/styles/40-outfitwindow.otui': ['MiniPanel'],
   'data/styles/20-tables.otui': ['TableRow'],
   'modules/game_blessing/style.otui': '*',
+  // K1: the health/mana panel (PhantomMiniWindow mainhealthmanapanel)
+  'modules/game_healthinfo/healthinfo.otui': ['mainhealthmanapanel'],
 };
 
 // H3: modules that come as HTML + CSS; the measures of their <style> block are kept
@@ -145,6 +147,113 @@ export function importOtui(dir, { commit = null, collected = null } = {}) {
   };
 }
 
+// K1: the condition table of the client (ConditionIcons in modules/gamelib/player.lua)
+export const CONDITIONS_LUA = 'modules/gamelib/player.lua';
+// game condition (src/data/conditions.js) -> the PlayerStates entry of its row in
+// ConditionIcons; the clip, texts and flags are read from the row, never typed here.
+export const GAME_CONDITION_STATE = {
+  poisoned: 'Poison', burning: 'Burn', electrified: 'Energy', bleeding: 'Bleeding', rooted: 'Rooted', feared: 'Feared',
+  powerless: 'Powerless', freezing: 'Freezing', dazzled: 'Dazzled', cursed: 'Cursed', drunk: 'Drunk', paralysed: 'Paralyze',
+};
+const FIELDS = ['state', 'clip', 'name', 'id', 'visibleHud', 'visibleBar', 'tooltipBar', 'tooltip', 'hidden'];
+
+// A Lua table constructor (the subset player.lua uses: strings, numbers, booleans,
+// dotted names, tr(...) calls, nested tables, [n] = and key = fields).
+export function parseLuaTable(text, at = 0) {
+  let i = at;
+  const ws = () => { for (;;) { while (/\s/.test(text[i] ?? '')) i++; if (text.startsWith('--', i)) { while (i < text.length && text[i] !== '\n') i++; } else return; } };
+  const expr = () => {
+    ws();
+    const ch = text[i];
+    if (ch === '{') return table();
+    if (ch === '"' || ch === "'") {
+      let out = '';
+      for (i++; text[i] !== ch; i++) {
+        if (text[i] === '\\') { i++; out += { n: '\n', t: '\t' }[text[i]] ?? text[i]; } else out += text[i];
+      }
+      i++;
+      return out;
+    }
+    const m = /^-?\d+(\.\d+)?|^[A-Za-z_][\w.]*/.exec(text.slice(i));
+    if (!m) throw new Error(`lua: unexpected ${JSON.stringify(text.slice(i, i + 20))}`);
+    i += m[0].length;
+    if (/^-?\d/.test(m[0])) return Number(m[0]);
+    if (m[0] === 'true' || m[0] === 'false') return m[0] === 'true';
+    ws();
+    if (text[i] === '(') { i++; const v = expr(); ws(); i++; return v; } // tr('x') -> 'x'
+    return { ref: m[0] };
+  };
+  const table = () => {
+    i++; // {
+    const out = {};
+    let n = 1;
+    for (;;) {
+      ws();
+      if (text[i] === '}') { i++; return out; }
+      let key;
+      const k = /^\[\s*(\d+)\s*\]\s*=|^([A-Za-z_]\w*)\s*=(?!=)/.exec(text.slice(i));
+      if (k) { key = k[1] ?? k[2]; i += k[0].length; } else key = String(n++);
+      out[key] = expr();
+      ws();
+      if (text[i] === ',' || text[i] === ';') i++;
+    }
+  };
+  ws();
+  return { value: table(), end: i };
+}
+
+// The ConditionIcons rows of player.lua, keyed by their id, plus PlayerStates bits.
+export function parseConditionIcons(lua) {
+  const states = parseLuaTable(lua, lua.indexOf('{', lua.indexOf('PlayerStates = {'))).value;
+  const rows = parseLuaTable(lua, lua.indexOf('{', lua.indexOf('ConditionIcons = {'))).value;
+  const out = {};
+  for (const [n, row] of Object.entries(rows)) {
+    const r = { row: Number(n) };
+    for (const f of FIELDS) if (row[f] !== undefined) r[f] = f === 'state' ? row[f].ref.replace(/^PlayerStates\./, '') : row[f];
+    if (r.state) r.stateBit = states[r.state];
+    out[r.id] = r;
+  }
+  return out;
+}
+
+// docs/ref/otui_conditions.json: every row of the client, and which one each game
+// condition uses (gameTypes: the keys of src/data/conditions.js).
+export function importConditions(lua, gameTypes, { commit = null, collected = null } = {}) {
+  const conditions = parseConditionIcons(lua);
+  const byState = Object.fromEntries(Object.values(conditions).filter((c) => c.state).map((c) => [c.state, c.id]));
+  const game = {};
+  for (const t of gameTypes) {
+    const id = byState[GAME_CONDITION_STATE[t]];
+    if (!id) throw new Error(`${CONDITIONS_LUA}: no ConditionIcons row for the game condition ${t}`);
+    game[t] = id;
+  }
+  const used = new Set(Object.values(game));
+  return {
+    source: `OTClient (github.com/opentibiabr/otclient, MIT) ${CONDITIONS_LUA} ConditionIcons; tools/import-otui.mjs`,
+    commit,
+    collected,
+    comment: 'Ícones de condição do cliente: clip = posição (1..41) na tira data/images/game/states/player-state-flags.png (9x9), recorte (clip - 1) x 9, 0, 9, 9. game = condição do jogo -> linha. ignored = linhas sem condição no jogo (não viram condição por causa do ícone). Não editar à mão: rode o importador.',
+    game,
+    ignored: Object.keys(conditions).filter((id) => !used.has(id)),
+    conditions,
+  };
+}
+
+// src/data/condition-hud.js: the rows the game uses, for the browser (no JSON import there)
+export function conditionHudModule(doc) {
+  const rows = Object.fromEntries(Object.entries(doc.game).map(([t, id]) => {
+    const { clip, visibleHud, visibleBar, tooltipBar, tooltip } = doc.conditions[id];
+    return [t, { clip, visibleHud, visibleBar, tooltipBar, tooltip }];
+  }));
+  return `// Generated by tools/import-otui.mjs (K1) from docs/ref/otui_conditions.json
+// (OTClient ${String(doc.commit).slice(0, 7)}, ${CONDITIONS_LUA}). Do not edit by hand.
+// Each game condition: clip in player-state-flags.png (1-based, 9x9), whether the
+// client shows it over the creature (visibleHud) and in the status bar (visibleBar),
+// and the client's texts (English; the Portuguese ones are in condition-texts.js).
+export const CONDITION_HUD = ${JSON.stringify(rows, null, 1)};
+`;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const dir = args.find((a) => !a.startsWith('--'));
@@ -156,4 +265,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const doc = importOtui(dir, { commit, collected: new Date().toISOString().slice(0, 10) });
   writeFileSync(out, `${JSON.stringify(doc, null, 1)}\n`);
   console.log(`${Object.keys(doc.widgets).length} widgets -> ${out} (otclient ${commit.slice(0, 7)})`);
+  // K1: the condition table, and the module the game reads
+  const { CONDITION_TYPES } = await import('../src/data/conditions.js');
+  const conds = importConditions(readFileSync(join(dir, CONDITIONS_LUA), 'utf8'), CONDITION_TYPES, { commit, collected: doc.collected });
+  writeFileSync(join(root, 'docs/ref/otui_conditions.json'), `${JSON.stringify(conds, null, 1)}\n`);
+  writeFileSync(join(root, 'src/data/condition-hud.js'), conditionHudModule(conds));
+  console.log(`${Object.keys(conds.conditions).length} condições do cliente, ${Object.keys(conds.game).length} do jogo -> docs/ref/otui_conditions.json`);
 }
