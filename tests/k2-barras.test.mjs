@@ -24,7 +24,7 @@ const clipInOtui = (text, name) => {
 };
 
 test('K2 test 1: the importer reads the group clips by name; Attack and Healing as in the .otui', () => {
-  const text = readFileSync(COOLDOWN_OTUI, 'utf8');
+  const text = readFileSync(COOLDOWN_OTUI, 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout has CRLF
   const doc = importOtui(FIXTURE);
   assert.deepEqual(doc.spellGroups.Attack, clipInOtui(text, 'Attack'));
   assert.deepEqual(doc.spellGroups.Healing, clipInOtui(text, 'Healing'));
